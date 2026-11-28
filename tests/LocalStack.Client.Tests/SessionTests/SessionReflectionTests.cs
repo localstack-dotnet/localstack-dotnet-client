@@ -72,14 +72,6 @@ public class SessionReflectionTests
 
     internal sealed class StyleConfig : MockClientConfig
     {
-        private static IServiceMetadata? serviceMetadata;
-
-        public static IServiceMetadata? ResetServiceMetadata()
-        {
-            serviceMetadata = null;
-            return serviceMetadata;
-        }
-
         public bool ForcePathStyle { get; set; }
     }
 
@@ -99,20 +91,28 @@ public class SessionReflectionTests
         Assert.Throws<InvalidOperationException>(() => sessionReflection.ExtractServiceMetadata<MockAmazonServiceClient>());
     }
 
-#if NET10_0_OR_GREATER
+    private sealed class NullMetadataClient : MockAmazonServiceClient
+    {
+        private static IServiceMetadata? serviceMetadata;
+
+        public static IServiceMetadata? ResetServiceMetadata()
+        {
+            serviceMetadata = null;
+            return serviceMetadata;
+        }
+    }
+
     [Fact]
     public void ExtractServiceMetadata_Should_Reject_Null_Private_Service_Metadata()
     {
         var sessionReflection = new SessionReflection();
 
-        Assert.Null(StyleConfig.ResetServiceMetadata());
-        Assert.True(ReflectionFallback.IsSupported);
-        Assert.False(GeneratedClientRegistry.TryGetClient(typeof(StyleConfig), out _));
+        using var client = new NullMetadataClient();
+        Assert.Null(NullMetadataClient.ResetServiceMetadata());
         InvalidOperationException exception = Assert.Throws<InvalidOperationException>(
-            () => sessionReflection.ExtractServiceMetadata(typeof(StyleConfig)));
-        Assert.Contains("LocalStack.Client.Tests.SessionTests.SessionReflectionTests+StyleConfig", exception.Message, StringComparison.Ordinal);
+            () => sessionReflection.ExtractServiceMetadata(client.GetType()));
+        Assert.Equal($"Service metadata is null for service type {typeof(NullMetadataClient)}", exception.Message);
     }
-#endif
 
     [Fact]
     public void ExtractServiceMetadata_Should_Return_Extracted_ServiceMetadata()

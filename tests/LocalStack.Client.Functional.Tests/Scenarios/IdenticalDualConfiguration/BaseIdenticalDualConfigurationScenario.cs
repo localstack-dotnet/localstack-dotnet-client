@@ -73,10 +73,34 @@ public abstract class BaseIdenticalDualConfigurationScenario
         await using (probe.ConfigureAwait(true))
         {
             using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(4));
-            await probe.StartAsync(timeout.Token).ConfigureAwait(true);
+            await StartWithDiagnosticsAsync(probe, timeout.Token).ConfigureAwait(true);
             long exitCode = await probe.GetExitCodeAsync(timeout.Token).ConfigureAwait(true);
             (string stdout, string stderr) = await probe.GetLogsAsync(ct: timeout.Token).ConfigureAwait(true);
             Assert.True(exitCode == 0, $"Probe exited {exitCode}.\n{stdout}\n{stderr}");
+        }
+    }
+
+    private static async Task StartWithDiagnosticsAsync(IContainer probe, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await probe.StartAsync(cancellationToken).ConfigureAwait(true);
+        }
+        catch (Exception startupFailure)
+        {
+            // The startup deadline may have expired. Read both streams before the caller disposes the container.
+            using var logDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            (string stdout, string stderr) logs;
+            try
+            {
+                logs = await probe.GetLogsAsync(ct: logDeadline.Token).ConfigureAwait(true);
+            }
+            catch (Exception logFailure)
+            {
+                throw new AggregateException("Probe startup failed and its logs could not be read.", startupFailure, logFailure);
+            }
+
+            throw new System.InvalidOperationException($"Probe startup failed.\nstdout:\n{logs.stdout}\nstderr:\n{logs.stderr}", startupFailure);
         }
     }
 }

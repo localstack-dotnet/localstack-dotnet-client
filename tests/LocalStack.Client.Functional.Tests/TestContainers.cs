@@ -1,13 +1,11 @@
-﻿#pragma warning disable CA1304,CA1311,MA0011
-
-namespace LocalStack.Client.Functional.Tests;
+﻿namespace LocalStack.Client.Functional.Tests;
 
 internal static class TestContainers
 {
     public static LocalStackBuilder LocalStackBuilder(string version, string? authToken = null)
     {
         var builder = new LocalStackBuilder($"localstack/localstack:{version}")
-                                      .WithName($"localStack-{version}-{Guid.NewGuid().ToString().ToLower()}")
+                                      .WithName($"localStack-{version}-{Guid.NewGuid()}")
                                       .WithEnvironment("DOCKER_HOST", "unix:///var/run/docker.sock")
                                       .WithEnvironment("DEBUG", "1")
                                       .WithEnvironment("LS_LOG", "trace-internal")

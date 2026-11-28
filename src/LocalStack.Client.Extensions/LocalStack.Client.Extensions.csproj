@@ -21,7 +21,7 @@
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(IsLocalStackModernTarget)' == 'true'">
-        <!-- CA1510: Remove this suppression when legacy targets are dropped and all guards can use ThrowIfNull. -->
+        <!-- slopwatch-ignore: SW005 The shared registration guard also compiles on netstandard2.0, which lacks ThrowIfNull. Remove CA1510 when the legacy target is dropped. -->
         <NoWarn>$(NoWarn);CA1510</NoWarn>
     </PropertyGroup>
 

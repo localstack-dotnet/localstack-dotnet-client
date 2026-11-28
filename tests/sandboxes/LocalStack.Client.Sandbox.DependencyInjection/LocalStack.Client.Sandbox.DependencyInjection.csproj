@@ -3,9 +3,10 @@
     <PropertyGroup>
         <OutputType>Exe</OutputType>
         <TargetFrameworks>$(LocalStackModernTargetFrameworks)</TargetFrameworks>
-        <!-- CA1031: this interactive sample reports unexpected errors instead of terminating silently.
-             CA1303: its console prompts are English developer-facing examples, not localized resources. -->
-        <NoWarn>$(NoWarn);CA1031;CA1303</NoWarn>
+        <!-- slopwatch-ignore: SW005 CA1031: this interactive sample reports unexpected errors instead of terminating silently. -->
+        <NoWarn>$(NoWarn);CA1031</NoWarn>
+        <!-- slopwatch-ignore: SW005 CA1303: its console prompts are English developer-facing examples, not localized resources. -->
+        <NoWarn>$(NoWarn);CA1303</NoWarn>
     </PropertyGroup>
 
     <ItemGroup>

@@ -79,6 +79,14 @@ public sealed class FixtureConfigurationTests
 
                 // Do not send any request unless the SDK ignored the hostile endpoint.
                 Assert.Null(sns.Config.ServiceURL);
+                Assert.Equal("127.0.0.1", sns.Config.ProxyHost);
+                Assert.Equal(port, sns.Config.ProxyPort);
+                Assert.Null(sns.Config.HttpClientFactory);
+                IWebProxy? proxy = sns.Config.GetWebProxy();
+                Assert.NotNull(proxy);
+                var destination = new Uri("http://sns.eu-central-1.amazonaws.com/");
+                Assert.False(proxy.IsBypassed(destination));
+                Assert.Equal(new Uri($"http://127.0.0.1:{port}/"), proxy.GetProxy(destination));
 
                 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
                 Task<ListTopicsResponse> request = sns.ListTopicsAsync(new ListTopicsRequest(), timeout.Token);

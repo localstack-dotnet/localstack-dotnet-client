@@ -1,8 +1,8 @@
 # Maintenance playbook
 
-Date: 2026-10-24
+Date: 2026-11-28
 
-This living procedure records the maintainer's preferred maintenance flow adopted on this date. Use it for a routine refresh or select the applicable steps for a focused repair. The order below is present guidance; the representative Git history at the end does not establish a universal historical sequence.
+This living procedure records the maintainer's preferred maintenance flow. Use it for a routine refresh or select the applicable steps for a focused repair. The order below is present guidance; the representative Git history at the end does not establish a universal historical sequence.
 
 Current behavior remains owned by [client runtime](../architecture/client-runtime.md), [Extensions and composition](../architecture/extensions-and-composition.md), and [platform and packaging](../architecture/platform-and-packaging.md). Follow the [deviation protocol](deviation-protocol.md) when source, documentation, or a proposed support claim disagrees.
 
@@ -39,12 +39,12 @@ Keep three evidence layers explicit: a Python mapping informs the comparison; a 
 
 ## 3. Select the image and authentication matrix
 
-The functional suite runs every scenario against exactly two LocalStack images:
+The shared functional scenarios are defined for two LocalStack images and a Floci image. Choose the LocalStack images as follows:
 
 1. **The last token-free release.** LocalStack's semantic-version line ended at v4.14.0 ([FAQ](https://docs.localstack.cloud/getting-started/faq)); the [4.14.0 announcement](https://blog.localstack.cloud/localstack-for-aws-release-v-4-14-0/) labels that tag Community Edition, and no 4.14.x patch exists on Docker Hub. The [2026.03.0 announcement](https://blog.localstack.cloud/localstack-for-aws-release-2026-03-0/) requires an auth token from that release on, while the vendor's [earlier-image guidance](https://blog.localstack.cloud/the-road-ahead-for-localstack/) keeps prior tags runnable without authentication, locally and in CI, with no further service or security updates. This leg is therefore frozen: it proves that the library still works for consumers who stay on a token-free image, and it stays until the maintainer drops that audience.
 2. **The current release.** The newest exact calendar-versioned tag (`YYYY.MM.patch`) on [Docker Hub](https://hub.docker.com/r/localstack/localstack/tags). Move it to the newest exact tag in each maintenance cycle; never pin a moving tag such as `latest`, `stable`, or `YYYY.MM`.
 
-The functional tags live in [TestConstants.cs](../../tests/LocalStack.Client.Functional.Tests/TestConstants.cs). [TestContainers.cs](../../tests/LocalStack.Client.Functional.Tests/TestContainers.cs) builds the containers used by the [current and legacy fixtures](../../tests/LocalStack.Client.Functional.Tests/Fixtures/); the [container sandbox](../../tests/sandboxes/LocalStack.Container/Program.cs) pins the token-free image. Floci is used only for the identical-configuration regression. Its digest is owned by `TestConstants.FlociImage`; extending Floci to other scenarios requires a separate decision. Fixture names, commit titles, and a green build are insufficient evidence of the image used.
+The functional image pins live in [TestConstants.cs](../../tests/LocalStack.Client.Functional.Tests/TestConstants.cs). [TestContainers.cs](../../tests/LocalStack.Client.Functional.Tests/TestContainers.cs) builds the containers used by the [current and legacy fixtures](../../tests/LocalStack.Client.Functional.Tests/Fixtures/); the [container sandbox](../../tests/sandboxes/LocalStack.Container/Program.cs) pins the token-free image. `TestConstants.FlociImage` owns the Floci digest; its fixture is shared by the common scenarios and the identical-configuration regression. [Quality gates](quality-gates.md#shared-functional-scenario-matrix) lists the scenario scope. Fixture names, commit titles, discovery, and a green build are insufficient evidence of the image or operations actually exercised.
 
 Record image repository, exact tag and resolved digest where available, host OS/architecture, target frameworks, resolved SDK packages, configuration mode, services, and scenarios. Pin reproducible inputs; label any moving-image experiment separately. A tested matrix is evidence for that scope, not a new support promise.
 

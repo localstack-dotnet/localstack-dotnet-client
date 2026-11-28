@@ -2,7 +2,6 @@
 
 public abstract class BaseCloudFormationScenario : BaseScenario
 {
-    private static readonly TimeSpan StackDeletionTimeout = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan StackDeletionPollInterval = TimeSpan.FromMilliseconds(200);
 
     protected BaseCloudFormationScenario(ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig,
@@ -34,7 +33,8 @@ public abstract class BaseCloudFormationScenario : BaseScenario
         cloudFormationResource.AddParameter("DefaultVisibilityTimeout", "30");
 
         // Registered before provisioning so a partially created stack is still torn down.
-        TrackForCleanup(stackName, () => DeleteStackAndWaitAsync(stackName));
+        TrackForCleanup(stackName, () => DeleteStackAndWaitAsync(
+            AmazonCloudFormation, stackName, StackDeletionPollInterval, CloudFormationPollingDeadline.DefaultTimeout, CancellationToken.None));
 
         await CloudFormationProvisioner.ConfigureCloudFormationAsync(cloudFormationResource);
 
@@ -72,37 +72,41 @@ public abstract class BaseCloudFormationScenario : BaseScenario
     /// owns only disappear once deletion completes, so returning early would leave them in the shared container
     /// for whichever test runs next.
     /// </remarks>
-    private async Task DeleteStackAndWaitAsync(string stackName)
+    internal static async Task DeleteStackAndWaitAsync(
+        IAmazonCloudFormation client, string stackName, TimeSpan pollInterval, TimeSpan timeout, CancellationToken cancellationToken)
     {
-        await AmazonCloudFormation.DeleteStackAsync(new DeleteStackRequest { StackName = stackName }).ConfigureAwait(false);
+        using var deadline = new CloudFormationPollingDeadline(stackName, "DELETE_COMPLETE or stack removal", "not yet observed", timeout, cancellationToken);
 
-        using var timeout = new CancellationTokenSource(StackDeletionTimeout);
-
-        while (!timeout.IsCancellationRequested)
+        await deadline.RunAsync(async token =>
         {
-            try
+            await client.DeleteStackAsync(new DeleteStackRequest { StackName = stackName }, token).ConfigureAwait(false);
+
+            while (true)
             {
-                DescribeStacksResponse response =
-                    await AmazonCloudFormation.DescribeStacksAsync(new DescribeStacksRequest { StackName = stackName }).ConfigureAwait(false);
-
-                Stack? stack = response.Stacks?.FirstOrDefault();
-
-                if (stack is null || stack.StackStatus == StackStatus.DELETE_COMPLETE)
+                try
                 {
-                    return;
+                    DescribeStacksResponse response =
+                        await client.DescribeStacksAsync(new DescribeStacksRequest { StackName = stackName }, token).ConfigureAwait(false);
+
+                    Stack? stack = response.Stacks?.FirstOrDefault();
+
+                    if (stack is null || stack.StackStatus == StackStatus.DELETE_COMPLETE)
+                    {
+                        return true;
+                    }
+
+                    deadline.LastStatus = stack.StackStatus.ToString(CultureInfo.InvariantCulture);
                 }
-            }
-            catch (AmazonCloudFormationException exception) when (IsStackGone(exception))
-            {
-                // Once the stack is fully gone CloudFormation refuses to describe it, which is the success signal.
-                return;
-            }
+                catch (AmazonCloudFormationException exception) when (IsStackGone(exception))
+                {
+                    // Once the stack is fully gone CloudFormation refuses to describe it, which is the success signal.
+                    return true;
+                }
 
-            // slopwatch-ignore: SW004 Pace DescribeStacks until deletion is observed; the SDK has no deletion waiter. Duplicate: https://github.com/Aaronontheweb/dotnet-slopwatch/issues/169
-            await Task.Delay(StackDeletionPollInterval).ConfigureAwait(false);
-        }
-
-        throw new TimeoutException($"CloudFormation stack '{stackName}' was not deleted within {StackDeletionTimeout.TotalSeconds:0} seconds.");
+                // slopwatch-ignore: SW004 Pace DescribeStacks until deletion is observed; the SDK has no deletion waiter. Duplicate: https://github.com/Aaronontheweb/dotnet-slopwatch/issues/169
+                await Task.Delay(pollInterval, token).ConfigureAwait(false);
+            }
+        }).ConfigureAwait(false);
     }
 
     /// <summary>

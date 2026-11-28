@@ -15,11 +15,24 @@ public sealed class CloudFormationProvisioner
 
     internal async Task ConfigureCloudFormationAsync(CloudFormationResource resource, CancellationToken cancellationToken = default)
     {
-        await ProcessCloudFormationStackResourceAsync(resource, cancellationToken).ConfigureAwait(false);
-        await ProcessCloudFormationTemplateResourceAsync(resource, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            Exception? stackLookupError = await ProcessCloudFormationStackResourceAsync(resource, cancellationToken).ConfigureAwait(false);
+            await ProcessCloudFormationTemplateResourceAsync(resource, stackLookupError, cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException exception)
+        {
+            resource.ProvisioningTaskCompletionSource?.TrySetCanceled(exception.CancellationToken);
+            throw;
+        }
+        catch (TimeoutException exception)
+        {
+            resource.ProvisioningTaskCompletionSource?.TrySetException(exception);
+            throw;
+        }
     }
 
-    private async Task ProcessCloudFormationStackResourceAsync(CloudFormationResource resource, CancellationToken cancellationToken = default)
+    private async Task<Exception?> ProcessCloudFormationStackResourceAsync(CloudFormationResource resource, CancellationToken cancellationToken = default)
     {
         try
         {
@@ -33,10 +46,9 @@ public sealed class CloudFormationProvisioner
             // allows projects that have a reference to the stack have the output parameters applied to the
             // projects IConfiguration.
             resource.Outputs = stack.Outputs;
-
-            resource.ProvisioningTaskCompletionSource?.TrySetResult();
+            return null;
         }
-        catch (Exception e)
+        catch (Exception e) when (e is not OperationCanceledException and not TimeoutException)
         {
             if (e is AmazonCloudFormationException ce && string.Equals(ce.ErrorCode, "ValidationError", StringComparison.Ordinal))
             {
@@ -47,11 +59,11 @@ public sealed class CloudFormationProvisioner
                 _logger.LogError(e, "Error reading {StackName}.", resource.Name);
             }
 
-            resource.ProvisioningTaskCompletionSource?.TrySetException(e);
+            return e;
         }
     }
 
-    private async Task ProcessCloudFormationTemplateResourceAsync(CloudFormationResource resource, CancellationToken cancellationToken = default)
+    private async Task ProcessCloudFormationTemplateResourceAsync(CloudFormationResource resource, Exception? stackLookupError, CancellationToken cancellationToken = default)
     {
         try
         {
@@ -73,19 +85,26 @@ public sealed class CloudFormationProvisioner
                 _logger.LogInformation("CloudFormation provisioning complete");
 
                 resource.Outputs = stack.Outputs;
-                resource.ProvisioningTaskCompletionSource?.TrySetResult();
+                if (stackLookupError is null)
+                {
+                    resource.ProvisioningTaskCompletionSource?.TrySetResult();
+                }
+                else
+                {
+                    resource.ProvisioningTaskCompletionSource?.TrySetException(stackLookupError);
+                }
             }
             else
             {
                 _logger.LogError("CloudFormation provisioning failed");
 
-                resource.ProvisioningTaskCompletionSource?.TrySetException(new AwsProvisioningException("Failed to apply CloudFormation template"));
+                resource.ProvisioningTaskCompletionSource?.TrySetException(stackLookupError ?? new AwsProvisioningException("Failed to apply CloudFormation template"));
             }
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException and not TimeoutException)
         {
             _logger.LogError(ex, "Error provisioning {ResourceName} CloudFormation resource", resource.Name);
-            resource.ProvisioningTaskCompletionSource?.TrySetException(ex);
+            resource.ProvisioningTaskCompletionSource?.TrySetException(stackLookupError ?? ex);
         }
     }
 }

@@ -60,7 +60,7 @@
     <ProjectReference Include="..\..\src\LocalStack.Client.Extensions\LocalStack.Client.Extensions.csproj" />
     <ProjectReference Include="..\..\src\LocalStack.Client\LocalStack.Client.csproj" />
     <ProjectReference Include="..\LocalStack.Client.Extensions.Tests\LocalStack.Client.Extensions.Tests.csproj" />
-    <ProjectReference Include="..\LocalStack.Client.Hosting17Probe\LocalStack.Client.Hosting17Probe.csproj" />
+    <ProjectReference Include="..\LocalStack.Client.DualConfigurationProbe\LocalStack.Client.DualConfigurationProbe.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -6,8 +6,8 @@ namespace LocalStack.Client.Functional.Tests.Fixtures;
 [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "Public xUnit tests use this fixture.")]
 public sealed class FlociFixture : IAsyncLifetime
 {
-    private readonly IContainer _container = new ContainerBuilder("floci/floci@sha256:eb3d63d51b9d906f956787329532c6d73c5eca30fa8ccc90c2370814a668fef2")
-        .WithName($"hosting17-floci-{Guid.NewGuid():N}")
+    private readonly IContainer _container = new ContainerBuilder(TestConstants.FlociImage)
+        .WithName($"dual-config-floci-{Guid.NewGuid():N}")
         .WithTmpfsMount("/app/data")
         .WithPortBinding(4566, assignRandomHostPort: true)
         .WithWaitStrategy(Wait.ForUnixContainer().UntilExternalTcpPortIsAvailable(4566))

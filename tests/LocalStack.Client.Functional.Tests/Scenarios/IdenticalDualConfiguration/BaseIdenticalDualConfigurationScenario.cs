@@ -1,15 +1,16 @@
 using DotNet.Testcontainers.Configurations;
 using DotNet.Testcontainers.Containers;
 
-namespace LocalStack.Client.Functional.Tests.Scenarios.Hosting17;
+namespace LocalStack.Client.Functional.Tests.Scenarios.IdenticalDualConfiguration;
 
+/// <summary>Verifies the identical Client and AWS SDK configuration contract used by Aspire Hosting 17.0.</summary>
 // slopwatch-ignore: SW002 Public xUnit scenarios inherit this shared test.
 [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "Public xUnit scenarios inherit this test.")]
-public abstract class BaseHosting17Scenario
+public abstract class BaseIdenticalDualConfigurationScenario
 {
     private readonly Func<Task<ProbeNetwork>> _getNetwork;
 
-    private protected BaseHosting17Scenario(Func<Task<ProbeNetwork>> getNetwork)
+    private protected BaseIdenticalDualConfigurationScenario(Func<Task<ProbeNetwork>> getNetwork)
     {
         _getNetwork = getNetwork;
     }
@@ -30,9 +31,9 @@ public abstract class BaseHosting17Scenario
         var builder = new ContainerBuilder($"mcr.microsoft.com/dotnet/runtime:{Environment.Version.Major}.0")
             .WithNetwork(probeNetwork.Network)
             .WithEntrypoint("dotnet")
-            .WithCommand("/probe/LocalStack.Client.Hosting17Probe.dll",
-                mode, $"hosting17-{suffix}", $"hosting17-{suffix}", serviceEndpoint.ToString(CultureInfo.InvariantCulture),
-                "Hosting17 probe passed")
+            .WithCommand("/probe/LocalStack.Client.DualConfigurationProbe.dll",
+                mode, $"dual-config-{suffix}", $"dual-config-{suffix}", serviceEndpoint.ToString(CultureInfo.InvariantCulture),
+                "Dual configuration probe passed")
             .WithEnvironment("HOME", "/tmp")
             .WithEnvironment("AWS_EC2_METADATA_DISABLED", "true")
             .WithEnvironment("AWS_ACCESS_KEY_ID", "test")
@@ -50,7 +51,7 @@ public abstract class BaseHosting17Scenario
             .WithEnvironment("LocalStack__Session__AwsSessionToken", "test")
             .WithEnvironment("LocalStack__Session__RegionName", "eu-central-1")
             .WithWaitStrategy(Wait.ForUnixContainer().UntilMessageIsLogged(
-                "Hosting17 probe passed", options => options.WithMode(WaitStrategyMode.OneShot).WithTimeout(TimeSpan.FromMinutes(3))))
+                "Dual configuration probe passed", options => options.WithMode(WaitStrategyMode.OneShot).WithTimeout(TimeSpan.FromMinutes(3))))
             .WithCleanUp(true);
 
         if (serviceEndpoint)
@@ -60,8 +61,8 @@ public abstract class BaseHosting17Scenario
 
         IEnumerable<string> files = Directory.EnumerateFiles(AppContext.BaseDirectory, "*.dll")
             .Concat([
-                Path.Combine(AppContext.BaseDirectory, "LocalStack.Client.Hosting17Probe.runtimeconfig.json"),
-                Path.Combine(AppContext.BaseDirectory, "LocalStack.Client.Hosting17Probe.deps.json"),
+                Path.Combine(AppContext.BaseDirectory, "LocalStack.Client.DualConfigurationProbe.runtimeconfig.json"),
+                Path.Combine(AppContext.BaseDirectory, "LocalStack.Client.DualConfigurationProbe.deps.json"),
             ]);
         foreach (string file in files)
         {

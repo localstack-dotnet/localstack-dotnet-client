@@ -15,7 +15,7 @@ using LocalStack.Client.Options;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace LocalStack.Client.Hosting17Probe;
+namespace LocalStack.Client.DualConfigurationProbe;
 
 internal static class Program
 {

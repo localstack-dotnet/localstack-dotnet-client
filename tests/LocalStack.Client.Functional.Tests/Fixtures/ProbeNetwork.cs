@@ -19,7 +19,7 @@ internal sealed class ProbeNetwork : IAsyncDisposable
     public static async Task<ProbeNetwork> CreateAsync(IContainer emulator)
     {
         INetwork network = new NetworkBuilder()
-            .WithName($"hosting17-probe-{Guid.NewGuid():N}")
+            .WithName($"dual-config-probe-{Guid.NewGuid():N}")
             .WithCreateParameterModifier(parameters => parameters.Internal = true)
             .Build();
 

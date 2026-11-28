@@ -4,7 +4,8 @@
   <!-- Settings shared by every test project. -->
   <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
     <!-- CA1707: test names follow the Member_Should_Outcome_When_Condition convention.
-         MA0006: tests compare strings with ==. -->
+         MA0006: existing test helpers compare strings with ==, including CloudFormation scenarios;
+         remove this project-wide suppression when those comparisons have explicit semantics. -->
     <NoWarn>$(NoWarn);CA1707;MA0006</NoWarn>
   </PropertyGroup>
 </Project>

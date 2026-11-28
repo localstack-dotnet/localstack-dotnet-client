@@ -299,7 +299,6 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
 
         try
         {
-            // slopwatch-ignore: SW004 Slopwatch 0.5.0 attributes the nested polling delay to this outer ConfigureAwait(false); remove after the pinned fix for https://github.com/Aaronontheweb/dotnet-slopwatch/issues/169.
             await deadline.RunAsync(async token =>
             {
                 if (stack.StackStatus == StackStatus.ROLLBACK_COMPLETE)

@@ -78,6 +78,10 @@ jobs:
       - name: "Build"
         run: ${{ matrix.script }} --target build
 
+      - name: "Check source"
+        if: runner.os == 'Linux'
+        run: ${{ matrix.script }} --target check-source
+
       - name: "Note skipped authenticated functional tests"
         if: runner.os == 'Linux' && github.event_name == 'pull_request' && env.LOCALSTACK_AUTH_TOKEN_MISSING == 'true'
         run: echo "::warning title=Authenticated functional tests skipped::LOCALSTACK_AUTH_TOKEN is not available to this pull request run, so the functional tests that need a LocalStack auth token did not run."

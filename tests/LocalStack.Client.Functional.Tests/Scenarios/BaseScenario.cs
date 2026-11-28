@@ -23,7 +23,7 @@ namespace LocalStack.Client.Functional.Tests.Scenarios;
 public abstract class BaseScenario : IAsyncLifetime
 {
     private readonly List<CleanupRegistration> _cleanups = [];
-    private readonly bool _useServiceUrl;
+    private readonly Uri _hostEndpoint;
 
     protected BaseScenario(IEmulatorFixture emulatorFixture, string configFile = TestConstants.LocalStackConfig, bool useServiceUrl = false)
     {
@@ -43,7 +43,7 @@ public abstract class BaseScenario : IAsyncLifetime
         serviceCollection.AddLogging();
 
         ServiceProvider = serviceCollection.BuildServiceProvider();
-        _useServiceUrl = useServiceUrl;
+        _hostEndpoint = emulatorFixture.HostEndpoint;
     }
 
     protected IConfiguration Configuration { get; set; }
@@ -54,11 +54,11 @@ public abstract class BaseScenario : IAsyncLifetime
     {
         TClient client = ServiceProvider.GetRequiredService<TClient>();
         var config = (ClientConfig)client.Config;
-        config.IgnoreConfiguredEndpointUrls = true;
-        if (!_useServiceUrl)
+        Assert.Equal(_hostEndpoint.Host, config.ProxyHost);
+        Assert.Equal(_hostEndpoint.Port, config.ProxyPort);
+        if (config.ServiceURL is { } url)
         {
-            // RegionEndpoint also clears a URL the SDK may have read during construction.
-            config.RegionEndpoint = RegionEndpoint.GetBySystemName(Configuration["LocalStack:Session:RegionName"]);
+            Assert.Equal(_hostEndpoint, new Uri(url));
         }
 
         return client;

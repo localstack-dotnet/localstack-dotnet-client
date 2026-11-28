@@ -50,19 +50,3 @@ global using Microsoft.Extensions.Logging;
 global using Testcontainers.LocalStack;
 
 global using Xunit;
-
-#pragma warning disable MA0048 // File name must match type name
-#if NETCOREAPP
-namespace System.Runtime.CompilerServices
-{
-    using System.ComponentModel;
-    /// <summary>
-    /// Reserved to be used by the compiler for tracking metadata.
-    /// This class should not be used by developers in source code.
-    /// </summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    internal static class IsExternalInit
-    {
-    }
-}
-#endif

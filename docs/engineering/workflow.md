@@ -6,11 +6,13 @@ Cake Frosting owns reusable build, test and package logic. GitHub Actions owns e
 
 Use Conventional Commits without attribution trailers. Request review with the head revision, actual gates, failures and missing evidence. The maintainer reviews the complete diff before merging. Issue comments or closures, repository settings and releases need explicit authorization.
 
-## How the sibling standards apply here
+## How the reference standards apply to Client
+
+The table compares Client with the [OpenCode .NET SDK documentation](https://github.com/opencode-dotnet/opencode-sdk-dotnet/tree/936b62d6dfdcbb220630494675edfa2c5ffbb718/docs) and the engineering guidance from [LocalStack Aspire Hosting](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack).
 
 | Disposition | Rule and reason |
 | --- | --- |
 | Adopt | Single documentation owner, evidence at the consumer boundary, deliberate API evolution, per-finding suppression review, full-diff review. These protect a shipped package independently of its host. |
-| Adapt | Aspire's model and lifecycle tests become Client construction, emulator operation and packed-consumer tests; xUnit collections own fixture lifetimes. The repository build entry point is Cake, not a second tools project. |
+| Adapt | LocalStack Aspire Hosting tests its AppHost model and lifecycle. Client tests client construction, emulator operations and packed consumers; xUnit collections own fixture lifetimes. The repository build entry point is Cake, not a second tools project. |
 | Adapt | Keep the language policy in the shared project settings, but qualify it against the Client's legacy reference assemblies as well as its modern assets. |
-| Skip | AppHost resource composition, TUnit-specific hooks, the SDK project's protocol generator and its merge-queue process do not describe this repository. |
+| Skip | AppHost resource composition, TUnit-specific hooks, and the OpenCode .NET SDK's protocol generator and merge-queue process do not describe this repository. |

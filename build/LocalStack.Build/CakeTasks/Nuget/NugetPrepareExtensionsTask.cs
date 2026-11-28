@@ -7,6 +7,7 @@ public sealed class NugetPrepareExtensionsTask : FrostingTask<BuildContext>
 {
     public override void Run(BuildContext context)
     {
+        ArgumentNullException.ThrowIfNull(context);
         ConsoleHelper.WriteRule("Prepare Extensions Project");
 
         // Validate that this is for Extensions package

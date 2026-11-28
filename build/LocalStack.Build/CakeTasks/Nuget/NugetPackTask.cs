@@ -9,6 +9,7 @@ public sealed class NugetPackTask : FrostingTask<BuildContext>
 {
     public override void Run(BuildContext context)
     {
+        ArgumentNullException.ThrowIfNull(context);
         // Display header
         ConsoleHelper.WriteRule("Package Creation");
 

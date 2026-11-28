@@ -9,6 +9,8 @@ public sealed class NugetPackAndPublishTask : FrostingTask<BuildContext>
 {
     public override void Run(BuildContext context)
     {
+        ArgumentNullException.ThrowIfNull(context);
+        BuildContext.ValidateArgument("package-id", context.PackageId);
         ConsoleHelper.WriteRule("Pack & Publish Pipeline");
 
         string effectiveVersion = context.GetEffectivePackageVersion(context.PackageId);

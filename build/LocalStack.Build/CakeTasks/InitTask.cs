@@ -7,6 +7,7 @@ public sealed class InitTask : FrostingTask<BuildContext>
 {
     public override void Run(BuildContext context)
     {
+        ArgumentNullException.ThrowIfNull(context);
         ConsoleHelper.WriteRule("Initialization");
         ConsoleHelper.WriteHeader();
 

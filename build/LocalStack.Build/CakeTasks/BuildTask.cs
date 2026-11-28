@@ -7,6 +7,7 @@ public sealed class BuildTask : FrostingTask<BuildContext>
 {
     public override void Run(BuildContext context)
     {
+        ArgumentNullException.ThrowIfNull(context);
         ConsoleHelper.WriteInfo($"AWS SDK setup track: {context.AwsSetupTrack}");
 
         context.DotNetBuild(context.SlnFilePath, new DotNetBuildSettings

@@ -9,6 +9,8 @@ public sealed class NugetPushTask : FrostingTask<BuildContext>
 {
     public override void Run(BuildContext context)
     {
+        ArgumentNullException.ThrowIfNull(context);
+        BuildContext.ValidateArgument("package-id", context.PackageId);
         ConsoleHelper.WriteRule("Package Publishing");
 
         PackageOperations.PublishSinglePackage(context, context.PackageId);

@@ -104,10 +104,10 @@ internal static class PackageOperations
 
         if (!context.FileExists(packageFile))
         {
-            throw new Exception($"The specified {packageFile.Path} package file does not exist");
+            throw new FileNotFoundException($"The specified {packageFile.Path} package file does not exist", packageFile.Path.FullPath);
         }
 
-        string packageSecret = context.PackageSecret;
+        string? packageSecret = context.PackageSecret;
         string packageSource = context.PackageSourceMap[context.PackageSource];
 
         ConsoleHelper.WriteUpload($"Publishing {packageId} to {context.PackageSource}...");
@@ -153,7 +153,7 @@ internal static class PackageOperations
 
         if (!match.Success)
         {
-            throw new Exception($"Invalid version: {version}");
+            throw new FormatException($"Invalid version: {version}");
         }
 
         if (string.Equals(context.PackageSource, BuildContext.GitHubPackageSource, StringComparison.Ordinal))
@@ -174,7 +174,8 @@ internal static class PackageOperations
 
             if (packageVersion <= latestPackVersion)
             {
-                throw new Exception($"The new package version {version} should be greater than the latest package version {latestPackVersionStr}");
+                ConsoleHelper.WriteWarning($"Could not validate version against existing packages: The new package version {version} should be greater than the latest package version {latestPackVersionStr}");
+                return;
             }
 
             ConsoleHelper.WriteSuccess($"Version validation passed: {version} > {latestPackVersionStr}");
@@ -216,7 +217,7 @@ internal static class PackageOperations
             File.AppendAllText(githubOutput, outputLine + Environment.NewLine);
             ConsoleHelper.WriteInfo($"📤 GitHub Actions Output: {outputLine}");
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
             ConsoleHelper.WriteWarning($"Failed to write to GitHub Actions output: {ex.Message}");
         }

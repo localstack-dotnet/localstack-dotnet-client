@@ -7,19 +7,8 @@ public sealed class TestTask : FrostingTask<BuildContext>
 {
     public override void Run(BuildContext context)
     {
-        const string testResults = "results.trx";
-
-        var settings = new DotNetTestSettings
-        {
-            NoRestore = !context.ForceRestore,
-            NoBuild = !context.ForceBuild,
-            Configuration = context.BuildConfiguration,
-            Blame = true,
-            // Must match the track the solution was built with, otherwise dotnet test re-evaluates
-            // the project with a different AWSSDK.Extensions.NETCore.Setup version than was compiled.
-            MSBuildSettings = new DotNetMSBuildSettings().WithProperty("AwsSetupTrack", context.AwsSetupTrack),
-        };
-
+        ArgumentNullException.ThrowIfNull(context);
+        var settings = CreateTestSettings(context);
         IEnumerable<ProjMetadata> projMetadata = context.GetProjMetadata();
         string netFrameworkTargetFramework = context.LocalStackNetFrameworkTargetFramework;
 
@@ -69,11 +58,25 @@ public sealed class TestTask : FrostingTask<BuildContext>
                 }
 
                 string testFilePrefix = targetFramework.Replace('.', '-');
-                settings.ArgumentCustomization = args => args.Append($" --logger \"trx;LogFileName={testFilePrefix}_{testResults}\"");
+                settings.ArgumentCustomization = args => args.Append($" --logger \"trx;LogFileName={testFilePrefix}_results.trx\"");
                 context.DotNetTest(testProjectPath, settings);
 
                 ConsoleHelper.WriteSuccess($"Completed {targetFramework} tests for {testProj.AssemblyName}");
             }
         }
+    }
+
+    private static DotNetTestSettings CreateTestSettings(BuildContext context)
+    {
+        return new DotNetTestSettings
+        {
+            NoRestore = !context.ForceRestore,
+            NoBuild = !context.ForceBuild,
+            Configuration = context.BuildConfiguration,
+            Blame = true,
+            // Must match the track the solution was built with, otherwise dotnet test re-evaluates
+            // the project with a different AWSSDK.Extensions.NETCore.Setup version than was compiled.
+            MSBuildSettings = new DotNetMSBuildSettings().WithProperty("AwsSetupTrack", context.AwsSetupTrack),
+        };
     }
 }

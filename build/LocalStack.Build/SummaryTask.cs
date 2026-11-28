@@ -11,6 +11,7 @@ public sealed class SummaryTask : FrostingTask<BuildContext>
 
     public override void Run(BuildContext context)
     {
+        ArgumentNullException.ThrowIfNull(context);
         ConsoleHelper.WriteRule("Build Summary");
 
         GenerateBuildSummary(context);
@@ -131,15 +132,7 @@ public sealed class SummaryTask : FrostingTask<BuildContext>
             table.AddRow("Version Source", "Directory.Build.props (Dynamic)");
             table.AddRow("Branch Name", context.BranchName);
 
-            try
-            {
-                // Simply skip git commit info since the method is private
-                table.AddRow("Git Commit", "See build output");
-            }
-            catch
-            {
-                table.AddRow("Git Commit", "Not available");
-            }
+            table.AddRow("Git Commit", "See build output");
         }
         else
         {

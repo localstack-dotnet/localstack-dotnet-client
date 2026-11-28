@@ -76,11 +76,11 @@ public sealed class BuildContext : FrostingContext
 
     public string PackageVersion { get; }
 
-    public string ClientVersion { get; }
+    public string? ClientVersion { get; }
 
-    public string PackageId { get; }
+    public string? PackageId { get; }
 
-    public string PackageSecret { get; }
+    public string? PackageSecret { get; }
 
     public string PackageSource { get; }
 
@@ -159,11 +159,11 @@ public sealed class BuildContext : FrostingContext
         };
     }
 
-    public static void ValidateArgument(string argumentName, string argument)
+    public static void ValidateArgument(string argumentName, [NotNull] string? argument)
     {
         if (string.IsNullOrWhiteSpace(argument))
         {
-            throw new Exception($"{argumentName} can not be null or empty");
+            throw new ArgumentException($"{argumentName} can not be null or empty", argumentName);
         }
     }
 
@@ -359,7 +359,7 @@ public sealed class BuildContext : FrostingContext
                              "the package version will carry a timestamp instead of the commit SHA.");
             }
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or InvalidOperationException)
         {
             this.Warning($"Failed to get git commit SHA: {ex.Message}");
         }

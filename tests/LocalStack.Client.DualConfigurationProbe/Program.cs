@@ -56,6 +56,7 @@ internal static class Program
 
             topicArn = await ExerciseConsumersAsync(configuration, mode, bucket, topic, cancellationToken).ConfigureAwait(false);
             RequireRegionalTopicArn(topicArn);
+            await CheckOrdinarySnsRegionAsync(topic + "-native", cancellationToken).ConfigureAwait(false);
         }
         finally
         {
@@ -77,6 +78,21 @@ internal static class Program
         }
 
         Console.WriteLine(args[4]);
+    }
+
+    private static async Task CheckOrdinarySnsRegionAsync(string topic, CancellationToken cancellationToken)
+    {
+        using var ordinary = new AmazonSimpleNotificationServiceClient();
+        CreateTopicResponse result = await ordinary.CreateTopicAsync(topic, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            RequireRegionalTopicArn(result.TopicArn);
+        }
+        finally
+        {
+            using var cleanupDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            await ordinary.DeleteTopicAsync(result.TopicArn, cleanupDeadline.Token).ConfigureAwait(false);
+        }
     }
 
     private static void ValidateInputs(ConfigurationRoot configuration, string endpoint, string mode, bool serviceEndpoint)

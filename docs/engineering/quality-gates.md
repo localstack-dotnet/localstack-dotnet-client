@@ -23,6 +23,8 @@ The project uses xUnit tests and Cake Frosting build tasks. A command's success 
 
 ## Evidence and CI
 
+Select the assertion by the [risk of the change](testing-style.md). For a documentation-only diff, render the affected documents, validate links and anchors, and exercise any changed executable instruction. For code and build changes, report the actual target frameworks, runtime profiles, package inputs and omissions alongside the revision. Apply [diff review](slop-review.md) after checking those results.
+
 The repository-wide [`NuGetAuditMode`](../../Directory.Build.props) setting is `all`, so restore audits transitive packages in every project and target framework. `TreatWarningsAsErrors` in that file means audit findings can fail restore. `dotnet list package --vulnerable --include-transitive` can report vulnerable packages and still exit with code 0; read the report instead of treating that exit code as a clean audit.
 
 The [main CI workflow](../../.github/workflows/ci-cd.yml) ignores Markdown-only changes on its master push and eligible pull-request triggers. The [dependency-review workflow](../../.github/workflows/dependency-review.yml) still triggers for eligible pull requests, so “all CI skips Markdown” is false. Documentation changes need local link, source-claim, and copy-consistency checks even when the main build workflow does not run.

@@ -4,6 +4,8 @@ namespace LocalStack.Client.Functional.Tests.Fixtures;
 [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "Public xUnit fixture classes derive from this base.")]
 public abstract class LocalStackFixtureBase : IAsyncLifetime, ILocalStackFixture
 {
+    private ProbeNetwork? _probeNetwork;
+
     protected LocalStackFixtureBase(LocalStackBuilder localStackBuilder)
     {
         ArgumentNullException.ThrowIfNull(localStackBuilder);
@@ -20,6 +22,16 @@ public abstract class LocalStackFixtureBase : IAsyncLifetime, ILocalStackFixture
 
     public async Task DisposeAsync()
     {
-        await LocalStackContainer.StopAsync().ConfigureAwait(false);
+        await LocalStackContainer.DisposeAsync().ConfigureAwait(false);
+        if (_probeNetwork is not null)
+        {
+            await _probeNetwork.DisposeAsync().ConfigureAwait(false);
+        }
+    }
+
+    internal async Task<ProbeNetwork> GetProbeNetworkAsync()
+    {
+        _probeNetwork ??= await ProbeNetwork.CreateAsync(LocalStackContainer).ConfigureAwait(false);
+        return _probeNetwork;
     }
 }

@@ -1,0 +1,81 @@
+using DotNet.Testcontainers.Configurations;
+using DotNet.Testcontainers.Containers;
+
+namespace LocalStack.Client.Functional.Tests.Scenarios.Hosting17;
+
+// slopwatch-ignore: SW002 Public xUnit scenarios inherit this shared test.
+[SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "Public xUnit scenarios inherit this test.")]
+public abstract class BaseHosting17Scenario
+{
+    private readonly Func<Task<ProbeNetwork>> _getNetwork;
+
+    private protected BaseHosting17Scenario(Func<Task<ProbeNetwork>> getNetwork)
+    {
+        _getNetwork = getNetwork;
+    }
+
+    [Theory]
+    [InlineData("di", false)]
+    [InlineData("di", true)]
+    [InlineData("standalone", false)]
+    [InlineData("standalone", true)]
+    public async Task Identical_Environment_Configuration_Should_Reach_The_Selected_Emulator(string mode, bool serviceEndpoint)
+    {
+        ProbeNetwork probeNetwork = await _getNetwork().ConfigureAwait(true);
+        string host = probeNetwork.Emulator.Name.TrimStart('/');
+        string endpoint = $"http://{host}:4566";
+        string suffix = Guid.NewGuid().ToString("N");
+
+        // Copy only the test build's assemblies and runtime metadata, not its working directory or environment.
+        var builder = new ContainerBuilder($"mcr.microsoft.com/dotnet/runtime:{Environment.Version.Major}.0")
+            .WithNetwork(probeNetwork.Network)
+            .WithEntrypoint("dotnet")
+            .WithCommand("/probe/LocalStack.Client.Hosting17Probe.dll",
+                mode, $"hosting17-{suffix}", $"hosting17-{suffix}", serviceEndpoint.ToString(CultureInfo.InvariantCulture),
+                "Hosting17 probe passed")
+            .WithEnvironment("HOME", "/tmp")
+            .WithEnvironment("AWS_EC2_METADATA_DISABLED", "true")
+            .WithEnvironment("AWS_ACCESS_KEY_ID", "test")
+            .WithEnvironment("AWS_SECRET_ACCESS_KEY", "test")
+            .WithEnvironment("AWS_SESSION_TOKEN", "test")
+            .WithEnvironment("AWS_REGION", "eu-central-1")
+            .WithEnvironment("AWS_ENDPOINT_URL", endpoint)
+            .WithEnvironment("LocalStack__UseLocalStack", "true")
+            .WithEnvironment("LocalStack__Config__LocalStackHost", host)
+            .WithEnvironment("LocalStack__Config__EdgePort", "4566")
+            .WithEnvironment("LocalStack__Config__UseSsl", "false")
+            .WithEnvironment("LocalStack__Config__UseLegacyPorts", "false")
+            .WithEnvironment("LocalStack__Session__AwsAccessKeyId", "test")
+            .WithEnvironment("LocalStack__Session__AwsAccessKey", "test")
+            .WithEnvironment("LocalStack__Session__AwsSessionToken", "test")
+            .WithEnvironment("LocalStack__Session__RegionName", "eu-central-1")
+            .WithWaitStrategy(Wait.ForUnixContainer().UntilMessageIsLogged(
+                "Hosting17 probe passed", options => options.WithMode(WaitStrategyMode.OneShot).WithTimeout(TimeSpan.FromMinutes(3))))
+            .WithCleanUp(true);
+
+        if (serviceEndpoint)
+        {
+            builder = builder.WithEnvironment("AWS_ENDPOINT_URL_S3", endpoint);
+        }
+
+        IEnumerable<string> files = Directory.EnumerateFiles(AppContext.BaseDirectory, "*.dll")
+            .Concat([
+                Path.Combine(AppContext.BaseDirectory, "LocalStack.Client.Hosting17Probe.runtimeconfig.json"),
+                Path.Combine(AppContext.BaseDirectory, "LocalStack.Client.Hosting17Probe.deps.json"),
+            ]);
+        foreach (string file in files)
+        {
+            builder = builder.WithResourceMapping(new FileInfo(file), new FileInfo($"/probe/{Path.GetFileName(file)}"));
+        }
+
+        IContainer probe = builder.Build();
+        await using (probe.ConfigureAwait(true))
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(4));
+            await probe.StartAsync(timeout.Token).ConfigureAwait(true);
+            long exitCode = await probe.GetExitCodeAsync(timeout.Token).ConfigureAwait(true);
+            (string stdout, string stderr) = await probe.GetLogsAsync(ct: timeout.Token).ConfigureAwait(true);
+            Assert.True(exitCode == 0, $"Probe exited {exitCode}.\n{stdout}\n{stderr}");
+        }
+    }
+}

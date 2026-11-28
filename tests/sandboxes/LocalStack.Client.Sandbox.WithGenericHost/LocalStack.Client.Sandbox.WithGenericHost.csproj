@@ -3,7 +3,11 @@
     <PropertyGroup>
         <OutputType>Exe</OutputType>
         <TargetFrameworks>$(LocalStackModernTargetFrameworks)</TargetFrameworks>
-        <NoWarn>$(NoWarn);CS0246;S125;CA1305;CA1031;CA1303;CA1848;CA1873;MA0004;CA2007</NoWarn>
+        <!-- CA1031: the hosted sample reports unexpected errors before stopping the application.
+             CA1303: its console prompt is an English developer-facing example, not a localized resource.
+             CA1848: low-volume sample logging favors the ordinary ILogger API over generated delegates.
+             CA1873: the sample's few log arguments are inexpensive; it is not a high-throughput service. -->
+        <NoWarn>$(NoWarn);CA1031;CA1303;CA1848;CA1873</NoWarn>
     </PropertyGroup>
 
     <ItemGroup>

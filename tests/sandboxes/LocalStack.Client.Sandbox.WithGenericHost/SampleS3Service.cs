@@ -1,6 +1,4 @@
-﻿#pragma warning disable CA1812 // Avoid uninstantiated internal classes
-
-namespace LocalStack.Client.Sandbox.WithGenericHost;
+﻿namespace LocalStack.Client.Sandbox.WithGenericHost;
 
 internal sealed class SampleS3Service : IHostedService
 {
@@ -24,18 +22,18 @@ internal sealed class SampleS3Service : IHostedService
         try
         {
             var putBucketRequest = new PutBucketRequest { BucketName = BucketName };
-            await _amazonS3.PutBucketAsync(putBucketRequest, cancellationToken);
+            await _amazonS3.PutBucketAsync(putBucketRequest, cancellationToken).ConfigureAwait(false);
 
             _logger.LogInformation("The bucket {BucketName} created", BucketName);
 
             // Retrieve the bucket location.
-            string bucketLocation = await FindBucketLocationAsync(_amazonS3, BucketName);
+            string bucketLocation = await FindBucketLocationAsync(_amazonS3, BucketName).ConfigureAwait(false);
             _logger.LogInformation("The bucket's location: {BucketLocation}", bucketLocation);
 
             using var fileTransferUtility = new TransferUtility(_amazonS3);
 
             _logger.LogInformation("Uploading the file {FilePath}...", FilePath);
-            await fileTransferUtility.UploadAsync(FilePath, BucketName, Key, cancellationToken);
+            await fileTransferUtility.UploadAsync(FilePath, BucketName, Key, cancellationToken).ConfigureAwait(false);
             _logger.LogInformation("The file {FilePath} created", FilePath);
         }
         catch (AmazonS3Exception e)
@@ -61,7 +59,7 @@ internal sealed class SampleS3Service : IHostedService
     private static async Task<string> FindBucketLocationAsync(IAmazonS3 client, string bucketName)
     {
         var request = new GetBucketLocationRequest() { BucketName = bucketName };
-        GetBucketLocationResponse response = await client.GetBucketLocationAsync(request);
+        GetBucketLocationResponse response = await client.GetBucketLocationAsync(request).ConfigureAwait(false);
         var bucketLocation = response.Location.Value;
 
         return bucketLocation;

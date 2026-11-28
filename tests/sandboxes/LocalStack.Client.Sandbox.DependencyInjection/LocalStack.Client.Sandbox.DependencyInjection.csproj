@@ -3,7 +3,9 @@
     <PropertyGroup>
         <OutputType>Exe</OutputType>
         <TargetFrameworks>$(LocalStackModernTargetFrameworks)</TargetFrameworks>
-        <NoWarn>$(NoWarn);CS0246;S125;CA1305;CA1031;CA1303;CA1848;MA0004;CA2007</NoWarn>
+        <!-- CA1031: this interactive sample reports unexpected errors instead of terminating silently.
+             CA1303: its console prompts are English developer-facing examples, not localized resources. -->
+        <NoWarn>$(NoWarn);CA1031;CA1303</NoWarn>
     </PropertyGroup>
 
     <ItemGroup>

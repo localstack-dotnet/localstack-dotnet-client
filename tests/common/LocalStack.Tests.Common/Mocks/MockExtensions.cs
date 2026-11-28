@@ -6,10 +6,14 @@ public static class MockExtensions
         this Mock<ISessionOptions> mock, string awsAccessKeyId = "AwsAccessKeyId", string awsAccessKey = "AwsAccessKey", string awsSessionToken = "AwsSessionToken",
         string regionName = "eu-central-1")
     {
+#if NETFRAMEWORK
         if (mock == null)
         {
             throw new ArgumentNullException(nameof(mock));
         }
+#else
+        ArgumentNullException.ThrowIfNull(mock);
+#endif
 
         mock.SetupGet(options => options.AwsAccessKeyId).Returns(awsAccessKeyId);
         mock.SetupGet(options => options.AwsAccessKey).Returns(awsAccessKey);

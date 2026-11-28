@@ -8,10 +8,14 @@ internal static class AssertAmazonClient
     [SuppressMessage("Test", "CA1508: Avoid dead conditional code", Justification = "False positive")]
     public static void AssertClientConfiguration(AmazonServiceClient amazonServiceClient)
     {
+#if NETFRAMEWORK
         if (amazonServiceClient == null)
         {
             throw new ArgumentNullException(nameof(amazonServiceClient));
         }
+#else
+        ArgumentNullException.ThrowIfNull(amazonServiceClient);
+#endif
 
         IClientConfig clientConfig = amazonServiceClient.Config;
 

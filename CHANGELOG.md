@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Build with the stable .NET 11 SDK. Refreshed analyzers, build and test dependencies, and AWS service packages. Core now requires `AWSSDK.Core` 4.1.1.1 or later; Extensions requires `AWSSDK.Extensions.NETCore.Setup` 4.0.102.11 or later. Consumers with lower explicit AWS package pins must update them before restoring.
+
 ## [v3.0.0](https://github.com/localstack-dotnet/localstack-dotnet-client/releases/tag/v3.0.0)
 
 > Major release of **both packages**: `LocalStack.Client` 3.0.0 and `LocalStack.Client.Extensions` 3.0.0.

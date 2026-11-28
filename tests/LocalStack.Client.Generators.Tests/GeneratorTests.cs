@@ -662,7 +662,7 @@ public class GeneratorTests
         Compilation second = CreateCompilation(configSource);
         Assembly firstAssembly = Load(first);
         Assembly secondAssembly = Load(second);
-        PortableExecutableReference Reference(Compilation compilation, string alias)
+        static PortableExecutableReference Reference(Compilation compilation, string alias)
         {
             using var stream = new MemoryStream();
             Assert.True(compilation.Emit(stream).Success);

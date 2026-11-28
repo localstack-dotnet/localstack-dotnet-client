@@ -5,8 +5,8 @@ namespace LocalStack.Client.Functional.Tests.Scenarios.SNS;
 
 public abstract class BaseSnsScenario : BaseScenario
 {
-    protected BaseSnsScenario(TestFixture testFixture, ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig,
-                              bool useServiceUrl = false) : base(testFixture, localStackFixture, configFile, useServiceUrl)
+    protected BaseSnsScenario(ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig,
+                              bool useServiceUrl = false) : base(localStackFixture, configFile, useServiceUrl)
     {
         AmazonSimpleNotificationService = ServiceProvider.GetRequiredService<IAmazonSimpleNotificationService>();
     }

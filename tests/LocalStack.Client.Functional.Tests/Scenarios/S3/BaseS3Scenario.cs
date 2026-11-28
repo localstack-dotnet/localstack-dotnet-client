@@ -6,8 +6,8 @@ public abstract class BaseS3Scenario : BaseScenario
     private const string FilePath = "SampleData.txt";
     protected const string Key = "SampleData.txt";
 
-    protected BaseS3Scenario(TestFixture testFixture, ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig,
-                             bool useServiceUrl = false) : base(testFixture, localStackFixture, configFile, useServiceUrl)
+    protected BaseS3Scenario(ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig,
+                             bool useServiceUrl = false) : base(localStackFixture, configFile, useServiceUrl)
     {
         AmazonS3 = ServiceProvider.GetRequiredService<IAmazonS3>();
     }

@@ -6,8 +6,8 @@ public abstract class BaseDynamoDbScenario : BaseScenario
 {
     protected const string TestTableName = "Movies";
 
-    protected BaseDynamoDbScenario(TestFixture testFixture, ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig,
-                                   bool useServiceUrl = false) : base(testFixture, localStackFixture, configFile, useServiceUrl)
+    protected BaseDynamoDbScenario(ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig,
+                                   bool useServiceUrl = false) : base(localStackFixture, configFile, useServiceUrl)
     {
         DynamoDb = ServiceProvider.GetRequiredService<IAmazonDynamoDB>();
         DynamoDbContext = new DynamoDBContextBuilder().WithDynamoDBClient(() => DynamoDb).Build();

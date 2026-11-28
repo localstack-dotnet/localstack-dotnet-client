@@ -4,7 +4,7 @@ namespace LocalStack.Client.Functional.Tests.Scenarios.RealLife;
 [Trait("LocalStackAuth", "Required")]
 public sealed class SnsToSqsScenarioCurrent : BaseRealLife
 {
-    public SnsToSqsScenarioCurrent(TestFixture testFixture, LocalStackFixtureCurrent localStackFixtureCurrent) : base(testFixture, localStackFixtureCurrent)
+    public SnsToSqsScenarioCurrent(LocalStackFixtureCurrent localStackFixtureCurrent) : base(localStackFixtureCurrent)
     {
     }
 }

@@ -4,7 +4,7 @@ namespace LocalStack.Client.Functional.Tests.Scenarios.DynamoDb;
 [Trait("LocalStackAuth", "Required")]
 public sealed class DynamoDbScenarioCurrent : BaseDynamoDbScenario
 {
-    public DynamoDbScenarioCurrent(TestFixture testFixture, LocalStackFixtureCurrent localStackFixtureCurrent) : base(testFixture, localStackFixtureCurrent)
+    public DynamoDbScenarioCurrent(LocalStackFixtureCurrent localStackFixtureCurrent) : base(localStackFixtureCurrent)
     {
     }
 }

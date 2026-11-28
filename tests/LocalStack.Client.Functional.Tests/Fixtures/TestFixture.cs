@@ -1,10 +1,8 @@
-﻿#pragma warning disable CA1822 // Mark members as static - disabled because of readability
-#pragma warning disable S2325 // Methods and properties that don't access instance data should be static - disabled because of readability
-namespace LocalStack.Client.Functional.Tests.Fixtures;
+﻿namespace LocalStack.Client.Functional.Tests.Fixtures;
 
-public class TestFixture
+public static class TestFixture
 {
-    public ConfigurationBuilder CreateConfigureAppConfiguration(string configFile, ushort hostPort = 4566)
+    public static ConfigurationBuilder CreateConfigureAppConfiguration(string configFile, ushort hostPort = 4566)
     {
         var builder = new ConfigurationBuilder();
 
@@ -18,7 +16,7 @@ public class TestFixture
         return builder;
     }
 
-    public IServiceCollection CreateServiceCollection(IConfiguration configuration)
+    public static IServiceCollection CreateServiceCollection(IConfiguration configuration)
     {
         var serviceCollection = new ServiceCollection();
 

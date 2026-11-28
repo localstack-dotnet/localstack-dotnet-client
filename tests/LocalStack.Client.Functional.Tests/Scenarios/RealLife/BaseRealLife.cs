@@ -4,8 +4,8 @@ namespace LocalStack.Client.Functional.Tests.Scenarios.RealLife;
 
 public abstract class BaseRealLife : BaseScenario
 {
-    protected BaseRealLife(TestFixture testFixture, ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig, bool useServiceUrl = false)
-        : base(testFixture, localStackFixture, configFile, useServiceUrl)
+    protected BaseRealLife(ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig, bool useServiceUrl = false)
+        : base(localStackFixture, configFile, useServiceUrl)
     {
         AmazonSimpleNotificationService = ServiceProvider.GetRequiredService<IAmazonSimpleNotificationService>();
         AmazonSqs = ServiceProvider.GetRequiredService<IAmazonSQS>();

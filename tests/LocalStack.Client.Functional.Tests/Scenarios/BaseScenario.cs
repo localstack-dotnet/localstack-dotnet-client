@@ -20,16 +20,15 @@ public abstract class BaseScenario : IAsyncLifetime
 {
     private readonly List<CleanupRegistration> _cleanups = [];
 
-    protected BaseScenario(TestFixture testFixture, ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig, bool useServiceUrl = false)
+    protected BaseScenario(ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig, bool useServiceUrl = false)
     {
-        ArgumentNullException.ThrowIfNull(testFixture);
         ArgumentNullException.ThrowIfNull(localStackFixture);
 
         ushort mappedPublicPort = localStackFixture.LocalStackContainer.GetMappedPublicPort(4566);
-        ConfigurationBuilder configurationBuilder = testFixture.CreateConfigureAppConfiguration(configFile, mappedPublicPort);
+        ConfigurationBuilder configurationBuilder = TestFixture.CreateConfigureAppConfiguration(configFile, mappedPublicPort);
         Configuration = configurationBuilder.Build();
 
-        IServiceCollection serviceCollection = testFixture.CreateServiceCollection(Configuration);
+        IServiceCollection serviceCollection = TestFixture.CreateServiceCollection(Configuration);
 
         serviceCollection.AddAwsService<IAmazonS3>(useServiceUrl: useServiceUrl)
                          .AddAwsService<IAmazonDynamoDB>(useServiceUrl: useServiceUrl)

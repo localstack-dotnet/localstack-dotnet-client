@@ -5,8 +5,8 @@ public abstract class BaseCloudFormationScenario : BaseScenario
     private static readonly TimeSpan StackDeletionTimeout = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan StackDeletionPollInterval = TimeSpan.FromMilliseconds(200);
 
-    protected BaseCloudFormationScenario(TestFixture testFixture, ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig,
-                                         bool useServiceUrl = false) : base(testFixture, localStackFixture, configFile, useServiceUrl)
+    protected BaseCloudFormationScenario(ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig,
+                                         bool useServiceUrl = false) : base(localStackFixture, configFile, useServiceUrl)
     {
         AmazonCloudFormation = ServiceProvider.GetRequiredService<IAmazonCloudFormation>();
         AmazonSqs = ServiceProvider.GetRequiredService<IAmazonSQS>();

@@ -7,8 +7,8 @@ public abstract class BaseSqsScenario : BaseScenario
     protected const string TestDlQueueName = "ArmutLocalStack-Test-DLQ.fifo";
     protected const string TestQueueName = "ArmutLocalStack-Test.fifo";
 
-    protected BaseSqsScenario(TestFixture testFixture, ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig,
-                              bool useServiceUrl = false) : base(testFixture, localStackFixture, configFile, useServiceUrl)
+    protected BaseSqsScenario(ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig,
+                              bool useServiceUrl = false) : base(localStackFixture, configFile, useServiceUrl)
     {
         AmazonSqs = ServiceProvider.GetRequiredService<IAmazonSQS>();
     }

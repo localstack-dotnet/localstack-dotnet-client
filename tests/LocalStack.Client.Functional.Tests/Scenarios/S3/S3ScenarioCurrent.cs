@@ -4,7 +4,7 @@ namespace LocalStack.Client.Functional.Tests.Scenarios.S3;
 [Trait("LocalStackAuth", "Required")]
 public sealed class S3ScenarioCurrent : BaseS3Scenario
 {
-    public S3ScenarioCurrent(TestFixture testFixture, LocalStackFixtureCurrent localStackFixtureCurrent) : base(testFixture, localStackFixtureCurrent)
+    public S3ScenarioCurrent(LocalStackFixtureCurrent localStackFixtureCurrent) : base(localStackFixtureCurrent)
     {
     }
 }

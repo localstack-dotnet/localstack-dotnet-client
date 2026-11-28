@@ -299,6 +299,7 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
 
         try
         {
+            // slopwatch-ignore: SW004 Slopwatch 0.5.0 attributes the nested polling delay to this outer ConfigureAwait(false); remove after the pinned fix for https://github.com/Aaronontheweb/dotnet-slopwatch/issues/169.
             await deadline.RunAsync(async token =>
             {
                 if (stack.StackStatus == StackStatus.ROLLBACK_COMPLETE)
@@ -379,6 +380,7 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
 
         try
         {
+            // slopwatch-ignore: SW004 Slopwatch 0.5.0 attributes the nested polling delay to this outer ConfigureAwait(false); remove after the pinned fix for https://github.com/Aaronontheweb/dotnet-slopwatch/issues/169.
             return await deadline.RunAsync(async token =>
             {
                 var request = new DescribeChangeSetRequest { ChangeSetName = changeSetId };
@@ -429,6 +431,7 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
             cloudFormationResource.Name, "stack completion", "not yet observed",
             cloudFormationResource.StackPollingTimeout, cancellationToken);
 
+        // slopwatch-ignore: SW004 Slopwatch 0.5.0 attributes the nested polling delay to this outer ConfigureAwait(false); remove after the pinned fix for https://github.com/Aaronontheweb/dotnet-slopwatch/issues/169.
         return await deadline.RunAsync(async token =>
         {
             var mostRecentEventId = string.Empty;

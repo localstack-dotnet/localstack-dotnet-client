@@ -69,30 +69,20 @@ public abstract class BaseRealLife : BaseScenario
 
         Assert.Equal(HttpStatusCode.OK, publishResponse.HttpStatusCode);
 
-        var receiveMessageRequest = new ReceiveMessageRequest(createQueueResponse.QueueUrl);
+        var receiveMessageRequest = new ReceiveMessageRequest(createQueueResponse.QueueUrl) { WaitTimeSeconds = 20 };
         ReceiveMessageResponse receiveMessageResponse = await AmazonSqs.ReceiveMessageAsync(receiveMessageRequest);
 
         Assert.Equal(HttpStatusCode.OK, receiveMessageResponse.HttpStatusCode);
 
-        if ((receiveMessageResponse.Messages?.Count ?? 0) == 0)
-        {
-            await Task.Delay(2000);
-            receiveMessageResponse = await AmazonSqs.ReceiveMessageAsync(receiveMessageRequest);
-
-            Assert.Equal(HttpStatusCode.OK, receiveMessageResponse.HttpStatusCode);
-        }
-
         Assert.NotNull(receiveMessageResponse.Messages);
-        Assert.NotEmpty(receiveMessageResponse.Messages!);
-        Assert.Single(receiveMessageResponse.Messages);
-
-        dynamic? deserializedMessage = JsonConvert.DeserializeObject<ExpandoObject>(receiveMessageResponse.Messages[0].Body, new ExpandoObjectConverter());
-
-        Assert.NotNull(deserializedMessage);
-        Assert.NotNull(deserializedMessage!.MessageId);
-        Assert.Equal(publishResponse.MessageId, (string)deserializedMessage.MessageId);
-
-        JobCreatedEvent sqsJobCreatedEvent = JsonConvert.DeserializeObject<JobCreatedEvent>(deserializedMessage.Message);
+        var received = Assert.Single(receiveMessageResponse.Messages);
+        var notification = Newtonsoft.Json.Linq.JObject.Parse(received.Body);
+        string? messageId = (string?)notification["MessageId"];
+        Assert.NotNull(messageId);
+        Assert.Equal(publishResponse.MessageId, messageId);
+        string? payload = (string?)notification["Message"];
+        Assert.NotNull(payload);
+        JobCreatedEvent? sqsJobCreatedEvent = JsonConvert.DeserializeObject<JobCreatedEvent>(payload);
 
         Assert.NotNull(sqsJobCreatedEvent);
         Assert.Equal(jobCreatedEvent.EventName, sqsJobCreatedEvent.EventName);

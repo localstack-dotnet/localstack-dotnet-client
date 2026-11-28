@@ -1,7 +1,6 @@
 ﻿global using System;
 global using System.Collections.Generic;
 global using System.Diagnostics.CodeAnalysis;
-global using System.Dynamic;
 global using System.Globalization;
 global using System.IO;
 global using System.Linq;
@@ -35,7 +34,6 @@ global using AutoFixture;
 global using DotNet.Testcontainers.Builders;
 
 global using Newtonsoft.Json;
-global using Newtonsoft.Json.Converters;
 
 global using LocalStack.Client.Extensions;
 global using LocalStack.Client.Enums;

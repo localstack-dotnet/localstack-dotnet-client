@@ -22,7 +22,7 @@ public abstract class BaseSnsScenario : BaseScenario
         Assert.Equal(HttpStatusCode.OK, createTopicResponse.HttpStatusCode);
 
         ListTopicsResponse listTopicsResponse = await AmazonSimpleNotificationService.ListTopicsAsync();
-        Topic? snsTopic = listTopicsResponse.Topics?.SingleOrDefault(topic => topic.TopicArn == createTopicResponse.TopicArn);
+        Topic? snsTopic = listTopicsResponse.Topics?.SingleOrDefault(topic => string.Equals(topic.TopicArn, createTopicResponse.TopicArn, StringComparison.Ordinal));
 
         Assert.NotNull(snsTopic);
         Assert.EndsWith(topicName, snsTopic.TopicArn, StringComparison.Ordinal);
@@ -41,7 +41,7 @@ public abstract class BaseSnsScenario : BaseScenario
         Assert.Equal(HttpStatusCode.OK, deleteTopicResponse.HttpStatusCode);
 
         ListTopicsResponse listTopicsResponse = await AmazonSimpleNotificationService.ListTopicsAsync();
-        bool hasAny = listTopicsResponse.Topics?.Exists(topic => topic.TopicArn == createTopicResponse.TopicArn) ?? false;
+        bool hasAny = listTopicsResponse.Topics?.Exists(topic => string.Equals(topic.TopicArn, createTopicResponse.TopicArn, StringComparison.Ordinal)) ?? false;
 
         Assert.False(hasAny);
     }
@@ -91,7 +91,7 @@ public abstract class BaseSnsScenario : BaseScenario
         var topicArn = $"arn:aws:sns:{systemName}:000000000000:{topicName}";
 
         ListTopicsResponse listTopicsResponse = await AmazonSimpleNotificationService.ListTopicsAsync();
-        Topic? snsTopic = listTopicsResponse.Topics?.SingleOrDefault(topic => topic.TopicArn == topicArn);
+        Topic? snsTopic = listTopicsResponse.Topics?.SingleOrDefault(topic => string.Equals(topic.TopicArn, topicArn, StringComparison.Ordinal));
 
         Assert.NotNull(snsTopic);
         Assert.NotNull(listTopicsResponse.Topics);
@@ -104,7 +104,7 @@ public abstract class BaseSnsScenario : BaseScenario
     {
         var createTopicRequest = new CreateTopicRequest(topic);
 
-        CreateTopicResponse createTopicResponse = await AmazonSimpleNotificationService.CreateTopicAsync(createTopicRequest);
+        CreateTopicResponse createTopicResponse = await AmazonSimpleNotificationService.CreateTopicAsync(createTopicRequest).ConfigureAwait(false);
 
         TrackForCleanup(createTopicResponse.TopicArn, () => AmazonSimpleNotificationService.DeleteTopicAsync(new DeleteTopicRequest(createTopicResponse.TopicArn)));
 
@@ -115,7 +115,7 @@ public abstract class BaseSnsScenario : BaseScenario
     {
         var deleteTopicRequest = new DeleteTopicRequest(topic);
 
-        DeleteTopicResponse deleteTopicResponse = await AmazonSimpleNotificationService.DeleteTopicAsync(deleteTopicRequest);
+        DeleteTopicResponse deleteTopicResponse = await AmazonSimpleNotificationService.DeleteTopicAsync(deleteTopicRequest).ConfigureAwait(false);
 
         UntrackCleanup(topic);
 

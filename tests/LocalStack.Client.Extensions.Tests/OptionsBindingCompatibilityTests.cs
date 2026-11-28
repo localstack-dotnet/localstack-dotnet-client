@@ -239,7 +239,7 @@ public class OptionsBindingCompatibilityTests
 
     private sealed class RegionValidator : IValidateOptions<SessionOptions>
     {
-        public ValidateOptionsResult Validate(string? name, SessionOptions options) => options.RegionName == "bound"
+        public ValidateOptionsResult Validate(string? name, SessionOptions options) => string.Equals(options.RegionName, "bound", StringComparison.Ordinal)
             ? ValidateOptionsResult.Success
             : ValidateOptionsResult.Fail("region must be bound");
     }

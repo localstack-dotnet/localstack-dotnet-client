@@ -21,7 +21,7 @@ public abstract class BaseCloudFormationScenario : BaseScenario
 
     protected IAmazonSimpleNotificationService AmazonSns { get; private set; }
 
-    protected CloudFormationProvisioner CloudFormationProvisioner { get; private set; }
+    private CloudFormationProvisioner CloudFormationProvisioner { get; }
 
     [Fact]
     public virtual async Task CloudFormationService_Should_Create_A_CloudFormation_Stack_Async()
@@ -46,8 +46,8 @@ public abstract class BaseCloudFormationScenario : BaseScenario
         Assert.NotEmpty(cloudFormationResource.Outputs);
         Assert.Equal(2, cloudFormationResource.Outputs.Count);
 
-        string queueUrl = cloudFormationResource.Outputs.Single(output => output.OutputKey == "ChatMessagesQueueUrl").OutputValue;
-        string snsArn = cloudFormationResource.Outputs.Single(output => output.OutputKey == "ChatTopicArn").OutputValue;
+        string queueUrl = cloudFormationResource.Outputs.Single(output => string.Equals(output.OutputKey, "ChatMessagesQueueUrl", StringComparison.Ordinal)).OutputValue;
+        string snsArn = cloudFormationResource.Outputs.Single(output => string.Equals(output.OutputKey, "ChatTopicArn", StringComparison.Ordinal)).OutputValue;
 
         GetTopicAttributesResponse topicAttResponse = await AmazonSns.GetTopicAttributesAsync(snsArn);
 

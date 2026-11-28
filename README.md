@@ -48,10 +48,10 @@ dotnet add package LocalStack.Client.Extensions --prerelease --source github-loc
 | `netstandard2.0` | Yes | Yes | No |
 | `net472` | Yes (.NET Framework 4.7.2+) | Uses `netstandard2.0` | No |
 | `net10.0` | Yes | Yes | Yes |
-| `net11.0` (preview) | Yes | Yes | Yes |
+| `net11.0` | Yes | Yes | Yes |
 
-.NET 11 is not generally available yet; the `net11.0` assets are built with a .NET 11 preview SDK.
-.NET 8 and .NET 9 apps use both packages' `netstandard2.0` assets under JIT, without Native AOT; both runtimes reach [end of support](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core) on November 10, 2026.
+.NET 11 is generally available. The 3.0.0 packages were built with its release candidate; subsequent builds use the stable SDK.
+.NET 8 and .NET 9 apps use both packages' `netstandard2.0` assets under JIT, without Native AOT; both runtimes reached [end of support](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core) on November 10, 2026.
 
 ## Prerequisites
 
@@ -175,7 +175,7 @@ On `net10.0` and `net11.0`, both packages support Native AOT and trimming with n
 
 ## Versions and support
 
-3.x (AWS SDK v4) is the supported line, developed on `master`; earlier versions are not supported. .NET 8 and .NET 9 apps use the `netstandard2.0` assets under JIT, without Native AOT. If you pin AWS packages yourself, use at least `AWSSDK.Core` 4.0.102.6 with Core and 4.0.102.11 with Extensions, and `AWSSDK.Extensions.NETCore.Setup` 4.0.102.4; lower pins fail restore with `NU1605`. See the [changelog](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/CHANGELOG.md) for release details and the [security policy](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/.github/SECURITY.md) for the patch policy.
+3.x (AWS SDK v4) is the supported line, developed on `master`; earlier versions are not supported. .NET 8 and .NET 9 apps use the `netstandard2.0` assets under JIT, without Native AOT. For the published 3.0.0 packages, if you pin AWS packages yourself, use at least `AWSSDK.Core` 4.0.102.6 with Core and 4.0.102.11 with Extensions, and `AWSSDK.Extensions.NETCore.Setup` 4.0.102.4; lower pins fail restore with `NU1605`. See the [changelog](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/CHANGELOG.md) for release details and the [security policy](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/.github/SECURITY.md) for the patch policy.
 
 ## Known issues
 

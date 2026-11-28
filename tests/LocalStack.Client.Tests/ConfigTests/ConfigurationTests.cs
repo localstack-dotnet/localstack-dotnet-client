@@ -102,15 +102,14 @@ public class ConfigurationTests
             expectedServiceUrl = $"{expectedServiceUrl}:{awsServiceEndpoint.Port.ToString(CultureInfo.InvariantCulture)}";
         }
 
-        Uri serviceUrl = awsServiceEndpoint.ServiceUrl;
         var expectedUrl = new Uri(expectedServiceUrl);
 
-        Assert.Equal(expectedUrl, serviceUrl);
+        Assert.Equal(expectedUrl, awsServiceEndpoint.ServiceUrl);
 
         awsServiceEndpoint = config.GetAwsServiceEndpoint("ApiGatewayV2");
 
         Assert.NotNull(awsServiceEndpoint);
-        Assert.Equal(expectedUrl, serviceUrl);
+        Assert.Equal(expectedUrl, awsServiceEndpoint.ServiceUrl);
     }
 
     [Theory,

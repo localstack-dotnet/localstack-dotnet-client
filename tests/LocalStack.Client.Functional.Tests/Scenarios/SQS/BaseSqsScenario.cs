@@ -107,7 +107,7 @@ public abstract class BaseSqsScenario : BaseScenario
             QueueName = dlQueueName ?? TestDlQueueName, Attributes = new Dictionary<string, string>(StringComparer.Ordinal) { { "FifoQueue", "true" }, },
         };
 
-        CreateQueueResponse createDlqResult = await AmazonSqs.CreateQueueAsync(createDlqRequest);
+        CreateQueueResponse createDlqResult = await AmazonSqs.CreateQueueAsync(createDlqRequest).ConfigureAwait(false);
 
         TrackForCleanup(createDlqResult.QueueUrl, () => AmazonSqs.DeleteQueueAsync(new DeleteQueueRequest(createDlqResult.QueueUrl)));
 
@@ -115,8 +115,7 @@ public abstract class BaseSqsScenario : BaseScenario
                                                                {
                                                                    QueueUrl = createDlqResult.QueueUrl,
                                                                    AttributeNames = new List<string> { "QueueArn" },
-                                                               })
-                                                               ;
+                                                               }).ConfigureAwait(false);
 
         var redrivePolicy = new { maxReceiveCount = "1", deadLetterTargetArn = attributes.Attributes["QueueArn"] };
 
@@ -129,7 +128,7 @@ public abstract class BaseSqsScenario : BaseScenario
             },
         };
 
-        CreateQueueResponse createFifoQueueResponse = await AmazonSqs.CreateQueueAsync(createQueueRequest);
+        CreateQueueResponse createFifoQueueResponse = await AmazonSqs.CreateQueueAsync(createQueueRequest).ConfigureAwait(false);
 
         TrackForCleanup(createFifoQueueResponse.QueueUrl, () => AmazonSqs.DeleteQueueAsync(new DeleteQueueRequest(createFifoQueueResponse.QueueUrl)));
 
@@ -140,7 +139,7 @@ public abstract class BaseSqsScenario : BaseScenario
     {
         var createQueueRequest = new CreateQueueRequest(queueName ?? TestQueueName);
 
-        CreateQueueResponse createQueueResponse = await AmazonSqs.CreateQueueAsync(createQueueRequest);
+        CreateQueueResponse createQueueResponse = await AmazonSqs.CreateQueueAsync(createQueueRequest).ConfigureAwait(false);
 
         TrackForCleanup(createQueueResponse.QueueUrl, () => AmazonSqs.DeleteQueueAsync(new DeleteQueueRequest(createQueueResponse.QueueUrl)));
 
@@ -153,7 +152,7 @@ public abstract class BaseSqsScenario : BaseScenario
     {
         var deleteQueueRequest = new DeleteQueueRequest(queueUrl);
 
-        DeleteQueueResponse deleteQueueResponse = await AmazonSqs.DeleteQueueAsync(deleteQueueRequest);
+        DeleteQueueResponse deleteQueueResponse = await AmazonSqs.DeleteQueueAsync(deleteQueueRequest).ConfigureAwait(false);
 
         UntrackCleanup(queueUrl);
 

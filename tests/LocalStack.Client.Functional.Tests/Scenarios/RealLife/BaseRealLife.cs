@@ -71,7 +71,7 @@ public abstract class BaseRealLife : BaseScenario
             Message = serializedObject, TopicArn = topicArn, Subject = jobCreatedEvent.EventName, MessageAttributes = messageAttributes
         };
 
-        PublishResponse publishResponse = await AmazonSimpleNotificationService.PublishAsync(publishRequest);
+        PublishResponse publishResponse = await AmazonSimpleNotificationService.PublishAsync(publishRequest).ConfigureAwait(false);
 
         Assert.Equal(HttpStatusCode.OK, publishResponse.HttpStatusCode);
 
@@ -81,7 +81,7 @@ public abstract class BaseRealLife : BaseScenario
     private async Task AssertJobCreatedEventReceivedAsync(string queueUrl, string? expectedMessageId, JobCreatedEvent jobCreatedEvent)
     {
         var receiveMessageRequest = new ReceiveMessageRequest(queueUrl) { WaitTimeSeconds = 20 };
-        ReceiveMessageResponse receiveMessageResponse = await AmazonSqs.ReceiveMessageAsync(receiveMessageRequest);
+        ReceiveMessageResponse receiveMessageResponse = await AmazonSqs.ReceiveMessageAsync(receiveMessageRequest).ConfigureAwait(false);
 
         Assert.Equal(HttpStatusCode.OK, receiveMessageResponse.HttpStatusCode);
 

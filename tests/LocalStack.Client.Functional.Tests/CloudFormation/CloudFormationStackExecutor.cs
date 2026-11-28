@@ -3,7 +3,7 @@ using Tag = Amazon.CloudFormation.Model.Tag;
 
 namespace LocalStack.Client.Functional.Tests.CloudFormation;
 
-internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFormationClient, CloudFormationResource cloudFormationResource, ILogger logger)
+internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation cloudFormationClient, CloudFormationResource cloudFormationResource, ILogger logger)
 {
     // Name of the Tag for the stack to store the SHA256 of the CloudFormation template
     const string SHA256_TAG = "LocalStackAppHost_SHA256";
@@ -27,7 +27,7 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
         Stack? existingStack = await FindStackAsync(cancellationToken).ConfigureAwait(false);
         ChangeSetType changeSetType = await DetermineChangeSetTypeAsync(existingStack, cancellationToken).ConfigureAwait(false);
 
-        string templateBody = await File.ReadAllTextAsync(cloudFormationResource.TemplatePath, cancellationToken);
+        string templateBody = await File.ReadAllTextAsync(cloudFormationResource.TemplatePath, cancellationToken).ConfigureAwait(false);
         string computedSha256 = ComputeSha256(templateBody, cloudFormationResource.CloudFormationParameters);
 
         (List<Tag> tags, string? existingSha256) = SetupTags(existingStack, changeSetType, computedSha256);
@@ -35,7 +35,7 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
         // Check to see if the template hasn't change. If it hasn't short circuit out.
         if (!cloudFormationResource.DisableDiffCheck && string.Equals(computedSha256, existingSha256, StringComparison.Ordinal))
         {
-            logger.LogInformation("CloudFormation Template for CloudFormation stack {StackName} has not changed", cloudFormationResource.Name);
+            LogTemplateUnchanged(logger, cloudFormationResource.Name);
 
             return existingStack;
         }
@@ -120,7 +120,7 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
 
         try
         {
-            logger.LogInformation("Creating CloudFormation change set.");
+            LogCreatingChangeSet(logger);
             var capabilities = new List<string>();
 
             if (cloudFormationResource.DisabledCapabilities.FirstOrDefault(x => string.Equals(x, "CAPABILITY_IAM", StringComparison.OrdinalIgnoreCase)) == null)
@@ -184,18 +184,18 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
 
         try
         {
-            logger.LogInformation("Executing CloudFormation change set");
+            LogExecutingChangeSet(logger);
 
             // Execute the change set.
             await cloudFormationClient.ExecuteChangeSetAsync(executeChangeSetRequest, cancellationToken).ConfigureAwait(false);
 
             if (changeSetType == ChangeSetType.CREATE)
             {
-                logger.LogInformation("Initiated CloudFormation stack creation for {Name}", cloudFormationResource.Name);
+                LogStackCreation(logger, cloudFormationResource.Name);
             }
             else
             {
-                logger.LogInformation("Initiated CloudFormation stack update on {Name}", cloudFormationResource.Name);
+                LogStackUpdate(logger, cloudFormationResource.Name);
             }
         }
         catch (Exception e) when (e is not OperationCanceledException and not TimeoutException)
@@ -349,10 +349,10 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
 
         do
         {
-            if (currentStack != null)
+            if (currentStack != null && logger.IsEnabled(LogLevel.Information))
             {
-                logger.LogInformation(
-                    "... Waiting for stack's state to change from {CurrentStackStackStatus}: {PadLeft} secs", currentStack.StackStatus, TimeSpan.FromTicks(DateTime.UtcNow.Ticks - start).TotalSeconds.ToString("0", CultureInfo.InvariantCulture).PadLeft(3));
+                LogWaitingForStateChange(logger, currentStack.StackStatus,
+                    TimeSpan.FromTicks(DateTime.UtcNow.Ticks - start).TotalSeconds.ToString("0", CultureInfo.InvariantCulture).PadLeft(3));
             }
 
             // slopwatch-ignore: SW004 Poll until the existing stack leaves an in-progress state; the SDK has no stack waiter. Duplicate: https://github.com/Aaronontheweb/dotnet-slopwatch/issues/169
@@ -384,7 +384,7 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
             {
                 var request = new DescribeChangeSetRequest { ChangeSetName = changeSetId };
 
-                logger.LogInformation("... Waiting for change set to be reviewed");
+                LogWaitingForChangeSet(logger);
                 DescribeChangeSetResponse response;
 
                 do
@@ -407,7 +407,7 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
                     throw new AwsProvisioningException($"Failed to create CloudFormation change set: {response.StatusReason}");
                 }
 
-                logger.LogInformation("No changes detected for change set");
+                LogNoChangeSetChanges(logger);
 
                 return false;
             }).ConfigureAwait(false);
@@ -435,9 +435,12 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
         {
             var mostRecentEventId = string.Empty;
 
-            var waitingMessage = $"... Waiting for CloudFormation stack {cloudFormationResource.Name} to be ready";
-            logger.LogInformation(waitingMessage);
-            logger.LogInformation(new string('-', waitingMessage.Length));
+            if (logger.IsEnabled(LogLevel.Information))
+            {
+                LogWaitingForStack(logger, cloudFormationResource.Name);
+                var waitingMessage = $"... Waiting for CloudFormation stack {cloudFormationResource.Name} to be ready";
+                LogSeparator(logger, new string('-', waitingMessage.Length));
+            }
 
             Stack stack;
 
@@ -464,7 +467,10 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
                         minTimeStampForEvents = (DateTimeOffset)events[i].Timestamp!;
                     }
 
-                    logger.LogInformation("{StackEvent}", FormatStackEvent(events[i]));
+                    if (logger.IsEnabled(LogLevel.Information))
+                    {
+                        LogStackEvent(logger, FormatStackEvent(events[i]));
+                    }
                 }
             } while (stack.StackStatus.ToString(CultureInfo.InvariantCulture).EndsWith(IN_PROGRESS_SUFFIX, StringComparison.Ordinal));
 
@@ -560,4 +566,37 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
 
         return null;
     }
+
+    [LoggerMessage(LogLevel.Information, "CloudFormation Template for CloudFormation stack {StackName} has not changed")]
+    private static partial void LogTemplateUnchanged(ILogger logger, string stackName);
+
+    [LoggerMessage(LogLevel.Information, "Creating CloudFormation change set.")]
+    private static partial void LogCreatingChangeSet(ILogger logger);
+
+    [LoggerMessage(LogLevel.Information, "Executing CloudFormation change set")]
+    private static partial void LogExecutingChangeSet(ILogger logger);
+
+    [LoggerMessage(LogLevel.Information, "Initiated CloudFormation stack creation for {Name}")]
+    private static partial void LogStackCreation(ILogger logger, string name);
+
+    [LoggerMessage(LogLevel.Information, "Initiated CloudFormation stack update on {Name}")]
+    private static partial void LogStackUpdate(ILogger logger, string name);
+
+    [LoggerMessage(LogLevel.Information, "... Waiting for stack's state to change from {CurrentStackStackStatus}: {PadLeft} secs")]
+    private static partial void LogWaitingForStateChange(ILogger logger, StackStatus currentStackStackStatus, string padLeft);
+
+    [LoggerMessage(LogLevel.Information, "... Waiting for change set to be reviewed")]
+    private static partial void LogWaitingForChangeSet(ILogger logger);
+
+    [LoggerMessage(LogLevel.Information, "No changes detected for change set")]
+    private static partial void LogNoChangeSetChanges(ILogger logger);
+
+    [LoggerMessage(LogLevel.Information, "... Waiting for CloudFormation stack {StackName} to be ready")]
+    private static partial void LogWaitingForStack(ILogger logger, string stackName);
+
+    [LoggerMessage(LogLevel.Information, "{Separator}")]
+    private static partial void LogSeparator(ILogger logger, string separator);
+
+    [LoggerMessage(LogLevel.Information, "{StackEvent}")]
+    private static partial void LogStackEvent(ILogger logger, string stackEvent);
 }

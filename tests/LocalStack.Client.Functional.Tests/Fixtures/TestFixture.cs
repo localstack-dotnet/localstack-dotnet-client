@@ -1,6 +1,6 @@
 ﻿namespace LocalStack.Client.Functional.Tests.Fixtures;
 
-public static class TestFixture
+internal static class TestFixture
 {
     public static ConfigurationBuilder CreateConfigureAppConfiguration(string configFile, ushort hostPort = 4566)
     {

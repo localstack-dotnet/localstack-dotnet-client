@@ -1,6 +1,6 @@
 ﻿namespace LocalStack.Client.Functional.Tests.CloudFormation;
 
-public interface ICloudFormationResource
+internal interface ICloudFormationResource
 {
     string TemplatePath { get; }
 

@@ -16,6 +16,8 @@ namespace LocalStack.Client.Functional.Tests.Scenarios;
 /// could not do.
 /// </para>
 /// </remarks>
+// slopwatch-ignore: SW002 Public xUnit scenarios inherit this base; remove if the test class hierarchy changes.
+[SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "Public xUnit scenarios inherit this base.")]
 public abstract class BaseScenario : IAsyncLifetime
 {
     private readonly List<CleanupRegistration> _cleanups = [];

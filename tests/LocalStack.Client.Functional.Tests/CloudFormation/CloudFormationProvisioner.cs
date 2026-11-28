@@ -1,6 +1,6 @@
 ﻿namespace LocalStack.Client.Functional.Tests.CloudFormation;
 
-public sealed class CloudFormationProvisioner
+internal sealed partial class CloudFormationProvisioner
 {
     private readonly IAmazonCloudFormation _amazonCloudFormation;
     private readonly ILogger _logger;
@@ -63,17 +63,17 @@ public sealed class CloudFormationProvisioner
 
         if (stack != null)
         {
-            _logger.LogInformation("CloudFormation stack has {Count} output parameters", stack.Outputs.Count);
+            LogOutputCount(_logger, stack.Outputs.Count);
 
             if (_logger.IsEnabled(LogLevel.Information))
             {
                 foreach (Output? output in stack.Outputs)
                 {
-                    _logger.LogInformation("Output Name: {Name}, Value {Value}", output.OutputKey, output.OutputValue);
+                    LogOutput(_logger, output.OutputKey, output.OutputValue);
                 }
             }
 
-            _logger.LogInformation("CloudFormation provisioning complete");
+            LogProvisioningComplete(_logger);
 
             resource.Outputs = stack.Outputs;
             resource.ProvisioningTaskCompletionSource?.TrySetResult();
@@ -83,4 +83,13 @@ public sealed class CloudFormationProvisioner
             throw new AwsProvisioningException("Failed to apply CloudFormation template");
         }
     }
+
+    [LoggerMessage(LogLevel.Information, "CloudFormation stack has {Count} output parameters")]
+    private static partial void LogOutputCount(ILogger logger, int count);
+
+    [LoggerMessage(LogLevel.Information, "Output Name: {Name}, Value {Value}")]
+    private static partial void LogOutput(ILogger logger, string name, string value);
+
+    [LoggerMessage(LogLevel.Information, "CloudFormation provisioning complete")]
+    private static partial void LogProvisioningComplete(ILogger logger);
 }

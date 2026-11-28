@@ -1,5 +1,7 @@
 ﻿namespace LocalStack.Client.Functional.Tests.Scenarios.DynamoDb.Entities;
 
+// slopwatch-ignore: SW002 AutoFixture and DynamoDB construct this model by reflection; remove if CA1812 recognizes those usages.
+[SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "AutoFixture and DynamoDB construct this model by reflection, which CA1812 cannot see.")]
 public class MovieEntity
 {
     [DynamoDBHashKey]

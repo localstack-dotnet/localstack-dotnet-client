@@ -52,7 +52,7 @@ public sealed class CloudFormationProvisionerTests
             AmazonCloudFormationException? recorded = null;
             try
             {
-                await completion.Task;
+                await completion.Task.ConfigureAwait(true);
             }
             catch (AmazonCloudFormationException exception)
             {
@@ -150,7 +150,7 @@ public sealed class CloudFormationProvisionerTests
             FileNotFoundException? recorded = null;
             try
             {
-                await completion.Task;
+                await completion.Task.ConfigureAwait(true);
             }
             catch (FileNotFoundException exception)
             {
@@ -291,7 +291,7 @@ public sealed class CloudFormationProvisionerTests
         TimeoutException? recorded = null;
         try
         {
-            await completion.Task;
+            await completion.Task.ConfigureAwait(true);
         }
         catch (TimeoutException exception)
         {
@@ -323,7 +323,7 @@ public sealed class CloudFormationProvisionerTests
         Exception? recorded = null;
         try
         {
-            await completion.Task;
+            await completion.Task.ConfigureAwait(true);
         }
         catch (TimeoutException exception)
         {
@@ -387,13 +387,13 @@ public sealed class CloudFormationProvisionerTests
         resource.StackPollingTimeout = TimeSpan.FromSeconds(10);
         Task provisioning = provisioner.ConfigureCloudFormationAsync(resource, cancellation.Token);
 
-        await requestStarted.Task;
+        await requestStarted.Task.ConfigureAwait(true);
         await cancellation.CancelAsync();
 
         OperationCanceledException? exception = null;
         try
         {
-            await provisioning;
+            await provisioning.ConfigureAwait(true);
         }
         catch (OperationCanceledException caught)
         {
@@ -476,6 +476,6 @@ public sealed class CloudFormationProvisionerTests
         using CancellationTokenRegistration safetyRegistration =
             safety.Token.Register(() => completion.TrySetException(new System.InvalidOperationException("The polling request did not receive cancellation.")));
 
-        return await completion.Task;
+        return await completion.Task.ConfigureAwait(false);
     }
 }

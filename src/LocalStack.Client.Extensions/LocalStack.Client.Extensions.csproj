@@ -18,6 +18,10 @@
         <PackageValidationBaselineVersion>$(LocalStackPackageValidationBaselineVersion)</PackageValidationBaselineVersion>
         <PublishRepositoryUrl>true</PublishRepositoryUrl>
         <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(IsLocalStackModernTarget)' == 'true'">
+        <!-- CA1510: Remove this suppression when legacy targets are dropped and all guards can use ThrowIfNull. -->
         <NoWarn>$(NoWarn);CA1510</NoWarn>
     </PropertyGroup>
 

@@ -78,8 +78,10 @@ public sealed class CloudFormationProvisionerTests
         Assert.Same(failure, thrown);
     }
 
-    [Fact]
-    public async Task ConfigureCloudFormationAsync_CreatesMissingStackAndCompletesProvisioning()
+    [Theory]
+    [InlineData("Stack with id orders does not exist")]
+    [InlineData("The requested stack DOES NOT EXIST in this region.")]
+    public async Task ConfigureCloudFormationAsync_CreatesMissingStackAndCompletesProvisioning(string missingStackMessage)
     {
         var client = CreateClient();
         var stack = new Stack
@@ -95,7 +97,7 @@ public sealed class CloudFormationProvisionerTests
                   if (request.StackName is not null)
                   {
                       return Task.FromException<DescribeStacksResponse>(new AmazonCloudFormationException(
-                          $"Stack with id {request.StackName} does not exist") { ErrorCode = "ValidationError" });
+                          missingStackMessage) { ErrorCode = "ValidationError" });
                   }
 
                   return Task.FromResult(new DescribeStacksResponse

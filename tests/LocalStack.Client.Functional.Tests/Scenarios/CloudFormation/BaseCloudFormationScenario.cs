@@ -24,6 +24,18 @@ public abstract class BaseCloudFormationScenario : BaseScenario
     private CloudFormationProvisioner CloudFormationProvisioner { get; }
 
     [Fact]
+    public async Task DescribeStacks_Should_Recognize_The_Backends_Missing_Stack_Response()
+    {
+        var request = new DescribeStacksRequest { StackName = $"missing-{Guid.NewGuid():N}" };
+        AmazonCloudFormationException failure = await Assert.ThrowsAsync<AmazonCloudFormationException>(
+            () => AmazonCloudFormation.DescribeStacksAsync(request));
+
+        Assert.Equal("ValidationError", failure.ErrorCode);
+        Assert.Contains("does not exist", failure.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.True(CloudFormationProvisioner.IsMissingStack(failure), failure.Message);
+    }
+
+    [Fact]
     public virtual async Task CloudFormationService_Should_Create_A_CloudFormation_Stack_Async()
     {
         var stackName = Guid.NewGuid().ToString();
@@ -98,7 +110,7 @@ public abstract class BaseCloudFormationScenario : BaseScenario
 
                     deadline.LastStatus = stack.StackStatus.ToString(CultureInfo.InvariantCulture);
                 }
-                catch (AmazonCloudFormationException exception) when (IsStackGone(exception))
+                catch (AmazonCloudFormationException exception) when (CloudFormationProvisioner.IsMissingStack(exception))
                 {
                     // Once the stack is fully gone CloudFormation refuses to describe it, which is the success signal.
                     return true;
@@ -108,33 +120,5 @@ public abstract class BaseCloudFormationScenario : BaseScenario
                 await Task.Delay(pollInterval, token).ConfigureAwait(false);
             }
         }).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Distinguishes "the stack is gone" from every other CloudFormation failure.
-    /// </summary>
-    /// <remarks>
-    /// Catching <see cref="AmazonCloudFormationException" /> indiscriminately would also swallow throttling, credential
-    /// and service errors, reporting a clean teardown while the stack - and the SNS topic and SQS queue its template
-    /// owns - stayed behind in the shared container for the next test.
-    /// <para>
-    /// The error code below is measured, not assumed. Against LocalStack 3.7.1 and 4.6.0, the versions these scenarios ran
-    /// on when it was measured, creating a stack, deleting it and then describing it by name gives:
-    /// </para>
-    /// <code>
-    /// AmazonCloudFormationException
-    ///   ErrorCode  = ValidationError
-    ///   StatusCode = 400 BadRequest
-    ///   Message    = Stack with id &lt;name&gt; does not exist
-    /// </code>
-    /// <para>
-    /// Identical on 3.7.1 and 4.6.0, and the throw arrives on the first poll - LocalStack drops the stack immediately
-    /// rather than parking it in <c>DELETE_COMPLETE</c>, so this catch really is the loop's exit path, not a fallback.
-    /// If a future LocalStack starts reporting <c>DELETE_COMPLETE</c> instead, the status check above already covers it.
-    /// </para>
-    /// </remarks>
-    private static bool IsStackGone(AmazonCloudFormationException exception)
-    {
-        return string.Equals(exception.ErrorCode, "ValidationError", StringComparison.Ordinal);
     }
 }

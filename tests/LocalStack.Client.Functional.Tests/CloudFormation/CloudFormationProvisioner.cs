@@ -47,14 +47,16 @@ internal sealed partial class CloudFormationProvisioner
                 resource.Outputs = stack.Outputs;
             }
         }
-        catch (AmazonCloudFormationException exception) when (
-            string.Equals(exception.ErrorCode, "ValidationError", StringComparison.Ordinal) &&
-            string.Equals(exception.Message, $"Stack with id {resource.Name} does not exist", StringComparison.OrdinalIgnoreCase))
+        catch (AmazonCloudFormationException exception) when (IsMissingStack(exception))
         {
             // A stack may not exist yet when its template is first applied.
             return;
         }
     }
+
+    internal static bool IsMissingStack(AmazonCloudFormationException exception) =>
+        string.Equals(exception.ErrorCode, "ValidationError", StringComparison.Ordinal) &&
+        exception.Message.Contains("does not exist", StringComparison.OrdinalIgnoreCase);
 
     private async Task ProcessCloudFormationTemplateResourceAsync(CloudFormationResource resource, CancellationToken cancellationToken = default)
     {

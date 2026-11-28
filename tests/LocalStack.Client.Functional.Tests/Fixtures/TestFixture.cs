@@ -2,16 +2,27 @@
 
 internal static class TestFixture
 {
-    public static ConfigurationBuilder CreateConfigureAppConfiguration(string configFile, ushort hostPort = 4566)
+    public static ConfigurationBuilder CreateConfigureAppConfiguration(string configFile, Uri hostEndpoint)
     {
         var builder = new ConfigurationBuilder();
 
         builder.SetBasePath(Directory.GetCurrentDirectory());
         builder.AddJsonFile("appsettings.json", optional: true);
         builder.AddJsonFile(configFile, optional: true);
-        var keyValuePairs = new Dictionary<string, string?>(StringComparer.Ordinal) { { "LocalStack:Config:EdgePort", hostPort.ToString(CultureInfo.InvariantCulture) }, };
-        builder.AddInMemoryCollection(keyValuePairs);
         builder.AddEnvironmentVariables();
+        var keyValuePairs = new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            ["LocalStack:UseLocalStack"] = "true",
+            ["LocalStack:Config:LocalStackHost"] = hostEndpoint.Host,
+            ["LocalStack:Config:EdgePort"] = hostEndpoint.Port.ToString(CultureInfo.InvariantCulture),
+            ["LocalStack:Config:UseSsl"] = string.Equals(hostEndpoint.Scheme, Uri.UriSchemeHttps, StringComparison.Ordinal).ToString(CultureInfo.InvariantCulture),
+            ["LocalStack:Config:UseLegacyPorts"] = "false",
+            ["LocalStack:Session:AwsAccessKeyId"] = "my-AwsAccessKeyId",
+            ["LocalStack:Session:AwsAccessKey"] = "my-AwsAccessKey",
+            ["LocalStack:Session:AwsSessionToken"] = "my-AwsSessionToken",
+            ["LocalStack:Session:RegionName"] = "eu-central-1",
+        };
+        builder.AddInMemoryCollection(keyValuePairs);
 
         return builder;
     }

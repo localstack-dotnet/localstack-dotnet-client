@@ -1,6 +1,5 @@
 ﻿namespace LocalStack.Client.Enums;
 
-[SuppressMessage("ReSharper", "MemberCanBePrivate.Global")]
 public class AwsServiceEndpointMetadata
 {
     private const string CommonEndpointPattern = "{0}://{1}:{2}";

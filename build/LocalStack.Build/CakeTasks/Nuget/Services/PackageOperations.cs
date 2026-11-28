@@ -1,4 +1,3 @@
-#pragma warning disable CA1515 // Consider making public types internal
 
 namespace LocalStack.Build.CakeTasks.Nuget.Services;
 

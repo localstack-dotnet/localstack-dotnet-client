@@ -1,5 +1,4 @@
-﻿#pragma warning disable CA2254
-
+﻿
 using Tag = Amazon.CloudFormation.Model.Tag;
 
 namespace LocalStack.Client.Functional.Tests.CloudFormation;

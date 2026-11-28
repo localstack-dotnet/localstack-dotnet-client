@@ -1,5 +1,3 @@
-#pragma warning disable CA1515 // Consider making public types internal
-#pragma warning disable CA1055 // Change the return type of method 'ConsoleHelper.GetDownloadUrl(string, string, string, [string])' from 'string' to 'System.Uri'
 
 namespace LocalStack.Build;
 
@@ -110,7 +108,6 @@ public static class ConsoleHelper
     /// <param name="version">The package version</param>
     /// <param name="packageSource">The package source</param>
     /// <param name="downloadUrl">The download URL</param>
-#pragma warning disable MA0006 // Use String.Create instead of string concatenation
     public static void WritePublicationSummary(string packageId, string version, string packageSource, string downloadUrl)
     {
         var panel = new Panel(new Markup($"""

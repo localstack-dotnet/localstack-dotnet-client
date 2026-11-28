@@ -91,6 +91,29 @@ public class SessionReflectionTests
         Assert.Throws<InvalidOperationException>(() => sessionReflection.ExtractServiceMetadata<MockAmazonServiceClient>());
     }
 
+    private sealed class NullMetadataClient : MockAmazonServiceClient
+    {
+        private static IServiceMetadata? serviceMetadata;
+
+        public static IServiceMetadata? ResetServiceMetadata()
+        {
+            serviceMetadata = null;
+            return serviceMetadata;
+        }
+    }
+
+    [Fact]
+    public void ExtractServiceMetadata_Should_Reject_Null_Private_Service_Metadata()
+    {
+        var sessionReflection = new SessionReflection();
+
+        using var client = new NullMetadataClient();
+        Assert.Null(NullMetadataClient.ResetServiceMetadata());
+        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(
+            () => sessionReflection.ExtractServiceMetadata(client.GetType()));
+        Assert.Equal($"Service metadata is null for service type {typeof(NullMetadataClient)}", exception.Message);
+    }
+
     [Fact]
     public void ExtractServiceMetadata_Should_Return_Extracted_ServiceMetadata()
     {

@@ -6,8 +6,8 @@ public abstract class BaseDynamoDbScenario : BaseScenario
 {
     protected const string TestTableName = "Movies";
 
-    protected BaseDynamoDbScenario(TestFixture testFixture, ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig,
-                                   bool useServiceUrl = false) : base(testFixture, localStackFixture, configFile, useServiceUrl)
+    protected BaseDynamoDbScenario(ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig,
+                                   bool useServiceUrl = false) : base(localStackFixture, configFile, useServiceUrl)
     {
         DynamoDb = ServiceProvider.GetRequiredService<IAmazonDynamoDB>();
         DynamoDbContext = new DynamoDBContextBuilder().WithDynamoDBClient(() => DynamoDb).Build();
@@ -46,7 +46,7 @@ public abstract class BaseDynamoDbScenario : BaseScenario
         await CreateTestTableAsync(tableName);
 
         var describeResponse = await DynamoDb.DescribeTableAsync(new DescribeTableRequest(tableName));
-        var gsiExists = describeResponse.Table.GlobalSecondaryIndexes?.Exists(gsi => gsi.IndexName == TestConstants.MovieTableMovieIdGsi) == true;
+        var gsiExists = describeResponse.Table.GlobalSecondaryIndexes?.Exists(gsi => string.Equals(gsi.IndexName, TestConstants.MovieTableMovieIdGsi, StringComparison.Ordinal)) == true;
 
         if (!gsiExists)
         {
@@ -147,7 +147,7 @@ public abstract class BaseDynamoDbScenario : BaseScenario
             ProvisionedThroughput = new ProvisionedThroughput { ReadCapacityUnits = 5, WriteCapacityUnits = 6 },
         };
 
-        CreateTableResponse createTableResponse = await DynamoDb.CreateTableAsync(postTableCreateRequest);
+        CreateTableResponse createTableResponse = await DynamoDb.CreateTableAsync(postTableCreateRequest).ConfigureAwait(false);
 
         TrackForCleanup(effectiveTableName, () => DynamoDb.DeleteTableAsync(new DeleteTableRequest(effectiveTableName)));
 
@@ -159,7 +159,7 @@ public abstract class BaseDynamoDbScenario : BaseScenario
         string effectiveTableName = tableName ?? TestTableName;
         var deleteTableRequest = new DeleteTableRequest(effectiveTableName);
 
-        DeleteTableResponse deleteTableResponse = await DynamoDb.DeleteTableAsync(deleteTableRequest);
+        DeleteTableResponse deleteTableResponse = await DynamoDb.DeleteTableAsync(deleteTableRequest).ConfigureAwait(false);
 
         UntrackCleanup(effectiveTableName);
 

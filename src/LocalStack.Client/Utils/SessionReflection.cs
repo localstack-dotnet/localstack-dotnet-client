@@ -1,5 +1,4 @@
-﻿#pragma warning disable S3011 // We need to use reflection to access private fields for service metadata
-namespace LocalStack.Client.Utils;
+﻿namespace LocalStack.Client.Utils;
 
 public class SessionReflection : ISessionReflection
 {
@@ -41,13 +40,13 @@ public class SessionReflection : ISessionReflection
 #endif
     private static IServiceMetadata ExtractLegacyServiceMetadata(Type clientType)
     {
+#pragma warning disable S3011 // The legacy fallback requires the SDK client's private serviceMetadata field.
         FieldInfo serviceMetadataField = clientType.GetField("serviceMetadata", BindingFlags.Static | BindingFlags.NonPublic) ??
                                          throw new InvalidOperationException($"Invalid service type {clientType}");
+#pragma warning restore S3011
 
-        #pragma warning disable CS8600,CS8603 // Not possible to get null value from this private field
-        var serviceMetadata = (IServiceMetadata)serviceMetadataField.GetValue(null);
-
-        return serviceMetadata;
+        return (IServiceMetadata)(serviceMetadataField.GetValue(null) ??
+                                  throw new InvalidOperationException($"Service metadata is null for service type {clientType}"));
     }
 
     public ClientConfig CreateClientConfig<TClient>() where TClient : AmazonServiceClient
@@ -91,7 +90,8 @@ public class SessionReflection : ISessionReflection
         ConstructorInfo clientConstructorInfo = FindConstructorWithCredentialsAndClientConfig(clientType);
         ParameterInfo clientConfigParam = clientConstructorInfo.GetParameters()[1];
 
-        return (ClientConfig)Activator.CreateInstance(clientConfigParam.ParameterType);
+        return (ClientConfig)(Activator.CreateInstance(clientConfigParam.ParameterType) ??
+                              throw new InvalidOperationException($"Cannot create client configuration type {clientConfigParam.ParameterType}"));
     }
 
     public void SetClientRegion(AmazonServiceClient amazonServiceClient, string systemName)
@@ -210,9 +210,9 @@ public class SessionReflection : ISessionReflection
                              ParameterInfo credentialsParameter = parameterInfos[0];
                              ParameterInfo clientConfigParameter = parameterInfos[1];
 
-                             return credentialsParameter.Name == "credentials" &&
+                             return string.Equals(credentialsParameter.Name, "credentials", StringComparison.Ordinal) &&
                                     credentialsParameter.ParameterType == typeof(AWSCredentials) &&
-                                    clientConfigParameter.Name == "clientConfig" &&
+                                    string.Equals(clientConfigParameter.Name, "clientConfig", StringComparison.Ordinal) &&
                                     clientConfigParameter.ParameterType.IsSubclassOf(typeof(ClientConfig));
                          });
     }

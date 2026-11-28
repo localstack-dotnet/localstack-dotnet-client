@@ -4,8 +4,8 @@ namespace LocalStack.Client.Functional.Tests.Scenarios.RealLife;
 
 public abstract class BaseRealLife : BaseScenario
 {
-    protected BaseRealLife(TestFixture testFixture, ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig, bool useServiceUrl = false)
-        : base(testFixture, localStackFixture, configFile, useServiceUrl)
+    protected BaseRealLife(ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig, bool useServiceUrl = false)
+        : base(localStackFixture, configFile, useServiceUrl)
     {
         AmazonSimpleNotificationService = ServiceProvider.GetRequiredService<IAmazonSimpleNotificationService>();
         AmazonSqs = ServiceProvider.GetRequiredService<IAmazonSQS>();
@@ -15,7 +15,7 @@ public abstract class BaseRealLife : BaseScenario
 
     protected IAmazonSQS AmazonSqs { get; set; }
 
-    [Fact, SuppressMessage("Test", "MA0051:Method is too long", Justification = "Test method")]
+    [Fact]
     public virtual async Task
         Should_Create_A_SNS_Topic_And_SQS_Queue_Then_Subscribe_To_The_Topic_Using_SQS_Then_Publish_A_Message_To_Topic_And_Read_It_From_The_Queue_Async()
     {
@@ -54,6 +54,12 @@ public abstract class BaseRealLife : BaseScenario
 
         Assert.Equal(HttpStatusCode.OK, subscribeResponse.HttpStatusCode);
 
+        PublishResponse publishResponse = await PublishJobCreatedEventAsync(createTopicResponse.TopicArn, jobCreatedEvent);
+        await AssertJobCreatedEventReceivedAsync(createQueueResponse.QueueUrl, publishResponse.MessageId, jobCreatedEvent);
+    }
+
+    private async Task<PublishResponse> PublishJobCreatedEventAsync(string topicArn, JobCreatedEvent jobCreatedEvent)
+    {
         string serializedObject = JsonConvert.SerializeObject(jobCreatedEvent);
         var messageAttributes = new Dictionary<string, MessageAttributeValue>(StringComparer.Ordinal)
         {
@@ -62,37 +68,32 @@ public abstract class BaseRealLife : BaseScenario
 
         var publishRequest = new PublishRequest
         {
-            Message = serializedObject, TopicArn = createTopicResponse.TopicArn, Subject = jobCreatedEvent.EventName, MessageAttributes = messageAttributes
+            Message = serializedObject, TopicArn = topicArn, Subject = jobCreatedEvent.EventName, MessageAttributes = messageAttributes
         };
 
-        PublishResponse publishResponse = await AmazonSimpleNotificationService.PublishAsync(publishRequest);
+        PublishResponse publishResponse = await AmazonSimpleNotificationService.PublishAsync(publishRequest).ConfigureAwait(false);
 
         Assert.Equal(HttpStatusCode.OK, publishResponse.HttpStatusCode);
 
-        var receiveMessageRequest = new ReceiveMessageRequest(createQueueResponse.QueueUrl);
-        ReceiveMessageResponse receiveMessageResponse = await AmazonSqs.ReceiveMessageAsync(receiveMessageRequest);
+        return publishResponse;
+    }
+
+    private async Task AssertJobCreatedEventReceivedAsync(string queueUrl, string? expectedMessageId, JobCreatedEvent jobCreatedEvent)
+    {
+        var receiveMessageRequest = new ReceiveMessageRequest(queueUrl) { WaitTimeSeconds = 20 };
+        ReceiveMessageResponse receiveMessageResponse = await AmazonSqs.ReceiveMessageAsync(receiveMessageRequest).ConfigureAwait(false);
 
         Assert.Equal(HttpStatusCode.OK, receiveMessageResponse.HttpStatusCode);
 
-        if ((receiveMessageResponse.Messages?.Count ?? 0) == 0)
-        {
-            await Task.Delay(2000);
-            receiveMessageResponse = await AmazonSqs.ReceiveMessageAsync(receiveMessageRequest);
-
-            Assert.Equal(HttpStatusCode.OK, receiveMessageResponse.HttpStatusCode);
-        }
-
         Assert.NotNull(receiveMessageResponse.Messages);
-        Assert.NotEmpty(receiveMessageResponse.Messages!);
-        Assert.Single(receiveMessageResponse.Messages);
-
-        dynamic? deserializedMessage = JsonConvert.DeserializeObject<ExpandoObject>(receiveMessageResponse.Messages[0].Body, new ExpandoObjectConverter());
-
-        Assert.NotNull(deserializedMessage);
-        Assert.NotNull(deserializedMessage!.MessageId);
-        Assert.Equal(publishResponse.MessageId, (string)deserializedMessage.MessageId);
-
-        JobCreatedEvent sqsJobCreatedEvent = JsonConvert.DeserializeObject<JobCreatedEvent>(deserializedMessage.Message);
+        var received = Assert.Single(receiveMessageResponse.Messages);
+        var notification = Newtonsoft.Json.Linq.JObject.Parse(received.Body);
+        string? messageId = (string?)notification["MessageId"];
+        Assert.NotNull(messageId);
+        Assert.Equal(expectedMessageId, messageId);
+        string? payload = (string?)notification["Message"];
+        Assert.NotNull(payload);
+        JobCreatedEvent? sqsJobCreatedEvent = JsonConvert.DeserializeObject<JobCreatedEvent>(payload);
 
         Assert.NotNull(sqsJobCreatedEvent);
         Assert.Equal(jobCreatedEvent.EventName, sqsJobCreatedEvent.EventName);

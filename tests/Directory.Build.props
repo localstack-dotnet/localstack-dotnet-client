@@ -3,8 +3,7 @@
 
   <!-- Settings shared by every test project. -->
   <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
-    <!-- CA1707: test names follow the Member_Should_Outcome_When_Condition convention.
-         MA0006: tests compare strings with ==. -->
-    <NoWarn>$(NoWarn);CA1707;MA0006</NoWarn>
+    <!-- slopwatch-ignore: SW005 CA1707 permits the established Member_Should_Outcome_When_Condition test naming convention. -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
   </PropertyGroup>
 </Project>

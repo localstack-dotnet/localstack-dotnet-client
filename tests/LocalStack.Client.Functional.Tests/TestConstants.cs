@@ -1,6 +1,6 @@
 ﻿namespace LocalStack.Client.Functional.Tests;
 
-public static class TestConstants
+internal static class TestConstants
 {
     public const string LocalStackConfig = "appsettings.LocalStack.json";
 

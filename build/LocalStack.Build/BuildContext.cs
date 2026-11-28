@@ -1,8 +1,9 @@
-﻿#pragma warning disable CA1515 // Consider making public types internal
-
+﻿
 namespace LocalStack.Build;
 
+#pragma warning disable CA1515 // The exported Cake tasks expose this context in their base type and Run signature.
 public sealed class BuildContext : FrostingContext
+#pragma warning restore CA1515
 {
     public const string LocalStackClientProjName = "LocalStack.Client";
     public const string LocalStackClientExtensionsProjName = "LocalStack.Client.Extensions";
@@ -75,11 +76,11 @@ public sealed class BuildContext : FrostingContext
 
     public string PackageVersion { get; }
 
-    public string ClientVersion { get; }
+    public string? ClientVersion { get; }
 
-    public string PackageId { get; }
+    public string? PackageId { get; }
 
-    public string PackageSecret { get; }
+    public string? PackageSecret { get; }
 
     public string PackageSource { get; }
 
@@ -158,15 +159,15 @@ public sealed class BuildContext : FrostingContext
         };
     }
 
-    public static void ValidateArgument(string argumentName, string argument)
+    public static void ValidateArgument(string argumentName, [NotNull] string? argument)
     {
         if (string.IsNullOrWhiteSpace(argument))
         {
-            throw new Exception($"{argumentName} can not be null or empty");
+            throw new ArgumentException($"{argumentName} can not be null or empty", argumentName);
         }
     }
 
-    public IEnumerable<ProjMetadata> GetProjMetadata()
+    internal IEnumerable<ProjMetadata> GetProjMetadata()
     {
         DirectoryPath testsRoot = this.Directory(TestsPath);
         List<FilePath> csProjFile = [.. this.GetFiles($"{testsRoot}/**/*.csproj").Where(fp => fp.FullPath.EndsWith("Tests.csproj", StringComparison.InvariantCulture))];
@@ -304,7 +305,7 @@ public sealed class BuildContext : FrostingContext
 
         // Master nightlies: 2.0.0-nightly.20250725.sha
         // Feature branches:  2.0.0-feature-name.20250725.sha
-        string label = BranchName == "master" ? "nightly" : ToPreReleaseIdentifier(BranchName);
+        string label = string.Equals(BranchName, "master", StringComparison.Ordinal) ? "nightly" : ToPreReleaseIdentifier(BranchName);
         string version = $"{baseVersion}-{label}.{buildDate}.{commitSha}";
 
         // Backstop: NuGet is the consumer of this string, so let it be the judge. A version that only
@@ -324,6 +325,7 @@ public sealed class BuildContext : FrostingContext
     /// Gets the short git commit SHA for version metadata
     /// </summary>
     /// <returns>Short commit SHA or timestamp fallback</returns>
+    // slopwatch-ignore: SW002 Developer and CI Git installations have different paths; the build uses the git executable selected by the runner.
     [SuppressMessage("Security", "S4036:Use an absolute path for this command",
                      Justification = "Build tooling deliberately resolves git from PATH; the absolute location differs per developer machine and CI image.")]
     private string GetGitCommitSha()
@@ -357,7 +359,7 @@ public sealed class BuildContext : FrostingContext
                              "the package version will carry a timestamp instead of the commit SHA.");
             }
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or InvalidOperationException)
         {
             this.Warning($"Failed to get git commit SHA: {ex.Message}");
         }
@@ -455,7 +457,7 @@ public sealed class BuildContext : FrostingContext
         FilePath file = this.File(csprojPath);
         string project = File.ReadAllText(file.FullPath, Encoding.UTF8);
 
-        bool assemblyNameElementExists = project.Contains("<AssemblyName>");
+        bool assemblyNameElementExists = project.Contains("<AssemblyName>", StringComparison.Ordinal);
 
         string assemblyName;
 

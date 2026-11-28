@@ -2,11 +2,10 @@
 
 public abstract class BaseCloudFormationScenario : BaseScenario
 {
-    private static readonly TimeSpan StackDeletionTimeout = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan StackDeletionPollInterval = TimeSpan.FromMilliseconds(200);
 
-    protected BaseCloudFormationScenario(TestFixture testFixture, ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig,
-                                         bool useServiceUrl = false) : base(testFixture, localStackFixture, configFile, useServiceUrl)
+    protected BaseCloudFormationScenario(ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig,
+                                         bool useServiceUrl = false) : base(localStackFixture, configFile, useServiceUrl)
     {
         AmazonCloudFormation = ServiceProvider.GetRequiredService<IAmazonCloudFormation>();
         AmazonSqs = ServiceProvider.GetRequiredService<IAmazonSQS>();
@@ -22,7 +21,19 @@ public abstract class BaseCloudFormationScenario : BaseScenario
 
     protected IAmazonSimpleNotificationService AmazonSns { get; private set; }
 
-    protected CloudFormationProvisioner CloudFormationProvisioner { get; private set; }
+    private CloudFormationProvisioner CloudFormationProvisioner { get; }
+
+    [Fact]
+    public async Task DescribeStacks_Should_Recognize_The_Backends_Missing_Stack_Response()
+    {
+        var request = new DescribeStacksRequest { StackName = $"missing-{Guid.NewGuid():N}" };
+        AmazonCloudFormationException failure = await Assert.ThrowsAsync<AmazonCloudFormationException>(
+            () => AmazonCloudFormation.DescribeStacksAsync(request));
+
+        Assert.Equal("ValidationError", failure.ErrorCode);
+        Assert.Contains("does not exist", failure.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.True(CloudFormationProvisioner.IsMissingStack(failure), failure.Message);
+    }
 
     [Fact]
     public virtual async Task CloudFormationService_Should_Create_A_CloudFormation_Stack_Async()
@@ -34,7 +45,8 @@ public abstract class BaseCloudFormationScenario : BaseScenario
         cloudFormationResource.AddParameter("DefaultVisibilityTimeout", "30");
 
         // Registered before provisioning so a partially created stack is still torn down.
-        TrackForCleanup(stackName, () => DeleteStackAndWaitAsync(stackName));
+        TrackForCleanup(stackName, () => DeleteStackAndWaitAsync(
+            AmazonCloudFormation, stackName, StackDeletionPollInterval, CloudFormationPollingDeadline.DefaultTimeout, CancellationToken.None));
 
         await CloudFormationProvisioner.ConfigureCloudFormationAsync(cloudFormationResource);
 
@@ -46,8 +58,8 @@ public abstract class BaseCloudFormationScenario : BaseScenario
         Assert.NotEmpty(cloudFormationResource.Outputs);
         Assert.Equal(2, cloudFormationResource.Outputs.Count);
 
-        string queueUrl = cloudFormationResource.Outputs.Single(output => output.OutputKey == "ChatMessagesQueueUrl").OutputValue;
-        string snsArn = cloudFormationResource.Outputs.Single(output => output.OutputKey == "ChatTopicArn").OutputValue;
+        string queueUrl = cloudFormationResource.Outputs.Single(output => string.Equals(output.OutputKey, "ChatMessagesQueueUrl", StringComparison.Ordinal)).OutputValue;
+        string snsArn = cloudFormationResource.Outputs.Single(output => string.Equals(output.OutputKey, "ChatTopicArn", StringComparison.Ordinal)).OutputValue;
 
         GetTopicAttributesResponse topicAttResponse = await AmazonSns.GetTopicAttributesAsync(snsArn);
 
@@ -72,63 +84,41 @@ public abstract class BaseCloudFormationScenario : BaseScenario
     /// owns only disappear once deletion completes, so returning early would leave them in the shared container
     /// for whichever test runs next.
     /// </remarks>
-    private async Task DeleteStackAndWaitAsync(string stackName)
+    internal static async Task DeleteStackAndWaitAsync(
+        IAmazonCloudFormation client, string stackName, TimeSpan pollInterval, TimeSpan timeout, CancellationToken cancellationToken)
     {
-        await AmazonCloudFormation.DeleteStackAsync(new DeleteStackRequest { StackName = stackName }).ConfigureAwait(false);
+        using var deadline = new CloudFormationPollingDeadline(stackName, "DELETE_COMPLETE or stack removal", "not yet observed", timeout, cancellationToken);
 
-        using var timeout = new CancellationTokenSource(StackDeletionTimeout);
-
-        while (!timeout.IsCancellationRequested)
+        // slopwatch-ignore: SW004 Slopwatch 0.5.0 attributes the nested polling delay to this outer ConfigureAwait(false); remove after the pinned fix for https://github.com/Aaronontheweb/dotnet-slopwatch/issues/169.
+        await deadline.RunAsync(async token =>
         {
-            try
+            await client.DeleteStackAsync(new DeleteStackRequest { StackName = stackName }, token).ConfigureAwait(false);
+
+            while (true)
             {
-                DescribeStacksResponse response =
-                    await AmazonCloudFormation.DescribeStacksAsync(new DescribeStacksRequest { StackName = stackName }).ConfigureAwait(false);
-
-                Stack? stack = response.Stacks?.FirstOrDefault();
-
-                if (stack is null || stack.StackStatus == StackStatus.DELETE_COMPLETE)
+                try
                 {
-                    return;
+                    DescribeStacksResponse response =
+                        await client.DescribeStacksAsync(new DescribeStacksRequest { StackName = stackName }, token).ConfigureAwait(false);
+
+                    Stack? stack = response.Stacks?.FirstOrDefault();
+
+                    if (stack is null || stack.StackStatus == StackStatus.DELETE_COMPLETE)
+                    {
+                        return true;
+                    }
+
+                    deadline.LastStatus = stack.StackStatus.ToString(CultureInfo.InvariantCulture);
                 }
+                catch (AmazonCloudFormationException exception) when (CloudFormationProvisioner.IsMissingStack(exception))
+                {
+                    // Once the stack is fully gone CloudFormation refuses to describe it, which is the success signal.
+                    return true;
+                }
+
+                // slopwatch-ignore: SW004 Pace DescribeStacks until deletion is observed; the SDK has no deletion waiter. Duplicate: https://github.com/Aaronontheweb/dotnet-slopwatch/issues/169
+                await Task.Delay(pollInterval, token).ConfigureAwait(false);
             }
-            catch (AmazonCloudFormationException exception) when (IsStackGone(exception))
-            {
-                // Once the stack is fully gone CloudFormation refuses to describe it, which is the success signal.
-                return;
-            }
-
-            await Task.Delay(StackDeletionPollInterval).ConfigureAwait(false);
-        }
-
-        throw new TimeoutException($"CloudFormation stack '{stackName}' was not deleted within {StackDeletionTimeout.TotalSeconds:0} seconds.");
-    }
-
-    /// <summary>
-    /// Distinguishes "the stack is gone" from every other CloudFormation failure.
-    /// </summary>
-    /// <remarks>
-    /// Catching <see cref="AmazonCloudFormationException" /> indiscriminately would also swallow throttling, credential
-    /// and service errors, reporting a clean teardown while the stack - and the SNS topic and SQS queue its template
-    /// owns - stayed behind in the shared container for the next test.
-    /// <para>
-    /// The error code below is measured, not assumed. Against LocalStack 3.7.1 and 4.6.0, the versions these scenarios ran
-    /// on when it was measured, creating a stack, deleting it and then describing it by name gives:
-    /// </para>
-    /// <code>
-    /// AmazonCloudFormationException
-    ///   ErrorCode  = ValidationError
-    ///   StatusCode = 400 BadRequest
-    ///   Message    = Stack with id &lt;name&gt; does not exist
-    /// </code>
-    /// <para>
-    /// Identical on 3.7.1 and 4.6.0, and the throw arrives on the first poll - LocalStack drops the stack immediately
-    /// rather than parking it in <c>DELETE_COMPLETE</c>, so this catch really is the loop's exit path, not a fallback.
-    /// If a future LocalStack starts reporting <c>DELETE_COMPLETE</c> instead, the status check above already covers it.
-    /// </para>
-    /// </remarks>
-    private static bool IsStackGone(AmazonCloudFormationException exception)
-    {
-        return string.Equals(exception.ErrorCode, "ValidationError", StringComparison.Ordinal);
+        }).ConfigureAwait(false);
     }
 }

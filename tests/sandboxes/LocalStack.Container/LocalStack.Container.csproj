@@ -3,7 +3,8 @@
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
 		<TargetFramework>$(LocalStackModernMinimumTargetFramework)</TargetFramework>
-		<NoWarn>$(NoWarn);CS0246;S125;CA1305;CA1031;CA1303;CA1848;MA0004;CA2007</NoWarn>
+		<!-- slopwatch-ignore: SW005 CA1303: this interactive developer sample uses English console prompts, not localized resources. -->
+		<NoWarn>$(NoWarn);CA1303</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>

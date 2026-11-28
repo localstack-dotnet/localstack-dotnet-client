@@ -23,6 +23,8 @@ The project uses xUnit tests and Cake Frosting build tasks. A command's success 
 
 ## Evidence and CI
 
+Run `./build.sh --target check-source` (or `./build.ps1 --target check-source` on Windows) for code, project and test changes. This Cake task restores Slopwatch from the repository manifest and fails on new warnings as well as errors. Linux CI invokes the same task. Review each retained finding against the [slop review rubric](slop-review.md); a clean scan does not establish that the tests ran.
+
 Select the assertion by the [risk of the change](testing-style.md). For a documentation-only diff, render the affected documents, validate links and anchors, and exercise any changed executable instruction. For code and build changes, report the actual target frameworks, runtime profiles, package inputs and omissions alongside the revision. Apply [diff review](slop-review.md) after checking those results.
 
 The repository-wide [`NuGetAuditMode`](../../Directory.Build.props) setting is `all`, so restore audits transitive packages in every project and target framework. `TreatWarningsAsErrors` in that file means audit findings can fail restore. `dotnet list package --vulnerable --include-transitive` can report vulnerable packages and still exit with code 0; read the report instead of treating that exit code as a clean audit.

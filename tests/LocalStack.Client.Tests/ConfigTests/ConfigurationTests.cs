@@ -88,8 +88,9 @@ public class ConfigurationTests
      InlineData(true, false, "myHost", 2222, "http://myHost"),
      InlineData(true, true, "myHost2", 3334, "https://myHost2"),
      InlineData(false, false, "myHost3", 4432, "http://myHost3:4432"),
-     InlineData(false, true, "myHost4", 2124, "https://myHost4:2124"),
-    SuppressMessage("Test", "CA1054: URI parameters should not be strings", Justification = "Test case parameter.")]
+     InlineData(false, true, "myHost4", 2124, "https://myHost4:2124")]
+    // slopwatch-ignore: SW002 InlineData supplies URL text before the test constructs the expected URI; remove if the theory data changes.
+    [SuppressMessage("Design", "CA1054:URI-like parameters should not be strings", Justification = "InlineData supplies URL text before the test constructs the expected URI.")]
     public void GetAwsServiceEndpoint_Should_Return_AwsServiceEndpoint_That_ServiceUrl_Property_Equals_To_Combination_Of_Host_Protocol_And_Port(bool useLegacyPorts, bool useSsl, string localStackHost, int edgePort, string expectedServiceUrl)
     {
         var config = new Config(new ConfigOptions(localStackHost, useLegacyPorts: useLegacyPorts, edgePort: edgePort, useSsl: useSsl));
@@ -120,8 +121,9 @@ public class ConfigurationTests
      InlineData(true, false, "myHost", 2222, "http://myHost"),
      InlineData(true, true, "myHost2", 3334, "https://myHost2"),
      InlineData(false, false, "myHost3", 4432, "http://myHost3:4432"),
-     InlineData(false, true, "myHost4", 2124, "https://myHost4:2124"),
-    SuppressMessage("Test", "CA1054: URI parameters should not be strings", Justification = "Test case parameter.")]
+     InlineData(false, true, "myHost4", 2124, "https://myHost4:2124")]
+    // slopwatch-ignore: SW002 InlineData supplies URL text before the test constructs the expected URI; remove if the theory data changes.
+    [SuppressMessage("Design", "CA1054:URI-like parameters should not be strings", Justification = "InlineData supplies URL text before the test constructs the expected URI.")]
     public void GetAwsServiceEndpoint_Should_Return_AwsServiceEndpoint_That_ServiceUrl_Property_Property_Of_Every_Item_Equals_To_Combination_Of_Host_Protocol_And_Port(bool useLegacyPorts, bool useSsl, string localStackHost, int edgePort, string expectedServiceUrl)
     {
         var config = new Config(new ConfigOptions(localStackHost, useLegacyPorts: useLegacyPorts, edgePort: edgePort, useSsl: useSsl));

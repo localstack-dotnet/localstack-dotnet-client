@@ -5,13 +5,16 @@ internal static class AssertAmazonClient
     public const string TestAwsRegion = "eu-central-1";
     public const bool UseSsl = true;
 
-    [SuppressMessage("Test", "CA1508: Avoid dead conditional code", Justification = "False positive")]
     public static void AssertClientConfiguration(AmazonServiceClient amazonServiceClient)
     {
+#if NETFRAMEWORK
         if (amazonServiceClient == null)
         {
             throw new ArgumentNullException(nameof(amazonServiceClient));
         }
+#else
+        ArgumentNullException.ThrowIfNull(amazonServiceClient);
+#endif
 
         IClientConfig clientConfig = amazonServiceClient.Config;
 
@@ -20,14 +23,9 @@ internal static class AssertAmazonClient
             string protocol = clientConfig.UseHttp ? "http" : "https";
             Assert.Equal($"{protocol}://{Constants.LocalStackHost}:{Constants.EdgePort}/", clientConfig.ServiceURL);
         }
-        else if (clientConfig.ServiceURL == null)
-        {
-            Assert.Equal(RegionEndpoint.GetBySystemName(TestAwsRegion), amazonServiceClient.Config.RegionEndpoint);
-        }
         else
         {
-            throw new MisconfiguredClientException(
-                "Both ServiceURL and RegionEndpoint properties are null. Under normal conditions, one of these two properties must be a set. This means either something has changed in the new version of the Amazon Client library or there is a bug in the LocalStack.NET Client that we could not detect before. Please open an issue on the subject.");
+            Assert.Equal(RegionEndpoint.GetBySystemName(TestAwsRegion), amazonServiceClient.Config.RegionEndpoint);
         }
 
         Assert.Equal(UseSsl, !clientConfig.UseHttp);

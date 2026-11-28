@@ -18,11 +18,14 @@ await new HostBuilder().ConfigureHostConfiguration(configHost => configHost.AddE
                                             services.AddLogging()
                                                     .AddLocalStack(hostContext.Configuration)
                                                     .AddAwsService<IAmazonS3>()
-                                                    .AddHostedService<SampleS3Service>();
+                                                    .AddHostedService(provider => new SampleS3Service(
+                                                        provider.GetRequiredService<ILogger<SampleS3Service>>(),
+                                                        provider.GetRequiredService<IHostApplicationLifetime>(),
+                                                        provider.GetRequiredService<IAmazonS3>()));
                                         })
                                         .ConfigureLogging((_, configLogging) => { configLogging.AddConsole(); })
                                         .UseConsoleLifetime()
-                                        .RunConsoleAsync();
+                                        .RunConsoleAsync().ConfigureAwait(false);
 
 static string? GetNetCoreVersion()
 {

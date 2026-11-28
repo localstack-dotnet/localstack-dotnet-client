@@ -7,8 +7,8 @@ public abstract class BaseSqsScenario : BaseScenario
     protected const string TestDlQueueName = "ArmutLocalStack-Test-DLQ.fifo";
     protected const string TestQueueName = "ArmutLocalStack-Test.fifo";
 
-    protected BaseSqsScenario(TestFixture testFixture, ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig,
-                              bool useServiceUrl = false) : base(testFixture, localStackFixture, configFile, useServiceUrl)
+    protected BaseSqsScenario(ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig,
+                              bool useServiceUrl = false) : base(localStackFixture, configFile, useServiceUrl)
     {
         AmazonSqs = ServiceProvider.GetRequiredService<IAmazonSQS>();
     }
@@ -107,7 +107,7 @@ public abstract class BaseSqsScenario : BaseScenario
             QueueName = dlQueueName ?? TestDlQueueName, Attributes = new Dictionary<string, string>(StringComparer.Ordinal) { { "FifoQueue", "true" }, },
         };
 
-        CreateQueueResponse createDlqResult = await AmazonSqs.CreateQueueAsync(createDlqRequest);
+        CreateQueueResponse createDlqResult = await AmazonSqs.CreateQueueAsync(createDlqRequest).ConfigureAwait(false);
 
         TrackForCleanup(createDlqResult.QueueUrl, () => AmazonSqs.DeleteQueueAsync(new DeleteQueueRequest(createDlqResult.QueueUrl)));
 
@@ -115,8 +115,7 @@ public abstract class BaseSqsScenario : BaseScenario
                                                                {
                                                                    QueueUrl = createDlqResult.QueueUrl,
                                                                    AttributeNames = new List<string> { "QueueArn" },
-                                                               })
-                                                               ;
+                                                               }).ConfigureAwait(false);
 
         var redrivePolicy = new { maxReceiveCount = "1", deadLetterTargetArn = attributes.Attributes["QueueArn"] };
 
@@ -129,7 +128,7 @@ public abstract class BaseSqsScenario : BaseScenario
             },
         };
 
-        CreateQueueResponse createFifoQueueResponse = await AmazonSqs.CreateQueueAsync(createQueueRequest);
+        CreateQueueResponse createFifoQueueResponse = await AmazonSqs.CreateQueueAsync(createQueueRequest).ConfigureAwait(false);
 
         TrackForCleanup(createFifoQueueResponse.QueueUrl, () => AmazonSqs.DeleteQueueAsync(new DeleteQueueRequest(createFifoQueueResponse.QueueUrl)));
 
@@ -140,19 +139,20 @@ public abstract class BaseSqsScenario : BaseScenario
     {
         var createQueueRequest = new CreateQueueRequest(queueName ?? TestQueueName);
 
-        CreateQueueResponse createQueueResponse = await AmazonSqs.CreateQueueAsync(createQueueRequest);
+        CreateQueueResponse createQueueResponse = await AmazonSqs.CreateQueueAsync(createQueueRequest).ConfigureAwait(false);
 
         TrackForCleanup(createQueueResponse.QueueUrl, () => AmazonSqs.DeleteQueueAsync(new DeleteQueueRequest(createQueueResponse.QueueUrl)));
 
         return createQueueResponse;
     }
 
-    [SuppressMessage("Design", "CA1054:URI-like parameters should not be strings")]
+    // slopwatch-ignore: SW002 The SQS SDK returns and accepts queue URLs as strings; remove if its contract changes.
+    [SuppressMessage("Design", "CA1054:URI-like parameters should not be strings", Justification = "The SQS SDK returns and accepts queue URLs as strings.")]
     protected async Task<DeleteQueueResponse> DeleteQueueAsync(string queueUrl)
     {
         var deleteQueueRequest = new DeleteQueueRequest(queueUrl);
 
-        DeleteQueueResponse deleteQueueResponse = await AmazonSqs.DeleteQueueAsync(deleteQueueRequest);
+        DeleteQueueResponse deleteQueueResponse = await AmazonSqs.DeleteQueueAsync(deleteQueueRequest).ConfigureAwait(false);
 
         UntrackCleanup(queueUrl);
 

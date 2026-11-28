@@ -18,6 +18,10 @@
         <PackageValidationBaselineVersion>$(LocalStackPackageValidationBaselineVersion)</PackageValidationBaselineVersion>
         <PublishRepositoryUrl>true</PublishRepositoryUrl>
         <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(IsLocalStackModernTarget)' == 'true'">
+        <!-- slopwatch-ignore: SW005 The shared registration guard also compiles on netstandard2.0, which lacks ThrowIfNull. Remove CA1510 when the legacy target is dropped. -->
         <NoWarn>$(NoWarn);CA1510</NoWarn>
     </PropertyGroup>
 
@@ -28,21 +32,28 @@
     <ItemGroup>
         <PackageReference Include="AWSSDK.Extensions.NETCore.Setup" />
 
-        <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" VersionOverride="3.1.32" />
-        <PackageReference Include="Microsoft.Extensions.Configuration.Binder" VersionOverride="3.1.32" />
-        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" VersionOverride="3.1.32" />
-        <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" VersionOverride="3.1.32" />
+        <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions">
+            <VersionOverride>3.1.32</VersionOverride>
+        </PackageReference>
+        <PackageReference Include="Microsoft.Extensions.Configuration.Binder">
+            <VersionOverride>3.1.32</VersionOverride>
+        </PackageReference>
+        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions">
+            <VersionOverride>3.1.32</VersionOverride>
+        </PackageReference>
+        <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions">
+            <VersionOverride>3.1.32</VersionOverride>
+        </PackageReference>
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions">
+            <VersionOverride Condition="'$(TargetFramework)' == '$(LocalStackNetStandardTargetFramework)'">3.1.32</VersionOverride>
+            <VersionOverride Condition="'$(IsLocalStackModernTarget)' == 'true'">8.0.0</VersionOverride>
+        </PackageReference>
 
         <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="All" />
     </ItemGroup>
 
     <ItemGroup Condition="'$(IsLocalStackModernTarget)' == 'true'">
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" VersionOverride="8.0.0" />
         <PackageReference Include="Microsoft.Extensions.Options" />
-    </ItemGroup>
-
-    <ItemGroup Condition="'$(TargetFramework)' == '$(LocalStackNetStandardTargetFramework)'">
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" VersionOverride="3.1.32" />
     </ItemGroup>
 
 

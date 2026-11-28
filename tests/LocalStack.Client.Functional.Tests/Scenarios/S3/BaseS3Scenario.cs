@@ -6,8 +6,8 @@ public abstract class BaseS3Scenario : BaseScenario
     private const string FilePath = "SampleData.txt";
     protected const string Key = "SampleData.txt";
 
-    protected BaseS3Scenario(TestFixture testFixture, ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig,
-                             bool useServiceUrl = false) : base(testFixture, localStackFixture, configFile, useServiceUrl)
+    protected BaseS3Scenario(ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig,
+                             bool useServiceUrl = false) : base(localStackFixture, configFile, useServiceUrl)
     {
         AmazonS3 = ServiceProvider.GetRequiredService<IAmazonS3>();
     }
@@ -80,7 +80,7 @@ public abstract class BaseS3Scenario : BaseScenario
         List<S3Object> s3Objects = listObjectsResponse.S3Objects;
 
         Assert.Equal(uploadCount, s3Objects.Count);
-        Assert.All(fileNames, s => Assert.NotNull(s3Objects.Find(o => o.Key == s)));
+        Assert.All(fileNames, s => Assert.NotNull(s3Objects.Find(o => string.Equals(o.Key, s, StringComparison.Ordinal))));
     }
 
     protected async Task<PutBucketResponse> CreateTestBucketAsync(string? bucketName = null)
@@ -88,7 +88,7 @@ public abstract class BaseS3Scenario : BaseScenario
         string effectiveBucketName = bucketName ?? BucketName;
         var putBucketRequest = new PutBucketRequest { BucketName = effectiveBucketName, UseClientRegion = true };
 
-        PutBucketResponse putBucketResponse = await AmazonS3.PutBucketAsync(putBucketRequest);
+        PutBucketResponse putBucketResponse = await AmazonS3.PutBucketAsync(putBucketRequest).ConfigureAwait(false);
 
         // S3 refuses to drop a non-empty bucket, and these scenarios upload into it, so the objects go first.
         TrackForCleanup(effectiveBucketName, () => AmazonS3Util.DeleteS3BucketWithObjectsAsync(AmazonS3, effectiveBucketName));
@@ -101,7 +101,7 @@ public abstract class BaseS3Scenario : BaseScenario
         string effectiveBucketName = bucketName ?? BucketName;
         var deleteBucketRequest = new DeleteBucketRequest { BucketName = effectiveBucketName, UseClientRegion = true };
 
-        DeleteBucketResponse deleteBucketResponse = await AmazonS3.DeleteBucketAsync(deleteBucketRequest);
+        DeleteBucketResponse deleteBucketResponse = await AmazonS3.DeleteBucketAsync(deleteBucketRequest).ConfigureAwait(false);
 
         UntrackCleanup(effectiveBucketName);
 
@@ -112,6 +112,6 @@ public abstract class BaseS3Scenario : BaseScenario
     {
         using var fileTransferUtility = new TransferUtility(AmazonS3);
 
-        await fileTransferUtility.UploadAsync(FilePath, bucketName ?? BucketName, key ?? Key);
+        await fileTransferUtility.UploadAsync(FilePath, bucketName ?? BucketName, key ?? Key).ConfigureAwait(false);
     }
 }

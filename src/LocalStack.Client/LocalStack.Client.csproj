@@ -19,7 +19,11 @@
 <!--		<GenerateCompatibilitySuppressionFile>true</GenerateCompatibilitySuppressionFile>-->
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
 		<EmbedUntrackedSources>true</EmbedUntrackedSources>
-		<NoWarn>$(NoWarn);MA0006;CA1510</NoWarn>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(IsLocalStackModernTarget)' == 'true'">
+		<!-- slopwatch-ignore: SW005 Shared Core guards also compile on net472 and netstandard2.0, which lack ThrowIfNull. Remove CA1510 when the legacy targets are dropped. -->
+		<NoWarn>$(NoWarn);CA1510</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>

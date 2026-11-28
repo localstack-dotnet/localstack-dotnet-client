@@ -128,13 +128,13 @@ public class ReflectionFreeAssemblyTests
             "System.Type" or "System.Reflection.TypeInfo" => name is
                 "GetField" or "GetFields" or "GetProperty" or "GetProperties" or "GetConstructor" or "GetConstructors" or
                 "GetMethod" or "GetMethods" or "GetMember" or "GetMembers" or "InvokeMember" ||
-                (name == "GetType" && HasStringNameParameter(metadata, signature)),
+                (string.Equals(name, "GetType", StringComparison.Ordinal) && HasStringNameParameter(metadata, signature)),
             "System.Reflection.Assembly" => name is "GetType" or "GetTypes" or "GetExportedTypes" or "CreateInstance",
             "System.Reflection.FieldInfo" or "System.Reflection.PropertyInfo" => name is "GetValue" or "SetValue",
-            "System.Reflection.MethodBase" or "System.Reflection.ConstructorInfo" => name == "Invoke",
-            "System.Activator" => name == "CreateInstance",
+            "System.Reflection.MethodBase" or "System.Reflection.ConstructorInfo" => string.Equals(name, "Invoke", StringComparison.Ordinal),
+            "System.Activator" => string.Equals(name, "CreateInstance", StringComparison.Ordinal),
             _ => type.StartsWith("System.Reflection.Emit.", StringComparison.Ordinal) ||
-                (type.StartsWith("System.Linq.Expressions.Expression", StringComparison.Ordinal) && name == "Compile"),
+                (type.StartsWith("System.Linq.Expressions.Expression", StringComparison.Ordinal) && string.Equals(name, "Compile", StringComparison.Ordinal)),
         };
     }
 
@@ -154,8 +154,8 @@ public class ReflectionFreeAssemblyTests
     {
         MethodDefinition method = metadata.GetMethodDefinition(handle);
         if (method.GetCustomAttributes().Any(attribute =>
-            Member(metadata, metadata.GetCustomAttribute(attribute).Constructor).Type ==
-            "System.Diagnostics.CodeAnalysis.RequiresUnreferencedCodeAttribute"))
+            string.Equals(Member(metadata, metadata.GetCustomAttribute(attribute).Constructor).Type,
+                "System.Diagnostics.CodeAnalysis.RequiresUnreferencedCodeAttribute", StringComparison.Ordinal)))
         {
             return true;
         }
@@ -171,7 +171,7 @@ public class ReflectionFreeAssemblyTests
         {
             TypeDefinition type = metadata.GetTypeDefinition(owner);
             MethodDefinitionHandle[] matches = type.GetMethods().Where(candidate =>
-                metadata.GetString(metadata.GetMethodDefinition(candidate).Name) == name.Substring(0, end)).ToArray();
+                string.Equals(metadata.GetString(metadata.GetMethodDefinition(candidate).Name), name.Substring(0, end), StringComparison.Ordinal)).ToArray();
             if (matches.Length == 1)
             {
                 return HasRuc(metadata, matches[0]);

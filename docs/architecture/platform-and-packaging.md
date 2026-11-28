@@ -13,7 +13,7 @@ The source of package versions, target frameworks, and dependencies is the proje
 | Development SDK selection | [`global.json`](../../global.json) |
 | Publication triggers and credentials mechanism | [GitHub Actions workflows](../../.github/workflows/) |
 
-For Extensions' three target frameworks (`netstandard2.0`, `net10.0`, and `net11.0`), the conditional references and `VersionOverride` values in [LocalStack.Client.Extensions.csproj](../../src/LocalStack.Client.Extensions/LocalStack.Client.Extensions.csproj), together with the central `Microsoft.Extensions.Options` version, define these consumer minimums:
+For Extensions' three target frameworks (`netstandard2.0`, `net10.0`, and `net11.0`), the package references in [LocalStack.Client.Extensions.csproj](../../src/LocalStack.Client.Extensions/LocalStack.Client.Extensions.csproj) own their shipped consumer floors through `VersionOverride` metadata. Target-specific overrides apply to DI abstractions; the modern-only Options reference uses its central pin:
 
 | Package | Declared minimum | Target frameworks |
 | --- | --- | --- |

@@ -323,6 +323,7 @@ public sealed class BuildContext : FrostingContext
     /// Gets the short git commit SHA for version metadata
     /// </summary>
     /// <returns>Short commit SHA or timestamp fallback</returns>
+    // slopwatch-ignore: SW002 Developer and CI Git installations have different paths; the build uses the git executable selected by the runner.
     [SuppressMessage("Security", "S4036:Use an absolute path for this command",
                      Justification = "Build tooling deliberately resolves git from PATH; the absolute location differs per developer machine and CI image.")]
     private string GetGitCommitSha()

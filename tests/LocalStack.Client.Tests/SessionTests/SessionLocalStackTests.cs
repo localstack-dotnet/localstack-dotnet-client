@@ -1,6 +1,4 @@
-﻿#pragma warning disable CA2263 // Prefer generic overload when type is known
-
-namespace LocalStack.Client.Tests.SessionTests;
+﻿namespace LocalStack.Client.Tests.SessionTests;
 
 public class SessionLocalStackTests
 {
@@ -246,6 +244,8 @@ public class SessionLocalStackTests
     }
 
     [Fact]
+    // slopwatch-ignore: SW002 This test exercises the Type overload with an invalid implementation; remove if that case is retired.
+    [SuppressMessage("Usage", "CA2263:Prefer generic overload when type is known", Justification = "This test exercises the Type overload with an invalid implementation type.")]
     public void CreateClientByInterface_Should_Throw_AmazonClientException_If_Given_Generic_AmazonService_Could_Not_Found_In_Aws_Extension_Assembly()
     {
         var mockSession = MockSession.Create();

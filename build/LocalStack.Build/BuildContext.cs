@@ -303,7 +303,7 @@ public sealed class BuildContext : FrostingContext
 
         // Master nightlies: 2.0.0-nightly.20250725.sha
         // Feature branches:  2.0.0-feature-name.20250725.sha
-        string label = BranchName == "master" ? "nightly" : ToPreReleaseIdentifier(BranchName);
+        string label = string.Equals(BranchName, "master", StringComparison.Ordinal) ? "nightly" : ToPreReleaseIdentifier(BranchName);
         string version = $"{baseVersion}-{label}.{buildDate}.{commitSha}";
 
         // Backstop: NuGet is the consumer of this string, so let it be the judge. A version that only
@@ -455,7 +455,7 @@ public sealed class BuildContext : FrostingContext
         FilePath file = this.File(csprojPath);
         string project = File.ReadAllText(file.FullPath, Encoding.UTF8);
 
-        bool assemblyNameElementExists = project.Contains("<AssemblyName>");
+        bool assemblyNameElementExists = project.Contains("<AssemblyName>", StringComparison.Ordinal);
 
         string assemblyName;
 

@@ -4,7 +4,7 @@ namespace LocalStack.Build;
 /// <summary>
 /// Helper class for rich console output using Spectre.Console
 /// </summary>
-public static class ConsoleHelper
+internal static class ConsoleHelper
 {
     /// <summary>
     /// Displays a large LocalStack.NET header with FigletText

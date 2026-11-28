@@ -72,7 +72,7 @@ public sealed class SummaryTask : FrostingTask<BuildContext>
     {
         var content = new StringBuilder();
 
-        if (context.PackageSource == BuildContext.GitHubPackageSource)
+        if (string.Equals(context.PackageSource, BuildContext.GitHubPackageSource, StringComparison.Ordinal))
         {
             content.AppendLine("[bold]1. Add GitHub Packages source:[/]");
             content.AppendLine(CultureInfo.InvariantCulture, $"[grey]dotnet nuget add source https://nuget.pkg.github.com/{GitHubOwner}/index.json \\[/]");
@@ -105,7 +105,7 @@ public sealed class SummaryTask : FrostingTask<BuildContext>
 
     private static string GetInstallCommand(string packageId, string version, string packageSource)
     {
-        string sourceFlag = packageSource == BuildContext.GitHubPackageSource ? " --source github-localstack" : "";
+        string sourceFlag = string.Equals(packageSource, BuildContext.GitHubPackageSource, StringComparison.Ordinal) ? " --source github-localstack" : "";
         return $"[grey]dotnet add package {packageId} --version {version}{sourceFlag}[/]";
     }
 

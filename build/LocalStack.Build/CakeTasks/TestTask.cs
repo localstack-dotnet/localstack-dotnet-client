@@ -36,7 +36,7 @@ public sealed class TestTask : FrostingTask<BuildContext>
             foreach (string targetFramework in testProj.TargetFrameworks)
             {
 
-                if (context.SkipFunctionalTest && testProj.AssemblyName == "LocalStack.Client.Functional.Tests")
+                if (context.SkipFunctionalTest && string.Equals(testProj.AssemblyName, "LocalStack.Client.Functional.Tests", StringComparison.Ordinal))
                 {
                     ConsoleHelper.WriteWarning("Skipping Functional Tests");
 
@@ -46,7 +46,7 @@ public sealed class TestTask : FrostingTask<BuildContext>
                 ConsoleHelper.WriteRule($"Running {targetFramework.ToUpper(System.Globalization.CultureInfo.CurrentCulture)} tests for {testProj.AssemblyName}");
                 settings.Framework = targetFramework;
 
-                if (testProj.AssemblyName == "LocalStack.Client.Functional.Tests" && context.SkipAuthenticatedFunctionalTest)
+                if (string.Equals(testProj.AssemblyName, "LocalStack.Client.Functional.Tests", StringComparison.Ordinal) && context.SkipAuthenticatedFunctionalTest)
                 {
                     settings.Filter = "LocalStackAuth!=Required";
                     ConsoleHelper.WriteWarning("Skipping functional tests that need LOCALSTACK_AUTH_TOKEN (trait LocalStackAuth=Required)");
@@ -57,7 +57,7 @@ public sealed class TestTask : FrostingTask<BuildContext>
                 }
 
                 // The .NET 11 SDK's test platform runs .NET Framework tests on Windows only; Mono is no longer supported.
-                if (targetFramework == netFrameworkTargetFramework && !context.IsRunningOnWindows())
+                if (string.Equals(targetFramework, netFrameworkTargetFramework, StringComparison.Ordinal) && !context.IsRunningOnWindows())
                 {
                     ConsoleHelper.WriteWarning($"Skipping {targetFramework} tests for {testProj.AssemblyName}: .NET Framework tests run on Windows only");
 

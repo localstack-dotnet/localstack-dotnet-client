@@ -3,8 +3,17 @@
 		<OutputType>Exe</OutputType>
 		<TargetFramework>$(LocalStackModernMinimumTargetFramework)</TargetFramework>
 		<RunWorkingDirectory>$(MSBuildProjectDirectory)</RunWorkingDirectory>
+		<!-- Existing build-tool debt; these project-wide suppressions also mask new occurrences:
+		     CS8601, CS8618: optional command-line values need nullable contracts throughout the packaging tasks.
+		     MA0047, CA1050, S3903: Cake task types currently live in the global namespace.
+		     MA0048: the Default task shares Program.cs with the entry point.
+		     CA1031: build metadata and output fallbacks catch unexpected errors.
+		     CA1062: public Cake callbacks and package operations lack explicit context guards.
+		     MA0051: TestTask.Run exceeds the configured method-length limit.
+		     S112, CA2201: several package validations throw System.Exception.
+		     CA1515: Cake task and context types, and other helpers, are currently public. -->
 		<NoWarn>
-			$(NoWarn);CA1303;CA1707;CS8601;CS8618;MA0047;MA0048;CA1050;S3903;MA0006;CA1031;CA1062;MA0051;S112;CA2201;CA1307;MA0074;MA0023;MA0009;CA1307;CA1310;CA1515;CA1054;CA1055
+			$(NoWarn);CS8601;CS8618;MA0047;MA0048;CA1050;S3903;CA1031;CA1062;MA0051;S112;CA2201;CA1515
 		</NoWarn>
 	</PropertyGroup>
 	<ItemGroup>

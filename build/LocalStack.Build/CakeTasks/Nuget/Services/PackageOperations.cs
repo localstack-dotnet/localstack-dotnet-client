@@ -31,7 +31,7 @@ public static class PackageOperations
         ConsoleHelper.WriteInfo($"Package location: {context.ArtifactOutput}");
 
         // Output version to GitHub Actions if this is LocalStack.Client
-        if (packageId == BuildContext.LocalStackClientProjName)
+        if (string.Equals(packageId, BuildContext.LocalStackClientProjName, StringComparison.Ordinal))
         {
             OutputVersionToGitHubActions(effectiveVersion);
         }
@@ -149,14 +149,14 @@ public static class PackageOperations
 
     private static void ValidatePackageVersion(BuildContext context, string packageId, string version)
     {
-        Match match = Regex.Match(version, @"^(\d+)\.(\d+)\.(\d+)([\.\-].*)*$", RegexOptions.IgnoreCase, TimeSpan.FromSeconds(5));
+        Match match = Regex.Match(version, @"^(\d+)\.(\d+)\.(\d+)([\.\-].*)*$", RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(5));
 
         if (!match.Success)
         {
             throw new Exception($"Invalid version: {version}");
         }
 
-        if (context.PackageSource == BuildContext.GitHubPackageSource)
+        if (string.Equals(context.PackageSource, BuildContext.GitHubPackageSource, StringComparison.Ordinal))
         {
             ConsoleHelper.WriteInfo("Skipping version validation for GitHub Packages source");
             return;
@@ -166,7 +166,7 @@ public static class PackageOperations
         {
             string packageSource = context.PackageSourceMap[context.PackageSource];
             var nuGetListSettings = new NuGetListSettings { AllVersions = false, Source = [packageSource] };
-            NuGetListItem nuGetListItem = context.NuGetList(packageId, nuGetListSettings).Single(item => item.Name == packageId);
+            NuGetListItem nuGetListItem = context.NuGetList(packageId, nuGetListSettings).Single(item => string.Equals(item.Name, packageId, StringComparison.Ordinal));
             string latestPackVersionStr = nuGetListItem.Version;
 
             Version packageVersion = Version.Parse(version);

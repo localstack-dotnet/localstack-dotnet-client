@@ -6,7 +6,7 @@ public sealed class NugetPrepareExtensionsTask : FrostingTask<BuildContext>
         ConsoleHelper.WriteRule("Prepare Extensions Project");
 
         // Validate that this is for Extensions package
-        if (context.PackageId != BuildContext.LocalStackClientExtensionsProjName)
+        if (!string.Equals(context.PackageId, BuildContext.LocalStackClientExtensionsProjName, StringComparison.Ordinal))
         {
             throw new InvalidOperationException($"This task is only for {BuildContext.LocalStackClientExtensionsProjName}, but received: {context.PackageId}");
         }
@@ -47,7 +47,7 @@ public sealed class NugetPrepareExtensionsTask : FrostingTask<BuildContext>
             };
 
             // Add source if not NuGet (GitHub Packages, MyGet, etc.)
-            if (context.PackageSource != BuildContext.NuGetPackageSource)
+            if (!string.Equals(context.PackageSource, BuildContext.NuGetPackageSource, StringComparison.Ordinal))
             {
                 packageSettings.Source = context.PackageSourceMap[context.PackageSource];
                 ConsoleHelper.WriteInfo($"Using package source: {context.PackageSource}");

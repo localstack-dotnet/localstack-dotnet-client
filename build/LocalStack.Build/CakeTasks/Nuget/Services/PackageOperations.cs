@@ -5,7 +5,7 @@ namespace LocalStack.Build.CakeTasks.Nuget.Services;
 /// Provides high-level package operations shared across NuGet tasks.
 /// Two simple methods that handle all the complexity internally.
 /// </summary>
-public static class PackageOperations
+internal static class PackageOperations
 {
     /// <summary>
     /// Complete pack operation for a single package - handles everything from validation to success message.

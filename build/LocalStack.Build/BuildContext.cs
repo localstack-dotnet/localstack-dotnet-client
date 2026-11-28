@@ -1,7 +1,9 @@
 ﻿
 namespace LocalStack.Build;
 
+#pragma warning disable CA1515 // The exported Cake tasks expose this context in their base type and Run signature.
 public sealed class BuildContext : FrostingContext
+#pragma warning restore CA1515
 {
     public const string LocalStackClientProjName = "LocalStack.Client";
     public const string LocalStackClientExtensionsProjName = "LocalStack.Client.Extensions";
@@ -165,7 +167,7 @@ public sealed class BuildContext : FrostingContext
         }
     }
 
-    public IEnumerable<ProjMetadata> GetProjMetadata()
+    internal IEnumerable<ProjMetadata> GetProjMetadata()
     {
         DirectoryPath testsRoot = this.Directory(TestsPath);
         List<FilePath> csProjFile = [.. this.GetFiles($"{testsRoot}/**/*.csproj").Where(fp => fp.FullPath.EndsWith("Tests.csproj", StringComparison.InvariantCulture))];

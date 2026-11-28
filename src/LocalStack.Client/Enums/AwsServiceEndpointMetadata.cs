@@ -176,7 +176,7 @@ public class AwsServiceEndpointMetadata
             throw new ArgumentNullException(nameof(name));
         }
 
-        return All.SingleOrDefault(service => service.ServiceId == name);
+        return All.SingleOrDefault(service => string.Equals(service.ServiceId, name, StringComparison.Ordinal));
     }
 
     public static AwsServiceEndpointMetadata? ByEnum(AwsService @enum)

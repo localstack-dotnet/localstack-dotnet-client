@@ -47,7 +47,7 @@ public class Config : IConfig
 
     public AwsServiceEndpoint? GetAwsServiceEndpoint(string serviceId)
     {
-        return _awsServiceEndpoints.SingleOrDefault(endpoint => endpoint.ServiceId == serviceId);
+        return _awsServiceEndpoints.SingleOrDefault(endpoint => string.Equals(endpoint.ServiceId, serviceId, StringComparison.Ordinal));
     }
 
     public IDictionary<AwsService, int> GetAwsServicePorts()

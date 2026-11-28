@@ -19,7 +19,11 @@
 <!--		<GenerateCompatibilitySuppressionFile>true</GenerateCompatibilitySuppressionFile>-->
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
 		<EmbedUntrackedSources>true</EmbedUntrackedSources>
-		<NoWarn>$(NoWarn);MA0006;CA1510</NoWarn>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(IsLocalStackModernTarget)' == 'true'">
+		<!-- CA1510: Remove this suppression when legacy targets are dropped and all guards can use ThrowIfNull. -->
+		<NoWarn>$(NoWarn);CA1510</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>

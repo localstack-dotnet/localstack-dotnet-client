@@ -210,9 +210,9 @@ public class SessionReflection : ISessionReflection
                              ParameterInfo credentialsParameter = parameterInfos[0];
                              ParameterInfo clientConfigParameter = parameterInfos[1];
 
-                             return credentialsParameter.Name == "credentials" &&
+                             return string.Equals(credentialsParameter.Name, "credentials", StringComparison.Ordinal) &&
                                     credentialsParameter.ParameterType == typeof(AWSCredentials) &&
-                                    clientConfigParameter.Name == "clientConfig" &&
+                                    string.Equals(clientConfigParameter.Name, "clientConfig", StringComparison.Ordinal) &&
                                     clientConfigParameter.ParameterType.IsSubclassOf(typeof(ClientConfig));
                          });
     }

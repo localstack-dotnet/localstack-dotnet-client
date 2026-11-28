@@ -331,6 +331,7 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
                         "... Waiting for stack's state to change from {CurrentStackStackStatus}: {PadLeft} secs", currentStack.StackStatus, TimeSpan.FromTicks(DateTime.UtcNow.Ticks - start).TotalSeconds.ToString("0", CultureInfo.InvariantCulture).PadLeft(3));
                 }
 
+                // slopwatch-ignore: SW004 Poll until the existing stack leaves an in-progress state; the SDK has no stack waiter. Duplicate: https://github.com/Aaronontheweb/dotnet-slopwatch/issues/169
                 await Task.Delay(StackPollingDelay, cancellation).ConfigureAwait(false);
                 currentStack = await FindStackAsync().ConfigureAwait(false);
             } while (currentStack != null && currentStack.StackStatus.ToString(CultureInfo.InvariantCulture).EndsWith(IN_PROGRESS_SUFFIX, StringComparison.Ordinal));
@@ -361,6 +362,7 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
 
             do
             {
+                // slopwatch-ignore: SW004 Poll DescribeChangeSet until creation finishes so its status and failure reason can be inspected. Duplicate: https://github.com/Aaronontheweb/dotnet-slopwatch/issues/169
                 await Task.Delay(this.StackPollingDelay, cancellation).ConfigureAwait(false);
                 response = await cloudFormationClient.DescribeChangeSetAsync(request, cancellation).ConfigureAwait(false);
             } while (response.Status == ChangeSetStatus.CREATE_IN_PROGRESS || response.Status == ChangeSetStatus.CREATE_PENDING);
@@ -408,6 +410,7 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
 
         do
         {
+            // slopwatch-ignore: SW004 Poll for terminal stack status and read intervening stack events; the SDK has no completion waiter. Duplicate: https://github.com/Aaronontheweb/dotnet-slopwatch/issues/169
             await Task.Delay(StackPollingDelay, cancellationToken).ConfigureAwait(false);
 
             // If we are in the WaitStackToCompleteAsync then we already know the stack exists.

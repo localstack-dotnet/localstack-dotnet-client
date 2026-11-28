@@ -98,6 +98,7 @@ public abstract class BaseCloudFormationScenario : BaseScenario
                 return;
             }
 
+            // slopwatch-ignore: SW004 Pace DescribeStacks until deletion is observed; the SDK has no deletion waiter. Duplicate: https://github.com/Aaronontheweb/dotnet-slopwatch/issues/169
             await Task.Delay(StackDeletionPollInterval).ConfigureAwait(false);
         }
 

@@ -431,9 +431,6 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
 
         return await deadline.RunAsync(async token =>
         {
-            const int TIMESTAMP_WIDTH = 20;
-            const int LOGICAL_RESOURCE_WIDTH = 40;
-            const int RESOURCE_STATUS = 40;
             var mostRecentEventId = string.Empty;
 
             var waitingMessage = $"... Waiting for CloudFormation stack {cloudFormationResource.Name} to be ready";
@@ -460,31 +457,39 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
 
                 for (int i = events.Count - 1; i >= 0; i--)
                 {
-                    var line = new StringBuilder();
-                    line.Append(events[i].Timestamp?.ToString("g", CultureInfo.InvariantCulture).PadRight(TIMESTAMP_WIDTH));
-                    line.Append(' ');
-                    line.Append(events[i].LogicalResourceId.PadRight(LOGICAL_RESOURCE_WIDTH));
-                    line.Append(' ');
-                    line.Append(events[i].ResourceStatus.ToString(CultureInfo.InvariantCulture).PadRight(RESOURCE_STATUS));
-
-                    if (!events[i].ResourceStatus.ToString(CultureInfo.InvariantCulture).EndsWith(IN_PROGRESS_SUFFIX, StringComparison.Ordinal) &&
-                        !string.IsNullOrEmpty(events[i].ResourceStatusReason))
-                    {
-                        line.Append(' ');
-                        line.Append(events[i].ResourceStatusReason);
-                    }
-
                     if (minTimeStampForEvents < events[i].Timestamp && events[i].Timestamp != null)
                     {
                         minTimeStampForEvents = (DateTimeOffset)events[i].Timestamp!;
                     }
 
-                    logger.LogInformation(line.ToString());
+                    logger.LogInformation("{StackEvent}", FormatStackEvent(events[i]));
                 }
             } while (stack.StackStatus.ToString(CultureInfo.InvariantCulture).EndsWith(IN_PROGRESS_SUFFIX, StringComparison.Ordinal));
 
             return stack;
         }).ConfigureAwait(false);
+    }
+
+    private static string FormatStackEvent(StackEvent stackEvent)
+    {
+        const int TIMESTAMP_WIDTH = 20;
+        const int LOGICAL_RESOURCE_WIDTH = 40;
+        const int RESOURCE_STATUS = 40;
+        var line = new StringBuilder();
+        line.Append(stackEvent.Timestamp?.ToString("g", CultureInfo.InvariantCulture).PadRight(TIMESTAMP_WIDTH));
+        line.Append(' ');
+        line.Append(stackEvent.LogicalResourceId.PadRight(LOGICAL_RESOURCE_WIDTH));
+        line.Append(' ');
+        line.Append(stackEvent.ResourceStatus.ToString(CultureInfo.InvariantCulture).PadRight(RESOURCE_STATUS));
+
+        if (!stackEvent.ResourceStatus.ToString(CultureInfo.InvariantCulture).EndsWith(IN_PROGRESS_SUFFIX, StringComparison.Ordinal) &&
+            !string.IsNullOrEmpty(stackEvent.ResourceStatusReason))
+        {
+            line.Append(' ');
+            line.Append(stackEvent.ResourceStatusReason);
+        }
+
+        return line.ToString();
     }
 
     private async Task<List<StackEvent>> GetLatestEventsAsync(DateTimeOffset minTimeStampForEvents, string mostRecentEventId, CancellationToken cancellationToken)

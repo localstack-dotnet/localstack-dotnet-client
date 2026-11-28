@@ -1,6 +1,13 @@
 <Project>
-  <!-- Stops the repository's central package management from applying to this external-consumer project. -->
+  <!-- This external consumer owns its versions independently of the repository. -->
   <PropertyGroup>
-    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="LocalStack.Client.Extensions" Version="[$(LocalStackVersion)]" />
+    <PackageVersion Include="AWSSDK.S3" Version="4.1.2.1" />
+    <PackageVersion Include="AWSSDK.SQS" Version="4.1.0.2" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+  </ItemGroup>
 </Project>

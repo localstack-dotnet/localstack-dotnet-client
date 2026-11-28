@@ -198,6 +198,12 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageVersion>
   </ItemGroup>
+  <!-- These are shipped Extensions consumer floors; test and sandbox projects use the central versions above. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'LocalStack.Client.Extensions'">
+    <PackageVersion Update="Microsoft.Extensions.Configuration.Abstractions;Microsoft.Extensions.Configuration.Binder;Microsoft.Extensions.Logging.Abstractions;Microsoft.Extensions.Options.ConfigurationExtensions" Version="3.1.32" />
+    <PackageVersion Update="Microsoft.Extensions.DependencyInjection.Abstractions" Version="3.1.32" Condition="'$(TargetFramework)' == '$(LocalStackNetStandardTargetFramework)'" />
+    <PackageVersion Update="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.0" Condition="'$(IsLocalStackModernTarget)' == 'true'" />
+  </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == '$(LocalStackNetFrameworkTargetFramework)'">
     <PackageVersion Include="Microsoft.TestPlatform.ObjectModel" Version="18.12.0" />
   </ItemGroup>

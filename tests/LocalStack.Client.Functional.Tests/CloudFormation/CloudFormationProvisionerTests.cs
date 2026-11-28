@@ -1,10 +1,166 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using Moq.Protected;
+using System.Net.Http;
 
 namespace LocalStack.Client.Functional.Tests.CloudFormation;
 
 public sealed class CloudFormationProvisionerTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ConfigureCloudFormationAsync_PropagatesSdkLookupFailure(bool useCompletionSource)
+    {
+        const string body = """
+            <ErrorResponse xmlns="http://cloudformation.amazonaws.com/doc/2010-05-15/"><Error><Type>Sender</Type><Code>AccessDenied</Code><Message>Access denied</Message></Error><RequestId>test</RequestId></ErrorResponse>
+            """;
+        var handler = new Mock<HttpMessageHandler>();
+        handler.Protected()
+               .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
+               .ReturnsAsync(() => new HttpResponseMessage(HttpStatusCode.Forbidden)
+               {
+                   Content = new StringContent(body, Encoding.UTF8, "text/xml")
+               });
+        using var httpClient = new HttpClient(handler.Object);
+        var factory = new Mock<Amazon.Runtime.HttpClientFactory>();
+        factory.Setup(x => x.CreateHttpClient(It.IsAny<Amazon.Runtime.IClientConfig>())).Returns(httpClient);
+        factory.Setup(x => x.UseSDKHttpClientCaching(It.IsAny<Amazon.Runtime.IClientConfig>())).Returns(false);
+        factory.Setup(x => x.DisposeHttpClientsAfterUse(It.IsAny<Amazon.Runtime.IClientConfig>())).Returns(false);
+        var config = new AmazonCloudFormationConfig
+        {
+            ServiceURL = "http://127.0.0.1:1",
+            AuthenticationRegion = "us-east-1",
+            MaxErrorRetry = 0,
+            HttpClientFactory = factory.Object
+        };
+        using var client = new AmazonCloudFormationClient("test", "test", config);
+        var provisioner = new CloudFormationProvisioner(client, NullLogger.Instance);
+        var resource = new CloudFormationResource("orders", "unused.template");
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (useCompletionSource)
+        {
+            resource.ProvisioningTaskCompletionSource = completion;
+        }
+
+        AmazonCloudFormationException thrown = await Assert.ThrowsAsync<AmazonCloudFormationException>(
+            () => provisioner.ConfigureCloudFormationAsync(resource));
+
+        Assert.Equal("AccessDenied", thrown.ErrorCode);
+        if (useCompletionSource)
+        {
+            AmazonCloudFormationException? recorded = null;
+            try
+            {
+                await completion.Task;
+            }
+            catch (AmazonCloudFormationException exception)
+            {
+                recorded = exception;
+            }
+
+            Assert.Same(thrown, recorded);
+        }
+    }
+
+    [Fact]
+    public async Task ConfigureCloudFormationAsync_PropagatesOtherValidationError()
+    {
+        var failure = new AmazonCloudFormationException("Template format error") { ErrorCode = "ValidationError" };
+        var client = new Mock<IAmazonCloudFormation>();
+        client.Setup(x => x.DescribeStacksAsync(It.IsAny<DescribeStacksRequest>(), It.IsAny<CancellationToken>()))
+              .ThrowsAsync(failure);
+        var provisioner = new CloudFormationProvisioner(client.Object, NullLogger.Instance);
+
+        AmazonCloudFormationException thrown = await Assert.ThrowsAsync<AmazonCloudFormationException>(
+            () => provisioner.ConfigureCloudFormationAsync(new CloudFormationResource("orders", "unused.template")));
+
+        Assert.Same(failure, thrown);
+    }
+
+    [Fact]
+    public async Task ConfigureCloudFormationAsync_CreatesMissingStackAndCompletesProvisioning()
+    {
+        var client = CreateClient();
+        var stack = new Stack
+        {
+            StackName = "orders",
+            StackStatus = StackStatus.CREATE_COMPLETE,
+            Outputs = [new Output { OutputKey = "QueueUrl", OutputValue = "local-queue" }]
+        };
+        var listRequests = 0;
+        client.Setup(x => x.DescribeStacksAsync(It.IsAny<DescribeStacksRequest>(), It.IsAny<CancellationToken>()))
+              .Returns((DescribeStacksRequest request, CancellationToken _) =>
+              {
+                  if (request.StackName is not null)
+                  {
+                      return Task.FromException<DescribeStacksResponse>(new AmazonCloudFormationException(
+                          $"Stack with id {request.StackName} does not exist") { ErrorCode = "ValidationError" });
+                  }
+
+                  return Task.FromResult(new DescribeStacksResponse
+                  {
+                      Stacks = Interlocked.Increment(ref listRequests) == 1 ? [] : [stack]
+                  });
+              });
+        SetupChangeSetCreation(client);
+        client.Setup(x => x.DescribeChangeSetAsync(It.IsAny<DescribeChangeSetRequest>(), It.IsAny<CancellationToken>()))
+              .ReturnsAsync(new DescribeChangeSetResponse { Status = ChangeSetStatus.CREATE_COMPLETE });
+        client.Setup(x => x.ExecuteChangeSetAsync(It.IsAny<ExecuteChangeSetRequest>(), It.IsAny<CancellationToken>()))
+              .ReturnsAsync(new ExecuteChangeSetResponse());
+        client.Setup(x => x.DescribeStackEventsAsync(It.IsAny<DescribeStackEventsRequest>(), It.IsAny<CancellationToken>()))
+              .ReturnsAsync(new DescribeStackEventsResponse { StackEvents = [] });
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var resource = new CloudFormationResource("orders", "./Scenarios/CloudFormation/app-resources.template")
+        {
+            StackPollingInterval = 0,
+            ProvisioningTaskCompletionSource = completion
+        };
+        var provisioner = new CloudFormationProvisioner(client.Object, NullLogger.Instance);
+
+        await provisioner.ConfigureCloudFormationAsync(resource);
+
+        Assert.True(completion.Task.IsCompletedSuccessfully);
+        Output output = Assert.Single(Assert.IsAssignableFrom<IList<Output>>(resource.Outputs));
+        Assert.Equal("QueueUrl", output.OutputKey);
+        Assert.Equal("local-queue", output.OutputValue);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ConfigureCloudFormationAsync_PropagatesTemplateReadFailure(bool useCompletionSource)
+    {
+        var client = CreateClient();
+        client.Setup(x => x.DescribeStacksAsync(It.IsAny<DescribeStacksRequest>(), It.IsAny<CancellationToken>()))
+              .ReturnsAsync(new DescribeStacksResponse { Stacks = [] });
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var resource = new CloudFormationResource("orders", "unused.template");
+        if (useCompletionSource)
+        {
+            resource.ProvisioningTaskCompletionSource = completion;
+        }
+
+        var provisioner = new CloudFormationProvisioner(client.Object, NullLogger.Instance);
+        FileNotFoundException thrown = await Assert.ThrowsAsync<FileNotFoundException>(
+            () => provisioner.ConfigureCloudFormationAsync(resource));
+
+        if (useCompletionSource)
+        {
+            FileNotFoundException? recorded = null;
+            try
+            {
+                await completion.Task;
+            }
+            catch (FileNotFoundException exception)
+            {
+                recorded = exception;
+            }
+
+            Assert.Same(thrown, recorded);
+        }
+    }
+
     [Fact]
     public async Task ConfigureCloudFormationAsync_TimesOutPendingChangeSetLookup()
     {
@@ -80,6 +236,20 @@ public sealed class CloudFormationProvisionerTests
     }
 
     [Fact]
+    public async Task CloudFormationScenario_RejectsInfiniteDeletionTimeout()
+    {
+        var client = new Mock<IAmazonCloudFormation>();
+        client.Setup(x => x.DeleteStackAsync(It.IsAny<DeleteStackRequest>(), It.IsAny<CancellationToken>()))
+              .ReturnsAsync(new DeleteStackResponse());
+        client.Setup(x => x.DescribeStacksAsync(It.IsAny<DescribeStacksRequest>(), It.IsAny<CancellationToken>()))
+              .ReturnsAsync(new DescribeStacksResponse { Stacks = [] });
+
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
+            () => Scenarios.CloudFormation.BaseCloudFormationScenario.DeleteStackAndWaitAsync(
+                client.Object, "orders", TimeSpan.Zero, Timeout.InfiniteTimeSpan, CancellationToken.None));
+    }
+
+    [Fact]
     public async Task CloudFormationScenario_TimesOutPendingDeleteRequest()
     {
         var client = CreateClient();
@@ -139,7 +309,8 @@ public sealed class CloudFormationProvisionerTests
               .Returns((DescribeStacksRequest request, CancellationToken _) =>
                   request.StackName is null
                       ? Task.FromResult(new DescribeStacksResponse { Stacks = [] })
-                      : Task.FromException<DescribeStacksResponse>(new AmazonCloudFormationException("stack missing") { ErrorCode = "ValidationError" }));
+                      : Task.FromException<DescribeStacksResponse>(
+                          new AmazonCloudFormationException($"Stack with id {request.StackName} does not exist") { ErrorCode = "ValidationError" }));
         SetupChangeSetCreation(client);
         client.Setup(x => x.DescribeChangeSetAsync(It.IsAny<DescribeChangeSetRequest>(), It.IsAny<CancellationToken>()))
               .Returns((DescribeChangeSetRequest _, CancellationToken token) => WaitForCancellationAsync<DescribeChangeSetResponse>(token));

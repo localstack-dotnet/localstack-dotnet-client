@@ -14,6 +14,7 @@ internal sealed class CloudFormationPollingDeadline : IDisposable
 
     public CloudFormationPollingDeadline(string stackName, string awaitedStatus, string lastStatus, TimeSpan duration, CancellationToken callerToken)
     {
+        ArgumentOutOfRangeException.ThrowIfLessThan(duration, TimeSpan.Zero);
         _stackName = stackName;
         _awaitedStatus = awaitedStatus;
         LastStatus = lastStatus;

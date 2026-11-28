@@ -16,6 +16,7 @@ This public repository owns its current behavior, terminology, and accepted deci
 
 | Task | Read first |
 | --- | --- |
+| Writing or reviewing a change | [Coding style](docs/engineering/coding-style.md), [testing style](docs/engineering/testing-style.md), [workflow](docs/engineering/workflow.md), and [slop review](docs/engineering/slop-review.md) |
 | Core session, AWS client creation, endpoint catalog, or service-support wording | [Client runtime](docs/architecture/client-runtime.md) and [glossary](GLOSSARY.md) |
 | `AddLocalStack`, DI, AWS-mode factory, or Extensions | [Extensions and composition](docs/architecture/extensions-and-composition.md) |
 | Target frameworks, package versions, packaging, or Native AOT claims | [Platform and packaging](docs/architecture/platform-and-packaging.md); verify values in the linked project/configuration files |

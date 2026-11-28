@@ -6,6 +6,7 @@ The public repository must explain its current behavior and accepted decisions w
 
 | Question | Current owner |
 | --- | --- |
+| How do contributors change code, select assertions and review a diff? | [Coding style](coding-style.md), [testing style](testing-style.md), [workflow](workflow.md) and [slop review](slop-review.md) |
 | What does the core session do, and how is a service mapped? | [Client runtime](../architecture/client-runtime.md) |
 | How does application configuration choose a LocalStack or ordinary AWS client? | [Extensions and composition](../architecture/extensions-and-composition.md) |
 | What is shipped, on which frameworks, and what is the Native AOT boundary? | [Platform and packaging](../architecture/platform-and-packaging.md) |

@@ -1,0 +1,620 @@
+{
+  "$comment": "The intended differences between LocalStack.Client 3.0.0 and 3.1, keyed by the behavior-table row of the 3.1 spec (section 5). Each delta is one field: 'from' is what the 3.0 harness observes, 'to' what the 3.1 harness observes; '<absent>' means the field was not observed, for example because creation threw. An empty list means the row must not change. A pull request that changes a row's behavior updates its deltas in the same pull request (docs/engineering/testing-style.md).",
+  "rows": {
+    "B14": {
+      "summary": "Default proxy mode, nothing set: proxy to the emulator, RegionEndpoint RegionName, presigned host s3.<region>.amazonaws.com, AuthenticationRegion null. Every 3.0.0 catalog service except the three data-plane clients, every creation path; also S3 path style, PutBucket, DeleteBucket and presign.",
+      "deltas": []
+    },
+    "B4": {
+      "summary": "UseServiceUrl setting, nothing AWS-standard (3.0: useServiceUrl: true): ServiceURL stays the emulator; 3.1 drops the proxy, sets AuthenticationRegion and signs RegionName, also for the presigned URL.",
+      "deltas": [
+        {
+          "field": "config.authenticationRegion",
+          "from": "<none>",
+          "to": "eu-central-1"
+        },
+        {
+          "field": "config.disableHostPrefixInjection",
+          "from": "false",
+          "to": "true"
+        },
+        {
+          "field": "config.proxy",
+          "from": "http://localhost.localstack.cloud:4566/",
+          "to": "<none>"
+        },
+        {
+          "field": "presign.signingRegion",
+          "from": "us-east-1",
+          "to": "eu-central-1"
+        },
+        {
+          "field": "request.signingRegion",
+          "from": "us-east-1",
+          "to": "eu-central-1"
+        }
+      ]
+    },
+    "B19": {
+      "summary": "UseLocalStack=false: AWS's own factory, for every 3.0.0 catalog service, with the setting off and on.",
+      "deltas": []
+    },
+    "B24": {
+      "summary": "The 3.0.0 catalog rows (CliName, AwsService member and value) for every service ID except the two in B25.",
+      "pendingTask": "Catalog PR D: adds Lifecycle and about 50 rows; rows for service IDs outside the 3.0.0 catalog are not compared here.",
+      "deltas": []
+    },
+    "B25": {
+      "summary": "CliName of ElasticSearch and EventBridge.",
+      "pendingTask": "Catalog PR D (C3): CliName becomes es / events; add the metadata.cliName deltas then.",
+      "deltas": []
+    },
+    "B12": {
+      "summary": "IoT Data Plane, IoT Jobs Data Plane and MediaStore Data with the setting off: 3.0 throws at creation; 3.1 auto-detects service-URL mode, no proxy, signs RegionName (AD-1).",
+      "deltas": [
+        {
+          "field": "config.authenticationRegion",
+          "from": "<absent>",
+          "to": "eu-central-1"
+        },
+        {
+          "field": "config.disableHostPrefixInjection",
+          "from": "<absent>",
+          "to": "true"
+        },
+        {
+          "field": "config.proxy",
+          "from": "<absent>",
+          "to": "<none>"
+        },
+        {
+          "field": "config.regionEndpoint",
+          "from": "<absent>",
+          "to": "<none>"
+        },
+        {
+          "field": "config.serviceUrl",
+          "from": "<absent>",
+          "to": "http://localhost.localstack.cloud:4566/"
+        },
+        {
+          "field": "config.useDualstackEndpoint",
+          "from": "<absent>",
+          "to": "false"
+        },
+        {
+          "field": "config.useFipsEndpoint",
+          "from": "<absent>",
+          "to": "false"
+        },
+        {
+          "field": "config.useHttp",
+          "from": "<absent>",
+          "to": "true"
+        },
+        {
+          "field": "creation",
+          "from": "System.Reflection.TargetInvocationException > Amazon.Runtime.AmazonClientException: The RegionEndpoint property is not applicable for AmazonElementalMediaStoreDataPlaneClient and should not be set.",
+          "to": "ok"
+        },
+        {
+          "field": "creation",
+          "from": "System.Reflection.TargetInvocationException > Amazon.Runtime.AmazonClientException: The RegionEndpoint property is not applicable for AmazonIoTJobsDataPlaneClient and should not be set.",
+          "to": "ok"
+        },
+        {
+          "field": "creation",
+          "from": "System.Reflection.TargetInvocationException > Amazon.Runtime.AmazonClientException: The RegionEndpoint property is not applicable for AmazonIotDataClient and should not be set.",
+          "to": "ok"
+        },
+        {
+          "field": "request.accessKeyId",
+          "from": "<absent>",
+          "to": "accessKey"
+        },
+        {
+          "field": "request.host",
+          "from": "<absent>",
+          "to": "localhost.localstack.cloud"
+        },
+        {
+          "field": "request.outcome",
+          "from": "<absent>",
+          "to": "captured"
+        },
+        {
+          "field": "request.path",
+          "from": "<absent>",
+          "to": "/"
+        },
+        {
+          "field": "request.path",
+          "from": "<absent>",
+          "to": "/retainedMessage"
+        },
+        {
+          "field": "request.path",
+          "from": "<absent>",
+          "to": "/things/compat-thing/jobs"
+        },
+        {
+          "field": "request.port",
+          "from": "<absent>",
+          "to": "4566"
+        },
+        {
+          "field": "request.scheme",
+          "from": "<absent>",
+          "to": "http"
+        },
+        {
+          "field": "request.signingRegion",
+          "from": "<absent>",
+          "to": "eu-central-1"
+        },
+        {
+          "field": "request.signingService",
+          "from": "<absent>",
+          "to": "iot-jobs-data"
+        },
+        {
+          "field": "request.signingService",
+          "from": "<absent>",
+          "to": "iotdata"
+        },
+        {
+          "field": "request.signingService",
+          "from": "<absent>",
+          "to": "mediastore"
+        }
+      ]
+    },
+    "B27": {
+      "summary": "S3 PutBucket without a bucket region in setting mode, RegionName eu-central-1, no ambient region: no location constraint in both; 3.1 signs eu-central-1 instead of us-east-1.",
+      "pendingTask": "D2 (S3 bucket-region handler): under option (A) the constraint becomes eu-central-1 (request.locationConstraint delta).",
+      "deltas": [
+        {
+          "field": "config.authenticationRegion",
+          "from": "<none>",
+          "to": "eu-central-1"
+        },
+        {
+          "field": "config.disableHostPrefixInjection",
+          "from": "false",
+          "to": "true"
+        },
+        {
+          "field": "config.proxy",
+          "from": "http://localhost.localstack.cloud:4566/",
+          "to": "<none>"
+        },
+        {
+          "field": "request.signingRegion",
+          "from": "us-east-1",
+          "to": "eu-central-1"
+        }
+      ]
+    },
+    "B28/no-ambient-region": {
+      "summary": "S3 DeleteBucket in setting mode without an ambient region (the table's B28 needs one; the harness scrubs AWS_*): 3.1 signs RegionName.",
+      "pendingTask": "D2: re-check the signing region when the bucket-region handler lands.",
+      "deltas": [
+        {
+          "field": "config.authenticationRegion",
+          "from": "<none>",
+          "to": "eu-central-1"
+        },
+        {
+          "field": "config.disableHostPrefixInjection",
+          "from": "false",
+          "to": "true"
+        },
+        {
+          "field": "config.proxy",
+          "from": "http://localhost.localstack.cloud:4566/",
+          "to": "<none>"
+        },
+        {
+          "field": "request.signingRegion",
+          "from": "us-east-1",
+          "to": "eu-central-1"
+        }
+      ]
+    },
+    "B10": {
+      "summary": "Blank RegionName with the setting off: both throw MisconfiguredClientException. The table says unchanged; the message now names ConfigOptions.UseServiceUrl instead of the removed parameter.",
+      "deltas": [
+        {
+          "field": "creation",
+          "from": "LocalStack.Client.Exceptions.MisconfiguredClientException: RegionName must be set if useServiceUrl is false.",
+          "to": "LocalStack.Client.Exceptions.MisconfiguredClientException: RegionName must be set unless ConfigOptions.UseServiceUrl is true."
+        }
+      ]
+    },
+    "B4/blank-region": {
+      "summary": "B4 with a blank RegionName (BR-2): no signing region is set, so both sign with the SDK fallback; only the proxy and host-prefix flag change.",
+      "deltas": [
+        {
+          "field": "config.disableHostPrefixInjection",
+          "from": "false",
+          "to": "true"
+        },
+        {
+          "field": "config.proxy",
+          "from": "http://localhost.localstack.cloud:4566/",
+          "to": "<none>"
+        }
+      ]
+    },
+    "IR-2": {
+      "summary": "Proxy mode with an invalid RegionName: both throw the SDK's hostname-component AmazonClientException at creation (3.0 behavior kept).",
+      "deltas": []
+    },
+    "B11": {
+      "summary": "Explicit endpoint (setting) with a RegionName that is not a host label: 3.0 accepted it and signed us-east-1; 3.1 throws AmazonClientException at creation (IR-1).",
+      "deltas": [
+        {
+          "field": "config.authenticationRegion",
+          "from": "<none>",
+          "to": "<absent>"
+        },
+        {
+          "field": "config.disableHostPrefixInjection",
+          "from": "false",
+          "to": "<absent>"
+        },
+        {
+          "field": "config.forcePathStyle",
+          "from": "true",
+          "to": "<absent>"
+        },
+        {
+          "field": "config.proxy",
+          "from": "http://localhost.localstack.cloud:4566/",
+          "to": "<absent>"
+        },
+        {
+          "field": "config.regionEndpoint",
+          "from": "<none>",
+          "to": "<absent>"
+        },
+        {
+          "field": "config.serviceUrl",
+          "from": "http://localhost.localstack.cloud:4566/",
+          "to": "<absent>"
+        },
+        {
+          "field": "config.useDualstackEndpoint",
+          "from": "false",
+          "to": "<absent>"
+        },
+        {
+          "field": "config.useFipsEndpoint",
+          "from": "false",
+          "to": "<absent>"
+        },
+        {
+          "field": "config.useHttp",
+          "from": "true",
+          "to": "<absent>"
+        },
+        {
+          "field": "creation",
+          "from": "ok",
+          "to": "Amazon.Runtime.AmazonClientException: The specified 'bad_region' region is not a valid hostname component."
+        },
+        {
+          "field": "request.accessKeyId",
+          "from": "accessKey",
+          "to": "<absent>"
+        },
+        {
+          "field": "request.host",
+          "from": "localhost.localstack.cloud",
+          "to": "<absent>"
+        },
+        {
+          "field": "request.outcome",
+          "from": "captured",
+          "to": "<absent>"
+        },
+        {
+          "field": "request.path",
+          "from": "/",
+          "to": "<absent>"
+        },
+        {
+          "field": "request.path",
+          "from": "/retainedMessage",
+          "to": "<absent>"
+        },
+        {
+          "field": "request.port",
+          "from": "4566",
+          "to": "<absent>"
+        },
+        {
+          "field": "request.scheme",
+          "from": "http",
+          "to": "<absent>"
+        },
+        {
+          "field": "request.signingRegion",
+          "from": "us-east-1",
+          "to": "<absent>"
+        },
+        {
+          "field": "request.signingService",
+          "from": "iotdata",
+          "to": "<absent>"
+        },
+        {
+          "field": "request.signingService",
+          "from": "s3",
+          "to": "<absent>"
+        },
+        {
+          "field": "request.signingService",
+          "from": "sns",
+          "to": "<absent>"
+        }
+      ]
+    },
+    "B11/auto-detected": {
+      "summary": "Auto-detected data-plane client with an invalid RegionName: both throw the SDK's hostname-component AmazonClientException at creation.",
+      "deltas": []
+    },
+    "B11/unknown-valid-region": {
+      "summary": "Explicit endpoint (setting) with an unknown but valid RegionName: 3.1 accepts and signs it (IR-1).",
+      "deltas": [
+        {
+          "field": "config.authenticationRegion",
+          "from": "<none>",
+          "to": "my-region"
+        },
+        {
+          "field": "config.disableHostPrefixInjection",
+          "from": "false",
+          "to": "true"
+        },
+        {
+          "field": "config.proxy",
+          "from": "http://localhost.localstack.cloud:4566/",
+          "to": "<none>"
+        },
+        {
+          "field": "request.signingRegion",
+          "from": "us-east-1",
+          "to": "my-region"
+        }
+      ]
+    },
+    "KL-15": {
+      "summary": "Default proxy mode with UseSsl=true: identical configuration and request in both (https target through the http proxy).",
+      "pendingResearch": "KL-15: a real fix for proxy-mode HTTPS is under research; this row may become a behavior change.",
+      "deltas": []
+    },
+    "B4/use-ssl": {
+      "summary": "B4 with UseSsl=true.",
+      "pendingResearch": "KL-15: proxy-mode HTTPS is under research (owner hold, 2026-11-30); the service-URL rows here may change with it.",
+      "deltas": [
+        {
+          "field": "config.authenticationRegion",
+          "from": "<none>",
+          "to": "eu-central-1"
+        },
+        {
+          "field": "config.disableHostPrefixInjection",
+          "from": "false",
+          "to": "true"
+        },
+        {
+          "field": "config.proxy",
+          "from": "http://localhost.localstack.cloud:4566/",
+          "to": "<none>"
+        },
+        {
+          "field": "request.signingRegion",
+          "from": "us-east-1",
+          "to": "eu-central-1"
+        }
+      ]
+    },
+    "unlisted": {
+      "summary": "Scenarios no behavior-table row describes, which must not change: SetClientRegion on a proxy-mode client.",
+      "deltas": []
+    },
+    "B26": {
+      "summary": "SetClientRegion after creation on a setting-mode client: at this head 3.1 keeps ServiceURL cleared and drops the proxy, so the request names and would reach real AWS (the capture stopped it), and it still signs the creation region.",
+      "pendingTask": "D1 (b′): SetClientRegion keeps ServiceURL for library-set explicit endpoints; the target goes back to the emulator and signing follows the new region. Update these deltas when it lands.",
+      "deltas": [
+        {
+          "field": "config.authenticationRegion",
+          "from": "<none>",
+          "to": "eu-central-1"
+        },
+        {
+          "field": "config.disableHostPrefixInjection",
+          "from": "false",
+          "to": "true"
+        },
+        {
+          "field": "config.proxy",
+          "from": "http://localhost.localstack.cloud:4566/",
+          "to": "<none>"
+        },
+        {
+          "field": "request.signingRegion",
+          "from": "eu-west-1",
+          "to": "eu-central-1"
+        }
+      ]
+    },
+    "B26/auto-detected": {
+      "summary": "SetClientRegion on an auto-detected data-plane client: 3.0 could not create it; at this head 3.1 targets the real AWS data-plane host with no proxy (the capture stopped it).",
+      "pendingTask": "D1 (b′): ServiceURL kept, target the emulator; update these deltas when it lands.",
+      "deltas": [
+        {
+          "field": "action",
+          "from": "<absent>",
+          "to": "ok"
+        },
+        {
+          "field": "config.authenticationRegion",
+          "from": "<absent>",
+          "to": "eu-central-1"
+        },
+        {
+          "field": "config.disableHostPrefixInjection",
+          "from": "<absent>",
+          "to": "true"
+        },
+        {
+          "field": "config.proxy",
+          "from": "<absent>",
+          "to": "<none>"
+        },
+        {
+          "field": "config.regionEndpoint",
+          "from": "<absent>",
+          "to": "eu-west-1"
+        },
+        {
+          "field": "config.serviceUrl",
+          "from": "<absent>",
+          "to": "<none>"
+        },
+        {
+          "field": "config.useDualstackEndpoint",
+          "from": "<absent>",
+          "to": "false"
+        },
+        {
+          "field": "config.useFipsEndpoint",
+          "from": "<absent>",
+          "to": "false"
+        },
+        {
+          "field": "config.useHttp",
+          "from": "<absent>",
+          "to": "true"
+        },
+        {
+          "field": "creation",
+          "from": "System.Reflection.TargetInvocationException > Amazon.Runtime.AmazonClientException: The RegionEndpoint property is not applicable for AmazonElementalMediaStoreDataPlaneClient and should not be set.",
+          "to": "ok"
+        },
+        {
+          "field": "creation",
+          "from": "System.Reflection.TargetInvocationException > Amazon.Runtime.AmazonClientException: The RegionEndpoint property is not applicable for AmazonIoTJobsDataPlaneClient and should not be set.",
+          "to": "ok"
+        },
+        {
+          "field": "creation",
+          "from": "System.Reflection.TargetInvocationException > Amazon.Runtime.AmazonClientException: The RegionEndpoint property is not applicable for AmazonIotDataClient and should not be set.",
+          "to": "ok"
+        },
+        {
+          "field": "request.accessKeyId",
+          "from": "<absent>",
+          "to": "accessKey"
+        },
+        {
+          "field": "request.host",
+          "from": "<absent>",
+          "to": "data-ats.iot.eu-west-1.amazonaws.com"
+        },
+        {
+          "field": "request.host",
+          "from": "<absent>",
+          "to": "data.jobs.iot.eu-west-1.amazonaws.com"
+        },
+        {
+          "field": "request.host",
+          "from": "<absent>",
+          "to": "data.mediastore.eu-west-1.amazonaws.com"
+        },
+        {
+          "field": "request.outcome",
+          "from": "<absent>",
+          "to": "captured"
+        },
+        {
+          "field": "request.path",
+          "from": "<absent>",
+          "to": "/"
+        },
+        {
+          "field": "request.path",
+          "from": "<absent>",
+          "to": "/retainedMessage"
+        },
+        {
+          "field": "request.path",
+          "from": "<absent>",
+          "to": "/things/compat-thing/jobs"
+        },
+        {
+          "field": "request.port",
+          "from": "<absent>",
+          "to": "80"
+        },
+        {
+          "field": "request.scheme",
+          "from": "<absent>",
+          "to": "http"
+        },
+        {
+          "field": "request.signingRegion",
+          "from": "<absent>",
+          "to": "eu-central-1"
+        },
+        {
+          "field": "request.signingService",
+          "from": "<absent>",
+          "to": "iot-jobs-data"
+        },
+        {
+          "field": "request.signingService",
+          "from": "<absent>",
+          "to": "iotdata"
+        },
+        {
+          "field": "request.signingService",
+          "from": "<absent>",
+          "to": "mediastore"
+        }
+      ]
+    },
+    "B29": {
+      "summary": "RDS CopyDBSnapshot with SourceRegion and no PreSignedUrl in service-URL mode: both versions throw NullReferenceException before sending, which measures the table's 3.0 column (written as an inference). Only the B4 configuration deltas differ.",
+      "pendingTask": "O-7 (open decision): a pinned known limit (KL-6) or a presign pre-handler; the latter would change request.outcome here.",
+      "deltas": [
+        {
+          "field": "config.authenticationRegion",
+          "from": "<none>",
+          "to": "eu-central-1"
+        },
+        {
+          "field": "config.disableHostPrefixInjection",
+          "from": "false",
+          "to": "true"
+        },
+        {
+          "field": "config.proxy",
+          "from": "http://localhost.localstack.cloud:4566/",
+          "to": "<none>"
+        }
+      ]
+    },
+    "B18": {
+      "summary": "ServiceURL preset by an injected ISessionReflection: discarded in both (EP-4).",
+      "deltas": []
+    },
+    "B20": {
+      "summary": "A leftover LocalStack:Config:UseLegacyPorts key (true, \"yes\"): at this head legacy ports still exist, so 3.1 behaves as 3.0 (per-service port; \"yes\" fails binding).",
+      "pendingTask": "T6 (legacy port removal): 3.1 ignores the key and uses the edge port; T6 adds the proxy-port and creation deltas here.",
+      "deltas": []
+    }
+  }
+}

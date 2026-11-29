@@ -10,7 +10,8 @@ public sealed class FlociFixture : IAsyncLifetime, IEmulatorFixture
         .WithName($"functional-floci-{Guid.NewGuid():N}")
         .WithTmpfsMount("/app/data")
         .WithPortBinding(4566, assignRandomHostPort: true)
-        .WithWaitStrategy(Wait.ForUnixContainer().UntilExternalTcpPortIsAvailable(4566))
+        // Docker accepts connections on the published port before Floci listens, so wait for its health answer.
+        .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(request => request.ForPort(4566).ForPath("/_localstack/health")))
         .WithCleanUp(true)
         .Build();
 

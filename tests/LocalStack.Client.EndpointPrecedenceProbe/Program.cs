@@ -72,18 +72,31 @@ internal static class Program
             await b.SeedAsync(cancellationToken).ConfigureAwait(false);
 
             await RunAsync(run, configuration, probeCase, factory, a, b, cancellationToken).ConfigureAwait(false);
-            if (run.Failures.Count > 0)
-            {
-                throw new InvalidOperationException($"Endpoint precedence case {caseName}/{factory} failed:\n  " + string.Join("\n  ", run.Failures));
-            }
         }
         finally
         {
+            // A cleanup failure is reported with the oracle failures instead of replacing them.
             using var cleanupDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-            await a.CleanUpAsync(run.TopicArn, cleanupDeadline.Token).ConfigureAwait(false);
-            await b.CleanUpAsync(run.TopicArn, cleanupDeadline.Token).ConfigureAwait(false);
-            a.Dispose();
-            b.Dispose();
+            foreach (Emulator emulator in new[] { a, b })
+            {
+                try
+                {
+                    await emulator.CleanUpAsync(run.TopicArn, cleanupDeadline.Token).ConfigureAwait(false);
+                }
+                catch (Exception exception) when (exception is AmazonClientException or OperationCanceledException)
+                {
+                    string failure = $"cleanup: {emulator.Name} failed: {exception.GetType().Name}: {exception.Message}";
+                    run.Failures.Add(failure);
+                    await Console.Error.WriteLineAsync(failure).ConfigureAwait(false);
+                }
+
+                emulator.Dispose();
+            }
+        }
+
+        if (run.Failures.Count > 0)
+        {
+            throw new InvalidOperationException($"Endpoint precedence case {caseName}/{factory} failed:\n  " + string.Join("\n  ", run.Failures));
         }
 
         Console.WriteLine(args[3]);
@@ -171,10 +184,10 @@ internal static class Program
         }
 
         run.TopicArn = arn;
-        string region = RegionOf(arn);
+        string? region = ArnRegion(arn);
         if (!string.Equals(region, Region, StringComparison.Ordinal))
         {
-            run.Failures.Add($"signing: SNS topic ARN region expected {Region}; observed {region} ({arn})");
+            run.Failures.Add($"signing: SNS topic ARN region expected {Region}; observed '{region ?? "<unparsed>"}' ({arn})");
         }
 
         // An emulator files the topic under the region the request was signed for, so look it up there.
@@ -194,10 +207,11 @@ internal static class Program
         }
     }
 
-    private static string RegionOf(string arn)
+    /// <summary>The ARN's region field as returned, or null when the ARN has no such field.</summary>
+    private static string? ArnRegion(string arn)
     {
         string[] parts = arn.Split(':');
-        return parts.Length > 3 && parts[3].Length > 0 ? parts[3] : Region;
+        return parts.Length > 3 ? parts[3] : null;
     }
 
     private static async Task CheckPresignAsync(List<string> failures, IAmazonS3 s3, Presign presign, Emulator expected, CancellationToken cancellationToken)
@@ -388,7 +402,7 @@ internal static class Program
 
         public async Task<bool> HasTopicAsync(string topicArn, CancellationToken cancellationToken)
         {
-            using AmazonSimpleNotificationServiceClient sns = CreateSns(RegionOf(topicArn));
+            using AmazonSimpleNotificationServiceClient sns = CreateSns(LookupRegion(topicArn));
             return await ContainsTopicAsync(sns, topicArn, cancellationToken).ConfigureAwait(false);
         }
 
@@ -403,7 +417,7 @@ internal static class Program
         {
             if (topicArn is not null)
             {
-                using AmazonSimpleNotificationServiceClient sns = CreateSns(RegionOf(topicArn));
+                using AmazonSimpleNotificationServiceClient sns = CreateSns(LookupRegion(topicArn));
                 if (await ContainsTopicAsync(sns, topicArn, cancellationToken).ConfigureAwait(false))
                 {
                     await sns.DeleteTopicAsync(topicArn, cancellationToken).ConfigureAwait(false);
@@ -443,6 +457,9 @@ internal static class Program
 
             return false;
         }
+
+        /// <summary>The region to look a topic up in: the ARN's region, or the signing region when the ARN carries none.</summary>
+        private static string LookupRegion(string arn) => ArnRegion(arn) is { Length: > 0 } region ? region : Region;
 
         private AmazonSimpleNotificationServiceClient CreateSns(string region) =>
             new(_credentials, new AmazonSimpleNotificationServiceConfig

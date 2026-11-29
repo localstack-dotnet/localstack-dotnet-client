@@ -235,9 +235,21 @@ public sealed class EmulatorEgressGuardTests
             var buffer = new byte[8192];
             try
             {
-                int read = await stream.ReadAsync(buffer.AsMemory(), _stop.Token).ConfigureAwait(false);
-                string head = Encoding.ASCII.GetString(buffer, 0, read);
-                string requestLine = head.Split("\r\n")[0];
+                // Read until the request line is complete; TCP may deliver it in more than one segment.
+                int read = 0;
+                int end;
+                while ((end = Encoding.ASCII.GetString(buffer, 0, read).IndexOf("\r\n", StringComparison.Ordinal)) < 0 && read < buffer.Length)
+                {
+                    int received = await stream.ReadAsync(buffer.AsMemory(read), _stop.Token).ConfigureAwait(false);
+                    if (received == 0)
+                    {
+                        break;
+                    }
+
+                    read += received;
+                }
+
+                string requestLine = end < 0 ? Encoding.ASCII.GetString(buffer, 0, read) : Encoding.ASCII.GetString(buffer, 0, end);
                 lock (_requestLines)
                 {
                     _requestLines.Add(requestLine);

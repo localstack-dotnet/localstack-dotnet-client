@@ -20,6 +20,13 @@ public class ConfigOptions : IConfigOptions
         EdgePort = edgePort;
     }
 
+    /// <summary>Creates the options with every setting given, including <see cref="UseServiceUrl" />.</summary>
+    public ConfigOptions(string localStackHost, bool useSsl, bool useLegacyPorts, int edgePort, bool useServiceUrl)
+        : this(localStackHost, useSsl, useLegacyPorts, edgePort)
+    {
+        UseServiceUrl = useServiceUrl;
+    }
+
     public string LocalStackHost { get; private set; } = Constants.LocalStackHost;
 
     public bool UseSsl { get; private set;} = Constants.UseSsl;
@@ -28,11 +35,20 @@ public class ConfigOptions : IConfigOptions
 
     public int EdgePort { get; private set;} = Constants.EdgePort;
 
-    internal void ApplyConfiguration(string? localStackHost = null, bool? useSsl = null, bool? useLegacyPorts = null, int? edgePort = null)
+    /// <summary>
+    /// When true, every client the session builds for which the AWS SDK resolves no standard endpoint setting gets an explicit
+    /// <c>ServiceURL</c> for its LocalStack endpoint instead of the proxy. Bound from <c>LocalStack:Config:UseServiceUrl</c>.
+    /// The default is false.
+    /// </summary>
+    public bool UseServiceUrl { get; private set; }
+
+    internal void ApplyConfiguration(string? localStackHost = null, bool? useSsl = null, bool? useLegacyPorts = null, int? edgePort = null,
+                                     bool? useServiceUrl = null)
     {
         LocalStackHost = localStackHost ?? LocalStackHost;
         UseSsl = useSsl ?? UseSsl;
         UseLegacyPorts = useLegacyPorts ?? UseLegacyPorts;
         EdgePort = edgePort ?? EdgePort;
+        UseServiceUrl = useServiceUrl ?? UseServiceUrl;
     }
 }

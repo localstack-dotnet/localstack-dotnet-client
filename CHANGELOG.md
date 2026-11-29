@@ -5,6 +5,11 @@
 - The JIT reflection fallback now throws `InvalidOperationException` naming the client type if its private `serviceMetadata` field contains null. Previously callers could receive null despite the non-null return contract.
 - Build with the stable .NET 11 SDK. Refreshed analyzers, build and test dependencies, and AWS service packages. Core retains its `AWSSDK.Core` minimum of 4.0.102.6. Extensions now requires `AWSSDK.Extensions.NETCore.Setup` 4.0.102.11 or later, which requires `AWSSDK.Core` 4.0.103 or later. Consumers pinning lower AWS versions with Extensions must update those pins before restoring.
 
+### Build, tests and CI
+
+- CI runs on and publishes GitHub Packages previews from `release/**` integration branches.
+- Cake's `--use-directory-props-version true` now requires `--default-branch` and `--branch-name`; `--branch-name` no longer defaults to `master`. A `release/` branch gets the `preview` label, the default branch `nightly`, and any other branch its sanitised name.
+
 ## [v3.0.0](https://github.com/localstack-dotnet/localstack-dotnet-client/releases/tag/v3.0.0)
 
 > Major release of **both packages**: `LocalStack.Client` 3.0.0 and `LocalStack.Client.Extensions` 3.0.0.

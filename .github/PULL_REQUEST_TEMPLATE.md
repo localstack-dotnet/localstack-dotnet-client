@@ -26,7 +26,7 @@ Provide a clear and concise description of the changes.
 
 ## 🎯 Target Version Track
 
-- [ ] 3.x (AWS SDK v4) - `master`
+- [ ] 3.x (AWS SDK v4) - the current `release/*` integration branch, not `master`
 
 ## 🧪 Testing
 

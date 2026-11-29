@@ -12,6 +12,11 @@ public sealed class BuildContext : FrostingContext
     public const string NuGetPackageSource = "nuget";
     public const string MyGetPackageSource = "myget";
 
+    /// <summary>
+    /// Branches under this prefix are release integration branches; their builds are previews of the next release.
+    /// </summary>
+    public const string ReleaseBranchPrefix = "release/";
+
     // Cached package versions to ensure consistency across pack/publish operations
     private string? _clientPackageVersion;
     private string? _extensionsPackageVersion;
@@ -31,7 +36,8 @@ public sealed class BuildContext : FrostingContext
 
         // New version generation arguments
         UseDirectoryPropsVersion = context.Argument("use-directory-props-version", defaultValue: false);
-        BranchName = context.Argument("branch-name", "master");
+        BranchName = context.Argument("branch-name", string.Empty);
+        DefaultBranch = context.Argument<string?>("default-branch", null);
 
         // Which AWS SDK versions to build/test against: 'current' (pinned) or 'latest' (floating, canary only).
         AwsSetupTrack = context.Argument("aws-setup-track", "current");
@@ -87,6 +93,12 @@ public sealed class BuildContext : FrostingContext
     public bool UseDirectoryPropsVersion { get; }
 
     public string BranchName { get; }
+
+    /// <summary>
+    /// Gets the repository's default branch, whose builds are nightlies. Required whenever the package version
+    /// comes from <c>Directory.Build.props</c>, so that no branch name is hard-coded in the build.
+    /// </summary>
+    public string? DefaultBranch { get; }
 
     /// <summary>
     /// Which AWSSDK.Extensions.NETCore.Setup constructor shape to build and test against
@@ -277,6 +289,17 @@ public sealed class BuildContext : FrostingContext
     /// <returns>Version with build metadata (e.g., 2.0.0-preview1.20240715.a1b2c3d)</returns>
     private string GetDynamicVersionFromProps(string versionPropertyName)
     {
+        if (string.IsNullOrWhiteSpace(DefaultBranch))
+        {
+            throw new InvalidOperationException("--default-branch is required with --use-directory-props-version");
+        }
+
+        // An empty branch sanitises to the label "g", which NuGet accepts, so the backstop below would not catch it.
+        if (string.IsNullOrWhiteSpace(BranchName))
+        {
+            throw new InvalidOperationException("--branch-name is required with --use-directory-props-version");
+        }
+
         // Extract base version from Directory.Build.props
         FilePath propsFile = this.File("../../Directory.Build.props");
         string content = File.ReadAllText(propsFile.FullPath, Encoding.UTF8);
@@ -303,9 +326,10 @@ public sealed class BuildContext : FrostingContext
         string buildDate = DateTime.UtcNow.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture);
         string commitSha = GetGitCommitSha();
 
-        // Master nightlies: 2.0.0-nightly.20250725.sha
-        // Feature branches:  2.0.0-feature-name.20250725.sha
-        string label = string.Equals(BranchName, "master", StringComparison.Ordinal) ? "nightly" : ToPreReleaseIdentifier(BranchName);
+        // Release integration branches: 3.1.0-preview.20261130.sha
+        // Default branch nightlies:      3.1.0-nightly.20261130.sha
+        // Other branches:                3.1.0-feature-name.20261130.sha
+        string label = GetPreReleaseLabel(BranchName, DefaultBranch);
         string version = $"{baseVersion}-{label}.{buildDate}.{commitSha}";
 
         // Backstop: NuGet is the consumer of this string, so let it be the judge. A version that only
@@ -319,6 +343,20 @@ public sealed class BuildContext : FrostingContext
         }
 
         return version;
+    }
+
+    /// <summary>
+    /// Selects the pre-release label: <c>preview</c> for a release integration branch, <c>nightly</c> for the
+    /// default branch, and the sanitised branch name for any other branch.
+    /// </summary>
+    private static string GetPreReleaseLabel(string branchName, string defaultBranch)
+    {
+        if (branchName.StartsWith(ReleaseBranchPrefix, StringComparison.Ordinal))
+        {
+            return "preview";
+        }
+
+        return string.Equals(branchName, defaultBranch, StringComparison.Ordinal) ? "nightly" : ToPreReleaseIdentifier(branchName);
     }
 
     /// <summary>

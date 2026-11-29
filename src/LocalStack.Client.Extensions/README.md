@@ -31,6 +31,7 @@ dotnet add package LocalStack.Client              # Core only
 ### Prerelease builds
 
 Development builds are published to GitHub Packages at the feed shown below.
+Previews of the next release come from the `release/*` branches as `X.Y.Z-preview.*`, and nightlies from the default branch as `X.Y.Z-nightly.*`.
 Authentication requires a GitHub personal access token with `read:packages` permission.
 Replace the username and token placeholders below with your GitHub credentials.
 
@@ -175,7 +176,7 @@ On `net10.0` and `net11.0`, both packages support Native AOT and trimming with n
 
 ## Versions and support
 
-3.x (AWS SDK v4) is the supported line, developed on `master`; earlier versions are not supported. .NET 8 and .NET 9 apps use the `netstandard2.0` assets under JIT, without Native AOT. For the published 3.0.0 packages, if you pin AWS packages yourself, use at least `AWSSDK.Core` 4.0.102.6 with Core and 4.0.102.11 with Extensions, and `AWSSDK.Extensions.NETCore.Setup` 4.0.102.4; lower pins fail restore with `NU1605`. See the [changelog](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/CHANGELOG.md) for release details and the [security policy](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/.github/SECURITY.md) for the patch policy.
+3.x (AWS SDK v4) is the supported line, developed on `release/*` integration branches while `master` holds the last release; earlier versions are not supported. .NET 8 and .NET 9 apps use the `netstandard2.0` assets under JIT, without Native AOT. For the published 3.0.0 packages, if you pin AWS packages yourself, use at least `AWSSDK.Core` 4.0.102.6 with Core and 4.0.102.11 with Extensions, and `AWSSDK.Extensions.NETCore.Setup` 4.0.102.4; lower pins fail restore with `NU1605`. See the [changelog](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/CHANGELOG.md) for release details and the [security policy](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/.github/SECURITY.md) for the patch policy.
 
 ## Known issues
 

@@ -7,12 +7,14 @@ on:
       - LICENSE
     branches:
       - "master"
+      - "release/**"
   pull_request:
     paths-ignore:
       - "**.md"
       - LICENSE
     branches:
       - master
+      - "release/**"
       - "feature/*"
 
 env:
@@ -107,7 +109,7 @@ jobs:
       # use it by local path, as opencode-sdk-dotnet does. The HMAC key is the organization's
       # TESTDATASECRET.
       - name: "Checkout BadgeSmith action"
-        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/master'
+        if: always() && github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
         continue-on-error: true
         uses: actions/checkout@v7
         with:
@@ -116,7 +118,7 @@ jobs:
           path: .badge-smith
 
       - name: "Update test badge via BadgeSmith API"
-        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/master'
+        if: always() && github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
         continue-on-error: true
         uses: ./.badge-smith/.github/workflows/update-test-badge
         with:
@@ -215,7 +217,7 @@ jobs:
     needs: [build-and-test]
     if: |
       github.repository == 'localstack-dotnet/localstack-dotnet-client' &&
-      ((github.event_name == 'push' && github.ref == 'refs/heads/master') ||
+      (github.event_name == 'push' ||
        (github.event_name == 'pull_request' && startsWith(github.head_ref, 'feature/')))
     env:
       NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
@@ -245,8 +247,8 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nuget-
 
-      # Upload-artifact rejects '/' in artifact names, and every deploy from this job runs on a
-      # feature/* branch. Mirrors the sanitising BuildContext already applies to the package version.
+      # Upload-artifact rejects '/' in artifact names, and release/** and feature/* branch names contain one.
+      # Mirrors the sanitising BuildContext already applies to the package version.
       - name: "Compute artifact-safe branch name"
         run: |
           RAW_REF="${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}"
@@ -282,6 +284,7 @@ jobs:
             --package-id LocalStack.Client \
             --use-directory-props-version true \
             --branch-name ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }} \
+            --default-branch ${{ github.event.repository.default_branch }} \
             --package-secret ${{ secrets.GITHUB_TOKEN }}
 
       - name: "Prepare Extensions Project"
@@ -300,6 +303,7 @@ jobs:
             --package-id LocalStack.Client.Extensions \
             --use-directory-props-version true \
             --branch-name ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }} \
+            --default-branch ${{ github.event.repository.default_branch }} \
             --package-secret ${{ secrets.GITHUB_TOKEN }}
 
       - name: "Upload Package Artifacts"
@@ -316,7 +320,8 @@ jobs:
           echo "📦 Generating build summary..."
           ./build.sh --target workflow-summary \
             --use-directory-props-version true \
-            --branch-name ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
+            --branch-name ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }} \
+            --default-branch ${{ github.event.repository.default_branch }}
 
       - name: "Cleanup Configuration"
         if: always()

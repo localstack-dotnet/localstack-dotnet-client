@@ -9,6 +9,8 @@ public class SessionLocalStackTests
         var mockServiceMetadata = new MockServiceMetadata();
 
         mockSession.SessionOptionsMock.SetupDefault();
+        // The options are read first: the UseServiceUrl setting decides whether a blank region is allowed.
+        mockSession.ConfigMock.Setup(config => config.GetConfigOptions()).Returns(() => new ConfigOptions());
         mockSession.SessionReflectionMock.Setup(reflection => reflection.ExtractServiceMetadata(It.Is<Type>(type => type == typeof(MockAmazonServiceClient)))).Returns(() => mockServiceMetadata);
         mockSession.ConfigMock.Setup(config => config.GetAwsServiceEndpoint(It.IsAny<string>())).Returns(() => null);
 
@@ -261,6 +263,8 @@ public class SessionLocalStackTests
         var mockServiceMetadata = new MockServiceMetadata();
 
         mockSession.SessionOptionsMock.SetupDefault();
+        // The options are read first: the UseServiceUrl setting decides whether a blank region is allowed.
+        mockSession.ConfigMock.Setup(config => config.GetConfigOptions()).Returns(() => new ConfigOptions());
         mockSession.SessionReflectionMock.Setup(reflection => reflection.ExtractServiceMetadata(It.Is<Type>(type => type == typeof(MockAmazonServiceClient)))).Returns(() => mockServiceMetadata);
         mockSession.ConfigMock.Setup(config => config.GetAwsServiceEndpoint(It.IsAny<string>())).Returns(() => null);
 

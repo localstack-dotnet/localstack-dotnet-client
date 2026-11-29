@@ -324,7 +324,7 @@ public class ServiceCollectionExtensionsTests
 
         ServiceProvider provider = serviceCollection.BuildServiceProvider();
 
-        mockSession.Setup(session => session.CreateClientByInterface<IMockAmazonService>(It.IsAny<bool>()))
+        mockSession.Setup(session => session.CreateClientByInterface<IMockAmazonService>())
                    .Returns(() => new MockAmazonServiceClient("tsada", "sadasdas", "sadasda", MockClientConfig.CreateDefaultMockClientConfig()));
         mockClientFactory.Setup(wrapper => wrapper.CreateServiceClient<IMockAmazonService>(It.IsAny<IServiceProvider>(), It.IsAny<AWSOptions>()))
                          .Returns(() => new MockAmazonServiceClient("tsada", "sadasdas", "sadasda", MockClientConfig.CreateDefaultMockClientConfig()));
@@ -335,7 +335,7 @@ public class ServiceCollectionExtensionsTests
 
         mockClientFactory.Verify(wrapper => wrapper.CreateServiceClient<IMockAmazonService>(It.IsAny<IServiceProvider>(), It.IsAny<AWSOptions>()),
                                  Times.Exactly(awsClientFactoryInvolved));
-        mockSession.Verify(session => session.CreateClientByInterface<IMockAmazonService>(It.IsAny<bool>()), Times.Exactly(sessionInvolved));
+        mockSession.Verify(session => session.CreateClientByInterface<IMockAmazonService>(), Times.Exactly(sessionInvolved));
     }
 
     [Theory, InlineData(false), InlineData(true)]

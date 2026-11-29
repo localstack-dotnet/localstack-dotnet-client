@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Diagnostics;
+using Trace = System.Diagnostics.Trace;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -8,6 +10,7 @@ using System.Threading.Tasks;
 using Amazon.Runtime.Internal;
 using Amazon.S3.Model;
 using LocalStack.Client.Integration.Tests.SdkContract;
+using LocalStack.Client.Utils;
 
 namespace LocalStack.Client.Integration.Tests;
 
@@ -206,6 +209,37 @@ public sealed class S3BucketRegionTests : IDisposable
         }
     }
 
+    [Fact]
+    public async Task Handler_Should_Fall_Back_To_The_Sdk_And_Warn_Once_When_A_Member_Is_Missing_Async()
+    {
+        // The seam resolves every AWSSDK.S3 member to "not found", as a changed SDK would.
+        using var transport = new CapturingHttpClientFactory();
+        using var warnings = new RecordingTraceListener();
+        IS3BucketRequestMembers members = S3BucketRegion.Members;
+        S3BucketRegion.Members = new MissingMembers();
+        Trace.Listeners.Add(warnings);
+        try
+        {
+            using AmazonS3Client s3 = CreateLibraryClient(Mode.ServiceUrlSetting, Region, transport);
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+            Captured first = await transport.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, cancellationToken));
+            Captured second = await transport.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, cancellationToken));
+            await transport.CaptureAsync(() => s3.DeleteBucketAsync(new DeleteBucketRequest { BucketName = Bucket }, cancellationToken));
+
+            // The AWS SDK's own choice with no ambient region: no constraint, as Plain_Sdk_Client_Should_Keep_The_Sdk_Behavior_Async shows.
+            Assert.Empty(first.LocationConstraints);
+            Assert.Empty(second.LocationConstraints);
+            Assert.Single(warnings.Lines, line => line.Contains("LocalStack.Client: AWSSDK.S3 no longer has PutBucketRequest", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Trace.Listeners.Remove(warnings);
+            S3BucketRegion.Members = members;
+            S3BucketRegion.ResetFailsafe();
+        }
+    }
+
     private static void SetAmbientRegion(string? region)
     {
         Environment.SetEnvironmentVariable("AWS_REGION", region);
@@ -242,6 +276,53 @@ public sealed class S3BucketRegionTests : IDisposable
         public const string Proxy = "proxy";
         public const string ServiceUrlSetting = "service-url-setting";
         public const string AwsStandardEndpoint = "aws-standard-endpoint";
+    }
+
+    /// <summary>A members seam that finds none of the AWSSDK.S3 members.</summary>
+    private sealed class MissingMembers : IS3BucketRequestMembers
+    {
+        public bool TryGetPutBucket(object request, out bool useClientRegion, out string? bucketRegionName, out bool regionChosen)
+        {
+            (useClientRegion, bucketRegionName, regionChosen) = (false, null, false);
+            return false;
+        }
+
+        public bool TrySetPutBucketRegionName(object request, string? value) => false;
+
+        public bool TryGetDeleteBucket(object request, out bool useClientRegion, out bool regionChosen)
+        {
+            (useClientRegion, regionChosen) = (false, false);
+            return false;
+        }
+
+        public bool TrySetDeleteBucketUseClientRegion(object request, bool value) => false;
+    }
+
+    /// <summary>Records every line written to <see cref="Trace" /> while it is registered.</summary>
+    private sealed class RecordingTraceListener : TraceListener
+    {
+        private readonly List<string> _lines = [];
+
+        public IReadOnlyList<string> Lines
+        {
+            get
+            {
+                lock (_lines)
+                {
+                    return [.. _lines];
+                }
+            }
+        }
+
+        public override void Write(string? message) => WriteLine(message);
+
+        public override void WriteLine(string? message)
+        {
+            lock (_lines)
+            {
+                _lines.Add(message ?? string.Empty);
+            }
+        }
     }
 
     /// <summary>What the stub transport saw of one request.</summary>

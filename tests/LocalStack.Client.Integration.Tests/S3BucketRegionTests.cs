@@ -196,6 +196,27 @@ public sealed class S3BucketRegionTests : IDisposable
         Assert.Equal(Region, put.ScopeRegion);
     }
 
+    [Fact]
+    public async Task Profile_Region_Should_Reach_The_Plain_Sdk_But_Not_The_Library_Async()
+    {
+        // A developer's default profile region is ambient too: the plain SDK takes the bucket region from it with an explicit
+        // endpoint, while the library's handler keeps RegionName. The profile is the scope's temporary file, never the user's.
+        _environment.SetDefaultProfileRegion(AmbientRegion);
+        using var capture = new RequestCapture();
+        using AmazonS3Client library = CreateLibraryClient(Mode.ServiceUrlSetting, Region);
+        using var plain = new AmazonS3Client(new BasicAWSCredentials("plain-id", "plain-secret"), new AmazonS3Config
+        {
+            ServiceURL = Emulator, AuthenticationRegion = Region, ForcePathStyle = true, Profile = _environment.EmptyProfile(),
+        });
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+        CapturedRequest fromPlain = await capture.CaptureAsync(() => plain.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, cancellationToken));
+        CapturedRequest fromLibrary = await capture.CaptureAsync(() => library.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, cancellationToken));
+
+        Assert.Equal([AmbientRegion], fromPlain.LocationConstraints);
+        Assert.Equal([Region], fromLibrary.LocationConstraints);
+    }
+
     [Theory]
     [InlineData(Region, Region)]
     [InlineData(null, "us-east-1")]

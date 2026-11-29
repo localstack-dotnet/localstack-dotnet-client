@@ -1,6 +1,6 @@
 # Documentation ownership
 
-Date: 2026-11-05
+Date: 2026-11-29
 
 The public repository must explain its current behavior and accepted decisions without requiring access to a private archive. Give each current fact one owner. Other documents can briefly describe the fact for their reader and link to its owner; they must not become a second place to maintain the rule.
 
@@ -24,7 +24,7 @@ The public repository must explain its current behavior and accepted decisions w
 ## Lifecycles
 
 - **Current architecture and engineering** describe the checked-in behavior. They change when the behavior changes. A `Date:` on these living documents is the latest substantive update, not a claim that the source was verified today by a live test.
-- **ADRs** are evergreen descriptions of current accepted decisions and their rationale. When a decision changes, rewrite its existing ADR in place. Do not add dates, dated entries, amendments, supersession notices, or a replacement record for the same decision. Git retains the history; the [ADR guide](../adr/README.md) owns the format and eligibility rules.
+- **ADRs** are evergreen descriptions of current accepted decisions and their rationale. When a decision changes, rewrite its existing ADR in place; Git retains the history. The [ADR guide](../adr/README.md) owns the format and eligibility rules, including the one exception for an accepted decision whose implementation has not shipped.
 - **Release history** belongs to `CHANGELOG.md`. An announced future release or a tag is not a test result or proof of a package feed upload.
 - **Research, temporary plans, handoffs, and ledgers** are dated evidence, not current policy. An organization-wide private archive now retains individually reviewed historical copies; its access and retention rules live there, while this public repository remains complete without it. Locally ignored `artifacts/` files remain local unless individually admitted and are not a canonical source. Classify and validate each one before considering transfer; never treat a title such as “APPROVED” as acceptance without the corresponding decision event.
 - **Open work** lives in the [organization roadmap](https://github.com/localstack-dotnet/.github/blob/main/ROADMAP.md), not in this repository. GitHub issues and the relevant source are leads; do not create a roadmap by copying checkboxes from an ignored plan.

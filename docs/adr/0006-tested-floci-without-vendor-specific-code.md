@@ -14,7 +14,7 @@ Floci, a token-free AWS emulator, is a tested backend of this library: the share
 
 ## Why no vendor-specific code
 
-Floci copies LocalStack's client-facing conventions on the server side: edge port 4566, the `localhost.localstack.cloud` names, `/_localstack/health`, acceptance of any non-empty credentials, and translation of `LOCALSTACK_HOST`, `EDGE_PORT` and `USE_SSL` inside the container ([Floci setup guide](https://floci.io/floci/getting-started/aws-setup/)). Its own recommended SDK setup is the AWS-standard `AWS_ENDPOINT_URL`, which the library now [honors](0005-endpoint-precedence-and-signing-region.md). Nothing a client could learn from knowing the emulator would change what it sends.
+Floci copies LocalStack's client-facing conventions on the server side: edge port 4566, the `localhost.localstack.cloud` names, `/_localstack/health`, and translation of `LOCALSTACK_HOST`, `EDGE_PORT` and `USE_SSL` inside the container ([migrating from LocalStack](https://floci.io/floci/getting-started/migrate-from-localstack/)), and it accepts any non-empty credentials ([AWS setup](https://floci.io/floci/getting-started/aws-setup/)). Its own recommended SDK setup is the AWS-standard `AWS_ENDPOINT_URL`, which the library now [honors](0005-endpoint-precedence-and-signing-region.md). Nothing a client could learn from knowing the emulator would change what it sends.
 
 ## Alternatives
 

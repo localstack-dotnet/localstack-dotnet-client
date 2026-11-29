@@ -80,8 +80,18 @@ public abstract class BaseSnsScenario : BaseScenario
         var amazonSimpleNotificationService = ServiceProvider.GetRequiredService<IAmazonSimpleNotificationService>();
 
         sessionReflection.SetClientRegion((AmazonSimpleNotificationServiceClient)amazonSimpleNotificationService, systemName);
+        // The region change keeps the client on the emulator (B26): an explicit endpoint stays and signs for the new region,
+        // and a proxy-mode client keeps its proxy. Checked before any request; the egress guard is the second line.
+        AssertRoutedToEmulator(amazonSimpleNotificationService);
 
-        Assert.Equal(RegionEndpoint.GetBySystemName(systemName), amazonSimpleNotificationService.Config.RegionEndpoint);
+        if (amazonSimpleNotificationService.Config.ServiceURL is null)
+        {
+            Assert.Equal(RegionEndpoint.GetBySystemName(systemName), amazonSimpleNotificationService.Config.RegionEndpoint);
+        }
+        else
+        {
+            Assert.Equal(systemName, amazonSimpleNotificationService.Config.AuthenticationRegion);
+        }
 
         var topicName = Guid.NewGuid().ToString();
         CreateTopicResponse createTopicResponse = await CreateSnsTopicAsync(topicName, TestContext.Current.CancellationToken);

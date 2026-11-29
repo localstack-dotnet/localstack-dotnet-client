@@ -16,7 +16,7 @@ namespace LocalStack.Client.Integration.Tests;
 /// </summary>
 /// <remarks>
 /// Every request goes to a <see cref="RequestCapture" />, so nothing is sent. The cases change process environment
-/// variables through <see cref="S3RegionEnvironment" />, so they run in the collection that never runs in parallel.
+/// variables through <see cref="RegionTestEnvironment" />, so they run in the collection that never runs in parallel.
 /// </remarks>
 [Collection(nameof(ProcessEnvironmentCollectionDefinition))]
 public sealed class S3BucketRegionTests : IDisposable
@@ -27,7 +27,7 @@ public sealed class S3BucketRegionTests : IDisposable
     private const string Bucket = "region-bucket";
     private const string HandlerWarning = "LocalStack.Client: AWSSDK.S3 no longer has PutBucketRequest";
 
-    private readonly S3RegionEnvironment _environment = new();
+    private readonly RegionTestEnvironment _environment = new();
 
     public static TheoryData<string, bool> ExplicitModes => new()
     {
@@ -39,11 +39,11 @@ public sealed class S3BucketRegionTests : IDisposable
     [Theory, MemberData(nameof(ExplicitModes))]
     public async Task PutBucket_Should_Create_The_Bucket_In_The_Library_Region_With_An_Explicit_Endpoint_Async(string mode, bool ambientRegion)
     {
-        S3RegionEnvironment.SetAmbientRegion(ambientRegion ? AmbientRegion : null);
+        RegionTestEnvironment.SetAmbientRegion(ambientRegion ? AmbientRegion : null);
         using var capture = new RequestCapture();
         using AmazonS3Client s3 = CreateLibraryClient(mode, Region);
 
-        CapturedS3Request put = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, TestContext.Current.CancellationToken));
+        CapturedRequest put = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, TestContext.Current.CancellationToken));
 
         Assert.Equal([Region], put.LocationConstraints);
         Assert.Equal(Region, put.ScopeRegion);
@@ -52,11 +52,11 @@ public sealed class S3BucketRegionTests : IDisposable
     [Theory, MemberData(nameof(ExplicitModes))]
     public async Task DeleteBucket_Should_Sign_With_The_Library_Region_With_An_Explicit_Endpoint_Async(string mode, bool ambientRegion)
     {
-        S3RegionEnvironment.SetAmbientRegion(ambientRegion ? AmbientRegion : null);
+        RegionTestEnvironment.SetAmbientRegion(ambientRegion ? AmbientRegion : null);
         using var capture = new RequestCapture();
         using AmazonS3Client s3 = CreateLibraryClient(mode, Region);
 
-        CapturedS3Request delete = await capture.CaptureAsync(() => s3.DeleteBucketAsync(new DeleteBucketRequest { BucketName = Bucket }, TestContext.Current.CancellationToken));
+        CapturedRequest delete = await capture.CaptureAsync(() => s3.DeleteBucketAsync(new DeleteBucketRequest { BucketName = Bucket }, TestContext.Current.CancellationToken));
 
         Assert.Equal(Region, delete.ScopeRegion);
     }
@@ -70,7 +70,7 @@ public sealed class S3BucketRegionTests : IDisposable
         using var capture = new RequestCapture();
         using AmazonS3Client s3 = CreateLibraryClient(Mode.ServiceUrlSetting, region);
 
-        CapturedS3Request put = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, TestContext.Current.CancellationToken));
+        CapturedRequest put = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, TestContext.Current.CancellationToken));
 
         Assert.Equal(constraint is null ? [] : [constraint], put.LocationConstraints);
         Assert.Equal(region, put.ScopeRegion);
@@ -83,9 +83,9 @@ public sealed class S3BucketRegionTests : IDisposable
         using AmazonS3Client s3 = CreateLibraryClient(Mode.ServiceUrlSetting, Region);
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
 
-        CapturedS3Request named = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket, BucketRegionName = "us-west-2" }, cancellationToken));
-        CapturedS3Request optedOut = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket, UseClientRegion = false }, cancellationToken));
-        CapturedS3Request configured = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest
+        CapturedRequest named = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket, BucketRegionName = "us-west-2" }, cancellationToken));
+        CapturedRequest optedOut = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket, UseClientRegion = false }, cancellationToken));
+        CapturedRequest configured = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest
         {
             BucketName = Bucket, PutBucketConfiguration = new PutBucketConfiguration { LocationConstraint = Amazon.S3.BucketLocationConstraint.FindValue("sa-east-1") },
         }, cancellationToken));
@@ -114,12 +114,12 @@ public sealed class S3BucketRegionTests : IDisposable
     [Fact]
     public async Task Proxy_Mode_Should_Keep_The_Sdk_Region_From_RegionEndpoint_Async()
     {
-        S3RegionEnvironment.SetAmbientRegion(AmbientRegion);
+        RegionTestEnvironment.SetAmbientRegion(AmbientRegion);
         using var capture = new RequestCapture();
         using AmazonS3Client s3 = CreateLibraryClient(Mode.Proxy, Region);
 
-        CapturedS3Request put = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, TestContext.Current.CancellationToken));
-        CapturedS3Request delete = await capture.CaptureAsync(() => s3.DeleteBucketAsync(new DeleteBucketRequest { BucketName = Bucket }, TestContext.Current.CancellationToken));
+        CapturedRequest put = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, TestContext.Current.CancellationToken));
+        CapturedRequest delete = await capture.CaptureAsync(() => s3.DeleteBucketAsync(new DeleteBucketRequest { BucketName = Bucket }, TestContext.Current.CancellationToken));
 
         Assert.Equal([Region], put.LocationConstraints);
         Assert.Equal(Region, put.ScopeRegion);
@@ -137,7 +137,7 @@ public sealed class S3BucketRegionTests : IDisposable
             ServiceURL = Emulator, AuthenticationRegion = Region, ForcePathStyle = true, Profile = _environment.EmptyProfile(),
         });
 
-        CapturedS3Request put = await capture.CaptureAsync(() => plain.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, TestContext.Current.CancellationToken));
+        CapturedRequest put = await capture.CaptureAsync(() => plain.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, TestContext.Current.CancellationToken));
 
         // The SDK reads the bucket region from the endpoint URL, then the (empty) ambient region: no constraint.
         Assert.Empty(put.LocationConstraints);
@@ -151,8 +151,8 @@ public sealed class S3BucketRegionTests : IDisposable
     public async Task Identical_Settings_Should_Send_What_The_Plain_Sdk_Sends_Async(string? ambientRegion, string libraryRegion)
     {
         // Rows (a), (b) and (c): AWS_ENDPOINT_URL_S3 names the emulator and the library's region equals the ambient one, if any.
-        S3RegionEnvironment.SetAmbientRegion(ambientRegion);
-        S3RegionEnvironment.Set("AWS_ENDPOINT_URL_S3", Emulator);
+        RegionTestEnvironment.SetAmbientRegion(ambientRegion);
+        RegionTestEnvironment.Set("AWS_ENDPOINT_URL_S3", Emulator);
         using var capture = new RequestCapture();
         using AmazonS3Client library = CreateLibraryClient(Mode.Proxy, libraryRegion);
         using var plain = new AmazonS3Client(new BasicAWSCredentials("plain-id", "plain-secret"),
@@ -165,8 +165,8 @@ public sealed class S3BucketRegionTests : IDisposable
                      s3 => s3.DeleteBucketAsync(new DeleteBucketRequest { BucketName = Bucket }, cancellationToken),
                  })
         {
-            CapturedS3Request fromLibrary = await capture.CaptureAsync(() => call(library));
-            CapturedS3Request fromPlain = await capture.CaptureAsync(() => call(plain));
+            CapturedRequest fromLibrary = await capture.CaptureAsync(() => call(library));
+            CapturedRequest fromPlain = await capture.CaptureAsync(() => call(plain));
 
             Assert.Equal(fromPlain.Url, fromLibrary.Url);
             Assert.Equal(fromPlain.LocationConstraints, fromLibrary.LocationConstraints);
@@ -188,8 +188,8 @@ public sealed class S3BucketRegionTests : IDisposable
             using AmazonS3Client s3 = CreateLibraryClient(Mode.ServiceUrlSetting, Region);
             CancellationToken cancellationToken = TestContext.Current.CancellationToken;
 
-            CapturedS3Request first = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, cancellationToken));
-            CapturedS3Request second = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, cancellationToken));
+            CapturedRequest first = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, cancellationToken));
+            CapturedRequest second = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, cancellationToken));
             await capture.CaptureAsync(() => s3.DeleteBucketAsync(new DeleteBucketRequest { BucketName = Bucket }, cancellationToken));
 
             // The AWS SDK's own choice with no ambient region: no constraint, as Plain_Sdk_Client_Should_Keep_The_Sdk_Behavior_Async shows.
@@ -210,7 +210,7 @@ public sealed class S3BucketRegionTests : IDisposable
     {
         if (string.Equals(mode, Mode.AwsStandardEndpoint, StringComparison.Ordinal))
         {
-            S3RegionEnvironment.Set("AWS_ENDPOINT_URL_S3", Emulator);
+            RegionTestEnvironment.Set("AWS_ENDPOINT_URL_S3", Emulator);
         }
 
         string host = string.Equals(mode, Mode.AwsStandardEndpoint, StringComparison.Ordinal) ? "library-endpoint" : "s3-emulator";

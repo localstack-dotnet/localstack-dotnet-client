@@ -107,7 +107,7 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
         PresignCase presign = PresignCase.Create(service, CreateSession(config));
         using AmazonServiceClient client = presign.Client;
 
-        CapturedS3Request reached = await capture.CaptureAsync(presign.Call);
+        CapturedRequest reached = await capture.CaptureAsync(presign.Call);
 
         Assert.Equal(1, capture.Requests);
         Assert.Equal(EmulatorHost, new Uri(reached.Url).Host);

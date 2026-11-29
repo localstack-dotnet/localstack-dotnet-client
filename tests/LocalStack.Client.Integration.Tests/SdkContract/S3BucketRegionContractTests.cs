@@ -19,7 +19,7 @@ namespace LocalStack.Client.Integration.Tests.SdkContract;
 /// </para>
 /// <para>
 /// Every request goes to a <see cref="RequestCapture" />, so nothing is sent; the environment is isolated by
-/// <see cref="S3RegionEnvironment" />.
+/// <see cref="RegionTestEnvironment" />.
 /// </para>
 /// </remarks>
 [Collection(nameof(ProcessEnvironmentCollectionDefinition))]
@@ -33,7 +33,7 @@ public sealed class S3BucketRegionContractTests : IDisposable
     // Set only while a test probes the pipeline order, so the probe passes every other S3 request through.
     private static readonly AsyncLocal<OrderProbe?> ActiveProbe = new();
 
-    private readonly S3RegionEnvironment _environment = new();
+    private readonly RegionTestEnvironment _environment = new();
 
     static S3BucketRegionContractTests()
     {
@@ -104,7 +104,7 @@ public sealed class S3BucketRegionContractTests : IDisposable
     public async Task Outermost_Handler_Should_Run_Before_The_S3_PreMarshall_Handler_Async()
     {
         // With an ambient region, the SDK's pre-marshall handler sets BucketRegion; a handler added with AddHandler must see it unset.
-        S3RegionEnvironment.SetAmbientRegion(AmbientRegion);
+        RegionTestEnvironment.SetAmbientRegion(AmbientRegion);
         using var capture = new RequestCapture();
         using AmazonS3Client s3 = CreatePlainClient();
         var request = new PutBucketRequest { BucketName = Bucket };
@@ -127,11 +127,11 @@ public sealed class S3BucketRegionContractTests : IDisposable
     [Fact]
     public async Task PreMarshall_Should_Keep_A_BucketRegionName_The_Request_Sets_Async()
     {
-        S3RegionEnvironment.SetAmbientRegion(AmbientRegion);
+        RegionTestEnvironment.SetAmbientRegion(AmbientRegion);
         using var capture = new RequestCapture();
         using AmazonS3Client s3 = CreatePlainClient();
 
-        CapturedS3Request put = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket, BucketRegionName = Region },
+        CapturedRequest put = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket, BucketRegionName = Region },
             TestContext.Current.CancellationToken));
 
         Assert.True(put.LocationConstraints.Count == 1 && string.Equals(Region, put.LocationConstraints[0], StringComparison.Ordinal),
@@ -141,11 +141,11 @@ public sealed class S3BucketRegionContractTests : IDisposable
     [Fact]
     public async Task DeleteBucket_Without_UseClientRegion_Should_Sign_With_AuthenticationRegion_Async()
     {
-        S3RegionEnvironment.SetAmbientRegion(AmbientRegion);
+        RegionTestEnvironment.SetAmbientRegion(AmbientRegion);
         using var capture = new RequestCapture();
         using AmazonS3Client s3 = CreatePlainClient();
 
-        CapturedS3Request delete = await capture.CaptureAsync(() => s3.DeleteBucketAsync(new DeleteBucketRequest { BucketName = Bucket, UseClientRegion = false },
+        CapturedRequest delete = await capture.CaptureAsync(() => s3.DeleteBucketAsync(new DeleteBucketRequest { BucketName = Bucket, UseClientRegion = false },
             TestContext.Current.CancellationToken));
 
         Assert.True(string.Equals(Region, delete.ScopeRegion, StringComparison.Ordinal),
@@ -160,7 +160,7 @@ public sealed class S3BucketRegionContractTests : IDisposable
         using var capture = new RequestCapture();
         using AmazonS3Client s3 = CreatePlainClient();
 
-        CapturedS3Request put = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, TestContext.Current.CancellationToken));
+        CapturedRequest put = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, TestContext.Current.CancellationToken));
 
         Assert.True(put.LocationConstraints.Count == 0,
             $"The AWS SDK now sends LocationConstraint [{string.Join(", ", put.LocationConstraints)}] from AuthenticationRegion with an explicit endpoint: " +

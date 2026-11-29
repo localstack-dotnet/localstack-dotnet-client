@@ -5,26 +5,27 @@ using LocalStack.Client.Integration.Tests.SdkContract;
 namespace LocalStack.Client.Integration.Tests;
 
 /// <summary>
-/// The process environment of an S3 region case: every variable that can choose an S3 endpoint or region is saved, cleared
+/// The process environment of an offline endpoint or region case: every variable that can choose an S3, SNS or IoT Data
+/// endpoint, or a region, is saved, cleared
 /// and restored without reading its value, the shared config and credentials files are empty temporary files, the EC2
 /// instance metadata endpoint is off, the culture is invariant, and the SDK's region caches are reset on every change.
 /// </summary>
 /// <remarks>Users run in <see cref="ProcessEnvironmentCollectionDefinition" />, which never runs in parallel.</remarks>
-internal sealed class S3RegionEnvironment : IDisposable
+internal sealed class RegionTestEnvironment : IDisposable
 {
     private static readonly string[] TouchedVariables =
     [
-        "AWS_ENDPOINT_URL", "AWS_ENDPOINT_URL_S3", "AWS_IGNORE_CONFIGURED_ENDPOINT_URLS", "AWS_REGION", "AWS_DEFAULT_REGION", "AWS_PROFILE",
+        "AWS_ENDPOINT_URL", "AWS_ENDPOINT_URL_S3", "AWS_ENDPOINT_URL_SNS", "AWS_ENDPOINT_URL_IOT_DATA_PLANE", "AWS_IGNORE_CONFIGURED_ENDPOINT_URLS", "AWS_REGION", "AWS_DEFAULT_REGION", "AWS_PROFILE",
         "AWS_CONFIG_FILE", "AWS_SHARED_CREDENTIALS_FILE", "AWS_EC2_METADATA_DISABLED",
     ];
 
     // The temporary directories come first, so a failure there cannot leave the variables cleared.
     private readonly TemporaryProfiles _profiles = new();
-    private readonly string _emptyFiles = Path.Combine(Path.GetTempPath(), "localstack-s3-region-" + Guid.NewGuid().ToString("N"));
+    private readonly string _emptyFiles = Path.Combine(Path.GetTempPath(), "localstack-region-env-" + Guid.NewGuid().ToString("N"));
     private readonly ProcessEnvironmentScope _environment = new(TouchedVariables);
     private readonly CultureScope _culture = new();
 
-    public S3RegionEnvironment()
+    public RegionTestEnvironment()
     {
         // The SDK's region fallback reads the shared files; empty ones keep the user's own region out of every case.
         Directory.CreateDirectory(_emptyFiles);

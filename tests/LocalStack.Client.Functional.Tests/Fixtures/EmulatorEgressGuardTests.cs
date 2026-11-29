@@ -18,11 +18,12 @@ public sealed class EmulatorEgressGuardTests
     private const string RedirectHost = "egress-redirect.localhost";
 
     [Fact]
-    public void SetClientRegion_Should_Move_A_Service_Url_Client_To_The_Regional_Aws_Host()
+    public void RegionEndpoint_Assignment_Should_Move_A_Service_Url_Client_To_The_Regional_Aws_Host()
     {
-        // Without the guard, this is where the configured-region scenario's request would go; resolved offline, nothing is sent.
+        // Known limit KL-1: a direct assignment clears ServiceURL, so without the guard the request would leave the emulator.
+        // Resolved offline; nothing is sent.
         using AmazonServiceClient client = CreateSnsClient(useServiceUrl: true, port: 9);
-        new Utils.SessionReflection().SetClientRegion(client, "ap-southeast-1");
+        ((ClientConfig)client.Config).RegionEndpoint = RegionEndpoint.APSoutheast1;
 
         Amazon.Runtime.Endpoints.Endpoint endpoint = client.Config.DetermineServiceOperationEndpoint(new ServiceOperationEndpointParameters(new CreateTopicRequest { Name = "egress" }));
 
@@ -35,7 +36,7 @@ public sealed class EmulatorEgressGuardTests
     public async Task Guard_Should_Stop_A_Request_To_A_Non_Emulator_Host_Before_Sending()
     {
         using AmazonServiceClient client = CreateSnsClient(useServiceUrl: true, port: 9);
-        new Utils.SessionReflection().SetClientRegion(client, "ap-southeast-1");
+        ((ClientConfig)client.Config).RegionEndpoint = RegionEndpoint.APSoutheast1;
         using var transport = new RecordingHttpClientFactory();
         ((ClientConfig)client.Config).HttpClientFactory = transport;
         var sns = (IAmazonSimpleNotificationService)client;

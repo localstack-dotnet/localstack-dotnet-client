@@ -24,7 +24,7 @@ internal sealed class RequestCapture : IDisposable
 
     private static readonly AsyncLocal<RequestCapture?> Active = new();
 
-    private readonly List<CapturedS3Request> _requests = [];
+    private readonly List<CapturedRequest> _requests = [];
 
     static RequestCapture()
     {
@@ -52,7 +52,7 @@ internal sealed class RequestCapture : IDisposable
     }
 
     /// <summary>Runs one SDK call, which must reach the capture point, and returns what it would have sent.</summary>
-    public async Task<CapturedS3Request> CaptureAsync(Func<Task> call)
+    public async Task<CapturedRequest> CaptureAsync(Func<Task> call)
     {
         int before = Requests;
         NotSupportedException stopped = await Assert.ThrowsAsync<NotSupportedException>(() => RunAsync(call)).ConfigureAwait(false);
@@ -83,7 +83,7 @@ internal sealed class RequestCapture : IDisposable
         string body = request.Content is { } content ? Encoding.UTF8.GetString(content) : ReadSeekable(request.ContentStream);
         string authorization = request.Headers.TryGetValue("Authorization", out string? value) ? value : string.Empty;
         Match scope = CredentialScope.Match(authorization);
-        var captured = new CapturedS3Request(AmazonServiceClient.ComposeUrl(request).AbsoluteUri,
+        var captured = new CapturedRequest(AmazonServiceClient.ComposeUrl(request).AbsoluteUri,
             LocationConstraint.Matches(body).Cast<Match>().Select(match => match.Groups["value"].Value).ToList(), scope.Success ? scope.Groups["region"].Value : null);
         lock (_requests)
         {

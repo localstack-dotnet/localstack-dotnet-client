@@ -7,7 +7,7 @@ public interface ISession
     /// <param name="useServiceUrl">
     /// When true, a client for which the AWS SDK resolves no standard endpoint setting gets <c>ServiceURL</c> set to its
     /// LocalStack endpoint instead of the proxy. An AWS-standard endpoint wins either way, and the client signs with
-    /// <see cref="ISessionOptions.RegionName" />. When false, <see cref="ISessionOptions.RegionName" /> must be set.
+    /// <see cref="ISessionOptions.RegionName" /> when one is set. When false, <see cref="ISessionOptions.RegionName" /> must be set.
     /// </param>
     TClient CreateClientByImplementation<TClient>(bool useServiceUrl = false) where TClient : AmazonServiceClient;
 
@@ -16,7 +16,7 @@ public interface ISession
     /// <param name="useServiceUrl">
     /// When true, a client for which the AWS SDK resolves no standard endpoint setting gets <c>ServiceURL</c> set to its
     /// LocalStack endpoint instead of the proxy. An AWS-standard endpoint wins either way, and the client signs with
-    /// <see cref="ISessionOptions.RegionName" />. When false, <see cref="ISessionOptions.RegionName" /> must be set.
+    /// <see cref="ISessionOptions.RegionName" /> when one is set. When false, <see cref="ISessionOptions.RegionName" /> must be set.
     /// </param>
     AmazonServiceClient CreateClientByImplementation(Type implType, bool useServiceUrl = false);
 
@@ -24,7 +24,7 @@ public interface ISession
     /// <param name="useServiceUrl">
     /// When true, a client for which the AWS SDK resolves no standard endpoint setting gets <c>ServiceURL</c> set to its
     /// LocalStack endpoint instead of the proxy. An AWS-standard endpoint wins either way, and the client signs with
-    /// <see cref="ISessionOptions.RegionName" />. When false, <see cref="ISessionOptions.RegionName" /> must be set.
+    /// <see cref="ISessionOptions.RegionName" /> when one is set. When false, <see cref="ISessionOptions.RegionName" /> must be set.
     /// </param>
     AmazonServiceClient CreateClientByInterface<TClient>(bool useServiceUrl = false) where TClient: IAmazonService;
 
@@ -33,7 +33,7 @@ public interface ISession
     /// <param name="useServiceUrl">
     /// When true, a client for which the AWS SDK resolves no standard endpoint setting gets <c>ServiceURL</c> set to its
     /// LocalStack endpoint instead of the proxy. An AWS-standard endpoint wins either way, and the client signs with
-    /// <see cref="ISessionOptions.RegionName" />. When false, <see cref="ISessionOptions.RegionName" /> must be set.
+    /// <see cref="ISessionOptions.RegionName" /> when one is set. When false, <see cref="ISessionOptions.RegionName" /> must be set.
     /// </param>
     AmazonServiceClient CreateClientByInterface(Type serviceInterfaceType, bool useServiceUrl = false);
 }

@@ -62,7 +62,7 @@ The rule that decides which endpoint a client built by this library uses: a stan
 _Avoid_: Override order, when the region or credentials are meant.
 
 **Signing region**:
-The region a SigV4 signature, and the credential scope of a presigned URL, is computed for. The library takes it from its own `RegionName`, never from `AWS_REGION` or a profile. It can differ from the region in an endpoint's host name.
+The region a SigV4 signature, and the credential scope of a presigned URL, is computed for. The library takes it from its own `RegionName`, never from `AWS_REGION` or a profile; only a `RegionName` set to blank, which `useServiceUrl: true` alone accepts, leaves it to the SDK. It can differ from the region in an endpoint's host name.
 _Avoid_: Region, when the signed region and the endpoint host's region could differ.
 
 **Identical-value contract**:

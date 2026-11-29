@@ -39,7 +39,7 @@ public static class ServiceCollectionExtensions
     /// <typeparam name="TService">The AWS service interface, like IAmazonS3.</typeparam>
     /// <param name="collection"></param>
     /// <param name="lifetime">The lifetime of the service client created. The default is Singleton.</param>
-    /// <param name="useServiceUrl">(LocalStack) When true, a client for which the AWS SDK resolves no standard endpoint setting gets ServiceURL set to its LocalStack endpoint instead of the proxy. An AWS-standard endpoint wins either way, and the client signs with the session's RegionName. The default is false.</param>
+    /// <param name="useServiceUrl">(LocalStack) When true, a client for which the AWS SDK resolves no standard endpoint setting gets ServiceURL set to its LocalStack endpoint instead of the proxy. An AWS-standard endpoint wins either way, and the client signs with the session's RegionName when one is set. The default is false.</param>
     /// <returns>Returns back the IServiceCollection to continue the fluent system of IServiceCollection.</returns>
     public static IServiceCollection AddAwsService<TService>(this IServiceCollection collection, ServiceLifetime lifetime = ServiceLifetime.Singleton,
                                                              bool useServiceUrl = false) where TService : IAmazonService
@@ -56,7 +56,7 @@ public static class ServiceCollectionExtensions
     /// <param name="collection"></param>
     /// <param name="options">The AWS options used to create the service client overriding the default AWS options added using AddDefaultAWSOptions.</param>
     /// <param name="lifetime">The lifetime of the service client created. The default is Singleton.</param>
-    /// <param name="useServiceUrl">(LocalStack) When true, a client for which the AWS SDK resolves no standard endpoint setting gets ServiceURL set to its LocalStack endpoint instead of the proxy. An AWS-standard endpoint wins either way, and the client signs with the session's RegionName. The default is false.</param>
+    /// <param name="useServiceUrl">(LocalStack) When true, a client for which the AWS SDK resolves no standard endpoint setting gets ServiceURL set to its LocalStack endpoint instead of the proxy. An AWS-standard endpoint wins either way, and the client signs with the session's RegionName when one is set. The default is false.</param>
     /// <returns>Returns back the IServiceCollection to continue the fluent system of IServiceCollection.</returns>
     public static IServiceCollection AddAwsService<TService>(this IServiceCollection collection, AWSOptions? options,
                                                              ServiceLifetime lifetime = ServiceLifetime.Singleton, bool useServiceUrl = false)
@@ -82,7 +82,7 @@ public static class ServiceCollectionExtensions
     /// <typeparam name="TService">The AWS service interface, like IAmazonS3.</typeparam>
     /// <param name="collection"></param>
     /// <param name="lifetime">The lifetime of the service client created. The default is Singleton.</param>
-    /// <param name="useServiceUrl">(LocalStack) When true, a client for which the AWS SDK resolves no standard endpoint setting gets ServiceURL set to its LocalStack endpoint instead of the proxy. An AWS-standard endpoint wins either way, and the client signs with the session's RegionName. The default is false.</param>
+    /// <param name="useServiceUrl">(LocalStack) When true, a client for which the AWS SDK resolves no standard endpoint setting gets ServiceURL set to its LocalStack endpoint instead of the proxy. An AWS-standard endpoint wins either way, and the client signs with the session's RegionName when one is set. The default is false.</param>
     /// <returns>Returns back the IServiceCollection to continue the fluent system of IServiceCollection.</returns>
     public static IServiceCollection AddAWSServiceLocalStack<TService>(this IServiceCollection collection, ServiceLifetime lifetime = ServiceLifetime.Singleton,
                                                                        bool useServiceUrl = false) where TService : IAmazonService
@@ -99,7 +99,7 @@ public static class ServiceCollectionExtensions
     /// <param name="collection"></param>
     /// <param name="options">The AWS options used to create the service client overriding the default AWS options added using AddDefaultAWSOptions.</param>
     /// <param name="lifetime">The lifetime of the service client created. The default is Singleton.</param>
-    /// <param name="useServiceUrl">(LocalStack) When true, a client for which the AWS SDK resolves no standard endpoint setting gets ServiceURL set to its LocalStack endpoint instead of the proxy. An AWS-standard endpoint wins either way, and the client signs with the session's RegionName. The default is false.</param>
+    /// <param name="useServiceUrl">(LocalStack) When true, a client for which the AWS SDK resolves no standard endpoint setting gets ServiceURL set to its LocalStack endpoint instead of the proxy. An AWS-standard endpoint wins either way, and the client signs with the session's RegionName when one is set. The default is false.</param>
     /// <returns>Returns back the IServiceCollection to continue the fluent system of IServiceCollection.</returns>
     public static IServiceCollection AddAWSServiceLocalStack<TService>(this IServiceCollection collection, AWSOptions? options,
                                                                        ServiceLifetime lifetime = ServiceLifetime.Singleton, bool useServiceUrl = false)
@@ -116,7 +116,7 @@ public static class ServiceCollectionExtensions
     /// <typeparam name="TService">The AWS service interface, like IAmazonS3.</typeparam>
     /// <param name="collection"></param>
     /// <param name="lifetime">The lifetime of the service client created. The default is Singleton.</param>
-    /// <param name="useServiceUrl">(LocalStack) When true, a client for which the AWS SDK resolves no standard endpoint setting gets ServiceURL set to its LocalStack endpoint instead of the proxy. An AWS-standard endpoint wins either way, and the client signs with the session's RegionName. The default is false.</param>
+    /// <param name="useServiceUrl">(LocalStack) When true, a client for which the AWS SDK resolves no standard endpoint setting gets ServiceURL set to its LocalStack endpoint instead of the proxy. An AWS-standard endpoint wins either way, and the client signs with the session's RegionName when one is set. The default is false.</param>
     /// <returns>Returns back the IServiceCollection to continue the fluent system of IServiceCollection.</returns>
     public static IServiceCollection TryAddAwsService<TService>(this IServiceCollection collection, ServiceLifetime lifetime = ServiceLifetime.Singleton,
                                                                 bool useServiceUrl = false) where TService : IAmazonService
@@ -133,7 +133,7 @@ public static class ServiceCollectionExtensions
     /// <param name="collection"></param>
     /// <param name="options">The AWS options used to create the service client overriding the default AWS options added using AddDefaultAWSOptions.</param>
     /// <param name="lifetime">The lifetime of the service client created. The default is Singleton.</param>
-    /// <param name="useServiceUrl">(LocalStack) When true, a client for which the AWS SDK resolves no standard endpoint setting gets ServiceURL set to its LocalStack endpoint instead of the proxy. An AWS-standard endpoint wins either way, and the client signs with the session's RegionName. The default is false.</param>
+    /// <param name="useServiceUrl">(LocalStack) When true, a client for which the AWS SDK resolves no standard endpoint setting gets ServiceURL set to its LocalStack endpoint instead of the proxy. An AWS-standard endpoint wins either way, and the client signs with the session's RegionName when one is set. The default is false.</param>
     /// <returns>Returns back the IServiceCollection to continue the fluent system of IServiceCollection.</returns>
     public static IServiceCollection TryAddAwsService<TService>(this IServiceCollection collection, AWSOptions? options,
                                                                 ServiceLifetime lifetime = ServiceLifetime.Singleton, bool useServiceUrl = false)
@@ -153,7 +153,7 @@ public static class ServiceCollectionExtensions
     /// <typeparam name="TService">The AWS service interface, like IAmazonS3.</typeparam>
     /// <param name="collection"></param>
     /// <param name="lifetime">The lifetime of the service client created. The default is Singleton.</param>
-    /// <param name="useServiceUrl">(LocalStack) When true, a client for which the AWS SDK resolves no standard endpoint setting gets ServiceURL set to its LocalStack endpoint instead of the proxy. An AWS-standard endpoint wins either way, and the client signs with the session's RegionName. The default is false.</param>
+    /// <param name="useServiceUrl">(LocalStack) When true, a client for which the AWS SDK resolves no standard endpoint setting gets ServiceURL set to its LocalStack endpoint instead of the proxy. An AWS-standard endpoint wins either way, and the client signs with the session's RegionName when one is set. The default is false.</param>
     /// <returns>Returns back the IServiceCollection to continue the fluent system of IServiceCollection.</returns>
     public static IServiceCollection TryAddAWSServiceLocalStack<TService>(this IServiceCollection collection, ServiceLifetime lifetime = ServiceLifetime.Singleton,
                                                                           bool useServiceUrl = false) where TService : IAmazonService
@@ -170,7 +170,7 @@ public static class ServiceCollectionExtensions
     /// <param name="collection"></param>
     /// <param name="options">The AWS options used to create the service client overriding the default AWS options added using AddDefaultAWSOptions.</param>
     /// <param name="lifetime">The lifetime of the service client created. The default is Singleton.</param>
-    /// <param name="useServiceUrl">(LocalStack) When true, a client for which the AWS SDK resolves no standard endpoint setting gets ServiceURL set to its LocalStack endpoint instead of the proxy. An AWS-standard endpoint wins either way, and the client signs with the session's RegionName. The default is false.</param>
+    /// <param name="useServiceUrl">(LocalStack) When true, a client for which the AWS SDK resolves no standard endpoint setting gets ServiceURL set to its LocalStack endpoint instead of the proxy. An AWS-standard endpoint wins either way, and the client signs with the session's RegionName when one is set. The default is false.</param>
     /// <returns>Returns back the IServiceCollection to continue the fluent system of IServiceCollection.</returns>
     public static IServiceCollection TryAddAWSServiceLocalStack<TService>(this IServiceCollection collection, AWSOptions? options,
                                                                           ServiceLifetime lifetime = ServiceLifetime.Singleton, bool useServiceUrl = false)

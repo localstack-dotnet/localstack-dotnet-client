@@ -30,7 +30,9 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="AWSSDK.Extensions.NETCore.Setup" />
+        <PackageReference Include="AWSSDK.Extensions.NETCore.Setup">
+            <VersionOverride Condition="'$(AwsSetupTrack)' != 'latest'">4.0.102.4</VersionOverride>
+        </PackageReference>
 
         <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions">
             <VersionOverride>3.1.32</VersionOverride>

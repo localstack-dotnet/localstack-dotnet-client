@@ -73,7 +73,7 @@ New work targets the current `release/*` integration branch (`release/3.1`); `ma
    ./build.sh --target tests
    ```
 
-   To run one test project directly, pass it with `--project`: `global.json` selects Microsoft.Testing.Platform, so `dotnet test` does not take a positional project path.
+   To run one test project directly, pass it with `--project`, the documented form when `global.json` selects Microsoft.Testing.Platform:
 
    ```bash
    dotnet test --project tests/LocalStack.Client.Tests/LocalStack.Client.Tests.csproj -c Release -f net10.0

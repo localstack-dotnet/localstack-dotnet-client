@@ -54,11 +54,11 @@ public abstract class BaseRealLife : BaseScenario
 
         Assert.Equal(HttpStatusCode.OK, subscribeResponse.HttpStatusCode);
 
-        PublishResponse publishResponse = await PublishJobCreatedEventAsync(createTopicResponse.TopicArn, jobCreatedEvent);
-        await AssertJobCreatedEventReceivedAsync(createQueueResponse.QueueUrl, publishResponse.MessageId, jobCreatedEvent);
+        PublishResponse publishResponse = await PublishJobCreatedEventAsync(createTopicResponse.TopicArn, jobCreatedEvent, TestContext.Current.CancellationToken);
+        await AssertJobCreatedEventReceivedAsync(createQueueResponse.QueueUrl, publishResponse.MessageId, jobCreatedEvent, TestContext.Current.CancellationToken);
     }
 
-    private async Task<PublishResponse> PublishJobCreatedEventAsync(string topicArn, JobCreatedEvent jobCreatedEvent)
+    private async Task<PublishResponse> PublishJobCreatedEventAsync(string topicArn, JobCreatedEvent jobCreatedEvent, CancellationToken cancellationToken)
     {
         string serializedObject = JsonConvert.SerializeObject(jobCreatedEvent);
         var messageAttributes = new Dictionary<string, MessageAttributeValue>(StringComparer.Ordinal)
@@ -71,17 +71,17 @@ public abstract class BaseRealLife : BaseScenario
             Message = serializedObject, TopicArn = topicArn, Subject = jobCreatedEvent.EventName, MessageAttributes = messageAttributes
         };
 
-        PublishResponse publishResponse = await AmazonSimpleNotificationService.PublishAsync(publishRequest).ConfigureAwait(false);
+        PublishResponse publishResponse = await AmazonSimpleNotificationService.PublishAsync(publishRequest, cancellationToken).ConfigureAwait(false);
 
         Assert.Equal(HttpStatusCode.OK, publishResponse.HttpStatusCode);
 
         return publishResponse;
     }
 
-    private async Task AssertJobCreatedEventReceivedAsync(string queueUrl, string? expectedMessageId, JobCreatedEvent jobCreatedEvent)
+    private async Task AssertJobCreatedEventReceivedAsync(string queueUrl, string? expectedMessageId, JobCreatedEvent jobCreatedEvent, CancellationToken cancellationToken)
     {
         var receiveMessageRequest = new ReceiveMessageRequest(queueUrl) { WaitTimeSeconds = 20 };
-        ReceiveMessageResponse receiveMessageResponse = await AmazonSqs.ReceiveMessageAsync(receiveMessageRequest).ConfigureAwait(false);
+        ReceiveMessageResponse receiveMessageResponse = await AmazonSqs.ReceiveMessageAsync(receiveMessageRequest, cancellationToken).ConfigureAwait(false);
 
         Assert.Equal(HttpStatusCode.OK, receiveMessageResponse.HttpStatusCode);
 

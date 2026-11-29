@@ -65,8 +65,8 @@ public sealed class TestTask : FrostingTask<BuildContext>
     /// Runs one test project for one target framework and reports whether it produced its result file.
     /// </summary>
     /// <remarks>
-    /// A zero exit code does not show that the project ran: under VSTest, an unbuilt tree with NoBuild exited 0
-    /// without running a test. The result file written by this run is the evidence, so its absence fails the task.
+    /// Microsoft.Testing.Platform already fails an unbuilt tree, a missing assembly or a run that selects no test.
+    /// The result-file check covers a run that exits 0 without writing results, so a missing file fails the task.
     /// </remarks>
     private static bool RunTests(BuildContext context, DotNetTestSettings settings, ProjMetadata testProj, string targetFramework)
     {

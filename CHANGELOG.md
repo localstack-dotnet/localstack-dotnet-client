@@ -9,9 +9,13 @@
 ### Build, tests and CI
 
 - CI runs on and publishes GitHub Packages previews from `release/**` integration branches.
+- Every test project now runs on xUnit v3 over Microsoft.Testing.Platform, which `global.json` selects for `dotnet test`. Run a single project with `dotnet test --project <csproj>`; a filter that selects no test now fails with exit code 8. The Native AOT project uses `xunit.v3.aot` instead of `xunit.v3.aot.mtp-v2`. Removed the VSTest-era test packages (`xunit` 2.x, `xunit.abstractions`, `xunit.runner.console`, `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk`, `Microsoft.TestPlatform.ObjectModel`) and the unused `coverlet.collector`. No shipped package changes.
+- Cake's `tests` target writes xUnit's TRX report and fails, naming the project and target framework, when `dotnet test` fails or a run writes no result file. It no longer passes `--blame`.
+- Functional scenario helpers now pass the test's cancellation token to their SDK calls and waits; cleanup still runs with `CancellationToken.None`.
+- A generator test that relied on an earlier test having run a generated module initializer now runs that initializer itself; it failed when run alone, under xUnit v2 too.
 - Cake's `--use-directory-props-version true` now requires `--default-branch` and `--branch-name`; `--branch-name` no longer defaults to `master`. A `release/` branch gets the `preview` label, the default branch `nightly`, and any other branch its sanitised name.
 - The `AwsSetupTrack=latest` build track, which the scheduled AWS SDK canary uses, no longer fails restore with `NU1605` against Setup 4.1. Setup 4.1 needs `Microsoft.Extensions.DependencyInjection.Abstractions` 10.0.0 on `net10.0`, and Extensions' fixed floors (Setup and the Microsoft.Extensions packages) now apply only on the pinned track, so the canary track floats them with the newest Setup. The packed minimums are unchanged.
-- The scheduled AWS SDK canary now restores, builds and runs the tests. Its command passed `--exclusive` without a build step, so `dotnet test --no-build` ran against an unbuilt tree and exited 0 without testing anything. It now builds the solution on `AwsSetupTrack=latest` first and fails when no test result file is produced.
+- The scheduled AWS SDK canary now restores, builds and runs the tests. Its command passed `--exclusive` without a build step, so `dotnet test --no-build` ran against an unbuilt tree and exited 0 without testing anything. It now builds the solution on `AwsSetupTrack=latest` first, and Cake fails a test run that writes no result file.
 
 ## [v3.0.0](https://github.com/localstack-dotnet/localstack-dotnet-client/releases/tag/v3.0.0)
 

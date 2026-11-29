@@ -23,7 +23,7 @@ public class GeneratorTests
         ArgumentNullException.ThrowIfNull(configs);
         (GeneratorDriverRunResult result, Compilation output) = Generate(EligibleFixture +
             "namespace Review { public class Good : Amazon.S3.AmazonS3Client { } " + shape + " }");
-        Assert.Empty(output.GetDiagnostics().Where(diagnostic => diagnostic.Severity >= DiagnosticSeverity.Warning &&
+        Assert.Empty(output.GetDiagnostics(TestContext.Current.CancellationToken).Where(diagnostic => diagnostic.Severity >= DiagnosticSeverity.Warning &&
             diagnostic.Location.SourceTree?.FilePath.EndsWith("LocalStackGeneratedRegistry.g.cs", StringComparison.Ordinal) == true));
         Assert.Equal(clients.Split(',', StringSplitOptions.RemoveEmptyEntries), ReviewRegistrations(result, "Client"));
         Assert.Equal(configs.Split(',', StringSplitOptions.RemoveEmptyEntries), ReviewRegistrations(result, "Config"));
@@ -122,8 +122,10 @@ public class GeneratorTests
         AssertNoCompilationErrors(output);
         // Emit and inspect the generated assembly, not a marker that can pass without SDK roots.
         using var stream = new MemoryStream();
-        Assert.True(output.Emit(stream).Success);
+        Assert.True(output.Emit(stream, cancellationToken: TestContext.Current.CancellationToken).Success);
         Assembly assembly = Assembly.Load(stream.ToArray());
+        // The registry fills in the generated module initializer; run it here so the test does not depend on an earlier test having run one.
+        System.Runtime.CompilerServices.RuntimeHelpers.RunModuleConstructor(assembly.ManifestModule.ModuleHandle);
         Type registry = Assert.Single(assembly.GetTypes(), type => string.Equals(type.Name, "LocalStackGeneratedRegistry", StringComparison.Ordinal));
         Assert.Contains(registry.GetMethods(BindingFlags.NonPublic | BindingFlags.Static), method => method.Name.StartsWith("Metadata", StringComparison.Ordinal));
         var config = Operation<Func<ClientConfig>>(Entry(typeof(AmazonS3Client), "TryGetClient"), "CreateConfig")();
@@ -159,7 +161,7 @@ public class GeneratorTests
         (_, Compilation output) = Generate("global using Collision; namespace Collision { " + declarations + " }");
         AssertNoCompilationErrors(output);
         using var stream = new MemoryStream();
-        Assert.True(output.Emit(stream).Success);
+        Assert.True(output.Emit(stream, cancellationToken: TestContext.Current.CancellationToken).Success);
     }
 
     [Fact]
@@ -349,9 +351,9 @@ public class GeneratorTests
     {
         var options = new CSharpParseOptions(LanguageVersion.CSharp9);
         CSharpCompilation compilation = CreateCompilation(EligibleFixture);
-        compilation = compilation.ReplaceSyntaxTree(compilation.SyntaxTrees.Single(), CSharpSyntaxTree.ParseText(EligibleFixture, options));
+        compilation = compilation.ReplaceSyntaxTree(compilation.SyntaxTrees.Single(), CSharpSyntaxTree.ParseText(EligibleFixture, options, cancellationToken: TestContext.Current.CancellationToken));
         GeneratorDriver driver = CSharpGeneratorDriver.Create(new[] { new AwsRegistryGenerator().AsSourceGenerator() }, parseOptions: options);
-        driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out Compilation output, out ImmutableArray<Diagnostic> diagnostics);
+        driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out Compilation output, out ImmutableArray<Diagnostic> diagnostics, TestContext.Current.CancellationToken);
         Assert.Empty(driver.GetRunResult().Diagnostics);
         Assert.Empty(diagnostics);
         AssertNoCompilationErrors(output);
@@ -382,13 +384,13 @@ public class GeneratorTests
         CSharpCompilation compilation = CreateCompilation(EligibleFixture, reference);
         GeneratorDriver driver = CSharpGeneratorDriver.Create(new[] { new AwsRegistryGenerator().AsSourceGenerator() },
             driverOptions: new GeneratorDriverOptions(IncrementalGeneratorOutputKind.None, trackIncrementalGeneratorSteps: true));
-        driver = driver.RunGenerators(compilation);
+        driver = driver.RunGenerators(compilation, TestContext.Current.CancellationToken);
         Assert.Equal("External", Assert.Single(ReviewRegistrations(driver.GetRunResult(), "Client")));
         object cachedDiscovery = CachedReferenceDiscovery(reference);
         Assert.Equal("Review.External", Assert.Single((IEnumerable<string>)cachedDiscovery.GetType().GetProperty("Identities")!.GetValue(cachedDiscovery)!));
         string expected = driver.GetRunResult().GeneratedTrees.Single().ToString();
-        compilation = compilation.AddSyntaxTrees(CSharpSyntaxTree.ParseText("internal class Unrelated { }"));
-        driver = driver.RunGenerators(compilation);
+        compilation = compilation.AddSyntaxTrees(CSharpSyntaxTree.ParseText("internal class Unrelated { }", cancellationToken: TestContext.Current.CancellationToken));
+        driver = driver.RunGenerators(compilation, TestContext.Current.CancellationToken);
         GeneratorDriverRunResult result = driver.GetRunResult();
         Assert.Equal(expected, result.GeneratedTrees.Single().ToString());
         Assert.Same(cachedDiscovery, CachedReferenceDiscovery(reference));
@@ -396,8 +398,8 @@ public class GeneratorTests
         Assert.All(result.Results.Single().TrackedSteps["ReferenceDiscovery"].SelectMany(step => step.Outputs),
             output => Assert.Equal(IncrementalStepRunReason.Cached, output.Reason));
         PortableExecutableReference replacement = ImageReference(library.AddSyntaxTrees(CSharpSyntaxTree.ParseText(
-            "namespace Review { public class Added : Amazon.S3.AmazonS3Client { } }")));
-        driver = driver.RunGenerators(compilation.ReplaceReference(reference, replacement));
+            "namespace Review { public class Added : Amazon.S3.AmazonS3Client { } }", cancellationToken: TestContext.Current.CancellationToken)));
+        driver = driver.RunGenerators(compilation.ReplaceReference(reference, replacement), TestContext.Current.CancellationToken);
         Assert.Collection(ReviewRegistrations(driver.GetRunResult(), "Client"), name => Assert.Equal("Added", name), name => Assert.Equal("External", name));
         Assert.Contains(driver.GetRunResult().Results.Single().TrackedSteps["ReferenceDiscovery"].SelectMany(step => step.Outputs),
             output => output.Reason == IncrementalStepRunReason.New || output.Reason == IncrementalStepRunReason.Modified);
@@ -434,7 +436,7 @@ public class GeneratorTests
         Assert.Equal("Missing", Assert.Single(ReviewRegistrations(result, "Client")));
         Assert.Equal("MissingConfig", Assert.Single(ReviewRegistrations(result, "Config")));
         using var stream = new MemoryStream();
-        Assert.True(output.Emit(stream).Success);
+        Assert.True(output.Emit(stream, cancellationToken: TestContext.Current.CancellationToken).Success);
         stream.Position = 0;
         var context = new AssemblyLoadContext("missing-client", isCollectible: true);
         context.Resolving += (_, name) => throw new FileNotFoundException("Unavailable client library", name.FullName);
@@ -533,10 +535,10 @@ public class GeneratorTests
             """);
         // An incomplete consumer can expose an inaccessible config in a public signature.
         // The generator must still omit it rather than add more compiler errors.
-        Assert.Equal("CS0051", Assert.Single(output.GetDiagnostics().Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)).Id);
+        Assert.Equal("CS0051", Assert.Single(output.GetDiagnostics(TestContext.Current.CancellationToken).Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)).Id);
         Assert.Equal("Good", Assert.Single(ReviewRegistrations(result, "Client")));
         Assert.Empty(ReviewRegistrations(result, "Config"));
-        Assert.DoesNotContain(output.GetDiagnostics(), diagnostic => diagnostic.Severity >= DiagnosticSeverity.Warning &&
+        Assert.DoesNotContain(output.GetDiagnostics(TestContext.Current.CancellationToken), diagnostic => diagnostic.Severity >= DiagnosticSeverity.Warning &&
             diagnostic.Location.SourceTree?.FilePath.EndsWith("LocalStackGeneratedRegistry.g.cs", StringComparison.Ordinal) == true);
     }
 
@@ -578,12 +580,12 @@ public class GeneratorTests
         core = core.RemoveReferences(core.References.Where(reference => string.Equals(reference.Display, typeof(Session).Assembly.Location, StringComparison.Ordinal)));
         Load(core);
         using var stream = new MemoryStream();
-        Assert.True(core.Emit(stream).Success);
+        Assert.True(core.Emit(stream, cancellationToken: TestContext.Current.CancellationToken).Success);
         CSharpCompilation compilation = CreateCompilation(EligibleFixture);
         compilation = compilation.RemoveReferences(compilation.References.Where(reference => string.Equals(reference.Display, typeof(Session).Assembly.Location, StringComparison.Ordinal)))
             .AddReferences(MetadataReference.CreateFromImage(stream.ToArray()));
         GeneratorDriver driver = CSharpGeneratorDriver.Create(new AwsRegistryGenerator().AsSourceGenerator());
-        driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out Compilation output, out _);
+        driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out Compilation output, out _, TestContext.Current.CancellationToken);
         Assert.Empty(driver.GetRunResult().Diagnostics);
         AssertNoCompilationErrors(output);
         Assembly assembly = Load(output);
@@ -706,7 +708,7 @@ public class GeneratorTests
             """);
         Load(library);
         using var stream = new MemoryStream();
-        Assert.True(library.Emit(stream).Success);
+        Assert.True(library.Emit(stream, cancellationToken: TestContext.Current.CancellationToken).Success);
         (_, Compilation output) = Generate("public static class Consumer { public static object Create() => Factory.Create(); }",
             MetadataReference.CreateFromImage(stream.ToArray()));
         AssertNoCompilationErrors(output);
@@ -725,7 +727,7 @@ public class GeneratorTests
         Assembly libraryAssembly = Load(library);
         Assert.DoesNotContain(libraryAssembly.GetReferencedAssemblies(), name => name.Name!.StartsWith("LocalStack", StringComparison.Ordinal));
         using var stream = new MemoryStream();
-        Assert.True(library.Emit(stream).Success);
+        Assert.True(library.Emit(stream, cancellationToken: TestContext.Current.CancellationToken).Success);
         (_, Compilation output) = Generate("public static class Consumer { public static object Create() => Factory.Create(); }",
             MetadataReference.CreateFromImage(stream.ToArray()));
         AssertNoCompilationErrors(output);

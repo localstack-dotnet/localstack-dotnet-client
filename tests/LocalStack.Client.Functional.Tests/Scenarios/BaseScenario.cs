@@ -64,9 +64,9 @@ public abstract class BaseScenario : IAsyncLifetime
         return client;
     }
 
-    public virtual Task InitializeAsync()
+    public virtual ValueTask InitializeAsync()
     {
-        return Task.CompletedTask;
+        return ValueTask.CompletedTask;
     }
 
     /// <summary>
@@ -80,7 +80,7 @@ public abstract class BaseScenario : IAsyncLifetime
     // slopwatch-ignore: SW002 Teardown aggregates and rethrows failures so one failed cleanup cannot leave the remaining resources behind.
     [SuppressMessage("Design", "CA1031:Do not catch general exception types",
                      Justification = "Teardown must attempt every registered resource and report all failures together; narrowing the catch would let one AWS service's error abandon the rest.")]
-    public virtual async Task DisposeAsync()
+    public virtual async ValueTask DisposeAsync()
     {
         List<Exception>? failures = null;
 
@@ -100,6 +100,7 @@ public abstract class BaseScenario : IAsyncLifetime
 
         _cleanups.Clear();
         await ServiceProvider.DisposeAsync().ConfigureAwait(false);
+        GC.SuppressFinalize(this);
 
         if (failures is not null)
         {

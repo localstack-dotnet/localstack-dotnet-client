@@ -72,7 +72,8 @@ public abstract class BaseIdenticalDualConfigurationScenario
         IContainer probe = builder.Build();
         await using (probe.ConfigureAwait(true))
         {
-            using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(4));
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+            timeout.CancelAfter(TimeSpan.FromMinutes(4));
             await StartWithDiagnosticsAsync(probe, timeout.Token).ConfigureAwait(true);
             long exitCode = await probe.GetExitCodeAsync(timeout.Token).ConfigureAwait(true);
             (string stdout, string stderr) = await probe.GetLogsAsync(ct: timeout.Token).ConfigureAwait(true);

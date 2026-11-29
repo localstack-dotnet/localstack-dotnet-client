@@ -21,7 +21,7 @@ public abstract class BaseDynamoDbScenario : BaseScenario
     public virtual async Task DynamoDbService_Should_Create_A_DynamoDb_Table_Async()
     {
         var tableName = Guid.NewGuid().ToString();
-        CreateTableResponse createTableResponse = await CreateTestTableAsync(tableName);
+        CreateTableResponse createTableResponse = await CreateTestTableAsync(tableName, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, createTableResponse.HttpStatusCode);
     }
 
@@ -29,9 +29,9 @@ public abstract class BaseDynamoDbScenario : BaseScenario
     public virtual async Task DynamoDbService_Should_Delete_A_DynamoDb_Table_Async()
     {
         var tableName = Guid.NewGuid().ToString();
-        await CreateTestTableAsync(tableName);
+        await CreateTestTableAsync(tableName, TestContext.Current.CancellationToken);
 
-        DeleteTableResponse deleteTableResponse = await DeleteTestTableAsync(tableName);
+        DeleteTableResponse deleteTableResponse = await DeleteTestTableAsync(tableName, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, deleteTableResponse.HttpStatusCode);
     }
 
@@ -43,9 +43,9 @@ public abstract class BaseDynamoDbScenario : BaseScenario
         // Fix: Use GetTargetTableConfig instead of DynamoDBOperationConfig
         var getTargetTableConfig = new GetTargetTableConfig() { OverrideTableName = tableName };
 
-        await CreateTestTableAsync(tableName);
+        await CreateTestTableAsync(tableName, TestContext.Current.CancellationToken);
 
-        var describeResponse = await DynamoDb.DescribeTableAsync(new DescribeTableRequest(tableName));
+        var describeResponse = await DynamoDb.DescribeTableAsync(new DescribeTableRequest(tableName), TestContext.Current.CancellationToken);
         var gsiExists = describeResponse.Table.GlobalSecondaryIndexes?.Exists(gsi => string.Equals(gsi.IndexName, TestConstants.MovieTableMovieIdGsi, StringComparison.Ordinal)) == true;
 
         if (!gsiExists)
@@ -63,12 +63,12 @@ public abstract class BaseDynamoDbScenario : BaseScenario
         string modelJson = JsonSerializer.Serialize(movieEntity);
         Document item = Document.FromJson(modelJson);
 
-        await targetTable.PutItemAsync(item);
+        await targetTable.PutItemAsync(item, TestContext.Current.CancellationToken);
 
         // Fix: Use QueryConfig instead of DynamoDBOperationConfig
         var queryConfig = new QueryConfig() { OverrideTableName = tableName, IndexName = TestConstants.MovieTableMovieIdGsi };
 
-        List<MovieEntity> movieEntities = await DynamoDbContext.QueryAsync<MovieEntity>(movieEntity.MovieId, queryConfig).GetRemainingAsync();
+        List<MovieEntity> movieEntities = await DynamoDbContext.QueryAsync<MovieEntity>(movieEntity.MovieId, queryConfig).GetRemainingAsync(TestContext.Current.CancellationToken);
 
         Assert.True(movieEntity.DeepEquals(movieEntities[0]));
     }
@@ -81,7 +81,7 @@ public abstract class BaseDynamoDbScenario : BaseScenario
 
         // Fix: Use GetTargetTableConfig instead of DynamoDBOperationConfig
         var getTargetTableConfig = new GetTargetTableConfig() { OverrideTableName = tableName };
-        await CreateTestTableAsync(tableName);
+        await CreateTestTableAsync(tableName, TestContext.Current.CancellationToken);
 
         // Fix: Cast to Table and use GetTargetTableConfig
         var targetTable = (Table)DynamoDbContext.GetTargetTable<MovieEntity>(getTargetTableConfig);
@@ -96,13 +96,13 @@ public abstract class BaseDynamoDbScenario : BaseScenario
 
         foreach (Document document in documents)
         {
-            await targetTable.PutItemAsync(document);
+            await targetTable.PutItemAsync(document, TestContext.Current.CancellationToken);
         }
 
         // Fix: Use ScanConfig instead of DynamoDBOperationConfig
         var scanConfig = new ScanConfig() { OverrideTableName = tableName, IndexName = TestConstants.MovieTableMovieIdGsi };
 
-        List<MovieEntity> returnedMovieEntities = await DynamoDbContext.ScanAsync<MovieEntity>(new List<ScanCondition>(), scanConfig).GetRemainingAsync();
+        List<MovieEntity> returnedMovieEntities = await DynamoDbContext.ScanAsync<MovieEntity>(new List<ScanCondition>(), scanConfig).GetRemainingAsync(TestContext.Current.CancellationToken);
 
         Assert.NotNull(movieEntities);
         Assert.NotEmpty(movieEntities);
@@ -115,7 +115,7 @@ public abstract class BaseDynamoDbScenario : BaseScenario
         });
     }
 
-    protected async Task<CreateTableResponse> CreateTestTableAsync(string? tableName = null)
+    protected async Task<CreateTableResponse> CreateTestTableAsync(string? tableName = null, CancellationToken cancellationToken = default)
     {
         string effectiveTableName = tableName ?? TestTableName;
 
@@ -147,19 +147,19 @@ public abstract class BaseDynamoDbScenario : BaseScenario
             ProvisionedThroughput = new ProvisionedThroughput { ReadCapacityUnits = 5, WriteCapacityUnits = 6 },
         };
 
-        CreateTableResponse createTableResponse = await DynamoDb.CreateTableAsync(postTableCreateRequest).ConfigureAwait(false);
+        CreateTableResponse createTableResponse = await DynamoDb.CreateTableAsync(postTableCreateRequest, cancellationToken).ConfigureAwait(false);
 
-        TrackForCleanup(effectiveTableName, () => DynamoDb.DeleteTableAsync(new DeleteTableRequest(effectiveTableName)));
+        TrackForCleanup(effectiveTableName, () => DynamoDb.DeleteTableAsync(new DeleteTableRequest(effectiveTableName), CancellationToken.None));
 
         return createTableResponse;
     }
 
-    protected async Task<DeleteTableResponse> DeleteTestTableAsync(string? tableName = null)
+    protected async Task<DeleteTableResponse> DeleteTestTableAsync(string? tableName = null, CancellationToken cancellationToken = default)
     {
         string effectiveTableName = tableName ?? TestTableName;
         var deleteTableRequest = new DeleteTableRequest(effectiveTableName);
 
-        DeleteTableResponse deleteTableResponse = await DynamoDb.DeleteTableAsync(deleteTableRequest).ConfigureAwait(false);
+        DeleteTableResponse deleteTableResponse = await DynamoDb.DeleteTableAsync(deleteTableRequest, cancellationToken).ConfigureAwait(false);
 
         UntrackCleanup(effectiveTableName);
 

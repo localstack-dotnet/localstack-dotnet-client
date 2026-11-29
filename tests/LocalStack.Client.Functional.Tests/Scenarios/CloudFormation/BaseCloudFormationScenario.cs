@@ -28,7 +28,7 @@ public abstract class BaseCloudFormationScenario : BaseScenario
     {
         var request = new DescribeStacksRequest { StackName = $"missing-{Guid.NewGuid():N}" };
         AmazonCloudFormationException failure = await Assert.ThrowsAsync<AmazonCloudFormationException>(
-            () => AmazonCloudFormation.DescribeStacksAsync(request));
+            () => AmazonCloudFormation.DescribeStacksAsync(request, TestContext.Current.CancellationToken));
 
         Assert.Equal("ValidationError", failure.ErrorCode);
         Assert.Contains("does not exist", failure.Message, StringComparison.OrdinalIgnoreCase);
@@ -48,9 +48,9 @@ public abstract class BaseCloudFormationScenario : BaseScenario
         TrackForCleanup(stackName, () => DeleteStackAndWaitAsync(
             AmazonCloudFormation, stackName, StackDeletionPollInterval, CloudFormationPollingDeadline.DefaultTimeout, CancellationToken.None));
 
-        await CloudFormationProvisioner.ConfigureCloudFormationAsync(cloudFormationResource);
+        await CloudFormationProvisioner.ConfigureCloudFormationAsync(cloudFormationResource, TestContext.Current.CancellationToken);
 
-        DescribeStacksResponse response = await AmazonCloudFormation.DescribeStacksAsync(new DescribeStacksRequest() { StackName = stackName });
+        DescribeStacksResponse response = await AmazonCloudFormation.DescribeStacksAsync(new DescribeStacksRequest() { StackName = stackName }, TestContext.Current.CancellationToken);
         Stack? stack = response.Stacks[0];
 
         Assert.NotNull(stack);
@@ -61,14 +61,14 @@ public abstract class BaseCloudFormationScenario : BaseScenario
         string queueUrl = cloudFormationResource.Outputs.Single(output => string.Equals(output.OutputKey, "ChatMessagesQueueUrl", StringComparison.Ordinal)).OutputValue;
         string snsArn = cloudFormationResource.Outputs.Single(output => string.Equals(output.OutputKey, "ChatTopicArn", StringComparison.Ordinal)).OutputValue;
 
-        GetTopicAttributesResponse topicAttResponse = await AmazonSns.GetTopicAttributesAsync(snsArn);
+        GetTopicAttributesResponse topicAttResponse = await AmazonSns.GetTopicAttributesAsync(snsArn, TestContext.Current.CancellationToken);
 
         if (topicAttResponse.HttpStatusCode == HttpStatusCode.OK)
         {
             Assert.Equal(snsArn, topicAttResponse.Attributes["TopicArn"]);
         }
 
-        GetQueueAttributesResponse queueAttResponse = await AmazonSqs.GetQueueAttributesAsync(queueUrl, ["QueueArn"]);
+        GetQueueAttributesResponse queueAttResponse = await AmazonSqs.GetQueueAttributesAsync(queueUrl, ["QueueArn"], TestContext.Current.CancellationToken);
 
         if (queueAttResponse.HttpStatusCode == HttpStatusCode.OK)
         {

@@ -48,22 +48,11 @@ jobs:
       # Deliberately no NuGet package cache either: the point is to resolve the newest AWSSDK every run.
       #
       # `tests` depends on `build`, which restores (the floating versions resolve there) and builds the whole
-      # solution on the latest track before the tests run. Do not add --exclusive: it skips `build`, and
-      # `dotnet test --no-build` on a tree that was never built prints nothing and exits 0, so the job would
-      # pass without restoring, building or testing anything. The main CI workflow uses --exclusive only
-      # after its own explicit `--target build` step.
+      # solution on the latest track before the tests run. Do not add --exclusive: it skips `build`, so nothing
+      # would be restored or built on the latest track. The main CI workflow uses --exclusive only after its own
+      # explicit `--target build` step. Cake fails the step when a test project writes no result file.
       - name: "Build & test against floating AWS SDK"
         run: ./build.sh --target tests --skipFunctionalTest true --aws-setup-track latest
-
-      # A green canary that tested nothing is worse than a red one: fail when no test result was produced.
-      - name: "Verify that the tests ran"
-        run: |
-          count=$(find tests -path '*/TestResults/*.trx' | wc -l)
-          if [ "$count" -eq 0 ]; then
-            echo "::error::No test result files were produced, so the canary ran no tests."
-            exit 1
-          fi
-          echo "Test result files: $count"
 
       - name: "Report resolved AWS SDK versions"
         if: always()

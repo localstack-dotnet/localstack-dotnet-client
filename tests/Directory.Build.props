@@ -5,5 +5,7 @@
   <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
     <!-- slopwatch-ignore: SW005 CA1707 permits the established Member_Should_Outcome_When_Condition test naming convention. -->
     <NoWarn>$(NoWarn);CA1707</NoWarn>
+    <!-- xUnit v3 test projects are executables that Microsoft.Testing.Platform runs; global.json selects that runner. -->
+    <OutputType>Exe</OutputType>
   </PropertyGroup>
 </Project>

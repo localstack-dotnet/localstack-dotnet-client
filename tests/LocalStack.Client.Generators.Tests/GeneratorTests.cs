@@ -195,6 +195,27 @@ public class GeneratorTests
     }
 
     [Fact]
+    public void Fallback_Client_Should_Get_The_Shared_Endpoint_Rules()
+    {
+        (_, Compilation output) = Generate(PrivateGenericFixture);
+        Assembly assembly = Load(output);
+        Type clientType = (Type)assembly.GetType("Fixture", throwOnError: true)!.GetProperty("ClientType")!.GetValue(null)!;
+        Type registry = typeof(Session).Assembly.GetType("LocalStack.Client.Utils.GeneratedClientRegistry", throwOnError: true)!;
+        object?[] lookup = { clientType, null };
+        Assert.False((bool)registry.GetMethod("TryGetClient")!.Invoke(null, lookup)!);
+        var session = new Session(new Options.SessionOptions("fixture-id", "fixture-secret", "fixture-token", "eu-west-2"),
+            new Config(new Options.ConfigOptions(localStackHost: "fixture-host", useLegacyPorts: true)), new Utils.SessionReflection());
+
+        // The JIT fallback builds this client, so it must apply the same endpoint rules as the generated paths.
+        using AmazonServiceClient client = session.CreateClientByImplementation(clientType, useServiceUrl: true);
+
+        Assert.Equal(clientType, client.GetType());
+        Assert.Equal("eu-west-2", client.Config.AuthenticationRegion);
+        Assert.True(string.IsNullOrEmpty(client.Config.ProxyHost));
+        Assert.True(client.Config.DisableHostPrefixInjection);
+    }
+
+    [Fact]
     public void Generator_Should_Not_Evaluate_Client_Or_Config_Operations_During_Registration()
     {
         (_, Compilation output) = Generate(EligibleFixture);

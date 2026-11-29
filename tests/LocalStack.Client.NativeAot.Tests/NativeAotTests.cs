@@ -235,8 +235,17 @@ public sealed class NativeAotTests
         }
 
         Assert.Equal(!config.GetConfigOptions().UseSsl, client.Config.UseHttp);
-        Assert.Equal(endpoint.Host, client.Config.ProxyHost);
-        Assert.Equal(endpoint.Port, client.Config.ProxyPort);
+        if (useServiceUrl)
+        {
+            Assert.True(string.IsNullOrEmpty(client.Config.ProxyHost));
+            Assert.Equal("eu-central-1", client.Config.AuthenticationRegion);
+        }
+        else
+        {
+            Assert.Equal(endpoint.Host, client.Config.ProxyHost);
+            Assert.Equal(endpoint.Port, client.Config.ProxyPort);
+            Assert.Null(client.Config.AuthenticationRegion);
+        }
         if (service == AwsService.S3)
         {
             Assert.True(Assert.IsType<AmazonS3Config>(client.Config).ForcePathStyle);

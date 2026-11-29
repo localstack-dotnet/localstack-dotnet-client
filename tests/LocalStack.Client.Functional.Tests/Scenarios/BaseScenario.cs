@@ -54,11 +54,15 @@ public abstract class BaseScenario : IAsyncLifetime
     {
         TClient client = ServiceProvider.GetRequiredService<TClient>();
         var config = (ClientConfig)client.Config;
-        Assert.Equal(_hostEndpoint.Host, config.ProxyHost);
-        Assert.Equal(_hostEndpoint.Port, config.ProxyPort);
+        // A client with an explicit endpoint has no proxy; check whichever one carries its requests.
         if (config.ServiceURL is { } url)
         {
             Assert.Equal(_hostEndpoint, new Uri(url));
+        }
+        else
+        {
+            Assert.Equal(_hostEndpoint.Host, config.ProxyHost);
+            Assert.Equal(_hostEndpoint.Port, config.ProxyPort);
         }
 
         return client;

@@ -38,7 +38,16 @@ internal static class AssertAmazonClient
             Assert.True(useForcePathStyle);
         }
 
-        Assert.Equal(Constants.LocalStackHost, clientConfig.ProxyHost);
-        Assert.Equal(Constants.EdgePort, clientConfig.ProxyPort);
+        if (clientConfig.ServiceURL != null)
+        {
+            // An explicit endpoint is never combined with the proxy and signs for the session's region.
+            Assert.True(string.IsNullOrEmpty(clientConfig.ProxyHost));
+            Assert.Equal(TestAwsRegion, clientConfig.AuthenticationRegion);
+        }
+        else
+        {
+            Assert.Equal(Constants.LocalStackHost, clientConfig.ProxyHost);
+            Assert.Equal(Constants.EdgePort, clientConfig.ProxyPort);
+        }
     }
 }

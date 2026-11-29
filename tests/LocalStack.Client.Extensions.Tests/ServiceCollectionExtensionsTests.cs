@@ -273,17 +273,19 @@ public class ServiceCollectionExtensionsTests
         IClientConfig clientConfig = mockAmazonService.Config;
 
         Assert.Equal(configOptions.UseSsl, !clientConfig.UseHttp);
-        Assert.Equal(mockAwsServiceEndpoint.Host, clientConfig.ProxyHost);
-        Assert.Equal(mockAwsServiceEndpoint.Port, clientConfig.ProxyPort);
 
         if (useServiceUrl)
         {
             Assert.Null(clientConfig.RegionEndpoint);
             Assert.NotNull(clientConfig.ServiceURL);
             Assert.Equal(mockAwsServiceEndpoint.ServiceUrl.AbsoluteUri, clientConfig.ServiceURL);
+            Assert.True(string.IsNullOrEmpty(clientConfig.ProxyHost));
+            Assert.Equal(Constants.RegionName, clientConfig.AuthenticationRegion);
         }
         else
         {
+            Assert.Equal(mockAwsServiceEndpoint.Host, clientConfig.ProxyHost);
+            Assert.Equal(mockAwsServiceEndpoint.Port, clientConfig.ProxyPort);
             Assert.Null(clientConfig.ServiceURL);
             Assert.NotNull(clientConfig.RegionEndpoint);
             Assert.Equal(RegionEndpoint.GetBySystemName(Constants.RegionName), clientConfig.RegionEndpoint);

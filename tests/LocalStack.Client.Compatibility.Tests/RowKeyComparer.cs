@@ -41,6 +41,7 @@ internal sealed class RowKeyComparer : IComparer<string>
             number = (Math.Max(number, 0) * 10) + (key[index] - '0');
         }
 
-        return (key.Remove(digits), number, key.Remove(0, end));
+        // Substring, not Remove: .NET Framework rejects Remove(startIndex) at the string length, which a key without digits reaches.
+        return (key.Substring(0, digits), number, key.Substring(end));
     }
 }

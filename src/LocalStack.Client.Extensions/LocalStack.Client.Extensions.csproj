@@ -30,33 +30,48 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="AWSSDK.Extensions.NETCore.Setup">
-            <VersionOverride Condition="'$(AwsSetupTrack)' != 'latest'">4.0.102.4</VersionOverride>
-        </PackageReference>
+        <PackageReference Include="AWSSDK.Extensions.NETCore.Setup" />
 
-        <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions">
-            <VersionOverride>3.1.32</VersionOverride>
-        </PackageReference>
-        <PackageReference Include="Microsoft.Extensions.Configuration.Binder">
-            <VersionOverride>3.1.32</VersionOverride>
-        </PackageReference>
-        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions">
-            <VersionOverride>3.1.32</VersionOverride>
-        </PackageReference>
-        <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions">
-            <VersionOverride>3.1.32</VersionOverride>
-        </PackageReference>
-        <!-- The canary track (AwsSetupTrack=latest) floats the modern floor with Setup: a newer Setup can require more than 8.0.0 on the modern targets (4.1 needs 10.0.0 on net10.0), and a fixed 8.0.0 then fails restore with NU1605. -->
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions">
-            <VersionOverride Condition="'$(TargetFramework)' == '$(LocalStackNetStandardTargetFramework)'">3.1.32</VersionOverride>
-            <VersionOverride Condition="'$(AwsSetupTrack)' != 'latest' and '$(IsLocalStackModernTarget)' == 'true'">8.0.0</VersionOverride>
-        </PackageReference>
+        <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />
+        <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+        <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
 
         <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="All" />
     </ItemGroup>
 
     <ItemGroup Condition="'$(IsLocalStackModernTarget)' == 'true'">
         <PackageReference Include="Microsoft.Extensions.Options" />
+    </ItemGroup>
+
+    <!-- The shipped consumer floors: the default track pins them here and nowhere else. The canary track
+         (AwsSetupTrack=latest) leaves them out, so these references take their central versions and float with
+         Setup; a fixed floor fails restore with NU1605 as soon as the newest Setup requires more (Setup 4.1
+         needs DI.Abstractions 10.0.0 on net10.0). Keep this group after the references it updates. -->
+    <ItemGroup Condition="'$(AwsSetupTrack)' != 'latest'">
+        <PackageReference Update="AWSSDK.Extensions.NETCore.Setup">
+            <VersionOverride>4.0.102.4</VersionOverride>
+        </PackageReference>
+        <PackageReference Update="Microsoft.Extensions.Configuration.Abstractions">
+            <VersionOverride>3.1.32</VersionOverride>
+        </PackageReference>
+        <PackageReference Update="Microsoft.Extensions.Configuration.Binder">
+            <VersionOverride>3.1.32</VersionOverride>
+        </PackageReference>
+        <PackageReference Update="Microsoft.Extensions.Logging.Abstractions">
+            <VersionOverride>3.1.32</VersionOverride>
+        </PackageReference>
+        <PackageReference Update="Microsoft.Extensions.Options.ConfigurationExtensions">
+            <VersionOverride>3.1.32</VersionOverride>
+        </PackageReference>
+        <PackageReference Update="Microsoft.Extensions.DependencyInjection.Abstractions">
+            <VersionOverride Condition="'$(TargetFramework)' == '$(LocalStackNetStandardTargetFramework)'">3.1.32</VersionOverride>
+            <VersionOverride Condition="'$(IsLocalStackModernTarget)' == 'true'">8.0.0</VersionOverride>
+        </PackageReference>
+        <PackageReference Update="Microsoft.Extensions.Options">
+            <VersionOverride>8.0.2</VersionOverride>
+        </PackageReference>
     </ItemGroup>
 
 

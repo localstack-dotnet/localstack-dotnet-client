@@ -127,6 +127,7 @@ app.Run();
 | `LocalStack:Config:UseSsl` | `false` |
 | `LocalStack:Config:UseLegacyPorts` | `false` (only for LocalStack before 0.11.5) |
 | `LocalStack:Config:EdgePort` | `4566` |
+| `LocalStack:Config:UseServiceUrl` | `false` (see [endpoint precedence](#endpoint-precedence)) |
 
 LocalStack does not validate the dummy session credentials.
 When `UseLocalStack` is `false`, the ordinary `AWS` section and `AddDefaultAWSOptions(configuration.GetAWSOptions())` from `AWSSDK.Extensions.NETCore.Setup` apply.
@@ -135,19 +136,22 @@ When `UseLocalStack` is `false`, the ordinary `AWS` section and `AddDefaultAWSOp
 
 `AddAwsService<TService>`, `TryAddAwsService<TService>`, `AddAWSServiceLocalStack<TService>`, and `TryAddAWSServiceLocalStack<TService>` each have two overloads:
 
-- `(ServiceLifetime lifetime = ServiceLifetime.Singleton, bool useServiceUrl = false)`
-- `(AWSOptions? options, ServiceLifetime lifetime = ServiceLifetime.Singleton, bool useServiceUrl = false)`
+- `(ServiceLifetime lifetime = ServiceLifetime.Singleton)`
+- `(AWSOptions? options, ServiceLifetime lifetime = ServiceLifetime.Singleton)`
 
 The `Try*` methods register a client only if its service type is not registered yet. `AddAWSServiceLocalStack` is an alias of `AddAwsService` that avoids confusion with the AWS SDK's `AddAWSService`.
 `AddDefaultAwsOptions(AWSOptions)` delegates to the SDK's `AddDefaultAWSOptions`.
 
 Every LocalStack client gets the configured session credentials (dummy values by default), HTTP unless `UseSsl` is `true`, and S3 path-style addressing.
-Its endpoint follows the [endpoint precedence](#endpoint-precedence): by default the client gets `RegionEndpoint` from `RegionName`, which must be set, and reaches LocalStack through `ProxyHost`/`ProxyPort`; `useServiceUrl: true` sets `ServiceURL` to the service's LocalStack URL instead, without the proxy.
-This option configures a LocalStack client; `LocalStack:UseLocalStack` selects LocalStack or AWS client creation.
+Its endpoint follows the [endpoint precedence](#endpoint-precedence): by default the client gets `RegionEndpoint` from `RegionName`, which must be set, and reaches LocalStack through `ProxyHost`/`ProxyPort`. With `LocalStack:Config:UseServiceUrl` set to `true`, every client gets the service's LocalStack URL as its `ServiceURL` instead, without the proxy.
+`LocalStack:UseLocalStack` selects LocalStack or AWS client creation; `UseServiceUrl` only chooses how a LocalStack client reaches LocalStack.
 
 ```csharp
-builder.Services.TryAddAwsService<IAmazonS3>(
-    lifetime: ServiceLifetime.Singleton, useServiceUrl: true);
+builder.Services.TryAddAwsService<IAmazonS3>(lifetime: ServiceLifetime.Singleton);
+```
+
+```json
+{ "LocalStack": { "UseLocalStack": true, "Config": { "UseServiceUrl": true } } }
 ```
 
 ## Endpoint precedence
@@ -155,18 +159,19 @@ builder.Services.TryAddAwsService<IAmazonS3>(
 The library chooses the endpoint separately for each client it builds, in this order:
 
 1. **An AWS-standard endpoint wins.** When the AWS SDK resolves one for the client, the client uses that `ServiceURL` and no proxy. The SDK reads `AWS_ENDPOINT_URL_<SERVICE>`, then `AWS_ENDPOINT_URL`, then the active profile's service-specific or global `endpoint_url`, and honors `AWS_IGNORE_CONFIGURED_ENDPOINT_URLS`. The library asks the SDK for the result and reads none of these settings itself.
-2. **Otherwise, `useServiceUrl: true`** sets `ServiceURL` to the service's LocalStack URL, with no proxy.
-3. **Otherwise**, the client keeps `RegionEndpoint` and reaches the configured LocalStack endpoint through the proxy. An empty `AWS_ENDPOINT_URL` or `AWS_ENDPOINT_URL_<SERVICE>` counts as unset.
+2. **Otherwise, `LocalStack:Config:UseServiceUrl: true`** gives the client the service's LocalStack URL as its `ServiceURL`, with no proxy.
+3. **Otherwise, a client whose configuration does not accept a region gets the service URL automatically.** Some AWS data-plane clients (today IoT Data Plane, IoT Jobs Data Plane and MediaStore Data) reject `RegionEndpoint`; the library asks the AWS SDK's own validation, so it needs no list of services and covers new ones with the same rule.
+4. **Otherwise**, the client keeps `RegionEndpoint` and reaches the configured LocalStack endpoint through the proxy. An empty `AWS_ENDPOINT_URL` or `AWS_ENDPOINT_URL_<SERVICE>` counts as unset.
 
 Because the choice is made per client, `AWS_ENDPOINT_URL_S3` alone moves only S3 clients.
-The region and the credentials stay with the library. Every client signs for the region in `LocalStack:Session:RegionName`: a client with a `ServiceURL` signs through `AuthenticationRegion`, and a proxy-mode client through `RegionEndpoint`. `AWS_REGION` and a profile's region are not used for signing while `RegionName` is set. The one exception is a `RegionName` set to blank, which only `useServiceUrl: true` accepts: the library then sets no signing region, and the AWS SDK's own fallback applies. A profile's keys never replace the session credentials.
-A non-blank `RegionName` must be a valid region name in every mode, including `useServiceUrl: true`. An unknown name such as `my-region` is accepted, but a name that is not a valid host label, such as `bad_region`, throws `AmazonClientException` when the client is created.
+The region and the credentials stay with the library. Every client signs for the region in `LocalStack:Session:RegionName`: a client with a `ServiceURL` signs through `AuthenticationRegion`, and a proxy-mode client through `RegionEndpoint`. `AWS_REGION` and a profile's region are not used for signing while `RegionName` is set. The one exception is a `RegionName` set to blank, which only `UseServiceUrl: true` accepts: the library then sets no signing region, and the AWS SDK's own fallback applies. A profile's keys never replace the session credentials.
+A non-blank `RegionName` must be a valid region name in every mode. An unknown name such as `my-region` is accepted, but a name that is not a valid host label, such as `bad_region`, throws `AmazonClientException` when the client is created.
 With an explicit endpoint, S3 `PutBucket` and `DeleteBucket` requests that do not choose a region themselves also use `RegionName`, as they do in proxy mode: the bucket is created in that region (no location constraint for `us-east-1`, `EU` for `eu-west-1`), and `AWS_REGION` does not change it.
 A client with a `ServiceURL` also has host-prefix injection, FIPS and dual-stack turned off, because AWS's endpoint rules reject FIPS or dual-stack combined with a custom endpoint.
 
-**Changing the region after creation.** A client with an explicit endpoint (an AWS-standard endpoint or `useServiceUrl: true`) has no proxy. If code later assigns its `Config.RegionEndpoint`, for example through `ISessionReflection.SetClientRegion`, the AWS SDK clears the client's `ServiceURL`, and the client then targets the regional AWS host instead of the emulator. Set the region before the client is created, through `LocalStack:Session:RegionName`.
+**Changing the region after creation.** `ISessionReflection.SetClientRegion` keeps every client on its endpoint. A client with an explicit endpoint (an AWS-standard endpoint, `UseServiceUrl: true`, or the automatic service URL) keeps its `ServiceURL` and signs for the new region; a proxy-mode client gets the new `RegionEndpoint` and keeps its proxy. Do not assign `Config.RegionEndpoint` yourself on a client with an explicit endpoint: the AWS SDK then clears its `ServiceURL`, and the client targets the regional AWS host instead of the emulator, with no proxy. Use `SetClientRegion`, or set the region before the client is created, through `LocalStack:Session:RegionName`.
 
-**Presigned S3 URLs.** Presigning is a local computation and never passes through the proxy. With an explicit endpoint (an AWS-standard endpoint or `useServiceUrl: true`), presigned URLs point at the emulator and use `RegionName` as the credential scope. In default proxy mode they keep the real AWS host (`s3.<region>.amazonaws.com`), so use an explicit endpoint when you need presigned URLs.
+**Presigned S3 URLs.** Presigning is a local computation and never passes through the proxy. With an explicit endpoint (an AWS-standard endpoint such as `AWS_ENDPOINT_URL_S3`, or `UseServiceUrl: true`), presigned URLs point at the emulator and use `RegionName` as the credential scope. In default proxy mode they keep the real AWS host (`s3.<region>.amazonaws.com`), so use an explicit endpoint when you need presigned URLs.
 `GetPreSignedUrlRequest.Protocol` defaults to HTTPS, whatever the endpoint's scheme. Set `Protocol = Protocol.HTTP` when `UseSsl` is `false`.
 
 With `UseLocalStack: false`, none of this applies: the AWS SDK's settings behave exactly as they do without the library.
@@ -189,7 +194,8 @@ using var s3 = session.CreateClientByImplementation<AmazonS3Client>();
 using var s3ByInterface = session.CreateClientByInterface<IAmazonS3>();
 ```
 
-The `Type`-based overloads are `CreateClientByImplementation(Type implType, bool useServiceUrl = false)` and `CreateClientByInterface(Type serviceInterfaceType, bool useServiceUrl = false)`.
+The `Type`-based overloads are `CreateClientByImplementation(Type implType)` and `CreateClientByInterface(Type serviceInterfaceType)`.
+For service-URL mode, pass `new ConfigOptions(localStackHost, useSsl, useLegacyPorts, edgePort, useServiceUrl: true)`.
 
 ## Native AOT and trimming
 
@@ -203,7 +209,7 @@ On `net10.0` and `net11.0`, both packages support Native AOT and trimming with n
 
 - **SNS with LocalStack v3.7.2 through v3.8.1:** SNS operations failed on LocalStack v3.7.2 and v3.8.0 because of a request-forwarding bug ([issue #11652](https://github.com/localstack/localstack/issues/11652)). The fix ([PR #11653](https://github.com/localstack/localstack/pull/11653)) was merged after v3.8.1 shipped and first appears in **v4.0.0**; no 3.x release contains it. Use LocalStack v4.0.0 or later, or v3.7.1 if you must stay on the 3.x line.
 - **RDS, Neptune and DocumentDB cross-region operations with the service-URL setting:** With `LocalStack:Config:UseServiceUrl` on, these operations throw `NullReferenceException` inside the AWS SDK when `SourceRegion` is set and `PreSignedUrl` is not: RDS `CopyDBClusterSnapshot`, `CopyDBSnapshot`, `CreateDBCluster`, `CreateDBInstanceReadReplica` and `StartDBInstanceAutomatedBackupsReplication`, and Neptune and DocumentDB `CopyDBClusterSnapshot` and `CreateDBCluster`. The SDK's presign step reads the client's `RegionEndpoint`, which a service URL clears. Instead, name the emulator with `AWS_ENDPOINT_URL_RDS`, `AWS_ENDPOINT_URL_NEPTUNE` or `AWS_ENDPOINT_URL_DOCDB`, which keeps the region and presigns for the emulator; or use default proxy mode, whose presigned URL names the AWS host; or set `PreSignedUrl` yourself.
-- **Presigned S3 URLs in default proxy mode:** Without an explicit endpoint, a presigned S3 URL carries the real AWS host, because presigning never passes through the proxy. Use an AWS-standard endpoint or `useServiceUrl: true`; see [endpoint precedence](#endpoint-precedence) ([#50](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/50)).
+- **Presigned S3 URLs in default proxy mode:** Without an explicit endpoint, a presigned S3 URL carries the real AWS host, because presigning never passes through the proxy. Use an AWS-standard endpoint such as `AWS_ENDPOINT_URL_S3`, or `LocalStack:Config:UseServiceUrl: true`; see [endpoint precedence](#endpoint-precedence) ([#50](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/50)).
 
 ## Contributing
 

@@ -11,6 +11,10 @@
     <Project Path="tests\LocalStack.Client.NativeAot.Tests\LocalStack.Client.NativeAot.Tests.csproj" />
     <Project Path="tests\LocalStack.Client.Tests\LocalStack.Client.Tests.csproj" />
   </Folder>
+  <Folder Name="/test/compat/">
+    <Project Path="tests\compat\LocalStack.Client.Compat.Harness.V30\LocalStack.Client.Compat.Harness.V30.csproj" />
+    <Project Path="tests\compat\LocalStack.Client.Compat.Harness.V31\LocalStack.Client.Compat.Harness.V31.csproj" />
+  </Folder>
   <Folder Name="/test/common/">
     <Project Path="tests\common\LocalStack.Tests.Common\LocalStack.Tests.Common.csproj" Type="Classic C#" />
   </Folder>

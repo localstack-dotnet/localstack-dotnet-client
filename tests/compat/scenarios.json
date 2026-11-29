@@ -1,0 +1,733 @@
+{
+  "$comment": "Shared by both compatibility harnesses (tests/compat). Each group expands to services x paths; '@catalog' is the LocalStack.Client 3.0.0 catalog below, which the 3.0 harness checks against the package. 'row' is the behavior-table row of the 3.1 spec, the key into tests/LocalStack.Client.Compatibility.Tests/expected-differences.json.",
+  "catalog": [
+    "API Gateway",
+    "ApiGatewayV2",
+    "Kinesis",
+    "DynamoDB",
+    "DynamoDB Streams",
+    "Elasticsearch Service",
+    "OpenSearch",
+    "S3",
+    "Firehose",
+    "Lambda",
+    "SNS",
+    "SQS",
+    "Redshift",
+    "Redshift Data",
+    "ES",
+    "SES",
+    "SESv2",
+    "Route 53",
+    "Route53Resolver",
+    "Route 53 Domains",
+    "CloudFormation",
+    "CloudWatch",
+    "SSM",
+    "Secrets Manager",
+    "SFN",
+    "CloudWatch Logs",
+    "CloudWatch Events",
+    "Elastic Load Balancing",
+    "IoT",
+    "IoTAnalytics",
+    "IoT Events",
+    "IoT Events Data",
+    "IoT Wireless",
+    "IoT Data Plane",
+    "IoT Jobs Data Plane",
+    "Cognito Identity Provider",
+    "Cognito Identity",
+    "STS",
+    "IAM",
+    "RDS",
+    "RDS Data",
+    "CloudSearch",
+    "SWF",
+    "EC2",
+    "ElastiCache",
+    "KMS",
+    "EMR",
+    "ECS",
+    "EKS",
+    "XRay",
+    "Elastic Beanstalk",
+    "AppSync",
+    "CloudFront",
+    "Athena",
+    "Glue",
+    "SageMaker",
+    "SageMaker Runtime",
+    "ECR",
+    "QLDB",
+    "QLDB Session",
+    "CloudTrail",
+    "Glacier",
+    "Batch",
+    "Organizations",
+    "Auto Scaling",
+    "MediaStore",
+    "MediaStore Data",
+    "Transfer",
+    "ACM",
+    "CodeCommit",
+    "Kinesis Analytics",
+    "Kinesis Analytics V2",
+    "Amplify",
+    "Application Auto Scaling",
+    "Kafka",
+    "ApiGatewayManagementApi",
+    "Timestream Query",
+    "Timestream Write",
+    "S3 Control",
+    "Elastic Load Balancing v2",
+    "Support",
+    "Neptune",
+    "DocDB",
+    "ServiceDiscovery",
+    "ServerlessApplicationRepository",
+    "AppConfig",
+    "Cost Explorer",
+    "MediaConvert",
+    "Resource Groups Tagging API",
+    "Resource Groups",
+    "EFS",
+    "Backup",
+    "LakeFormation",
+    "WAF",
+    "WAFV2",
+    "Config Service",
+    "MWAA",
+    "EventBridge",
+    "fis",
+    "Marketplace Metering",
+    "Transcribe",
+    "mq",
+    "EMR Serverless",
+    "Appflow",
+    "Keyspaces",
+    "Scheduler",
+    "RAM",
+    "AppConfigData",
+    "Pinpoint",
+    "Pipes",
+    "Account",
+    "ACM PCA",
+    "Bedrock",
+    "CloudControl",
+    "CodeBuild",
+    "CodeConnections",
+    "CodeDeploy",
+    "CodePipeline",
+    "Elastic Transcoder",
+    "MemoryDB",
+    "Shield",
+    "VerifiedPermissions",
+    "DSQL",
+    "S3Tables",
+    "Bedrock Runtime",
+    "codeartifact",
+    "Database Migration Service",
+    "identitystore",
+    "ManagedBlockchain",
+    "SSO Admin",
+    "Textract",
+    "Lambda Web",
+    "S3Files"
+  ],
+  "groups": [
+    {
+      "id": "catalog-proxy",
+      "row": "B14",
+      "services": [
+        "@catalog"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "exclude": [
+        "IoT Data Plane",
+        "IoT Jobs Data Plane",
+        "MediaStore Data"
+      ],
+      "observe": "endpoint"
+    },
+    {
+      "id": "catalog-service-url",
+      "row": "B4",
+      "services": [
+        "@catalog"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "serviceUrl": true,
+      "observe": "endpoint"
+    },
+    {
+      "id": "catalog-aws-factory",
+      "row": "B19",
+      "services": [
+        "@catalog"
+      ],
+      "paths": [
+        "AwsFactory"
+      ],
+      "observe": "endpoint"
+    },
+    {
+      "id": "catalog-aws-factory-service-url",
+      "row": "B19",
+      "services": [
+        "@catalog"
+      ],
+      "paths": [
+        "AwsFactory"
+      ],
+      "serviceUrl": true,
+      "observe": "endpoint"
+    },
+    {
+      "id": "catalog-metadata",
+      "row": "B24",
+      "services": [
+        "@catalog"
+      ],
+      "paths": [
+        "Metadata"
+      ],
+      "exclude": [
+        "Elasticsearch Service",
+        "EventBridge"
+      ]
+    },
+    {
+      "id": "catalog-metadata-cli-name",
+      "row": "B25",
+      "services": [
+        "Elasticsearch Service",
+        "EventBridge"
+      ],
+      "paths": [
+        "Metadata"
+      ]
+    },
+    {
+      "id": "data-plane-proxy",
+      "row": "B12",
+      "services": [
+        "IoT Data Plane",
+        "IoT Jobs Data Plane",
+        "MediaStore Data"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "observe": "request"
+    },
+    {
+      "id": "requests-proxy",
+      "row": "B14",
+      "services": [
+        "S3",
+        "SNS",
+        "SQS",
+        "DynamoDB",
+        "Lambda"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "observe": "request"
+    },
+    {
+      "id": "requests-service-url",
+      "row": "B4",
+      "services": [
+        "S3",
+        "SNS",
+        "SQS",
+        "DynamoDB",
+        "Lambda",
+        "IoT Data Plane",
+        "IoT Jobs Data Plane",
+        "MediaStore Data"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "serviceUrl": true,
+      "observe": "request"
+    },
+    {
+      "id": "requests-aws-factory",
+      "row": "B19",
+      "services": [
+        "S3",
+        "SNS",
+        "SQS",
+        "DynamoDB",
+        "Lambda"
+      ],
+      "paths": [
+        "AwsFactory"
+      ],
+      "observe": "request"
+    },
+    {
+      "id": "presign-proxy",
+      "row": "B14",
+      "services": [
+        "S3"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "action": "presign",
+      "observe": "request"
+    },
+    {
+      "id": "presign-service-url",
+      "row": "B4",
+      "services": [
+        "S3"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "serviceUrl": true,
+      "action": "presign",
+      "observe": "request"
+    },
+    {
+      "id": "path-style-proxy",
+      "row": "B14",
+      "services": [
+        "S3"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "action": "putObject",
+      "observe": "request"
+    },
+    {
+      "id": "path-style-service-url",
+      "row": "B4",
+      "services": [
+        "S3"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "serviceUrl": true,
+      "action": "putObject",
+      "observe": "request"
+    },
+    {
+      "id": "put-bucket-proxy",
+      "row": "B14",
+      "services": [
+        "S3"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "action": "putBucket",
+      "observe": "request"
+    },
+    {
+      "id": "put-bucket-service-url",
+      "row": "B27",
+      "services": [
+        "S3"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "serviceUrl": true,
+      "action": "putBucket",
+      "observe": "request"
+    },
+    {
+      "id": "delete-bucket-proxy",
+      "row": "B14",
+      "services": [
+        "S3"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "action": "deleteBucket",
+      "observe": "request"
+    },
+    {
+      "id": "delete-bucket-service-url",
+      "row": "B28/no-ambient-region",
+      "services": [
+        "S3"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "serviceUrl": true,
+      "action": "deleteBucket",
+      "observe": "request"
+    },
+    {
+      "id": "blank-region-proxy",
+      "row": "B10",
+      "services": [
+        "S3",
+        "SNS",
+        "IoT Data Plane"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "region": "",
+      "observe": "request"
+    },
+    {
+      "id": "blank-region-service-url",
+      "row": "B4/blank-region",
+      "services": [
+        "S3",
+        "SNS",
+        "IoT Data Plane"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "serviceUrl": true,
+      "region": "",
+      "observe": "request"
+    },
+    {
+      "id": "invalid-region-proxy",
+      "row": "IR-2",
+      "services": [
+        "S3",
+        "SNS"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "region": "bad_region",
+      "observe": "request"
+    },
+    {
+      "id": "invalid-region-service-url",
+      "row": "B11",
+      "services": [
+        "S3",
+        "SNS",
+        "IoT Data Plane"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "serviceUrl": true,
+      "region": "bad_region",
+      "observe": "request"
+    },
+    {
+      "id": "invalid-region-auto-detected",
+      "row": "B11/auto-detected",
+      "services": [
+        "IoT Data Plane",
+        "IoT Jobs Data Plane",
+        "MediaStore Data"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "region": "bad_region",
+      "observe": "request"
+    },
+    {
+      "id": "unknown-region-service-url",
+      "row": "B11/unknown-valid-region",
+      "services": [
+        "S3",
+        "SNS"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "serviceUrl": true,
+      "region": "my-region",
+      "observe": "request"
+    },
+    {
+      "id": "use-ssl-false-proxy",
+      "row": "B14",
+      "services": [
+        "S3",
+        "SNS"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "useSsl": false,
+      "observe": "request"
+    },
+    {
+      "id": "use-ssl-false-service-url",
+      "row": "B4",
+      "services": [
+        "S3",
+        "SNS"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "serviceUrl": true,
+      "useSsl": false,
+      "observe": "request"
+    },
+    {
+      "id": "use-ssl-proxy",
+      "row": "KL-15",
+      "services": [
+        "S3",
+        "SNS"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "useSsl": true,
+      "observe": "request"
+    },
+    {
+      "id": "use-ssl-service-url",
+      "row": "B4/use-ssl",
+      "services": [
+        "S3",
+        "SNS"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "serviceUrl": true,
+      "useSsl": true,
+      "observe": "request"
+    },
+    {
+      "id": "set-client-region-proxy",
+      "row": "unlisted",
+      "services": [
+        "S3",
+        "SNS",
+        "SQS"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "action": "setClientRegion",
+      "observe": "request"
+    },
+    {
+      "id": "set-client-region-service-url",
+      "row": "B26",
+      "services": [
+        "S3",
+        "SNS",
+        "SQS"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "serviceUrl": true,
+      "action": "setClientRegion",
+      "observe": "request"
+    },
+    {
+      "id": "set-client-region-auto-detected",
+      "row": "B26/auto-detected",
+      "services": [
+        "IoT Data Plane",
+        "IoT Jobs Data Plane",
+        "MediaStore Data"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "action": "setClientRegion",
+      "observe": "request"
+    },
+    {
+      "id": "cross-region-copy-proxy",
+      "row": "B14",
+      "services": [
+        "RDS"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "observe": "request"
+    },
+    {
+      "id": "cross-region-copy-service-url",
+      "row": "B29",
+      "services": [
+        "RDS"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "serviceUrl": true,
+      "observe": "request"
+    },
+    {
+      "id": "preset-service-url",
+      "row": "B18",
+      "services": [
+        "S3",
+        "SNS"
+      ],
+      "paths": [
+        "InjectedReflection"
+      ],
+      "observe": "request"
+    },
+    {
+      "id": "legacy-ports-true",
+      "row": "B20",
+      "services": [
+        "S3",
+        "SNS"
+      ],
+      "paths": [
+        "DependencyInjection"
+      ],
+      "useLegacyPorts": "true",
+      "observe": "request"
+    },
+    {
+      "id": "legacy-ports-yes",
+      "row": "B20",
+      "services": [
+        "S3",
+        "SNS"
+      ],
+      "paths": [
+        "DependencyInjection"
+      ],
+      "useLegacyPorts": "yes",
+      "observe": "request"
+    }
+  ]
+}

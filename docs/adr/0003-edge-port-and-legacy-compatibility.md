@@ -10,7 +10,7 @@ Decision date: 2026-11-29. This decision replaces the earlier decision of this r
 
 ## Why
 
-LocalStack removed per-service ports in [v0.11.6 (2020-10-02)](https://github.com/localstack/localstack/releases/tag/v0.11.6) and serves every service through the edge port; the per-service `<SERVICE>_PORT_EXTERNAL` settings went in LocalStack 3.0. The README already restricts `UseLegacyPorts` to LocalStack before 0.11.5, so the option has had no working use against a supported emulator for years. Floci, the second tested backend, has one port and no per-service ports. Keeping the option costs a second port table that must be maintained alongside the catalog, dead branches in endpoint creation, and a configuration key that suggests a capability the emulators no longer have ([#26](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/26)).
+LocalStack removed per-service ports in [v0.11.6 (2020-10-02)](https://github.com/localstack/localstack/releases/tag/v0.11.6) and serves every service through the edge port; the per-service `<SERVICE>_PORT_EXTERNAL` settings went in LocalStack 3.0. The README already restricts `UseLegacyPorts` to LocalStack before 0.11.5, so the option has had no working use against a supported emulator for years. Floci, also a tested backend, has one port and no per-service ports. Keeping the option costs a second port table that must be maintained alongside the catalog, dead branches in endpoint creation, and a configuration key that suggests a capability the emulators no longer have ([#26](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/26)).
 
 ## Alternatives
 

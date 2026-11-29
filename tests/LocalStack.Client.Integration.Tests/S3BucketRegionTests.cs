@@ -108,6 +108,45 @@ public sealed class S3BucketRegionTests : IDisposable
         Assert.Empty(located.LocationConstraints);
     }
 
+    public static TheoryData<string> OptOuts => new() { "BucketRegion", "BucketRegionName", "UseClientRegion", "Location", "LocationConstraint" };
+
+    [Theory, MemberData(nameof(OptOuts))]
+    public async Task PutBucket_Should_Not_Write_A_Region_When_The_Request_Opts_Out_Async(string optOut)
+    {
+        // The body cannot show every opt-out (the marshaller prefers BucketRegion over BucketRegionName), so a spy on the
+        // shipped members seam shows whether the handler wrote a region at all.
+        using var capture = new RequestCapture();
+        IS3BucketRequestMembers shipped = S3BucketRegion.Members;
+        var spy = new SpyMembers(shipped);
+        S3BucketRegion.Members = spy;
+        try
+        {
+            using AmazonS3Client s3 = CreateLibraryClient(Mode.ServiceUrlSetting, Region);
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+            await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, cancellationToken));
+            Assert.True(spy.RegionNameWrites > 0, "The spy saw no write for a request that leaves the region to the client.");
+            spy.Reset();
+
+            await capture.CaptureAsync(() => s3.PutBucketAsync(OptedOut(optOut), cancellationToken));
+            Assert.Equal(0, spy.RegionNameWrites);
+        }
+        finally
+        {
+            S3BucketRegion.Members = shipped;
+        }
+    }
+
+    [Theory, MemberData(nameof(OptOuts))]
+    public void Shipped_Members_Should_Report_Each_Opt_Out(string optOut)
+    {
+        // The members this TFM ships: UnsafeAccessor on net10+, reflection on net472.
+        IS3BucketRequestMembers members = S3BucketRegion.Members;
+
+        Assert.True(members.TryGetPutBucket(OptedOut(optOut), out bool useClientRegion, out _, out bool regionChosen));
+        Assert.True(!useClientRegion || regionChosen, $"The {optOut} opt-out was not reported.");
+    }
+
     [Fact]
     public async Task Bucket_Requests_Should_Be_Unchanged_After_The_Call_Async()
     {
@@ -316,6 +355,59 @@ public sealed class S3BucketRegionTests : IDisposable
 #else
         line.Contains(HandlerWarning, StringComparison.Ordinal);
 #endif
+
+    private static PutBucketRequest OptedOut(string optOut) => optOut switch
+    {
+        "BucketRegion" => new PutBucketRequest { BucketName = Bucket, BucketRegion = Amazon.S3.S3Region.USWest1 },
+        "BucketRegionName" => new PutBucketRequest { BucketName = Bucket, BucketRegionName = "us-west-2" },
+        "UseClientRegion" => new PutBucketRequest { BucketName = Bucket, UseClientRegion = false },
+        "Location" => new PutBucketRequest
+        {
+            BucketName = Bucket,
+            PutBucketConfiguration = new PutBucketConfiguration
+            {
+                Location = new Amazon.S3.Model.LocationInfo { Name = "usw2-az1", Type = Amazon.S3.LocationType.AvailabilityZone },
+            },
+        },
+        _ => new PutBucketRequest
+        {
+            BucketName = Bucket, PutBucketConfiguration = new PutBucketConfiguration { LocationConstraint = Amazon.S3.BucketLocationConstraint.FindValue("sa-east-1") },
+        },
+    };
+
+    /// <summary>Delegates to the shipped members and counts the handler's <c>BucketRegionName</c> writes, not its restores.</summary>
+    private sealed class SpyMembers : IS3BucketRequestMembers
+    {
+        private readonly IS3BucketRequestMembers _inner;
+        private int _regionNameWrites;
+
+        public SpyMembers(IS3BucketRequestMembers inner)
+        {
+            _inner = inner;
+        }
+
+        public int RegionNameWrites => Volatile.Read(ref _regionNameWrites);
+
+        public void Reset() => Volatile.Write(ref _regionNameWrites, 0);
+
+        public bool TryGetPutBucket(object request, out bool useClientRegion, out string? bucketRegionName, out bool regionChosen) =>
+            _inner.TryGetPutBucket(request, out useClientRegion, out bucketRegionName, out regionChosen);
+
+        public bool TrySetPutBucketRegionName(object request, string? value)
+        {
+            if (!string.IsNullOrEmpty(value))
+            {
+                Interlocked.Increment(ref _regionNameWrites);
+            }
+
+            return _inner.TrySetPutBucketRegionName(request, value);
+        }
+
+        public bool TryGetDeleteBucket(object request, out bool useClientRegion, out bool regionChosen) =>
+            _inner.TryGetDeleteBucket(request, out useClientRegion, out regionChosen);
+
+        public bool TrySetDeleteBucketUseClientRegion(object request, bool value) => _inner.TrySetDeleteBucketUseClientRegion(request, value);
+    }
 
     /// <summary>A members seam that finds none of the AWSSDK.S3 members.</summary>
     private sealed class MissingMembers : IS3BucketRequestMembers

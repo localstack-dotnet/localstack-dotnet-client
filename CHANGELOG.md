@@ -3,12 +3,14 @@
 ## Unreleased
 
 - The JIT reflection fallback now throws `InvalidOperationException` naming the client type if its private `serviceMetadata` field contains null. Previously callers could receive null despite the non-null return contract.
-- Build with the stable .NET 11 SDK. Refreshed analyzers, build and test dependencies, and AWS service packages. Core retains its `AWSSDK.Core` minimum of 4.0.102.6. Extensions now requires `AWSSDK.Extensions.NETCore.Setup` 4.0.102.11 or later, which requires `AWSSDK.Core` 4.0.103 or later. Consumers pinning lower AWS versions with Extensions must update those pins before restoring.
+- Build with the stable .NET 11 SDK. Refreshed analyzers, build and test dependencies, and AWS service packages. Core retains its `AWSSDK.Core` minimum of 4.0.102.6, and Extensions' dependency minimums are unchanged from 3.0.0, including `AWSSDK.Extensions.NETCore.Setup` 4.0.102.4, which itself requires `AWSSDK.Core` 4.0.102.11.
 
 ### Build, tests and CI
 
 - CI runs on and publishes GitHub Packages previews from `release/**` integration branches.
 - Cake's `--use-directory-props-version true` now requires `--default-branch` and `--branch-name`; `--branch-name` no longer defaults to `master`. A `release/` branch gets the `preview` label, the default branch `nightly`, and any other branch its sanitised name.
+- The `AwsSetupTrack=latest` build track, which the scheduled AWS SDK canary uses, no longer fails restore with `NU1605` against Setup 4.1. Setup 4.1 needs `Microsoft.Extensions.DependencyInjection.Abstractions` 10.0.0 on `net10.0`, and Extensions' fixed floors (Setup and the Microsoft.Extensions packages) now apply only on the pinned track, so the canary track floats them with the newest Setup. The packed minimums are unchanged.
+- The scheduled AWS SDK canary now restores, builds and runs the tests. Its command passed `--exclusive` without a build step, so `dotnet test --no-build` ran against an unbuilt tree and exited 0 without testing anything. It now builds the solution on `AwsSetupTrack=latest` first and fails when no test result file is produced.
 
 ## [v3.0.0](https://github.com/localstack-dotnet/localstack-dotnet-client/releases/tag/v3.0.0)
 

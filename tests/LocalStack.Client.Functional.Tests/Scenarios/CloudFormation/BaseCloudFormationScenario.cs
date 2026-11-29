@@ -4,12 +4,12 @@ public abstract class BaseCloudFormationScenario : BaseScenario
 {
     private static readonly TimeSpan StackDeletionPollInterval = TimeSpan.FromMilliseconds(200);
 
-    protected BaseCloudFormationScenario(ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig,
+    protected BaseCloudFormationScenario(IEmulatorFixture localStackFixture, string configFile = TestConstants.LocalStackConfig,
                                          bool useServiceUrl = false) : base(localStackFixture, configFile, useServiceUrl)
     {
-        AmazonCloudFormation = ServiceProvider.GetRequiredService<IAmazonCloudFormation>();
-        AmazonSqs = ServiceProvider.GetRequiredService<IAmazonSQS>();
-        AmazonSns = ServiceProvider.GetRequiredService<IAmazonSimpleNotificationService>();
+        AmazonCloudFormation = GetScenarioClient<IAmazonCloudFormation>();
+        AmazonSqs = GetScenarioClient<IAmazonSQS>();
+        AmazonSns = GetScenarioClient<IAmazonSimpleNotificationService>();
 
         var logger = ServiceProvider.GetRequiredService<ILogger<BaseCloudFormationScenario>>();
         CloudFormationProvisioner = new CloudFormationProvisioner(AmazonCloudFormation, logger);

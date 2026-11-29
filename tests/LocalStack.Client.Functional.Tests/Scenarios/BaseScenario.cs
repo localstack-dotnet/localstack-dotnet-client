@@ -1,3 +1,5 @@
+using Amazon.Runtime;
+
 namespace LocalStack.Client.Functional.Tests.Scenarios;
 
 /// <summary>
@@ -5,7 +7,7 @@ namespace LocalStack.Client.Functional.Tests.Scenarios;
 /// AWS resource a test creates.
 /// </summary>
 /// <remarks>
-/// All scenario classes in a collection share a single LocalStack container, so a resource left behind by
+/// All scenario classes in a collection share a single emulator container, so a resource left behind by
 /// one test is visible to every test that runs after it - including in other classes. That makes assertions
 /// about container state (for example <c>Assert.Single</c> over <c>ListTopics</c>) order dependent, and an
 /// order-dependent test is not isolated.
@@ -21,13 +23,13 @@ namespace LocalStack.Client.Functional.Tests.Scenarios;
 public abstract class BaseScenario : IAsyncLifetime
 {
     private readonly List<CleanupRegistration> _cleanups = [];
+    private readonly Uri _hostEndpoint;
 
-    protected BaseScenario(ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig, bool useServiceUrl = false)
+    protected BaseScenario(IEmulatorFixture emulatorFixture, string configFile = TestConstants.LocalStackConfig, bool useServiceUrl = false)
     {
-        ArgumentNullException.ThrowIfNull(localStackFixture);
+        ArgumentNullException.ThrowIfNull(emulatorFixture);
 
-        ushort mappedPublicPort = localStackFixture.LocalStackContainer.GetMappedPublicPort(4566);
-        ConfigurationBuilder configurationBuilder = TestFixture.CreateConfigureAppConfiguration(configFile, mappedPublicPort);
+        ConfigurationBuilder configurationBuilder = TestFixture.CreateConfigureAppConfiguration(configFile, emulatorFixture.HostEndpoint);
         Configuration = configurationBuilder.Build();
 
         IServiceCollection serviceCollection = TestFixture.CreateServiceCollection(Configuration);
@@ -41,14 +43,26 @@ public abstract class BaseScenario : IAsyncLifetime
         serviceCollection.AddLogging();
 
         ServiceProvider = serviceCollection.BuildServiceProvider();
-        LocalStackFixture = localStackFixture;
+        _hostEndpoint = emulatorFixture.HostEndpoint;
     }
-
-    protected ILocalStackFixture LocalStackFixture { get; set; }
 
     protected IConfiguration Configuration { get; set; }
 
     protected ServiceProvider ServiceProvider { get; private set; }
+
+    protected TClient GetScenarioClient<TClient>() where TClient : class, IAmazonService
+    {
+        TClient client = ServiceProvider.GetRequiredService<TClient>();
+        var config = (ClientConfig)client.Config;
+        Assert.Equal(_hostEndpoint.Host, config.ProxyHost);
+        Assert.Equal(_hostEndpoint.Port, config.ProxyPort);
+        if (config.ServiceURL is { } url)
+        {
+            Assert.Equal(_hostEndpoint, new Uri(url));
+        }
+
+        return client;
+    }
 
     public virtual Task InitializeAsync()
     {
@@ -90,7 +104,7 @@ public abstract class BaseScenario : IAsyncLifetime
         if (failures is not null)
         {
             throw new AggregateException(
-                "Test resources were left behind. Scenario classes share one LocalStack container per collection, so a leak makes later tests order dependent.",
+                "Test resources were left behind. Scenario classes share one emulator container per collection, so a leak makes later tests order dependent.",
                 failures);
         }
     }

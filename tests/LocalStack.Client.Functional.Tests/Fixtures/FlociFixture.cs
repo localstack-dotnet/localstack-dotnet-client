@@ -4,17 +4,20 @@ namespace LocalStack.Client.Functional.Tests.Fixtures;
 
 // slopwatch-ignore: SW002 xUnit discovers fixture classes through public test classes.
 [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "Public xUnit tests use this fixture.")]
-public sealed class FlociFixture : IAsyncLifetime
+public sealed class FlociFixture : IAsyncLifetime, IEmulatorFixture
 {
     private readonly IContainer _container = new ContainerBuilder(TestConstants.FlociImage)
-        .WithName($"dual-config-floci-{Guid.NewGuid():N}")
+        .WithName($"functional-floci-{Guid.NewGuid():N}")
         .WithTmpfsMount("/app/data")
         .WithPortBinding(4566, assignRandomHostPort: true)
-        .WithWaitStrategy(Wait.ForUnixContainer().UntilExternalTcpPortIsAvailable(4566))
+        // Docker accepts connections on the published port before Floci listens, so wait for its health answer.
+        .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(request => request.ForPort(4566).ForPath("/_localstack/health")))
         .WithCleanUp(true)
         .Build();
 
     private ProbeNetwork? _probeNetwork;
+
+    public Uri HostEndpoint => new UriBuilder(Uri.UriSchemeHttp, _container.Hostname, _container.GetMappedPublicPort(4566)).Uri;
 
     public Task InitializeAsync() => _container.StartAsync();
 

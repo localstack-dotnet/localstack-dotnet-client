@@ -101,6 +101,13 @@ public class SessionReflection : ISessionReflection
             throw new ArgumentNullException(nameof(amazonServiceClient));
         }
 
+        // An explicit endpoint stays (ADR 0005): the RegionEndpoint setter would clear ServiceURL, and the client would leave it.
+        if (amazonServiceClient.Config is ClientConfig { ServiceURL: { Length: > 0 } } explicitConfig)
+        {
+            explicitConfig.AuthenticationRegion = SigningRegion(systemName);
+            return;
+        }
+
 #if NET10_0_OR_GREATER
         if (amazonServiceClient.Config is ClientConfig clientConfig &&
             GeneratedClientRegistry.TryGetConfig(clientConfig.GetType(), out GeneratedClientRegistry.ConfigEntry? entry) && entry.PlainRegion)
@@ -120,6 +127,32 @@ public class SessionReflection : ISessionReflection
 #else
         SetLegacyClientRegion(amazonServiceClient, systemName);
 #endif
+    }
+
+    // The region the RegionEndpoint setter would keep: a fips- pseudo name maps to its base region, as it does at creation, and
+    // FIPS stays off because the client has a custom endpoint. A name that is not a host label throws, wrapped as the setter
+    // paths wrap it.
+    private static string SigningRegion(string systemName)
+    {
+        try
+        {
+            string name = RegionEndpoint.GetBySystemName(systemName).SystemName;
+            if (name.StartsWith("fips-", StringComparison.Ordinal))
+            {
+                name = name.Substring("fips-".Length);
+            }
+
+            if (name.EndsWith("-fips", StringComparison.Ordinal))
+            {
+                name = name.Substring(0, name.Length - "-fips".Length);
+            }
+
+            return RegionEndpoint.GetBySystemName(name).SystemName;
+        }
+        catch (AmazonClientException exception)
+        {
+            throw new TargetInvocationException(exception);
+        }
     }
 
 #if NET10_0_OR_GREATER

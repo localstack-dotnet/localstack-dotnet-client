@@ -363,6 +363,8 @@ public class GeneratorTests
         var config = (ClientConfig)Activator.CreateInstance(shadow)!;
         var create = Operation<Func<AWSCredentials, ClientConfig, AmazonServiceClient?>>(Entry(assembly.GetType("MetadataClient", true)!, "TryGetClient"), "Create");
         using AmazonServiceClient client = create(new AnonymousAWSCredentials(), config)!;
+        // The fixture sets a ServiceURL, which a region change would keep; without it the shadowing property is set.
+        config.ServiceURL = null;
         reflection.SetClientRegion(client, "us-west-2");
         Assert.Equal(Amazon.RegionEndpoint.USWest2, shadow.GetProperty("RegionEndpoint")!.GetValue(config));
         Assert.Null(config.RegionEndpoint);

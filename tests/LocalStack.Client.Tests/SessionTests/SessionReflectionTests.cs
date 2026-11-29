@@ -23,8 +23,16 @@ public class SessionReflectionTests
         var credentials = new BasicAWSCredentials("fixture-id", "fixture-secret");
         using AmazonServiceClient client = Assert.IsType<MetadataClient>(entry.Create(credentials, config));
         Assert.Same(config, client.Config);
+        // The mock configuration has a ServiceURL, which a region change keeps; only the signing region moves.
         reflection.SetClientRegion(client, "eu-west-2");
-        Assert.Equal("eu-west-2", config.RegionEndpoint.SystemName);
+        Assert.False(string.IsNullOrEmpty(config.ServiceURL));
+        Assert.Equal("eu-west-2", config.AuthenticationRegion);
+        Assert.Null(config.RegionEndpoint);
+
+        // Without one, the generated plain-region path sets RegionEndpoint.
+        config.ServiceURL = null;
+        reflection.SetClientRegion(client, "eu-west-2");
+        Assert.Equal("eu-west-2", config.RegionEndpoint?.SystemName);
     }
 
     [Theory]
@@ -173,6 +181,8 @@ public class SessionReflectionTests
     {
         var sessionReflection = new SessionReflection();
         using var mockAmazonServiceClient = new MockAmazonServiceClient();
+        // Without a ServiceURL, as in proxy mode; the mock configuration sets one by default.
+        ((ClientConfig)mockAmazonServiceClient.Config).ServiceURL = null;
 
         Assert.Null(mockAmazonServiceClient.Config.RegionEndpoint);
 
@@ -180,5 +190,20 @@ public class SessionReflectionTests
 
         Assert.NotNull(mockAmazonServiceClient.Config.RegionEndpoint);
         Assert.Equal(RegionEndpoint.GetBySystemName(systemName), mockAmazonServiceClient.Config.RegionEndpoint);
+    }
+
+    [Theory, InlineData("eu-central-1"), InlineData("ap-southeast-1"), InlineData("sa-east-1")]
+    public void SetClientRegion_Should_Keep_The_ServiceURL_And_Move_The_Signing_Region_Of_A_Client_That_Has_One(string systemName)
+    {
+        var sessionReflection = new SessionReflection();
+        using var mockAmazonServiceClient = new MockAmazonServiceClient();
+        string? serviceUrl = mockAmazonServiceClient.Config.ServiceURL;
+        Assert.False(string.IsNullOrEmpty(serviceUrl));
+
+        sessionReflection.SetClientRegion(mockAmazonServiceClient, systemName);
+
+        Assert.Equal(serviceUrl, mockAmazonServiceClient.Config.ServiceURL);
+        Assert.Equal(systemName, mockAmazonServiceClient.Config.AuthenticationRegion);
+        Assert.Null(mockAmazonServiceClient.Config.RegionEndpoint);
     }
 }

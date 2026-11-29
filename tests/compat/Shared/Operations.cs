@@ -29,12 +29,16 @@ namespace LocalStack.Client.Compat.Harness;
 /// <remarks>Each call ends in the request capture, before the HTTP handler, so nothing is sent.</remarks>
 internal static class Operations
 {
-    public static async Task CaptureAsync(IDictionary<string, string> observations, AmazonServiceClient client, string action, CancellationToken cancellationToken)
+    /// <summary>Sends the scenario's operation into the capture and records what it saw.</summary>
+    /// <returns>
+    /// A harness fault, or null. A request that reached the egress guard, or completed, was not stopped by the capture, so
+    /// its observation cannot be trusted; a fault both versions shared would otherwise compare equal and pass.
+    /// </returns>
+    public static async Task<string?> CaptureAsync(IDictionary<string, string> observations, AmazonServiceClient client, string action, CancellationToken cancellationToken)
     {
         try
         {
             await SendAsync(client, action, cancellationToken).ConfigureAwait(false);
-            observations["request.outcome"] = "sent: the capture handler did not run";
         }
         catch (RequestCapturedException captured)
         {
@@ -44,10 +48,34 @@ internal static class Operations
                 observations[observation.Key] = observation.Value;
             }
         }
+        catch (Exception exception) when (FindEgressBlock(exception) is { } blocked)
+        {
+            return "The capture handler did not stop the request; the egress guard did. " + blocked.Message;
+        }
         catch (Exception exception)
         {
+            // A genuine client-side SDK failure before the request was built, such as B29's NullReferenceException: a
+            // comparable observation.
             observations["request.outcome"] = Observation.Describe(exception);
+            return null;
         }
+
+        return observations.ContainsKey("request.outcome")
+            ? null
+            : "The request completed without reaching the capture handler, so it may have been sent.";
+    }
+
+    private static EgressBlockedException? FindEgressBlock(Exception? exception)
+    {
+        for (; exception is not null; exception = exception.InnerException)
+        {
+            if (exception is EgressBlockedException blocked)
+            {
+                return blocked;
+            }
+        }
+
+        return null;
     }
 
     private static Task SendAsync(AmazonServiceClient client, string action, CancellationToken cancellationToken) => (client, action) switch

@@ -8,6 +8,7 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Amazon;
 using Amazon.Runtime;
 
 namespace LocalStack.Client.Compat.Harness;
@@ -48,9 +49,37 @@ internal static class Program
         writer.WriteStartObject();
         WriteVersions(writer);
         writer.WriteStartArray("scenarios");
+        List<string> faults = await WriteScenariosAsync(writer, scenarios, clients).ConfigureAwait(false);
+        writer.WriteEndArray();
+        writer.WriteEndObject();
+        if (faults.Count == 0)
+        {
+            return 0;
+        }
+
+        await Console.Error.WriteLineAsync($"{faults.Count} scenario(s) hit a harness fault:").ConfigureAwait(false);
+        foreach (string fault in faults.Take(20))
+        {
+            await Console.Error.WriteLineAsync(fault).ConfigureAwait(false);
+        }
+
+        return 4;
+    }
+
+    /// <summary>Runs every scenario and writes its observations; returns the scenarios that hit a harness fault.</summary>
+    private static async Task<List<string>> WriteScenariosAsync(Utf8JsonWriter writer, IReadOnlyList<Scenario> scenarios, IReadOnlyDictionary<string, ClientTypes> clients)
+    {
+        var faults = new List<string>();
         foreach (Scenario scenario in scenarios)
         {
-            SortedDictionary<string, string> observations = await RunAsync(scenario, clients, CancellationToken.None).ConfigureAwait(false);
+            var observations = new SortedDictionary<string, string>(StringComparer.Ordinal);
+            string? fault = await RunAsync(scenario, clients, observations, CancellationToken.None).ConfigureAwait(false);
+            if (fault is not null)
+            {
+                faults.Add(scenario.Id + ": " + fault);
+                continue;
+            }
+
             writer.WriteStartObject();
             writer.WriteString("id", scenario.Id);
             writer.WriteString("row", scenario.Row);
@@ -64,38 +93,41 @@ internal static class Program
             writer.WriteEndObject();
         }
 
-        writer.WriteEndArray();
-        writer.WriteEndObject();
-
-        return 0;
+        return faults;
     }
 
-    private static async Task<SortedDictionary<string, string>> RunAsync(Scenario scenario, IReadOnlyDictionary<string, ClientTypes> clients, CancellationToken cancellationToken)
+    /// <summary>Runs one scenario into <paramref name="observations" />; returns a harness fault, or null.</summary>
+    private static async Task<string?> RunAsync(Scenario scenario, IReadOnlyDictionary<string, ClientTypes> clients, SortedDictionary<string, string> observations,
+                                                CancellationToken cancellationToken)
     {
-        var observations = new SortedDictionary<string, string>(StringComparer.Ordinal);
         if (string.Equals(scenario.Path, CreationPaths.Metadata, StringComparison.Ordinal))
         {
             LibraryAdapter.AddMetadata(observations, scenario.ServiceId);
-            return observations;
+            return null;
         }
 
         if (!clients.TryGetValue(scenario.ServiceId, out ClientTypes? types))
         {
             observations["creation"] = "no AWS SDK client has this service ID";
-            return observations;
+            return null;
         }
 
         using AmazonServiceClient? client = TryCreate(scenario, types, observations);
         if (client is not null)
         {
-            if (string.Equals(scenario.Action, ScenarioActions.SetClientRegion, StringComparison.Ordinal))
+            if (string.Equals(scenario.Action, ScenarioActions.SetClientRegion, StringComparison.Ordinal) ||
+                string.Equals(scenario.Action, ScenarioActions.AssignRegionEndpoint, StringComparison.Ordinal))
             {
-                observations["action"] = SetClientRegion(client);
+                observations["action"] = ChangeRegion(client, scenario.Action);
             }
 
             if (string.Equals(scenario.Observe, "request", StringComparison.Ordinal))
             {
-                await Operations.CaptureAsync(observations, client, scenario.Action, cancellationToken).ConfigureAwait(false);
+                string? fault = await Operations.CaptureAsync(observations, client, scenario.Action, cancellationToken).ConfigureAwait(false);
+                if (fault is not null)
+                {
+                    return fault;
+                }
             }
             else
             {
@@ -110,7 +142,7 @@ internal static class Program
             Observation.AddConfig(observations, client.Config);
         }
 
-        return observations;
+        return null;
     }
 
     private static AmazonServiceClient? TryCreate(Scenario scenario, ClientTypes types, SortedDictionary<string, string> observations)
@@ -128,11 +160,19 @@ internal static class Program
         }
     }
 
-    private static string SetClientRegion(AmazonServiceClient client)
+    private static string ChangeRegion(AmazonServiceClient client, string action)
     {
         try
         {
-            LibraryAdapter.ChangeClientRegion(client, ScenarioActions.NewRegion);
+            if (string.Equals(action, ScenarioActions.SetClientRegion, StringComparison.Ordinal))
+            {
+                LibraryAdapter.ChangeClientRegion(client, ScenarioActions.NewRegion);
+            }
+            else
+            {
+                ((ClientConfig)client.Config).RegionEndpoint = RegionEndpoint.GetBySystemName(ScenarioActions.NewRegion);
+            }
+
             return "ok";
         }
         catch (Exception exception)

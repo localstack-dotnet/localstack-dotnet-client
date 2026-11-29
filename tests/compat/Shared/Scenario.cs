@@ -56,11 +56,20 @@ internal sealed class Scenario
     public static IReadOnlyList<Scenario> Expand(JsonElement file)
     {
         string[] catalog = Strings(file.GetProperty("catalog"));
+        var known = new HashSet<string>(catalog, StringComparer.Ordinal) { "@catalog" };
         var scenarios = new List<Scenario>();
         foreach (JsonElement group in file.GetProperty("groups").EnumerateArray())
         {
             string[] services = Strings(group.GetProperty("services"));
             HashSet<string> excluded = new(Optional(group, "exclude") is { } exclude ? Strings(exclude) : [], StringComparer.Ordinal);
+            // A typo must fail here: an unknown ID would give "no client" in both harnesses and compare equal.
+            string? unknown = services.Concat(excluded).FirstOrDefault(service => !known.Contains(service));
+            if (unknown is not null)
+            {
+                throw new InvalidOperationException(string.Format(CultureInfo.InvariantCulture,
+                    "Scenario group {0} names the service ID '{1}', which the 3.0.0 catalog in the scenario file does not list.", group.GetProperty("id").GetString(), unknown));
+            }
+
             IEnumerable<string> serviceIds = services.SelectMany(service => string.Equals(service, "@catalog", StringComparison.Ordinal) ? catalog : [service])
                                                      .Where(service => !excluded.Contains(service));
             foreach (string path in Strings(group.GetProperty("paths")))

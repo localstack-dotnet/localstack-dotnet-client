@@ -661,6 +661,61 @@
       "observe": "request"
     },
     {
+      "id": "assign-region-endpoint-proxy",
+      "row": "unlisted",
+      "services": [
+        "S3",
+        "SNS",
+        "SQS"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "action": "assignRegionEndpoint",
+      "observe": "request"
+    },
+    {
+      "id": "assign-region-endpoint-service-url",
+      "row": "KL-1",
+      "services": [
+        "S3",
+        "SNS",
+        "SQS"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "serviceUrl": true,
+      "action": "assignRegionEndpoint",
+      "observe": "request"
+    },
+    {
+      "id": "assign-region-endpoint-auto-detected",
+      "row": "KL-1/auto-detected",
+      "services": [
+        "IoT Data Plane",
+        "IoT Jobs Data Plane",
+        "MediaStore Data"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "action": "assignRegionEndpoint",
+      "observe": "request"
+    },
+    {
       "id": "cross-region-copy-proxy",
       "row": "B14",
       "services": [

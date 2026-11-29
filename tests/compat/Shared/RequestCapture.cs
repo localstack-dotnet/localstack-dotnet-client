@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Net;
+using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -12,7 +12,8 @@ namespace LocalStack.Client.Compat.Harness;
 
 /// <summary>
 /// Records the request an AWS SDK client would send and stops it before the SDK's HTTP handler, so no request leaves the
-/// process. A loopback-only egress guard sits behind it, between it and the HTTP handler, as a second line.
+/// process. An egress guard sits behind it, between it and the HTTP handler, as a second line: it stops any request that
+/// gets past the capture and makes the harness report a fault.
 /// </summary>
 /// <remarks>
 /// Installed through the SDK's public <see cref="RuntimePipelineCustomizerRegistry" />, which applies to every client the
@@ -62,10 +63,25 @@ internal static class RequestCapture
 
             if (string.Equals(request.RequestName, "PutBucketRequest", StringComparison.Ordinal))
             {
-                observations["request.locationConstraint"] = LocationConstraint(request.Content);
+                observations["request.locationConstraint"] = LocationConstraint(Body(request));
             }
 
             return observations;
+        }
+
+        // The SDK keeps an XML body either as bytes or as a seekable stream; the stream is rewound, as the request is never sent.
+        private static byte[]? Body(IRequest request)
+        {
+            if (request.Content is { Length: > 0 } || request.ContentStream is not { CanSeek: true } stream)
+            {
+                return request.Content;
+            }
+
+            using var copy = new MemoryStream();
+            stream.Position = 0;
+            stream.CopyTo(copy);
+            stream.Position = 0;
+            return copy.ToArray();
         }
 
         private static string LocationConstraint(byte[]? content)
@@ -87,36 +103,24 @@ internal static class RequestCapture
             throw new RequestCapturedException(Observe(executionContext.RequestContext));
     }
 
+    /// <summary>
+    /// The second line: the capture handler runs first and stops every request, so any request that reaches this handler,
+    /// to any host including a loopback one, is a harness fault. It throws before the HTTP handler, so nothing is sent.
+    /// </summary>
     private sealed class GuardHandler : PipelineHandler
     {
-        private static void Guard(IRequestContext requestContext)
+        public override void InvokeSync(IExecutionContext executionContext) => throw Blocked(executionContext.RequestContext);
+
+        public override Task<T> InvokeAsync<T>(IExecutionContext executionContext) => throw Blocked(executionContext.RequestContext);
+
+        private static EgressBlockedException Blocked(IRequestContext requestContext)
         {
             Uri target = requestContext.Request.Endpoint;
             IClientConfig config = requestContext.ClientConfig;
-            bool proxied = !string.IsNullOrEmpty(config.ProxyHost);
-            if ((!proxied && IsLoopback(target.Host)) || (proxied && IsLoopback(config.ProxyHost)))
-            {
-                return;
-            }
+            string proxy = string.IsNullOrEmpty(config.ProxyHost) ? string.Empty : $" through the proxy {config.ProxyHost}:{config.ProxyPort}";
 
-            throw new InvalidOperationException(
-                $"Egress guard: the {config.ServiceId} {requestContext.RequestName} request was not captured and targets a non-loopback host. It was stopped before any network I/O.");
-        }
-
-        private static bool IsLoopback(string host) =>
-            string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase) ||
-            (IPAddress.TryParse(host.Trim('[', ']'), out IPAddress? address) && IPAddress.IsLoopback(address));
-
-        public override void InvokeSync(IExecutionContext executionContext)
-        {
-            Guard(executionContext.RequestContext);
-            base.InvokeSync(executionContext);
-        }
-
-        public override Task<T> InvokeAsync<T>(IExecutionContext executionContext)
-        {
-            Guard(executionContext.RequestContext);
-            return base.InvokeAsync<T>(executionContext);
+            return new EgressBlockedException(
+                $"Egress guard: the {config.ServiceId} {requestContext.RequestName} request to {target.Host}:{target.Port}{proxy} was not captured. It was stopped before any network I/O.");
         }
     }
 }

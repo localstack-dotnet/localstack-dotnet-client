@@ -79,6 +79,9 @@ public sealed class SessionEndpointPrecedenceTests : IDisposable
 
         Assert.NotEqual(_endpoint.ServiceUrl.AbsoluteUri, client.Config.ServiceURL, StringComparer.Ordinal);
         Assert.Equal(ProfileEndpoint, client.Config.ServiceURL);
+        Assert.Equal(Region, client.Config.RegionEndpoint?.SystemName);
+        Assert.Equal(Region, client.Config.AuthenticationRegion);
+        Assert.True(string.IsNullOrEmpty(client.Config.ProxyHost));
     }
 
     [Theory, InlineData(false), InlineData(true)]
@@ -162,6 +165,45 @@ public sealed class SessionEndpointPrecedenceTests : IDisposable
         using MockAmazonServiceClient client = CreateClient(byInterface, "services = svc\n[services svc]\nmock_amazon_service =\n  endpoint_url =");
 
         AssertDefaultMode(client.Config);
+    }
+
+    [Theory, InlineData(false), InlineData(true)]
+    public void Fips_Pseudo_Region_Should_Sign_Explicit_Endpoints_With_The_Normalized_Region(bool byInterface)
+    {
+        // The SDK maps a fips- pseudo region to its base region when RegionEndpoint is set, so both modes sign for us-west-2.
+        using MockAmazonServiceClient explicitClient = CreateClient(byInterface, useServiceUrl: true, regionName: "fips-us-west-2");
+        using MockAmazonServiceClient proxyClient = CreateClient(byInterface, regionName: "fips-us-west-2");
+
+        Assert.Equal("us-west-2", explicitClient.Config.AuthenticationRegion);
+        Assert.False(explicitClient.Config.UseFIPSEndpoint);
+        Assert.Equal("us-west-2", proxyClient.Config.RegionEndpoint.SystemName);
+    }
+
+    [Theory]
+    [InlineData("my-region", false)]
+    [InlineData("my-region", true)]
+    [InlineData("UPPER", false)]
+    [InlineData("UPPER", true)]
+    public void UseServiceUrl_Should_Accept_An_Unknown_But_Valid_RegionName(string regionName, bool byInterface)
+    {
+        using MockAmazonServiceClient client = CreateClient(byInterface, useServiceUrl: true, regionName: regionName);
+
+        Assert.Equal(regionName, client.Config.AuthenticationRegion);
+    }
+
+    [Theory]
+    [InlineData("bad_region", false)]
+    [InlineData("bad_region", true)]
+    [InlineData("not a label", false)]
+    [InlineData("-lead", true)]
+    [InlineData("a..b", false)]
+    [InlineData("x/y", true)]
+    public void UseServiceUrl_Should_Reject_A_RegionName_That_Is_Not_A_Host_Label(string regionName, bool byInterface)
+    {
+        // The region must be valid in every mode now, because it is the signing region of the explicit endpoint.
+        var exception = Assert.Throws<AmazonClientException>(() => CreateClient(byInterface, useServiceUrl: true, regionName: regionName));
+
+        Assert.Contains($"'{regionName}'", exception.Message, StringComparison.Ordinal);
     }
 
     private static void EnableFipsAndDualStack(ClientConfig config)

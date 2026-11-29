@@ -151,7 +151,7 @@ public class Session : ISession
     /// <summary>
     /// Applies the endpoint precedence every creation path shares (ADR 0005): an AWS-standard endpoint wins, then
     /// <paramref name="useServiceUrl" />, then the configured endpoint through the proxy. An explicit endpoint signs
-    /// with <paramref name="regionName" />.
+    /// for the region the <see cref="ClientConfig.RegionEndpoint" /> setter kept: the base region of a fips pseudo name.
     /// </summary>
     /// <remarks>
     /// The SDK dictates the order. Both setters clear a preset <see cref="ClientConfig.ServiceURL" />: setting

@@ -89,10 +89,23 @@ public sealed class S3BucketRegionTests : IDisposable
         {
             BucketName = Bucket, PutBucketConfiguration = new PutBucketConfiguration { LocationConstraint = Amazon.S3.BucketLocationConstraint.FindValue("sa-east-1") },
         }, cancellationToken));
+        CapturedRequest region = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket, BucketRegion = Amazon.S3.S3Region.USWest1 },
+            cancellationToken));
+        // A directory-bucket location: the SDK writes no constraint for it, so a handler that filled one would show here.
+        CapturedRequest located = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest
+        {
+            BucketName = Bucket,
+            PutBucketConfiguration = new PutBucketConfiguration
+            {
+                Location = new Amazon.S3.Model.LocationInfo { Name = "usw2-az1", Type = Amazon.S3.LocationType.AvailabilityZone },
+            },
+        }, cancellationToken));
 
         Assert.Equal(["us-west-2"], named.LocationConstraints);
         Assert.Empty(optedOut.LocationConstraints);
         Assert.Equal(["sa-east-1"], configured.LocationConstraints);
+        Assert.Equal(["us-west-1"], region.LocationConstraints);
+        Assert.Empty(located.LocationConstraints);
     }
 
     [Fact]
@@ -228,6 +241,75 @@ public sealed class S3BucketRegionTests : IDisposable
         public const string AwsStandardEndpoint = "aws-standard-endpoint";
     }
 
+#if NETFRAMEWORK
+    [Fact]
+    public void Reflection_Members_Should_Report_Not_Found_Instead_Of_Throwing()
+    {
+        // The reflection path ships in the netstandard2.0 and net472 assets, so this test runs only on net472.
+        var members = new S3BucketRequestReflection();
+
+        Assert.False(members.TryGetPutBucket(new AmbiguousPutBucketRequest(), out _, out _, out _));
+        Assert.False(members.TryGetPutBucket(new ThrowingPutBucketRequest(), out _, out _, out _));
+        Assert.False(members.TrySetPutBucketRegionName(new ThrowingPutBucketRequest(), Region));
+        Assert.False(members.TryGetDeleteBucket(new AmbiguousDeleteBucketRequest(), out _, out _));
+        Assert.False(members.TrySetDeleteBucketUseClientRegion(new AmbiguousDeleteBucketRequest(), value: false));
+        // The same instance still resolves the real requests: a failed lookup is not cached for another expected shape.
+        Assert.True(members.TryGetPutBucket(new PutBucketRequest { BucketName = Bucket }, out bool useClientRegion, out _, out bool regionChosen));
+        Assert.True(useClientRegion);
+        Assert.False(regionChosen);
+    }
+
+    [Fact]
+    public async Task Reflection_Handler_Should_Fall_Back_To_The_Sdk_And_Warn_Once_When_A_Member_Is_Ambiguous_Async()
+    {
+        using var capture = new RequestCapture();
+        using var warnings = new RecordingTraceListener();
+        Trace.Listeners.Add(warnings);
+        try
+        {
+            using AmazonS3Client s3 = CreateLibraryClient(Mode.ServiceUrlSetting, Region);
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+            CapturedRequest first = await capture.CaptureAsync(() => s3.PutBucketAsync(new AmbiguousPutBucketRequest { BucketName = Bucket }, cancellationToken));
+            CapturedRequest second = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, cancellationToken));
+
+            // Disarmed for the process: the SDK's own choice with no ambient region, no constraint, for both requests.
+            Assert.Empty(first.LocationConstraints);
+            Assert.Empty(second.LocationConstraints);
+            Assert.Single(warnings.Lines, line => IsHandlerWarning(line));
+        }
+        finally
+        {
+            Trace.Listeners.Remove(warnings);
+            S3BucketRegion.ResetFailsafe();
+        }
+    }
+
+    /// <summary>Hides <c>UseClientRegion</c> with another type, so the reflection lookup is ambiguous.</summary>
+    internal sealed class AmbiguousPutBucketRequest : PutBucketRequest
+    {
+        public new string? UseClientRegion { get; set; }
+    }
+
+    /// <summary>A <c>UseClientRegion</c> getter and a <c>BucketRegionName</c> setter that throw.</summary>
+    internal sealed class ThrowingPutBucketRequest : PutBucketRequest
+    {
+        public new bool UseClientRegion => throw new NotSupportedException("A changed SDK getter.");
+
+        public new string? BucketRegionName
+        {
+            get => null;
+            set => throw new NotSupportedException("A changed SDK setter.");
+        }
+    }
+
+    /// <summary>Hides <c>UseClientRegion</c> with another type, so the reflection lookup is ambiguous.</summary>
+    internal sealed class AmbiguousDeleteBucketRequest : DeleteBucketRequest
+    {
+        public new string? UseClientRegion { get; set; }
+    }
+
+#endif
     private static bool IsHandlerWarning(string line) =>
 #if NETFRAMEWORK
         line.IndexOf(HandlerWarning, StringComparison.Ordinal) >= 0;

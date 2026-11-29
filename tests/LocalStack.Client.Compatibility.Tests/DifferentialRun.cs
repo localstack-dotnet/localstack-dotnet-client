@@ -7,8 +7,8 @@ namespace LocalStack.Client.Compatibility.Tests;
 
 /// <summary>Runs both harnesses once per test run, compares them and writes the Markdown summary.</summary>
 /// <remarks>
-/// The observations, the empty AWS profile files and the summary go to <c>differential-&lt;framework&gt;</c> under the test
-/// results directory, so a failing run leaves its evidence next to the TRX file.
+/// The observations and the summary go to <c>differential-&lt;framework&gt;</c> under the test results directory, so a failing
+/// run leaves its evidence next to the TRX file. The empty AWS profile files are deleted when each harness exits.
 /// </remarks>
 // slopwatch-ignore: SW002 xUnit injects class fixtures into public test classes, so the fixture is public too.
 [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "The fixture of a public xUnit test class.")]
@@ -26,7 +26,7 @@ public sealed class DifferentialRun
 
         Version30 = HarnessProcess.Run(V30, scenarioFile, WorkDirectory);
         Version31 = HarnessProcess.Run(V31, scenarioFile, WorkDirectory);
-        Rows = DifferenceComparer.Compare(Version30, Version31, ExpectedDifferences.Read(Path.Combine(AppContext.BaseDirectory, "expected-differences.json")));
+        Rows = DifferenceComparer.Compare(Version30, Version31, ExpectedDifferences.Read(ExpectedDifferences.DefaultPath));
         SummaryFile = Path.Combine(WorkDirectory, "summary.md");
         File.WriteAllText(SummaryFile, SummaryWriter.Write(Version30, Version31, Rows));
     }

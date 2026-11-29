@@ -26,6 +26,19 @@ internal static class HarnessProcess
         string credentialsFile = Path.Combine(workDirectory, "empty-aws-credentials");
         File.Create(configFile).Dispose();
         File.Create(credentialsFile).Dispose();
+        try
+        {
+            return Start(harnessName, scenarioFile, workDirectory, configFile, credentialsFile);
+        }
+        finally
+        {
+            File.Delete(configFile);
+            File.Delete(credentialsFile);
+        }
+    }
+
+    private static HarnessRun Start(string harnessName, string scenarioFile, string workDirectory, string configFile, string credentialsFile)
+    {
         string outputFile = Path.Combine(workDirectory, harnessName + ".json");
 
         var startInfo = new ProcessStartInfo(Executable(HarnessPath(harnessName)))

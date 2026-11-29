@@ -20,6 +20,8 @@ internal static class SummaryWriter
             .AppendLine(Line("- AWSSDK.Core `{0}`, Setup `{1}`; runtime `{2}` (`{3}`)",
                              v31.Versions["awsSdkCore"], v31.Versions["awsSdkSetup"], v31.Versions["framework"], v31.Versions["targetFramework"]))
             .AppendLine(Line("- Scenarios: {0} per harness; rows: {1}; failing rows: {2}", v30.Scenarios.Count, rows.Count, rows.Count(row => row.Failures.Count > 0)))
+            .AppendLine(Line("- A pass means every row matches the behavior table's 3.1 column, except the {0} pending row(s) listed at the end, which pin today's behavior until their task lands.",
+                             rows.Count(row => row.Expected?.IsPending == true)))
             .AppendLine()
             .AppendLine("| Row | Scenarios | Result | What the scenarios show | Intended difference (3.0 → 3.1) | Pending |")
             .AppendLine("| --- | ---: | --- | --- | --- | --- |");
@@ -31,7 +33,37 @@ internal static class SummaryWriter
                                  row.Row, row.ScenarioCount, result, Cell(row.Expected?.Summary ?? string.Empty), Cell(Deltas(row.Expected)), Cell(pending)));
         }
 
+        AppendPending(text, rows);
+
         return text.ToString();
+    }
+
+    private static void AppendPending(StringBuilder text, IReadOnlyList<RowResult> rows)
+    {
+        RowResult[] pending = [.. rows.Where(row => row.Expected?.IsPending == true)];
+        text.AppendLine()
+            .AppendLine("## Pending rows")
+            .AppendLine();
+        if (pending.Length == 0)
+        {
+            text.AppendLine("None: every row certifies the behavior table's 3.1 column.");
+            return;
+        }
+
+        text.AppendLine("| Row | Marker | Task and reason |")
+            .AppendLine("| --- | --- | --- |");
+        foreach (RowResult row in pending)
+        {
+            if (row.Expected!.PendingTask is { } task)
+            {
+                text.AppendLine(Line("| {0} | pendingTask | {1} |", row.Row, Cell(task)));
+            }
+
+            if (row.Expected.PendingResearch is { } research)
+            {
+                text.AppendLine(Line("| {0} | pendingResearch | {1} |", row.Row, Cell(research)));
+            }
+        }
     }
 
     private static string Deltas(ExpectedRow? expected)

@@ -11,9 +11,15 @@ internal sealed class ExpectedRow(string key, string summary, IReadOnlyList<Expe
 
     public IReadOnlyList<ExpectedDelta> Deltas { get; } = deltas;
 
-    /// <summary>A later task that changes this row's 3.1 behavior and updates its deltas in the same change.</summary>
+    /// <summary>
+    /// <c>"&lt;task&gt;: &lt;reason&gt;"</c>: a task that has not landed and will change this row's 3.1 behavior. Until it
+    /// lands the row's deltas pin today's behavior, not the behavior table's decided 3.1 column; the task updates them.
+    /// </summary>
     public string? PendingTask { get; } = pendingTask;
 
-    /// <summary>Open research that may change this row's 3.1 behavior.</summary>
+    /// <summary><c>"&lt;item&gt;: &lt;reason&gt;"</c>: open research that may change this row's 3.1 behavior.</summary>
     public string? PendingResearch { get; } = pendingResearch;
+
+    /// <summary>The row does not yet certify the behavior table's 3.1 column.</summary>
+    public bool IsPending => PendingTask is not null || PendingResearch is not null;
 }

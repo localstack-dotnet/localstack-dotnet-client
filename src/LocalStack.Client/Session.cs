@@ -163,10 +163,12 @@ public class Session : ISession
     private static void ApplyEndpoint(ClientConfig clientConfig, AwsServiceEndpoint endpoint, bool useSsl, string? regionName, bool useServiceUrl)
     {
         clientConfig.UseHttp = !useSsl;
-        string? signingRegion = string.IsNullOrWhiteSpace(regionName) ? null : regionName;
-        if (signingRegion is not null)
+        RegionEndpoint? region = null;
+        if (regionName is { } name && !string.IsNullOrWhiteSpace(name))
         {
-            clientConfig.RegionEndpoint = RegionEndpoint.GetBySystemName(signingRegion);
+            clientConfig.RegionEndpoint = RegionEndpoint.GetBySystemName(name);
+            // The setter maps a fips- pseudo region to its base region; every mode signs for that one.
+            region = clientConfig.RegionEndpoint;
         }
         else
         {
@@ -178,10 +180,11 @@ public class Session : ISession
         {
             if (!useServiceUrl)
             {
-                // An empty AWS_ENDPOINT_URL resolves to an empty ServiceURL, which the SDK's endpoint rules reject; clear it.
-                if (configured is not null && signingRegion is not null)
+                // An empty AWS_ENDPOINT_URL or AWS_ENDPOINT_URL_<SERVICE> resolves to an empty ServiceURL, which the SDK's
+                // endpoint rules reject; setting the region again clears it.
+                if (configured is not null && region is not null)
                 {
-                    clientConfig.RegionEndpoint = RegionEndpoint.GetBySystemName(signingRegion);
+                    clientConfig.RegionEndpoint = region;
                 }
 
                 clientConfig.ProxyHost = endpoint.Host;
@@ -194,9 +197,9 @@ public class Session : ISession
         }
 
         // Every configuration that reaches this point has an explicit endpoint.
-        if (signingRegion is not null)
+        if (region is not null)
         {
-            clientConfig.AuthenticationRegion = signingRegion;
+            clientConfig.AuthenticationRegion = region.SystemName;
         }
 
         // A host prefix would change the configured host, and AWS's endpoint rules reject FIPS or dual-stack with a custom endpoint.

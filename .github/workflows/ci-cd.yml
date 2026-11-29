@@ -88,10 +88,15 @@ jobs:
         if: runner.os == 'Linux' && github.event_name == 'pull_request' && env.LOCALSTACK_AUTH_TOKEN_MISSING == 'true'
         run: echo "::warning title=Authenticated functional tests skipped::LOCALSTACK_AUTH_TOKEN is not available to this pull request run, so the functional tests that need a LocalStack auth token did not run."
 
+      # The functional egress check traces the test process with strace, which the Ubuntu runner image does not include.
+      - name: "Install strace"
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends strace
+
       - name: "Run Tests"
         env:
           LOCALSTACK_AUTH_TOKEN: ${{ secrets.LOCALSTACK_AUTH_TOKEN }}
-        run: ${{ matrix.script }} --target tests --skipFunctionalTest ${{ runner.os == 'Linux' && 'false' || 'true' }} --skipAuthenticatedFunctionalTest ${{ github.event_name == 'pull_request' && env.LOCALSTACK_AUTH_TOKEN_MISSING == 'true' }} --exclusive
+        run: ${{ matrix.script }} --target tests --skipFunctionalTest ${{ runner.os == 'Linux' && 'false' || 'true' }} --skipAuthenticatedFunctionalTest ${{ github.event_name == 'pull_request' && env.LOCALSTACK_AUTH_TOKEN_MISSING == 'true' }} --functional-egress-check ${{ runner.os == 'Linux' }} --exclusive
 
       - name: "Publish Test Results"
         id: test-results

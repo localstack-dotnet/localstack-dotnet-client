@@ -1,5 +1,4 @@
-using System.Collections.Generic;
-using System.IO;
+using System.Globalization;
 using Amazon.Runtime.Internal;
 using Amazon.Runtime.Internal.Util;
 
@@ -13,8 +12,10 @@ namespace LocalStack.Client.Integration.Tests.SdkContract;
 /// <remarks>
 /// The cases change process environment variables, so they run in a collection that never runs in parallel with other
 /// tests. Each test saves the variables it can touch, clears them, and restores them on dispose without reading their
-/// values. Each case builds a fresh configuration with a temporary profile, so the user's shared config files are never
-/// read for endpoints. <see cref="ClientConfig.IgnoreConfiguredEndpointUrls" /> otherwise comes from the SDK's process-wide
+/// values; clearing <c>AWS_CONFIG_FILE</c> keeps the SDK reading the temporary profile's sibling config file. Each case
+/// builds a fresh configuration with a temporary profile, so the user's shared config files are never read for endpoints.
+/// Every SDK read runs under the invariant culture: the SDK derives the variable name and profile key with culture-sensitive
+/// casing, which <see cref="AwsSdkTurkishCultureContractTests" /> pins separately. <see cref="ClientConfig.IgnoreConfiguredEndpointUrls" /> otherwise comes from the SDK's process-wide
 /// <see cref="FallbackInternalConfigurationFactory" /> cache, so every case pins it to false except the one that tests the
 /// variable, which calls <see cref="FallbackInternalConfigurationFactory.Reset" /> after setting it; dispose resets the cache
 /// again after restoring the variables.
@@ -27,32 +28,20 @@ public sealed class AwsStandardEndpointContractTests : IDisposable
     private const string S3Variable = "AWS_ENDPOINT_URL_S3";
     private const string IotDataVariable = "AWS_ENDPOINT_URL_IOT_DATA_PLANE";
     private const string ProfileVariable = "AWS_PROFILE";
+    private const string ConfigFileVariable = "AWS_CONFIG_FILE";
 
-    private static readonly string[] TouchedVariables = [GlobalVariable, IgnoreVariable, S3Variable, IotDataVariable, ProfileVariable];
+    // AWS_SHARED_CREDENTIALS_FILE is not listed: the SDK reads it only for its default credentials path, which an explicit
+    // Profile location replaces.
+    private static readonly string[] TouchedVariables = [GlobalVariable, IgnoreVariable, S3Variable, IotDataVariable, ProfileVariable, ConfigFileVariable];
 
-    private readonly Dictionary<string, string?> _saved = new(StringComparer.Ordinal);
-    private readonly string _profileDirectory = Path.Combine(Path.GetTempPath(), "localstack-sdk-contract-" + Guid.NewGuid().ToString("N"));
-
-    public AwsStandardEndpointContractTests()
-    {
-        foreach (string variable in TouchedVariables)
-        {
-            _saved[variable] = Environment.GetEnvironmentVariable(variable);
-            Environment.SetEnvironmentVariable(variable, null);
-        }
-
-        Directory.CreateDirectory(_profileDirectory);
-    }
+    // The temporary directory comes first, so a failure there cannot leave the variables cleared.
+    private readonly TemporaryProfiles _profiles = new();
+    private readonly ProcessEnvironmentScope _environment = new(TouchedVariables);
 
     public void Dispose()
     {
-        foreach (KeyValuePair<string, string?> saved in _saved)
-        {
-            Environment.SetEnvironmentVariable(saved.Key, saved.Value);
-        }
-
-        FallbackInternalConfigurationFactory.Reset();
-        Directory.Delete(_profileDirectory, recursive: true);
+        _environment.Dispose();
+        _profiles.Dispose();
     }
 
     public static TheoryData<string> Services => new() { "S3", "IoT Data Plane" };
@@ -65,8 +54,12 @@ public sealed class AwsStandardEndpointContractTests : IDisposable
         Environment.SetEnvironmentVariable(variable, "http://service-host:4566");
 
         Assert.Equal(serviceId, config.ServiceId);
-        Assert.Equal(variable, TransformServiceId.TransformServiceIdToEnvVariable(serviceId));
-        Assert.Equal(profileKey, TransformServiceId.TransformServiceIdToConfigVariable(serviceId));
+        using (new CultureScope(CultureInfo.InvariantCulture))
+        {
+            Assert.Equal(variable, TransformServiceId.TransformServiceIdToEnvVariable(serviceId));
+            Assert.Equal(profileKey, TransformServiceId.TransformServiceIdToConfigVariable(serviceId));
+        }
+
         Assert.Equal("http://service-host:4566/", Resolve(config));
         Assert.Null(Resolve(CreateConfig(OtherService(serviceId))));
     }
@@ -144,10 +137,14 @@ public sealed class AwsStandardEndpointContractTests : IDisposable
     public void Profile_Ignore_Setting_Should_Turn_Off_That_Profiles_Endpoints(string serviceId)
     {
         string profileKey = ExpectedNames(serviceId).ProfileKey;
-        ClientConfig config = CreateConfig(serviceId,
-            $"ignore_configured_endpoint_urls = true\nendpoint_url = http://profile-global-host:4566\nservices = svc\n[services svc]\n{profileKey} =\n  endpoint_url = http://profile-service-host:4566");
+        // Both profiles share one file and one services section; only the flag differs, so the control proves the file was read.
+        Func<string, Profile> profiles = _profiles.Profiles(
+            "[profile control]\nendpoint_url = http://profile-global-host:4566\nservices = svc\n" +
+            "[profile ignoring]\nignore_configured_endpoint_urls = true\nendpoint_url = http://profile-global-host:4566\nservices = svc\n" +
+            $"[services svc]\n{profileKey} =\n  endpoint_url = http://profile-service-host:4566\n");
 
-        Assert.Null(Resolve(config));
+        Assert.Equal("http://profile-service-host:4566/", Resolve(CreateConfigWith(serviceId, profiles("control"), pinIgnoreToFalse: true)));
+        Assert.Null(Resolve(CreateConfigWith(serviceId, profiles("ignoring"), pinIgnoreToFalse: true)));
     }
 
     [Theory, MemberData(nameof(Services))]
@@ -187,7 +184,10 @@ public sealed class AwsStandardEndpointContractTests : IDisposable
         Assert.Equal(string.Empty, Resolve(config));
     }
 
-    // Written out independently of the SDK: its prefix, upper or lower case, and spaces turned into '_'.
+    // Written out independently of the SDK. The SDK derives both names in TransformServiceId.TransformServiceIdToEnvVariable
+    // and TransformServiceIdToConfigVariable (sdk/src/Core/Amazon.Runtime/Internal/Util/TransformServiceId.cs at tag 4.1.5.0):
+    // the AWS_ENDPOINT_URL_ prefix plus the ServiceId upper-cased, or the ServiceId lower-cased, with spaces turned into '_'.
+    // AmazonIotDataConfig.ServiceId is "IoT Data Plane".
     private static (string Variable, string ProfileKey) ExpectedNames(string serviceId) =>
         string.Equals(serviceId, "S3", StringComparison.Ordinal) ? (S3Variable, "s3") : (IotDataVariable, "iot_data_plane");
 
@@ -196,31 +196,23 @@ public sealed class AwsStandardEndpointContractTests : IDisposable
     // The library sets the region before its first ServiceURL read; the read runs the SDK's lazy resolution once.
     private static string? Resolve(ClientConfig config)
     {
+        using var culture = new CultureScope(CultureInfo.InvariantCulture);
         config.RegionEndpoint = RegionEndpoint.EUCentral1;
         return config.ServiceURL;
     }
 
-    private ClientConfig CreateConfig(string serviceId, string profileBody = "", bool pinIgnoreToFalse = true)
+    private ClientConfig CreateConfig(string serviceId, string profileBody = "", bool pinIgnoreToFalse = true) =>
+        CreateConfigWith(serviceId, _profiles.Write(profileBody), pinIgnoreToFalse);
+
+    private static ClientConfig CreateConfigWith(string serviceId, Profile profile, bool pinIgnoreToFalse)
     {
         ClientConfig config = string.Equals(serviceId, "S3", StringComparison.Ordinal) ? new AmazonS3Config() : new AmazonIotDataConfig();
-        config.Profile = WriteProfile(profileBody);
+        config.Profile = profile;
         if (pinIgnoreToFalse)
         {
             config.IgnoreConfiguredEndpointUrls = false;
         }
 
         return config;
-    }
-
-    private Profile WriteProfile(string body)
-    {
-        // The SDK treats the profile location as a credentials file and reads profile settings from the sibling config file.
-        string directory = Path.Combine(_profileDirectory, Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(directory);
-        string credentials = Path.Combine(directory, "credentials");
-        File.WriteAllText(credentials, string.Empty);
-        File.WriteAllText(Path.Combine(directory, "config"), "[profile contract]\n" + body + "\n");
-
-        return new Profile("contract", credentials);
     }
 }

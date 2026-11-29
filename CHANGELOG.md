@@ -10,6 +10,7 @@
 - CI runs on and publishes GitHub Packages previews from `release/**` integration branches.
 - Cake's `--use-directory-props-version true` now requires `--default-branch` and `--branch-name`; `--branch-name` no longer defaults to `master`. A `release/` branch gets the `preview` label, the default branch `nightly`, and any other branch its sanitised name.
 - The `AwsSetupTrack=latest` build track, which the scheduled AWS SDK canary uses, no longer fails restore with `NU1605` against Setup 4.1. Setup 4.1 needs `Microsoft.Extensions.DependencyInjection.Abstractions` 10.0.0 on `net10.0`, and Extensions' fixed 8.0.0 floor for the modern targets now applies only on the pinned track. The packed minimums are unchanged.
+- The scheduled AWS SDK canary now restores, builds and runs the tests. Its command passed `--exclusive` without a build step, so `dotnet test --no-build` ran against an unbuilt tree and exited 0 without testing anything. It now builds the solution on `AwsSetupTrack=latest` first and fails when no test result file is produced.
 
 ## [v3.0.0](https://github.com/localstack-dotnet/localstack-dotnet-client/releases/tag/v3.0.0)
 

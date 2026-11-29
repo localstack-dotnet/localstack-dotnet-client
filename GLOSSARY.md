@@ -50,6 +50,7 @@ _Avoid_: Free, Hobby, Pro, Community, as names for a runtime.
 
 **Standard endpoint setting**:
 A configuration the AWS SDK itself reads to choose a service endpoint: `AWS_ENDPOINT_URL_<SERVICE_ID>`, `AWS_ENDPOINT_URL`, the service-specific or global `endpoint_url` of the active profile, and the switch `AWS_IGNORE_CONFIGURED_ENDPOINT_URLS` that turns them off. The library asks the SDK for the result instead of reading these settings itself.
+_Also_: *AWS-standard endpoint*, in prose, for the endpoint such a setting names.
 _Avoid_: Endpoint override, ambient endpoint, environment endpoint.
 
 **Explicit endpoint**:

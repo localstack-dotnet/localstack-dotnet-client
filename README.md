@@ -141,14 +141,31 @@ When `UseLocalStack` is `false`, the ordinary `AWS` section and `AddDefaultAWSOp
 The `Try*` methods register a client only if its service type is not registered yet. `AddAWSServiceLocalStack` is an alias of `AddAwsService` that avoids confusion with the AWS SDK's `AddAWSService`.
 `AddDefaultAwsOptions(AWSOptions)` delegates to the SDK's `AddDefaultAWSOptions`.
 
-Every LocalStack client gets the configured session credentials (dummy values by default), `ProxyHost`/`ProxyPort` pointing at LocalStack, HTTP unless `UseSsl` is `true`, and S3 path-style addressing.
-With `useServiceUrl: false`, the client also gets `RegionEndpoint` from `RegionName`, which must be set; `useServiceUrl: true` sets `ServiceURL` to the service's LocalStack URL instead.
+Every LocalStack client gets the configured session credentials (dummy values by default), HTTP unless `UseSsl` is `true`, and S3 path-style addressing.
+Its endpoint follows the [endpoint precedence](#endpoint-precedence): by default the client gets `RegionEndpoint` from `RegionName`, which must be set, and reaches LocalStack through `ProxyHost`/`ProxyPort`; `useServiceUrl: true` sets `ServiceURL` to the service's LocalStack URL instead, without the proxy.
 This option configures a LocalStack client; `LocalStack:UseLocalStack` selects LocalStack or AWS client creation.
 
 ```csharp
 builder.Services.TryAddAwsService<IAmazonS3>(
     lifetime: ServiceLifetime.Singleton, useServiceUrl: true);
 ```
+
+## Endpoint precedence
+
+The library chooses the endpoint separately for each client it builds, in this order:
+
+1. **An AWS-standard endpoint wins.** When the AWS SDK resolves one for the client, the client uses that `ServiceURL` and no proxy. The SDK reads `AWS_ENDPOINT_URL_<SERVICE>`, then `AWS_ENDPOINT_URL`, then the active profile's service-specific or global `endpoint_url`, and honors `AWS_IGNORE_CONFIGURED_ENDPOINT_URLS`. The library asks the SDK for the result and reads none of these settings itself.
+2. **Otherwise, `useServiceUrl: true`** sets `ServiceURL` to the service's LocalStack URL, with no proxy.
+3. **Otherwise**, the client keeps `RegionEndpoint` and reaches the configured LocalStack endpoint through the proxy. An empty `AWS_ENDPOINT_URL` or `AWS_ENDPOINT_URL_<SERVICE>` counts as unset.
+
+Because the choice is made per client, `AWS_ENDPOINT_URL_S3` alone moves only S3 clients.
+The region and the credentials stay with the library. Every client signs with `LocalStack:Session:RegionName`: a client with a `ServiceURL` signs through `AuthenticationRegion`, and a proxy-mode client through `RegionEndpoint`. `AWS_REGION` and a profile's region are never used for signing, and a profile's keys never replace the session credentials.
+A client with a `ServiceURL` also has host-prefix injection, FIPS and dual-stack turned off, because AWS's endpoint rules reject FIPS or dual-stack combined with a custom endpoint.
+
+**Presigned S3 URLs.** Presigning is a local computation and never passes through the proxy. With an explicit endpoint (an AWS-standard endpoint or `useServiceUrl: true`), presigned URLs point at the emulator and use `RegionName` as the credential scope. In default proxy mode they keep the real AWS host (`s3.<region>.amazonaws.com`), so use an explicit endpoint when you need presigned URLs.
+`GetPreSignedUrlRequest.Protocol` defaults to HTTPS, whatever the endpoint's scheme. Set `Protocol = Protocol.HTTP` when `UseSsl` is `false`.
+
+With `UseLocalStack: false`, none of this applies: the AWS SDK's settings behave exactly as they do without the library.
 
 ## Using LocalStack.Client without dependency injection
 
@@ -181,7 +198,7 @@ On `net10.0` and `net11.0`, both packages support Native AOT and trimming with n
 ## Known issues
 
 - **SNS with LocalStack v3.7.2 through v3.8.1:** SNS operations failed on LocalStack v3.7.2 and v3.8.0 because of a request-forwarding bug ([issue #11652](https://github.com/localstack/localstack/issues/11652)). The fix ([PR #11653](https://github.com/localstack/localstack/pull/11653)) was merged after v3.8.1 shipped and first appears in **v4.0.0**; no 3.x release contains it. Use LocalStack v4.0.0 or later, or v3.7.1 if you must stay on the 3.x line.
-- **Endpoint environment variables:** With `UseLocalStack: true`, the LocalStack proxy settings took precedence over `AWS_ENDPOINT_URL` in a reported SQS case; with `UseLocalStack: false`, `AWS_ENDPOINT_URL` applied. The library defines no general precedence rule for `AWS_ENDPOINT_URL` or `AWS_SERVICE_URL`, so check the actual SDK configuration before relying on either. See [#27](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/27#issuecomment-4937111791).
+- **Presigned S3 URLs in default proxy mode:** Without an explicit endpoint, a presigned S3 URL carries the real AWS host, because presigning never passes through the proxy. Use an AWS-standard endpoint or `useServiceUrl: true`; see [endpoint precedence](#endpoint-precedence) ([#50](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/50)).
 
 ## Contributing
 

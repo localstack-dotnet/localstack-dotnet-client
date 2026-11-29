@@ -40,19 +40,9 @@ public class Session : ISession
         AWSCredentials awsCredentials = new SessionAWSCredentials(_sessionOptions.AwsAccessKeyId, _sessionOptions.AwsAccessKey, _sessionOptions.AwsSessionToken);
         ClientConfig clientConfig = _sessionReflection.CreateClientConfig(implType);
 
-        clientConfig.UseHttp = !_config.GetConfigOptions().UseSsl;
+        bool useSsl = _config.GetConfigOptions().UseSsl;
         _sessionReflection.SetForcePathStyle(clientConfig);
-        clientConfig.ProxyHost = awsServiceEndpoint.Host;
-        clientConfig.ProxyPort = awsServiceEndpoint.Port;
-
-        if (useServiceUrl)
-        {
-            clientConfig.ServiceURL = awsServiceEndpoint.ServiceUrl.AbsoluteUri;
-        }
-        else if (!string.IsNullOrWhiteSpace(_sessionOptions.RegionName))
-        {
-            clientConfig.RegionEndpoint = RegionEndpoint.GetBySystemName(_sessionOptions.RegionName);
-        }
+        ApplyEndpoint(clientConfig, awsServiceEndpoint, useSsl, _sessionOptions.RegionName, useServiceUrl);
 
 #if NET10_0_OR_GREATER
         if (implType == null)
@@ -110,19 +100,9 @@ public class Session : ISession
 
         ClientConfig clientConfig = _sessionReflection.CreateClientConfig(clientType);
 
-        clientConfig.UseHttp = !_config.GetConfigOptions().UseSsl;
+        bool useSsl = _config.GetConfigOptions().UseSsl;
         _sessionReflection.SetForcePathStyle(clientConfig);
-        clientConfig.ProxyHost = awsServiceEndpoint.Host;
-        clientConfig.ProxyPort = awsServiceEndpoint.Port;
-
-        if (useServiceUrl)
-        {
-            clientConfig.ServiceURL = awsServiceEndpoint.ServiceUrl.AbsoluteUri;
-        }
-        else if (!string.IsNullOrWhiteSpace(_sessionOptions.RegionName))
-        {
-            clientConfig.RegionEndpoint = RegionEndpoint.GetBySystemName(_sessionOptions.RegionName);
-        }
+        ApplyEndpoint(clientConfig, awsServiceEndpoint, useSsl, _sessionOptions.RegionName, useServiceUrl);
 
         AmazonServiceClient? client = CreateInterface(clientType, awsCredentials, clientConfig);
 
@@ -150,19 +130,9 @@ public class Session : ISession
                                                 throw new NotSupportedClientException($"{serviceId} is not supported by this mock session.");
         AWSCredentials awsCredentials = new SessionAWSCredentials(_sessionOptions.AwsAccessKeyId, _sessionOptions.AwsAccessKey, _sessionOptions.AwsSessionToken);
 
-        clientConfig.UseHttp = !_config.GetConfigOptions().UseSsl;
+        bool useSsl = _config.GetConfigOptions().UseSsl;
         S3ForcePathStyle.TrySet(clientConfig, true);
-        clientConfig.ProxyHost = awsServiceEndpoint.Host;
-        clientConfig.ProxyPort = awsServiceEndpoint.Port;
-
-        if (useServiceUrl)
-        {
-            clientConfig.ServiceURL = awsServiceEndpoint.ServiceUrl.AbsoluteUri;
-        }
-        else if (!string.IsNullOrWhiteSpace(_sessionOptions.RegionName))
-        {
-            clientConfig.RegionEndpoint = RegionEndpoint.GetBySystemName(_sessionOptions.RegionName);
-        }
+        ApplyEndpoint(clientConfig, awsServiceEndpoint, useSsl, _sessionOptions.RegionName, useServiceUrl);
 
         IAmazonService client;
         try
@@ -177,6 +147,63 @@ public class Session : ISession
         return (AmazonServiceClient)client;
     }
 #endif
+
+    /// <summary>
+    /// Applies the endpoint precedence every creation path shares (ADR 0005): an AWS-standard endpoint wins, then
+    /// <paramref name="useServiceUrl" />, then the configured endpoint through the proxy. An explicit endpoint signs
+    /// with <paramref name="regionName" />.
+    /// </summary>
+    /// <remarks>
+    /// The SDK dictates the order. Both setters clear a preset <see cref="ClientConfig.ServiceURL" />: setting
+    /// <see cref="ClientConfig.RegionEndpoint" /> also fixes the region, and setting <c>ServiceURL = null</c> stops a later
+    /// <c>RegionEndpoint</c> read from probing a default region and dropping the endpoint. The first <c>ServiceURL</c> read
+    /// then resolves the SDK's standard endpoint settings. The proxy is set only when used, because its setters cannot be
+    /// undone on every target.
+    /// </remarks>
+    private static void ApplyEndpoint(ClientConfig clientConfig, AwsServiceEndpoint endpoint, bool useSsl, string? regionName, bool useServiceUrl)
+    {
+        clientConfig.UseHttp = !useSsl;
+        string? signingRegion = string.IsNullOrWhiteSpace(regionName) ? null : regionName;
+        if (signingRegion is not null)
+        {
+            clientConfig.RegionEndpoint = RegionEndpoint.GetBySystemName(signingRegion);
+        }
+        else
+        {
+            clientConfig.ServiceURL = null;
+        }
+
+        string? configured = clientConfig.ServiceURL;
+        if (string.IsNullOrEmpty(configured))
+        {
+            if (!useServiceUrl)
+            {
+                // An empty AWS_ENDPOINT_URL resolves to an empty ServiceURL, which the SDK's endpoint rules reject; clear it.
+                if (configured is not null && signingRegion is not null)
+                {
+                    clientConfig.RegionEndpoint = RegionEndpoint.GetBySystemName(signingRegion);
+                }
+
+                clientConfig.ProxyHost = endpoint.Host;
+                clientConfig.ProxyPort = endpoint.Port;
+                return;
+            }
+
+            // The SDK clears RegionEndpoint when this setter runs.
+            clientConfig.ServiceURL = endpoint.ServiceUrl.AbsoluteUri;
+        }
+
+        // Every configuration that reaches this point has an explicit endpoint.
+        if (signingRegion is not null)
+        {
+            clientConfig.AuthenticationRegion = signingRegion;
+        }
+
+        // A host prefix would change the configured host, and AWS's endpoint rules reject FIPS or dual-stack with a custom endpoint.
+        clientConfig.DisableHostPrefixInjection = true;
+        clientConfig.UseFIPSEndpoint = false;
+        clientConfig.UseDualstackEndpoint = false;
+    }
 
     private static Type? FindClientType(Assembly assembly, string name)
     {

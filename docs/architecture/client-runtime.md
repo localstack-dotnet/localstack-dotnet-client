@@ -1,6 +1,6 @@
 # Client runtime and service mapping
 
-Date: 2026-10-24
+Date: 2026-11-29
 
 The core package creates AWS SDK service clients configured for LocalStack. The [glossary](../../GLOSSARY.md) distinguishes an AWS service, an SDK client, and a configured LocalStack endpoint.
 
@@ -14,7 +14,16 @@ The catalog is a mapping in **this library**, not a list of all AWS operations a
 
 [`Session`](../../src/LocalStack.Client/Session.cs) retains its three-argument constructor accepting `ISessionOptions`, `IConfig`, and an injected `ISessionReflection`. On `net10.0`/`net11.0`, `CreateClientByInterface<TClient>()` uses AWS SDK v4 static factories when the helper is exactly the default [`SessionReflection`](../../src/LocalStack.Client/Utils/SessionReflection.cs): `TClient.CreateDefaultClientConfig()` supplies the config and its `ServiceId` identifies the endpoint; `TClient.CreateDefaultServiceClient(...)` creates the client with the configured credentials. This path needs no source generation and also works in F#/VB. A custom or mocked helper retains the previous helper calls and ordering. The `Type` interface path locates the implementation by convention; both implementation overloads start from a concrete type and use the helper.
 
-The client configuration sets `UseHttp`, `ProxyHost`, and `ProxyPort` from the LocalStack settings. The modern generic interface path sets S3 `ForcePathStyle` through a [string-named `UnsafeAccessor`](../../src/LocalStack.Client/Utils/S3ForcePathStyle.cs); helper paths use that accessor, a generated setter, or the JIT reflection fallback where applicable. With `useServiceUrl: true`, `Session` sets the explicit `ServiceURL`; otherwise it requires a region name and sets `RegionEndpoint`. These are two configuration paths for a LocalStack-created client, **not** the application-level LocalStack/AWS mode switch. They do not by themselves prove where every later request travels.
+Every creation path sets S3 path style first. The modern generic interface path uses a [string-named `UnsafeAccessor`](../../src/LocalStack.Client/Utils/S3ForcePathStyle.cs), and the helper paths use that accessor, a generated setter or the JIT reflection fallback where applicable. Then every path, including the generated registry and the JIT fallback, calls one private helper, `Session.ApplyEndpoint`. It chooses the **Client mode** of that one client, following [ADR 0005](../adr/0005-endpoint-precedence-and-signing-region.md):
+
+1. Set `UseHttp` from `UseSsl`. With a `RegionName`, set `RegionEndpoint` from it; with a blank one, set `ServiceURL = null`. Either setter discards a `ServiceURL` that an injected helper preset. The second also stops a later `RegionEndpoint` read from probing a default region, which would drop the endpoint.
+2. Read `ServiceURL` once. The read runs the AWS SDK's own resolution of the standard endpoint settings; the library reads no endpoint variable itself.
+3. A non-empty result is standard-endpoint mode: the endpoint stays and no proxy is set.
+4. Otherwise, with `useServiceUrl: true`, set `ServiceURL` to the configured endpoint. This is service-URL mode; the SDK clears `RegionEndpoint`.
+5. Otherwise, proxy mode. An empty result comes from an empty `AWS_ENDPOINT_URL` or `AWS_ENDPOINT_URL_<SERVICE>`, which the SDK's endpoint rules reject, so the helper clears it by setting `RegionEndpoint` again. Then it sets `ProxyHost` and `ProxyPort`. The proxy is set only here, because its setters cannot be undone on every target.
+6. In both explicit-endpoint modes, set `AuthenticationRegion` to `RegionName` when one is set, set `DisableHostPrefixInjection`, and turn `UseFIPSEndpoint` and `UseDualstackEndpoint` off.
+
+Credentials always come from the session. A blank `RegionName` throws `MisconfiguredClientException` unless `useServiceUrl` is true. The Client mode is a per-client configuration branch, **not** the application-level LocalStack/AWS mode switch. A correct `ServiceURL` alone does not prove where a request travels; the functional endpoint precedence scenarios check the recipient, the signing region and the presigned URL.
 
 For the modern `Type` APIs and default helper, the [slim generator](../../src/LocalStack.Client.Generators/AwsRegistryGenerator.cs) discovers source class declarations with bases and public types in references that contain or directly reference the AWS client base assembly. It excludes generic, file-local, and inaccessible types; eligible clients are concrete, with supported constructors/configs. It emits direct C# operations: `UnsafeAccessor` for `serviceMetadata`, `new TConfig()`, direct client constructors, a setter for the simple public bool `ForcePathStyle` shape, and a plain-`RegionEndpoint` flag. Constructor and property eligibility rules stay in the generator. The registry keys by runtime type identity and stores delegates; operations remain lazy at their helper/session call sites, including on JIT.
 

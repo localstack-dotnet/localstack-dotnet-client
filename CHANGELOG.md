@@ -3,12 +3,13 @@
 ## Unreleased
 
 - The JIT reflection fallback now throws `InvalidOperationException` naming the client type if its private `serviceMetadata` field contains null. Previously callers could receive null despite the non-null return contract.
-- Build with the stable .NET 11 SDK. Refreshed analyzers, build and test dependencies, and AWS service packages. Core retains its `AWSSDK.Core` minimum of 4.0.102.6, and Extensions' dependency minimums are unchanged from 3.0.0, including `AWSSDK.Extensions.NETCore.Setup` 4.0.102.4, which itself requires `AWSSDK.Core` 4.0.102.11. The scheduled AWS SDK canary track is unchanged: it still floats Core and Setup to the newest 4.x.
+- Build with the stable .NET 11 SDK. Refreshed analyzers, build and test dependencies, and AWS service packages. Core retains its `AWSSDK.Core` minimum of 4.0.102.6, and Extensions' dependency minimums are unchanged from 3.0.0, including `AWSSDK.Extensions.NETCore.Setup` 4.0.102.4, which itself requires `AWSSDK.Core` 4.0.102.11.
 
 ### Build, tests and CI
 
 - CI runs on and publishes GitHub Packages previews from `release/**` integration branches.
 - Cake's `--use-directory-props-version true` now requires `--default-branch` and `--branch-name`; `--branch-name` no longer defaults to `master`. A `release/` branch gets the `preview` label, the default branch `nightly`, and any other branch its sanitised name.
+- The `AwsSetupTrack=latest` build track, which the scheduled AWS SDK canary uses, no longer fails restore with `NU1605` against Setup 4.1. Setup 4.1 needs `Microsoft.Extensions.DependencyInjection.Abstractions` 10.0.0 on `net10.0`, and Extensions' fixed 8.0.0 floor for the modern targets now applies only on the pinned track. The packed minimums are unchanged.
 
 ## [v3.0.0](https://github.com/localstack-dotnet/localstack-dotnet-client/releases/tag/v3.0.0)
 

@@ -16,6 +16,8 @@
 - Cake's `--use-directory-props-version true` now requires `--default-branch` and `--branch-name`; `--branch-name` no longer defaults to `master`. A `release/` branch gets the `preview` label, the default branch `nightly`, and any other branch its sanitised name.
 - The `AwsSetupTrack=latest` build track, which the scheduled AWS SDK canary uses, no longer fails restore with `NU1605` against Setup 4.1. Setup 4.1 needs `Microsoft.Extensions.DependencyInjection.Abstractions` 10.0.0 on `net10.0`, and Extensions' fixed floors (Setup and the Microsoft.Extensions packages) now apply only on the pinned track, so the canary track floats them with the newest Setup. The packed minimums are unchanged.
 - The scheduled AWS SDK canary now restores, builds and runs the tests. Its command passed `--exclusive` without a build step, so `dotnet test --no-build` ran against an unbuilt tree and exited 0 without testing anything. It now builds the solution on `AwsSetupTrack=latest` first, and Cake fails a test run that writes no result file.
+- The shared CloudFormation scenario names its stack `stack-<guid>` instead of a bare GUID. AWS requires a stack name to start with a letter and LocalStack 2026.11.1 now enforces it, so a name that began with a digit failed on that image in about 62% of runs. No shipped package changes.
+- The functional tests use LocalStack 2026.11.1 as the current image instead of 2026.10.2. The current and legacy (4.14.0) LocalStack images and Floci 2.5.0 are each pinned by tag and image-index digest, as `repository:tag@sha256:<digest>`, in `TestConstants`. No shipped package changes.
 
 ## [v3.0.0](https://github.com/localstack-dotnet/localstack-dotnet-client/releases/tag/v3.0.0)
 

@@ -38,7 +38,7 @@ public abstract class BaseCloudFormationScenario : BaseScenario
     [Fact]
     public virtual async Task CloudFormationService_Should_Create_A_CloudFormation_Stack_Async()
     {
-        var stackName = Guid.NewGuid().ToString();
+        var stackName = $"stack-{Guid.NewGuid():N}";
         const string templatePath = "./Scenarios/CloudFormation/app-resources.template";
 
         var cloudFormationResource = new CloudFormationResource(stackName, templatePath);

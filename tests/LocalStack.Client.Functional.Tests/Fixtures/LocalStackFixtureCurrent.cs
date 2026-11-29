@@ -13,7 +13,7 @@ public sealed class LocalStackFixtureCurrent : LocalStackFixtureBase
         string? authToken = Environment.GetEnvironmentVariable(TestConstants.LocalStackAuthTokenVariable);
         if (string.IsNullOrWhiteSpace(authToken))
         {
-            throw new System.InvalidOperationException($"LocalStack {TestConstants.LocalStackCurrent} needs an auth token. Set the {TestConstants.LocalStackAuthTokenVariable} environment variable, or exclude these tests with --filter \"LocalStackAuth!=Required\".");
+            throw new System.InvalidOperationException($"{TestConstants.LocalStackCurrent} needs an auth token. Set the {TestConstants.LocalStackAuthTokenVariable} environment variable, or exclude these tests with --filter \"LocalStackAuth!=Required\".");
         }
 
         return authToken;

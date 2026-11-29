@@ -251,12 +251,14 @@ internal static class Program
             return;
         }
 
+        bool hostsMatch = true;
         foreach ((string verb, string url) in new[] { ("GET", getUrl), ("PUT", putUrl) })
         {
             var uri = new Uri(url);
             string authority = uri.IsDefaultPort ? uri.Host : $"{uri.Host}:{uri.Port}";
             if (!string.Equals(authority, presign.Authority, StringComparison.OrdinalIgnoreCase))
             {
+                hostsMatch = false;
                 failures.Add($"presign: {verb} host expected {presign.Authority}; observed {authority}");
             }
 
@@ -268,7 +270,8 @@ internal static class Program
             }
         }
 
-        if (!presign.Send)
+        // Send only to the expected emulator: a URL that names another host, such as the AWS host, is never requested.
+        if (!presign.Send || !hostsMatch)
         {
             return;
         }

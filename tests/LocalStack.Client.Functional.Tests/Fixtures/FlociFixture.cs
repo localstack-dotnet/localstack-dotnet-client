@@ -19,15 +19,17 @@ public sealed class FlociFixture : IAsyncLifetime, IEmulatorFixture
 
     public Uri HostEndpoint => new UriBuilder(Uri.UriSchemeHttp, _container.Hostname, _container.GetMappedPublicPort(4566)).Uri;
 
-    public Task InitializeAsync() => _container.StartAsync();
+    public ValueTask InitializeAsync() => new(_container.StartAsync());
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await _container.DisposeAsync().ConfigureAwait(false);
         if (_probeNetwork is not null)
         {
             await _probeNetwork.DisposeAsync().ConfigureAwait(false);
         }
+
+        GC.SuppressFinalize(this);
     }
 
     internal async Task<ProbeNetwork> GetProbeNetworkAsync()

@@ -21,7 +21,7 @@ public abstract class BaseSnsScenario : BaseScenario
 
         Assert.Equal(HttpStatusCode.OK, createTopicResponse.HttpStatusCode);
 
-        ListTopicsResponse listTopicsResponse = await AmazonSimpleNotificationService.ListTopicsAsync();
+        ListTopicsResponse listTopicsResponse = await AmazonSimpleNotificationService.ListTopicsAsync(TestContext.Current.CancellationToken);
         Topic? snsTopic = listTopicsResponse.Topics?.SingleOrDefault(topic => string.Equals(topic.TopicArn, createTopicResponse.TopicArn, StringComparison.Ordinal));
 
         Assert.NotNull(snsTopic);
@@ -40,7 +40,7 @@ public abstract class BaseSnsScenario : BaseScenario
 
         Assert.Equal(HttpStatusCode.OK, deleteTopicResponse.HttpStatusCode);
 
-        ListTopicsResponse listTopicsResponse = await AmazonSimpleNotificationService.ListTopicsAsync();
+        ListTopicsResponse listTopicsResponse = await AmazonSimpleNotificationService.ListTopicsAsync(TestContext.Current.CancellationToken);
         bool hasAny = listTopicsResponse.Topics?.Exists(topic => string.Equals(topic.TopicArn, createTopicResponse.TopicArn, StringComparison.Ordinal)) ?? false;
 
         Assert.False(hasAny);
@@ -65,7 +65,7 @@ public abstract class BaseSnsScenario : BaseScenario
             Message = serializedObject, TopicArn = createTopicResponse.TopicArn, Subject = jobCreatedEvent.EventName, MessageAttributes = messageAttributes
         };
 
-        PublishResponse publishResponse = await AmazonSimpleNotificationService.PublishAsync(publishRequest);
+        PublishResponse publishResponse = await AmazonSimpleNotificationService.PublishAsync(publishRequest, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, publishResponse.HttpStatusCode);
 
@@ -90,7 +90,7 @@ public abstract class BaseSnsScenario : BaseScenario
 
         var topicArn = $"arn:aws:sns:{systemName}:000000000000:{topicName}";
 
-        ListTopicsResponse listTopicsResponse = await AmazonSimpleNotificationService.ListTopicsAsync();
+        ListTopicsResponse listTopicsResponse = await AmazonSimpleNotificationService.ListTopicsAsync(TestContext.Current.CancellationToken);
         Topic? snsTopic = listTopicsResponse.Topics?.SingleOrDefault(topic => string.Equals(topic.TopicArn, topicArn, StringComparison.Ordinal));
 
         Assert.NotNull(snsTopic);

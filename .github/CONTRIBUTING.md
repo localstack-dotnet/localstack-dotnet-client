@@ -73,6 +73,12 @@ New work targets the current `release/*` integration branch (`release/3.1`); `ma
    ./build.sh --target tests
    ```
 
+   To run one test project directly, pass it with `--project`: `global.json` selects Microsoft.Testing.Platform, so `dotnet test` does not take a positional project path.
+
+   ```bash
+   dotnet test --project tests/LocalStack.Client.Tests/LocalStack.Client.Tests.csproj -c Release -f net10.0
+   ```
+
    Functional tests are opt-in and start LocalStack and Floci containers through Testcontainers, so they need a running Docker engine. The tests against the current LocalStack image also need a `LOCALSTACK_AUTH_TOKEN` environment variable; without one, exclude them as [quality gates](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/docs/engineering/quality-gates.md) describes.
 
 ### Sandbox Applications

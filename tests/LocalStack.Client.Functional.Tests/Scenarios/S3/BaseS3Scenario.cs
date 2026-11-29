@@ -42,7 +42,7 @@ public abstract class BaseS3Scenario : BaseScenario
         await CreateTestBucketAsync(bucketName);
         await UploadTestFileAsync(key: Key, bucketName: bucketName);
 
-        GetObjectResponse getObjectResponse = await AmazonS3.GetObjectAsync(bucketName, Key);
+        GetObjectResponse getObjectResponse = await AmazonS3.GetObjectAsync(bucketName, Key, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, getObjectResponse.HttpStatusCode);
     }
@@ -54,7 +54,7 @@ public abstract class BaseS3Scenario : BaseScenario
         await CreateTestBucketAsync(bucketName);
         await UploadTestFileAsync(key: Key, bucketName: bucketName);
 
-        DeleteObjectResponse deleteObjectResponse = await AmazonS3.DeleteObjectAsync(bucketName, Key);
+        DeleteObjectResponse deleteObjectResponse = await AmazonS3.DeleteObjectAsync(bucketName, Key, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NoContent, deleteObjectResponse.HttpStatusCode);
     }
@@ -76,7 +76,7 @@ public abstract class BaseS3Scenario : BaseScenario
             fileNames[i] = fileName;
         }
 
-        ListObjectsResponse listObjectsResponse = await AmazonS3.ListObjectsAsync(bucketName);
+        ListObjectsResponse listObjectsResponse = await AmazonS3.ListObjectsAsync(bucketName, TestContext.Current.CancellationToken);
         List<S3Object> s3Objects = listObjectsResponse.S3Objects;
 
         Assert.Equal(uploadCount, s3Objects.Count);

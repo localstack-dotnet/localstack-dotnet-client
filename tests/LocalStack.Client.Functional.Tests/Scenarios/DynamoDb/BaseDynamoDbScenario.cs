@@ -45,7 +45,7 @@ public abstract class BaseDynamoDbScenario : BaseScenario
 
         await CreateTestTableAsync(tableName);
 
-        var describeResponse = await DynamoDb.DescribeTableAsync(new DescribeTableRequest(tableName));
+        var describeResponse = await DynamoDb.DescribeTableAsync(new DescribeTableRequest(tableName), TestContext.Current.CancellationToken);
         var gsiExists = describeResponse.Table.GlobalSecondaryIndexes?.Exists(gsi => string.Equals(gsi.IndexName, TestConstants.MovieTableMovieIdGsi, StringComparison.Ordinal)) == true;
 
         if (!gsiExists)
@@ -63,12 +63,12 @@ public abstract class BaseDynamoDbScenario : BaseScenario
         string modelJson = JsonSerializer.Serialize(movieEntity);
         Document item = Document.FromJson(modelJson);
 
-        await targetTable.PutItemAsync(item);
+        await targetTable.PutItemAsync(item, TestContext.Current.CancellationToken);
 
         // Fix: Use QueryConfig instead of DynamoDBOperationConfig
         var queryConfig = new QueryConfig() { OverrideTableName = tableName, IndexName = TestConstants.MovieTableMovieIdGsi };
 
-        List<MovieEntity> movieEntities = await DynamoDbContext.QueryAsync<MovieEntity>(movieEntity.MovieId, queryConfig).GetRemainingAsync();
+        List<MovieEntity> movieEntities = await DynamoDbContext.QueryAsync<MovieEntity>(movieEntity.MovieId, queryConfig).GetRemainingAsync(TestContext.Current.CancellationToken);
 
         Assert.True(movieEntity.DeepEquals(movieEntities[0]));
     }
@@ -96,13 +96,13 @@ public abstract class BaseDynamoDbScenario : BaseScenario
 
         foreach (Document document in documents)
         {
-            await targetTable.PutItemAsync(document);
+            await targetTable.PutItemAsync(document, TestContext.Current.CancellationToken);
         }
 
         // Fix: Use ScanConfig instead of DynamoDBOperationConfig
         var scanConfig = new ScanConfig() { OverrideTableName = tableName, IndexName = TestConstants.MovieTableMovieIdGsi };
 
-        List<MovieEntity> returnedMovieEntities = await DynamoDbContext.ScanAsync<MovieEntity>(new List<ScanCondition>(), scanConfig).GetRemainingAsync();
+        List<MovieEntity> returnedMovieEntities = await DynamoDbContext.ScanAsync<MovieEntity>(new List<ScanCondition>(), scanConfig).GetRemainingAsync(TestContext.Current.CancellationToken);
 
         Assert.NotNull(movieEntities);
         Assert.NotEmpty(movieEntities);

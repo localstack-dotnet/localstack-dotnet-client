@@ -17,18 +17,20 @@ public abstract class LocalStackFixtureBase : IAsyncLifetime, IEmulatorFixture
 
     public Uri HostEndpoint => new UriBuilder(Uri.UriSchemeHttp, LocalStackContainer.Hostname, LocalStackContainer.GetMappedPublicPort(4566)).Uri;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await LocalStackContainer.StartAsync().ConfigureAwait(false);
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await LocalStackContainer.DisposeAsync().ConfigureAwait(false);
         if (_probeNetwork is not null)
         {
             await _probeNetwork.DisposeAsync().ConfigureAwait(false);
         }
+
+        GC.SuppressFinalize(this);
     }
 
     internal async Task<ProbeNetwork> GetProbeNetworkAsync()

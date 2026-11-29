@@ -24,14 +24,14 @@ public abstract class BaseRealLife : BaseScenario
         var jobCreatedEvent = new JobCreatedEvent(423565221, 191, 125522, "Painting Service");
 
         var createTopicRequest = new CreateTopicRequest(topicName);
-        CreateTopicResponse createTopicResponse = await AmazonSimpleNotificationService.CreateTopicAsync(createTopicRequest);
+        CreateTopicResponse createTopicResponse = await AmazonSimpleNotificationService.CreateTopicAsync(createTopicRequest, TestContext.Current.CancellationToken);
 
         TrackForCleanup(createTopicResponse.TopicArn, () => AmazonSimpleNotificationService.DeleteTopicAsync(new DeleteTopicRequest(createTopicResponse.TopicArn)));
 
         Assert.Equal(HttpStatusCode.OK, createTopicResponse.HttpStatusCode);
 
         var createQueueRequest = new CreateQueueRequest(queueName);
-        CreateQueueResponse createQueueResponse = await AmazonSqs.CreateQueueAsync(createQueueRequest);
+        CreateQueueResponse createQueueResponse = await AmazonSqs.CreateQueueAsync(createQueueRequest, TestContext.Current.CancellationToken);
 
         TrackForCleanup(createQueueResponse.QueueUrl, () => AmazonSqs.DeleteQueueAsync(new DeleteQueueRequest(createQueueResponse.QueueUrl)));
 
@@ -39,14 +39,14 @@ public abstract class BaseRealLife : BaseScenario
 
         const string queueArnAttribute = "QueueArn";
         var getQueueAttributesRequest = new GetQueueAttributesRequest(createQueueResponse.QueueUrl, new List<string> { queueArnAttribute });
-        GetQueueAttributesResponse getQueueAttributesResponse = await AmazonSqs.GetQueueAttributesAsync(getQueueAttributesRequest);
+        GetQueueAttributesResponse getQueueAttributesResponse = await AmazonSqs.GetQueueAttributesAsync(getQueueAttributesRequest, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, getQueueAttributesResponse.HttpStatusCode);
 
         string queueArn = getQueueAttributesResponse.Attributes[queueArnAttribute];
 
         var subscribeRequest = new SubscribeRequest(createTopicResponse.TopicArn, "sqs", queueArn);
-        SubscribeResponse subscribeResponse = await AmazonSimpleNotificationService.SubscribeAsync(subscribeRequest);
+        SubscribeResponse subscribeResponse = await AmazonSimpleNotificationService.SubscribeAsync(subscribeRequest, TestContext.Current.CancellationToken);
 
         // Registered after the topic and queue so teardown removes it first - LIFO.
         TrackForCleanup(subscribeResponse.SubscriptionArn,

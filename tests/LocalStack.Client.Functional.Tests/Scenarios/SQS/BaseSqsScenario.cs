@@ -60,7 +60,7 @@ public abstract class BaseSqsScenario : BaseScenario
             MessageBody = serializedModel,
         };
 
-        SendMessageResponse messageResponse = await AmazonSqs.SendMessageAsync(sendMessageRequest);
+        SendMessageResponse messageResponse = await AmazonSqs.SendMessageAsync(sendMessageRequest, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, messageResponse.HttpStatusCode);
     }
@@ -85,11 +85,11 @@ public abstract class BaseSqsScenario : BaseScenario
             MessageBody = serializedModel
         };
 
-        await AmazonSqs.SendMessageAsync(sendMessageRequest);
+        await AmazonSqs.SendMessageAsync(sendMessageRequest, TestContext.Current.CancellationToken);
 
         var req = new ReceiveMessageRequest { MaxNumberOfMessages = 1, QueueUrl = createQueueResponse.QueueUrl };
 
-        ReceiveMessageResponse receiveMessages = await AmazonSqs.ReceiveMessageAsync(req);
+        ReceiveMessageResponse receiveMessages = await AmazonSqs.ReceiveMessageAsync(req, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, receiveMessages.HttpStatusCode);
 
         Message? currentMessage = receiveMessages.Messages.FirstOrDefault();

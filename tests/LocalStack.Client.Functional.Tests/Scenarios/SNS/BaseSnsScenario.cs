@@ -80,8 +80,6 @@ public abstract class BaseSnsScenario : BaseScenario
         var amazonSimpleNotificationService = ServiceProvider.GetRequiredService<IAmazonSimpleNotificationService>();
 
         sessionReflection.SetClientRegion((AmazonSimpleNotificationServiceClient)amazonSimpleNotificationService, systemName);
-        // Setting the region clears an explicit endpoint; without a proxy the client would leave the emulator, so stop here.
-        AssertRoutedToEmulator(amazonSimpleNotificationService);
 
         Assert.Equal(RegionEndpoint.GetBySystemName(systemName), amazonSimpleNotificationService.Config.RegionEndpoint);
 

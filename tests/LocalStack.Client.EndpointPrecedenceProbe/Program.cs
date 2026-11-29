@@ -15,6 +15,7 @@ using Amazon.SimpleNotificationService.Model;
 using LocalStack.Client;
 using LocalStack.Client.Contracts;
 using LocalStack.Client.Extensions;
+using LocalStack.Client.Functional.Tests.Fixtures;
 using LocalStack.Client.Options;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -48,6 +49,8 @@ internal static class Program
 
     public static async Task Main(string[] args)
     {
+        // Every SDK client this probe builds, including the seed clients, may reach only the two emulators.
+        EmulatorEgressGuard.Install();
         string caseName = args[0];
         string factory = args[1];
         string suffix = args[2];
@@ -63,6 +66,8 @@ internal static class Program
         int edgePort = int.Parse(Required(configuration, "LocalStack:Config:EdgePort"), CultureInfo.InvariantCulture);
         var a = new Emulator("A", "a", new UriBuilder(Uri.UriSchemeHttp, Required(configuration, "LocalStack:Config:LocalStackHost"), edgePort).Uri, suffix);
         var b = new Emulator("B", "b", new Uri(Required(configuration, "PROBE_ENDPOINT_B")), suffix);
+        EmulatorEgressGuard.Allow(a.Endpoint);
+        EmulatorEgressGuard.Allow(b.Endpoint);
         ProbeCase probeCase = ProbeCase.Create(caseName, a, b);
         probeCase.ValidateInputs();
 

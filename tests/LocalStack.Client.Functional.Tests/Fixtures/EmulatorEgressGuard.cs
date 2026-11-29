@@ -1,0 +1,89 @@
+using System;
+using System.Collections.Concurrent;
+using System.Globalization;
+using System.Net;
+using System.Threading.Tasks;
+using Amazon.Runtime;
+using Amazon.Runtime.Internal;
+
+namespace LocalStack.Client.Functional.Tests.Fixtures;
+
+/// <summary>
+/// Stops every AWS SDK request in this process that would leave the test emulators, right before the SDK's HTTP handler
+/// sends it. A request may go to a loopback host, to a registered emulator, or through a proxy that is a loopback host or a
+/// registered emulator; anything else throws <see cref="EgressBlockedException" /> before any network I/O.
+/// </summary>
+/// <remarks>
+/// Installed through the SDK's public <see cref="RuntimePipelineCustomizerRegistry" />, which <c>AmazonServiceClient</c> applies
+/// to every client it builds, so no fixture or scenario can create an unguarded client. This is test code; the library
+/// itself has no such guard.
+/// </remarks>
+internal static class EmulatorEgressGuard
+{
+    private static readonly ConcurrentDictionary<string, byte> Emulators = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Registers the guard for every SDK client this process creates from now on.</summary>
+    public static void Install() => RuntimePipelineCustomizerRegistry.Instance.Register(new Customizer());
+
+    /// <summary>Allows requests to an emulator endpoint (host and port), for example a fixture's mapped endpoint.</summary>
+    public static void Allow(Uri endpoint)
+    {
+        ArgumentNullException.ThrowIfNull(endpoint);
+
+        Emulators[Key(endpoint.Host, endpoint.Port)] = 0;
+    }
+
+    internal static void Check(IRequestContext requestContext)
+    {
+        Uri target = requestContext.Request.Endpoint;
+        IClientConfig config = requestContext.ClientConfig;
+        if (IsAllowed(target.Host, target.Port))
+        {
+            return;
+        }
+
+        // Through the proxy the bytes go to the proxy host, whatever host the request names.
+        if (!string.IsNullOrEmpty(config.ProxyHost) && IsAllowed(config.ProxyHost, config.ProxyPort))
+        {
+            return;
+        }
+
+        throw new EgressBlockedException(
+            $"Egress guard: the {config.ServiceId} client's {requestContext.RequestName} request targets {target.Host}:{target.Port}, " +
+            "which is not a test emulator. It was stopped before any network I/O.");
+    }
+
+    private static bool IsAllowed(string host, int port) =>
+        string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase) ||
+        (IPAddress.TryParse(host.Trim('[', ']'), out IPAddress? address) && IPAddress.IsLoopback(address)) ||
+        Emulators.ContainsKey(Key(host, port));
+
+    private static string Key(string host, int port) => host.Trim('[', ']') + ":" + port.ToString(CultureInfo.InvariantCulture);
+
+    private sealed class Customizer : IRuntimePipelineCustomizer
+    {
+        public string UniqueName => "LocalStack.Client.Tests.EmulatorEgressGuard";
+
+        // The handler sits directly before the transport, after the endpoint is resolved and the request is signed.
+        public void Customize(Type type, RuntimePipeline pipeline) => pipeline.AddHandlerBefore<HttpHandler<System.Net.Http.HttpContent>>(new GuardHandler());
+    }
+
+    private sealed class GuardHandler : PipelineHandler
+    {
+        public override void InvokeSync(IExecutionContext executionContext)
+        {
+            ArgumentNullException.ThrowIfNull(executionContext);
+
+            Check(executionContext.RequestContext);
+            base.InvokeSync(executionContext);
+        }
+
+        public override Task<T> InvokeAsync<T>(IExecutionContext executionContext)
+        {
+            ArgumentNullException.ThrowIfNull(executionContext);
+
+            Check(executionContext.RequestContext);
+            return base.InvokeAsync<T>(executionContext);
+        }
+    }
+}

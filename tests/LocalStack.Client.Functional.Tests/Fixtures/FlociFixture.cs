@@ -19,7 +19,11 @@ public sealed class FlociFixture : IAsyncLifetime, IEmulatorFixture
 
     public Uri HostEndpoint => new UriBuilder(Uri.UriSchemeHttp, _container.Hostname, _container.GetMappedPublicPort(4566)).Uri;
 
-    public ValueTask InitializeAsync() => new(_container.StartAsync());
+    public async ValueTask InitializeAsync()
+    {
+        await _container.StartAsync().ConfigureAwait(false);
+        EmulatorEgressGuard.Allow(HostEndpoint);
+    }
 
     public async ValueTask DisposeAsync()
     {

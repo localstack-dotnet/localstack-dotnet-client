@@ -251,24 +251,7 @@ internal static class Program
             return;
         }
 
-        bool hostsMatch = true;
-        foreach ((string verb, string url) in new[] { ("GET", getUrl), ("PUT", putUrl) })
-        {
-            var uri = new Uri(url);
-            string authority = uri.IsDefaultPort ? uri.Host : $"{uri.Host}:{uri.Port}";
-            if (!string.Equals(authority, presign.Authority, StringComparison.OrdinalIgnoreCase))
-            {
-                hostsMatch = false;
-                failures.Add($"presign: {verb} host expected {presign.Authority}; observed {authority}");
-            }
-
-            string credential = Uri.UnescapeDataString(uri.Query);
-            if (!credential.Contains($"/{Region}/s3/", StringComparison.Ordinal))
-            {
-                string scope = credential.Split('&').FirstOrDefault(part => part.Contains("X-Amz-Credential", StringComparison.Ordinal)) ?? "<missing>";
-                failures.Add($"presign: {verb} credential scope expected /{Region}/s3/; observed {scope}");
-            }
-        }
+        bool hostsMatch = CheckPresignedUrls(failures, presign, getUrl, putUrl);
 
         // Send only to the expected emulator: a URL that names another host, such as the AWS host, is never requested.
         if (!presign.Send || !hostsMatch)
@@ -300,6 +283,31 @@ internal static class Program
         {
             failures.Add($"presign: HTTP request failed: {exception.GetType().Name}: {exception.Message}");
         }
+    }
+
+    /// <summary>Checks the host and credential scope of both presigned URLs; returns whether both name the expected host.</summary>
+    private static bool CheckPresignedUrls(List<string> failures, Presign presign, string getUrl, string putUrl)
+    {
+        bool hostsMatch = true;
+        foreach ((string verb, string url) in new[] { ("GET", getUrl), ("PUT", putUrl) })
+        {
+            var uri = new Uri(url);
+            string authority = uri.IsDefaultPort ? uri.Host : $"{uri.Host}:{uri.Port}";
+            if (!string.Equals(authority, presign.Authority, StringComparison.OrdinalIgnoreCase))
+            {
+                hostsMatch = false;
+                failures.Add($"presign: {verb} host expected {presign.Authority}; observed {authority}");
+            }
+
+            string credential = Uri.UnescapeDataString(uri.Query);
+            if (!credential.Contains($"/{Region}/s3/", StringComparison.Ordinal))
+            {
+                string scope = credential.Split('&').FirstOrDefault(part => part.Contains("X-Amz-Credential", StringComparison.Ordinal)) ?? "<missing>";
+                failures.Add($"presign: {verb} credential scope expected /{Region}/s3/; observed {scope}");
+            }
+        }
+
+        return hostsMatch;
     }
 
     private static Task<string> PresignAsync(IAmazonS3 s3, string bucket, string key, HttpVerb verb) =>

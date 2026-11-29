@@ -1,7 +1,6 @@
 using Type = System.Type;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Amazon.Runtime.Internal;
@@ -18,8 +17,8 @@ namespace LocalStack.Client.Integration.Tests;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Every request goes to a stub transport that records it and fails at once, so nothing is sent. The limit fails before
-/// marshalling, so its transport sees no request. These clients accept <c>RegionEndpoint</c>, so the automatic service URL
+/// Every request is stopped after signing by <see cref="RequestCapture" />, so nothing is sent. The limit fails before
+/// marshalling, so the capture sees no request. These clients accept <c>RegionEndpoint</c>, so the automatic service URL
 /// (the data-plane detection) never applies to them.
 /// </para>
 /// <para>
@@ -83,17 +82,17 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
     public async Task Service_Url_Setting_Should_Hit_Known_Limit_KL6_In_The_Sdk_Presign_Handler_Async(string service)
     {
         using var culture = new CultureScope();
-        using var transport = new RecordingHttpClientFactory();
+        using var capture = new RequestCapture();
         var config = new Config(new ConfigOptions(EmulatorHost, useSsl: false, useLegacyPorts: false, edgePort: EmulatorPort, useServiceUrl: true));
-        PresignCase presign = PresignCase.Create(service, CreateSession(config), transport);
+        PresignCase presign = PresignCase.Create(service, CreateSession(config));
         using AmazonServiceClient client = presign.Client;
 
         Assert.Null(client.Config.RegionEndpoint);
-        NullReferenceException failure = await Assert.ThrowsAsync<NullReferenceException>(presign.Call);
+        NullReferenceException failure = await Assert.ThrowsAsync<NullReferenceException>(() => capture.RunAsync(presign.Call));
 
         Assert.Contains($"Amazon.{service}.Internal.PreSignedUrlRequestHandler", failure.StackTrace, StringComparison.Ordinal);
         Assert.Null(presign.PreSignedUrl());
-        Assert.Equal(0, transport.Requests);
+        Assert.Equal(0, capture.Requests);
     }
 
     [Theory, MemberData(nameof(Services))]
@@ -103,15 +102,15 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
         string variable = service switch { "RDS" => "AWS_ENDPOINT_URL_RDS", "Neptune" => "AWS_ENDPOINT_URL_NEPTUNE", _ => "AWS_ENDPOINT_URL_DOCDB" };
         Environment.SetEnvironmentVariable(variable, $"http://{EmulatorHost}:{EmulatorPort}");
         FallbackInternalConfigurationFactory.Reset();
-        using var transport = new RecordingHttpClientFactory();
+        using var capture = new RequestCapture();
         var config = new Config(new ConfigOptions("library-endpoint", useSsl: false, useLegacyPorts: false, edgePort: EmulatorPort));
-        PresignCase presign = PresignCase.Create(service, CreateSession(config), transport);
+        PresignCase presign = PresignCase.Create(service, CreateSession(config));
         using AmazonServiceClient client = presign.Client;
 
-        NotSupportedException reached = await Assert.ThrowsAsync<NotSupportedException>(presign.Call);
+        CapturedS3Request reached = await capture.CaptureAsync(presign.Call);
 
-        Assert.Equal(StubHandler.ReachedMessage, reached.Message);
-        Assert.Equal(1, transport.Requests);
+        Assert.Equal(1, capture.Requests);
+        Assert.Equal(EmulatorHost, new Uri(reached.Url).Host);
         var presignedUrl = new Uri(presign.PreSignedUrl()!);
         Assert.Equal(EmulatorHost, presignedUrl.Host);
         Assert.Equal(EmulatorPort, presignedUrl.Port);
@@ -125,7 +124,7 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
     /// <summary>One cross-region operation of a service: the client, the call, and the request's <c>PreSignedUrl</c> afterwards.</summary>
     private sealed record PresignCase(AmazonServiceClient Client, Func<Task> Call, Func<string?> PreSignedUrl)
     {
-        public static PresignCase Create(string service, Session session, HttpClientFactory transport)
+        public static PresignCase Create(string service, Session session)
         {
             CancellationToken cancellationToken = TestContext.Current.CancellationToken;
             PresignCase presign;
@@ -166,38 +165,7 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
                 }
             }
 
-            ((ClientConfig)presign.Client.Config).HttpClientFactory = transport;
             return presign;
-        }
-    }
-
-    private sealed class RecordingHttpClientFactory : HttpClientFactory, IDisposable
-    {
-        private readonly StubHandler _handler = new();
-
-        public int Requests => _handler.Requests;
-
-        public override HttpClient CreateHttpClient(IClientConfig clientConfig) => new(_handler, disposeHandler: false);
-
-        public override bool UseSDKHttpClientCaching(IClientConfig clientConfig) => false;
-
-        public override bool DisposeHttpClientsAfterUse(IClientConfig clientConfig) => true;
-
-        public void Dispose() => _handler.Dispose();
-    }
-
-    private sealed class StubHandler : HttpMessageHandler
-    {
-        public const string ReachedMessage = "The request reached the stub transport.";
-
-        private int _requests;
-
-        public int Requests => Volatile.Read(ref _requests);
-
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-        {
-            Interlocked.Increment(ref _requests);
-            throw new NotSupportedException(ReachedMessage);
         }
     }
 }

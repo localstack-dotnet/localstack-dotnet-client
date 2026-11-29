@@ -204,10 +204,11 @@ public class GeneratorTests
         object?[] lookup = { clientType, null };
         Assert.False((bool)registry.GetMethod("TryGetClient")!.Invoke(null, lookup)!);
         var session = new Session(new Options.SessionOptions("fixture-id", "fixture-secret", "fixture-token", "eu-west-2"),
-            new Config(new Options.ConfigOptions(localStackHost: "fixture-host", useLegacyPorts: true)), new Utils.SessionReflection());
+            new Config(new Options.ConfigOptions(localStackHost: "fixture-host", useSsl: false, useLegacyPorts: true, edgePort: 4566, useServiceUrl: true)),
+            new Utils.SessionReflection());
 
         // The JIT fallback builds this client, so it must apply the same endpoint rules as the generated paths.
-        using AmazonServiceClient client = session.CreateClientByImplementation(clientType, useServiceUrl: true);
+        using AmazonServiceClient client = session.CreateClientByImplementation(clientType);
 
         Assert.Equal(clientType, client.GetType());
         Assert.Equal("eu-west-2", client.Config.AuthenticationRegion);

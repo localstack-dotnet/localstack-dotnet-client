@@ -238,7 +238,7 @@ public class ServiceCollectionExtensionsTests
 
     [Theory, InlineData(false, false), InlineData(false, true), InlineData(true, true), InlineData(true, false)]
     public void
-        GetRequiredService_Should_Return_AmazonService_That_Configured_For_LocalStack_If_UseLocalStack_Is_True_And_Should_Configure_ServiceUrl_Or_RegionEndpoint_By_Given_UseServiceUrl_Parameter(
+        GetRequiredService_Should_Return_AmazonService_That_Configured_For_LocalStack_If_UseLocalStack_Is_True_And_Should_Configure_ServiceUrl_Or_RegionEndpoint_By_The_UseServiceUrl_Setting(
             bool useAlternateNameAddServiceMethod, bool useServiceUrl)
     {
         var configurationValue = new Dictionary<string, string?>(StringComparer.Ordinal) { { "LocalStack:UseLocalStack", "true" } };
@@ -246,7 +246,7 @@ public class ServiceCollectionExtensionsTests
 
         var mockServiceMetadata = new MockServiceMetadata();
         var mockAwsServiceEndpoint = new MockAwsServiceEndpoint();
-        var configOptions = new ConfigOptions();
+        var configOptions = new ConfigOptions(Constants.LocalStackHost, Constants.UseSsl, Constants.UseLegacyPorts, Constants.EdgePort, useServiceUrl);
 
         var mockConfig = new Mock<IConfig>(MockBehavior.Strict);
         IConfig mockConfigObject = mockConfig.Object;
@@ -259,11 +259,11 @@ public class ServiceCollectionExtensionsTests
 
         if (!useAlternateNameAddServiceMethod)
         {
-            serviceCollection.AddAwsService<IMockAmazonServiceWithServiceMetadata>(useServiceUrl: useServiceUrl);
+            serviceCollection.AddAwsService<IMockAmazonServiceWithServiceMetadata>();
         }
         else
         {
-            serviceCollection.AddAWSServiceLocalStack<IMockAmazonServiceWithServiceMetadata>(useServiceUrl: useServiceUrl);
+            serviceCollection.AddAWSServiceLocalStack<IMockAmazonServiceWithServiceMetadata>();
         }
 
         ServiceProvider provider = serviceCollection.BuildServiceProvider();
@@ -292,34 +292,9 @@ public class ServiceCollectionExtensionsTests
         }
     }
 
-    [Theory, InlineData(true), InlineData(false)]
-    public void TryAddAwsService_Should_Forward_UseServiceUrl_To_Session(bool useServiceUrl)
-    {
-        var configurationValue = new Dictionary<string, string?>(StringComparer.Ordinal) { { "LocalStack:UseLocalStack", "true" } };
-        IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(configurationValue).Build();
-
-        var mockSession = new Mock<ISession>(MockBehavior.Strict);
-        ISession mockSessionObject = mockSession.Object;
-        mockSession.Setup(session => session.CreateClientByInterface<IMockAmazonService>(It.IsAny<bool>()))
-                   .Returns(() => new MockAmazonServiceClient("tsada", "sadasdas", "sadasda", MockClientConfig.CreateDefaultMockClientConfig()));
-
-        IServiceCollection serviceCollection = new ServiceCollection();
-        serviceCollection.AddLocalStack(configuration)
-                         .Replace(ServiceDescriptor.Singleton(_ => mockSessionObject));
-        serviceCollection.TryAddAwsService<IMockAmazonService>(useServiceUrl: useServiceUrl);
-
-        using ServiceProvider provider = serviceCollection.BuildServiceProvider();
-
-        var mockAmazonService = provider.GetRequiredService<IMockAmazonService>();
-
-        Assert.NotNull(mockAmazonService);
-        mockSession.Verify(session => session.CreateClientByInterface<IMockAmazonService>(It.Is<bool>(b => b == useServiceUrl)), Times.Once);
-    }
-
-    [Theory, InlineData(false, false, false), InlineData(false, false, true), InlineData(true, false, false), InlineData(true, false, true),
-     InlineData(false, true, false), InlineData(false, true, true), InlineData(true, true, false), InlineData(true, true, true)]
+    [Theory, InlineData(false, false), InlineData(true, false), InlineData(false, true), InlineData(true, true)]
     public void GetRequiredService_Should_Use_Suitable_ClientFactory_To_Create_AwsService_By_UseLocalStack_Value(
-        bool useLocalStack, bool useAlternateNameAddServiceMethod, bool useServiceUrl)
+        bool useLocalStack, bool useAlternateNameAddServiceMethod)
     {
         int sessionInvolved = useLocalStack ? 1 : 0;
         int awsClientFactoryInvolved = useLocalStack ? 0 : 1;
@@ -340,11 +315,11 @@ public class ServiceCollectionExtensionsTests
 
         if (!useAlternateNameAddServiceMethod)
         {
-            serviceCollection.AddAwsService<IMockAmazonService>(useServiceUrl: useServiceUrl);
+            serviceCollection.AddAwsService<IMockAmazonService>();
         }
         else
         {
-            serviceCollection.AddAWSServiceLocalStack<IMockAmazonService>(useServiceUrl: useServiceUrl);
+            serviceCollection.AddAWSServiceLocalStack<IMockAmazonService>();
         }
 
         ServiceProvider provider = serviceCollection.BuildServiceProvider();
@@ -360,6 +335,34 @@ public class ServiceCollectionExtensionsTests
 
         mockClientFactory.Verify(wrapper => wrapper.CreateServiceClient<IMockAmazonService>(It.IsAny<IServiceProvider>(), It.IsAny<AWSOptions>()),
                                  Times.Exactly(awsClientFactoryInvolved));
-        mockSession.Verify(session => session.CreateClientByInterface<IMockAmazonService>(It.Is<bool>(b => b == useServiceUrl)), Times.Exactly(sessionInvolved));
+        mockSession.Verify(session => session.CreateClientByInterface<IMockAmazonService>(It.IsAny<bool>()), Times.Exactly(sessionInvolved));
+    }
+
+    [Theory, InlineData(false), InlineData(true)]
+    public void AddAwsService_Should_Select_The_Endpoint_Mode_From_The_UseServiceUrl_Setting(bool useServiceUrl)
+    {
+        var configurationValue = new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            { "LocalStack:UseLocalStack", "true" }, { "LocalStack:Config:UseServiceUrl", useServiceUrl ? "true" : "false" },
+        };
+        IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(configurationValue).Build();
+        IServiceCollection serviceCollection = new ServiceCollection().AddLocalStack(configuration).AddAwsService<IAmazonS3>();
+        using ServiceProvider provider = serviceCollection.BuildServiceProvider();
+
+        IClientConfig clientConfig = provider.GetRequiredService<IAmazonS3>().Config;
+        AwsServiceEndpoint endpoint = provider.GetRequiredService<IConfig>().GetAwsServiceEndpoint(clientConfig.ServiceId)!;
+
+        if (useServiceUrl)
+        {
+            Assert.Equal(endpoint.ServiceUrl.AbsoluteUri, clientConfig.ServiceURL);
+            Assert.True(string.IsNullOrEmpty(clientConfig.ProxyHost));
+            Assert.Equal(Constants.RegionName, clientConfig.AuthenticationRegion);
+        }
+        else
+        {
+            Assert.Null(clientConfig.ServiceURL);
+            Assert.Equal(endpoint.Host, clientConfig.ProxyHost);
+            Assert.Equal(RegionEndpoint.GetBySystemName(Constants.RegionName), clientConfig.RegionEndpoint);
+        }
     }
 }

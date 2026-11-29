@@ -34,15 +34,17 @@ internal static class Program
     private const string Region = "eu-central-1";
     private const string AmbientRegion = "us-west-2";
     private const string MarkerKey = "marker.txt";
-    private const string PresignedPutKey = "presigned-put.txt";
     // The SDK's default shared config file; the scenario maps it into the container for the profile case.
     private static readonly string ProfileFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".aws", "config");
 
     private static readonly string[] InputVariables =
     [
         "AWS_ENDPOINT_URL", "AWS_ENDPOINT_URL_S3", "AWS_ENDPOINT_URL_SNS", "AWS_IGNORE_CONFIGURED_ENDPOINT_URLS", "AWS_USE_FIPS_ENDPOINT",
-        "AWS_USE_DUALSTACK_ENDPOINT",
+        "AWS_USE_DUALSTACK_ENDPOINT", SettingVariable,
     ];
+
+    // LocalStack:Config:UseServiceUrl as an environment variable; only P8 sets it, every other case runs both modes.
+    private const string SettingVariable = "LocalStack__Config__UseServiceUrl";
 
     public static async Task Main(string[] args)
     {
@@ -71,7 +73,7 @@ internal static class Program
             await a.SeedAsync(cancellationToken).ConfigureAwait(false);
             await b.SeedAsync(cancellationToken).ConfigureAwait(false);
 
-            await RunAsync(run, configuration, probeCase, factory, a, b, cancellationToken).ConfigureAwait(false);
+            await RunModesAsync(run, configuration, probeCase, factory, a, b, suffix, cancellationToken).ConfigureAwait(false);
         }
         finally
         {
@@ -81,7 +83,7 @@ internal static class Program
             {
                 try
                 {
-                    await emulator.CleanUpAsync(run.TopicArn, cleanupDeadline.Token).ConfigureAwait(false);
+                    await emulator.CleanUpAsync(run.TopicArns, cleanupDeadline.Token).ConfigureAwait(false);
                 }
                 catch (Exception exception) when (exception is AmazonClientException or OperationCanceledException)
                 {
@@ -102,38 +104,58 @@ internal static class Program
         Console.WriteLine(args[3]);
     }
 
-    private static async Task RunAsync(ProbeRun run, IConfiguration configuration, ProbeCase probeCase, string factory, Emulator a, Emulator b,
-                                       CancellationToken cancellationToken)
+    // The same container runs the case with the setting off and on, so both modes share the seeds and the ambient inputs.
+    private static async Task RunModesAsync(ProbeRun run, IConfiguration configuration, ProbeCase probeCase, string factory, Emulator a, Emulator b, string suffix,
+                                            CancellationToken cancellationToken)
+    {
+        foreach (bool setting in probeCase.Modes)
+        {
+            string mode = setting ? "setting-on" : "setting-off";
+            IConfiguration modeConfiguration = setting && !probeCase.SettingInput
+                ? new ConfigurationBuilder().AddConfiguration(configuration)
+                                            .AddInMemoryCollection(new Dictionary<string, string?>(StringComparer.Ordinal) { ["LocalStack:Config:UseServiceUrl"] = "true" })
+                                            .Build()
+                : configuration;
+            var failures = new List<string>();
+            await RunAsync(run, failures, modeConfiguration, probeCase.ForSetting(setting, a), factory, a, b, $"epp-{suffix}-{mode}", $"presigned-put-{mode}.txt",
+                cancellationToken).ConfigureAwait(false);
+            run.Failures.AddRange(failures.Select(failure => $"[{mode}] {failure}"));
+        }
+    }
+
+    private static async Task RunAsync(ProbeRun run, List<string> failures, IConfiguration configuration, ProbeCase probeCase, string factory, Emulator a,
+                                       Emulator b, string topic, string putKey, CancellationToken cancellationToken)
     {
         var services = new ServiceCollection();
         services.AddLocalStack(configuration);
-        services.AddAwsService<IAmazonS3>(useServiceUrl: probeCase.UseServiceUrl);
-        services.AddAwsService<IAmazonSimpleNotificationService>(useServiceUrl: probeCase.UseServiceUrl);
+        services.AddAwsService<IAmazonS3>();
+        services.AddAwsService<IAmazonSimpleNotificationService>();
         using ServiceProvider provider = services.BuildServiceProvider();
         ISession session = SessionStandalone.Init()
             .WithSessionOptions(new SessionOptions(regionName: Required(configuration, "LocalStack:Session:RegionName")))
             .WithConfigurationOptions(new ConfigOptions(
-                localStackHost: Required(configuration, "LocalStack:Config:LocalStackHost"),
-                useSsl: bool.Parse(Required(configuration, "LocalStack:Config:UseSsl")),
-                edgePort: int.Parse(Required(configuration, "LocalStack:Config:EdgePort"), CultureInfo.InvariantCulture)))
+                Required(configuration, "LocalStack:Config:LocalStackHost"),
+                bool.Parse(Required(configuration, "LocalStack:Config:UseSsl")),
+                useLegacyPorts: false,
+                int.Parse(Required(configuration, "LocalStack:Config:EdgePort"), CultureInfo.InvariantCulture),
+                bool.Parse(configuration["LocalStack:Config:UseServiceUrl"] ?? "false")))
             .Create();
 
         bool useDi = string.Equals(factory, "di", StringComparison.Ordinal);
         using IAmazonS3 s3 = useDi
             ? provider.GetRequiredService<IAmazonS3>()
-            : (IAmazonS3)session.CreateClientByInterface<IAmazonS3>(probeCase.UseServiceUrl);
+            : (IAmazonS3)session.CreateClientByInterface<IAmazonS3>();
         using IAmazonSimpleNotificationService sns = useDi
             ? provider.GetRequiredService<IAmazonSimpleNotificationService>()
-            : (IAmazonSimpleNotificationService)session.CreateClientByInterface<IAmazonSimpleNotificationService>(probeCase.UseServiceUrl);
+            : (IAmazonSimpleNotificationService)session.CreateClientByInterface<IAmazonSimpleNotificationService>();
 
-        List<string> failures = run.Failures;
         CheckLogical(failures, "S3", (ClientConfig)s3.Config, probeCase.S3, a);
         CheckLogical(failures, "SNS", (ClientConfig)sns.Config, probeCase.Sns, a);
         await CheckBucketsAsync(failures, s3, probeCase.S3.Recipient, a, b, cancellationToken).ConfigureAwait(false);
-        await CheckTopicAsync(run, sns, a.Topic, probeCase.Sns.Recipient, a, b, cancellationToken).ConfigureAwait(false);
+        await CheckTopicAsync(run, failures, sns, topic, probeCase.Sns.Recipient, a, b, cancellationToken).ConfigureAwait(false);
         if (probeCase.Presign is { } presign)
         {
-            await CheckPresignAsync(failures, s3, presign, probeCase.S3.Recipient, cancellationToken).ConfigureAwait(false);
+            await CheckPresignAsync(failures, s3, presign, probeCase.S3.Recipient, putKey, cancellationToken).ConfigureAwait(false);
         }
     }
 
@@ -169,8 +191,8 @@ internal static class Program
         }
     }
 
-    private static async Task CheckTopicAsync(ProbeRun run, IAmazonSimpleNotificationService sns, string topic, Emulator expected, Emulator a, Emulator b,
-                                              CancellationToken cancellationToken)
+    private static async Task CheckTopicAsync(ProbeRun run, List<string> failures, IAmazonSimpleNotificationService sns, string topic, Emulator expected, Emulator a,
+                                              Emulator b, CancellationToken cancellationToken)
     {
         string arn;
         try
@@ -179,15 +201,15 @@ internal static class Program
         }
         catch (Exception exception) when (exception is AmazonClientException or ArgumentException)
         {
-            run.Failures.Add($"physical: SNS CreateTopic failed: {exception.GetType().Name}: {exception.Message}");
+            failures.Add($"physical: SNS CreateTopic failed: {exception.GetType().Name}: {exception.Message}");
             return;
         }
 
-        run.TopicArn = arn;
+        run.TopicArns.Add(arn);
         string? region = ArnRegion(arn);
         if (!string.Equals(region, Region, StringComparison.Ordinal))
         {
-            run.Failures.Add($"signing: SNS topic ARN region expected {Region}; observed '{region ?? "<unparsed>"}' ({arn})");
+            failures.Add($"signing: SNS topic ARN region expected {Region}; observed '{region ?? "<unparsed>"}' ({arn})");
         }
 
         // An emulator files the topic under the region the request was signed for, so look it up there.
@@ -203,7 +225,7 @@ internal static class Program
         string seen = string.Join(",", landed);
         if (!string.Equals(seen, expected.Name, StringComparison.Ordinal))
         {
-            run.Failures.Add($"physical: SNS topic expected only in {expected.Name}; observed in [{seen}]");
+            failures.Add($"physical: SNS topic expected only in {expected.Name}; observed in [{seen}]");
         }
     }
 
@@ -214,14 +236,14 @@ internal static class Program
         return parts.Length > 3 ? parts[3] : null;
     }
 
-    private static async Task CheckPresignAsync(List<string> failures, IAmazonS3 s3, Presign presign, Emulator expected, CancellationToken cancellationToken)
+    private static async Task CheckPresignAsync(List<string> failures, IAmazonS3 s3, Presign presign, Emulator expected, string putKey, CancellationToken cancellationToken)
     {
         string getUrl;
         string putUrl;
         try
         {
             getUrl = await PresignAsync(s3, expected.Bucket, MarkerKey, HttpVerb.GET).ConfigureAwait(false);
-            putUrl = await PresignAsync(s3, expected.Bucket, PresignedPutKey, HttpVerb.PUT).ConfigureAwait(false);
+            putUrl = await PresignAsync(s3, expected.Bucket, putKey, HttpVerb.PUT).ConfigureAwait(false);
         }
         catch (Exception exception) when (exception is AmazonClientException or ArgumentException)
         {
@@ -265,7 +287,7 @@ internal static class Program
             using var putContent = new ByteArrayContent(Encoding.UTF8.GetBytes(content));
             using HttpResponseMessage put = await http.PutAsync(new Uri(putUrl), putContent, cancellationToken).ConfigureAwait(false);
             put.EnsureSuccessStatusCode();
-            string stored = await expected.ReadObjectAsync(PresignedPutKey, cancellationToken).ConfigureAwait(false);
+            string stored = await expected.ReadObjectAsync(putKey, cancellationToken).ConfigureAwait(false);
             if (!string.Equals(stored, content, StringComparison.Ordinal))
             {
                 failures.Add($"presign: PUT expected to land in {expected.Name}; {expected.Name} returned '{stored}'");
@@ -290,12 +312,12 @@ internal static class Program
     private static string Required(IConfiguration configuration, string key) =>
         configuration[key] ?? throw new InvalidOperationException($"Missing probe configuration: {key}");
 
-    /// <summary>What one case observed: its failures, and the topic it created for cleanup.</summary>
+    /// <summary>What one case observed: its failures, and the topics it created for cleanup.</summary>
     private sealed class ProbeRun
     {
         public List<string> Failures { get; } = [];
 
-        public string? TopicArn { get; set; }
+        public List<string> TopicArns { get; } = [];
     }
 
     /// <summary>Which emulator a client must reach, and whether through the proxy or its <c>ServiceURL</c>.</summary>
@@ -304,9 +326,26 @@ internal static class Program
     /// <summary>The host a presigned URL must name, and whether it is safe to send (never to the AWS host).</summary>
     private sealed record Presign(string Authority, bool Send);
 
-    private sealed record ProbeCase(string Name, IReadOnlyDictionary<string, string?> Inputs, bool ProfileEndpoint, bool UseServiceUrl, Route S3, Route Sns,
+    /// <summary>One case: its inputs and what it expects with the setting off. <see cref="ForSetting" /> derives the setting-on expectation.</summary>
+    private sealed record ProbeCase(string Name, IReadOnlyDictionary<string, string?> Inputs, bool ProfileEndpoint, bool SettingInput, Route S3, Route Sns,
                                     Presign? Presign)
     {
+        /// <summary>P8 takes the setting from its environment; every other case runs with the setting off, then on.</summary>
+        public IReadOnlyList<bool> Modes => SettingInput ? [true] : [false, true];
+
+        /// <summary>With the setting on, a client that would use the proxy to A uses A's service URL, and so does its presigned URL.</summary>
+        public ProbeCase ForSetting(bool setting, Emulator a)
+        {
+            if (!setting)
+            {
+                return this;
+            }
+
+            Route Explicit(Route route) => route.ByProxy ? new Route(a, ByProxy: false) : route;
+            Presign? presign = S3.ByProxy && Presign is not null ? new Presign(a.Authority, Send: true) : Presign;
+            return this with { S3 = Explicit(S3), Sns = Explicit(Sns), Presign = presign };
+        }
+
         public static ProbeCase Create(string name, Emulator a, Emulator b)
         {
             string endpointA = a.Endpoint.AbsoluteUri.TrimEnd('/');
@@ -325,7 +364,7 @@ internal static class Program
                 "p5-ignore" => new(name, Env(("AWS_ENDPOINT_URL", endpointB), ("AWS_IGNORE_CONFIGURED_ENDPOINT_URLS", "true")), false, false, proxyA, proxyA, null),
                 "p6-empty" => new(name, Env(("AWS_ENDPOINT_URL", string.Empty)), false, false, proxyA, proxyA, null),
                 "p7-empty-service" => new(name, Env(("AWS_ENDPOINT_URL", endpointB), ("AWS_ENDPOINT_URL_S3", string.Empty)), false, false, proxyA, urlB, null),
-                "p8-service-url" => new(name, Env(), false, true, urlA, urlA, new Presign(a.Authority, Send: true)),
+                "p8-service-url" => new(name, Env((SettingVariable, "true")), false, true, urlA, urlA, new Presign(a.Authority, Send: true)),
                 "p9-default" => new(name, Env(), false, false, proxyA, proxyA, new Presign($"s3.{Region}.amazonaws.com", Send: false)),
                 "p11-fips" => new(name, Env(("AWS_ENDPOINT_URL", endpointA), ("AWS_USE_FIPS_ENDPOINT", "true")), false, false, urlA, urlA, null),
                 "p11-dualstack" => new(name, Env(("AWS_ENDPOINT_URL", endpointA), ("AWS_USE_DUALSTACK_ENDPOINT", "true")), false, false, urlA, urlA, null),
@@ -370,7 +409,6 @@ internal static class Program
             Endpoint = endpoint;
             Bucket = $"epp-{label}-{suffix}";
             MarkerContent = $"marker-{name}-{suffix}";
-            Topic = $"epp-{suffix}";
             // Explicit FIPS and dual-stack values keep the P11 environment from rejecting these custom endpoints.
             _s3 = new AmazonS3Client(_credentials, new AmazonS3Config
             {
@@ -387,9 +425,6 @@ internal static class Program
         public string Bucket { get; }
 
         public string MarkerContent { get; }
-
-        /// <summary>The topic name the client under test creates; it can land on either emulator, so cleanup checks each.</summary>
-        public string Topic { get; }
 
         public async Task SeedAsync(CancellationToken cancellationToken)
         {
@@ -413,9 +448,10 @@ internal static class Program
             return await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
         }
 
-        public async Task CleanUpAsync(string? topicArn, CancellationToken cancellationToken)
+        /// <summary>Deletes the case's topics (each can land on either emulator, so both check) and the seeded bucket.</summary>
+        public async Task CleanUpAsync(IEnumerable<string> topicArns, CancellationToken cancellationToken)
         {
-            if (topicArn is not null)
+            foreach (string topicArn in topicArns)
             {
                 using AmazonSimpleNotificationServiceClient sns = CreateSns(LookupRegion(topicArn));
                 if (await ContainsTopicAsync(sns, topicArn, cancellationToken).ConfigureAwait(false))

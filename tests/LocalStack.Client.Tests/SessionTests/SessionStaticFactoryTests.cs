@@ -30,20 +30,21 @@ public class SessionStaticFactoryTests
     [Fact]
     public void CreateClientByInterface_Should_Pass_The_Configured_ClientConfig_To_The_Static_Factory()
     {
-        Session session = CreateSession();
+        Session session = CreateSession(useServiceUrl: true);
         FactoryCreatedMockClient.RecordedConfig = null;
 
-        using AmazonServiceClient client = session.CreateClientByInterface<IMockFactoryAmazonService>(useServiceUrl: true);
+        using AmazonServiceClient client = session.CreateClientByInterface<IMockFactoryAmazonService>();
 
         Assert.Same(FactoryCreatedMockClient.RecordedConfig, client.Config);
         Assert.Equal("http://localhost:1234/", client.Config.ServiceURL);
     }
 
-    private static Session CreateSession()
+    private static Session CreateSession(bool useServiceUrl = false)
     {
         var config = new Mock<Contracts.IConfig>(MockBehavior.Strict);
         config.Setup(value => value.GetAwsServiceEndpoint(MockServiceMetadata.MockServiceId)).Returns(new MockAwsServiceEndpoint());
-        config.Setup(value => value.GetConfigOptions()).Returns(new ConfigOptions());
+        config.Setup(value => value.GetConfigOptions())
+              .Returns(new ConfigOptions(Constants.LocalStackHost, Constants.UseSsl, Constants.UseLegacyPorts, Constants.EdgePort, useServiceUrl));
         return new Session(new SessionOptions(regionName: "eu-west-2"), config.Object, new SessionReflection());
     }
 }

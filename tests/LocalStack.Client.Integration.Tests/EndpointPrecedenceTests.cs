@@ -17,17 +17,17 @@ public sealed class EndpointPrecedenceTests : IDisposable
         Directory.Delete(_profileDirectory, recursive: true);
     }
 
-    [Fact]
-    public void Service_Specific_Profile_Endpoint_Should_Move_Only_That_Service()
+    [Theory, InlineData(false), InlineData(true)]
+    public void Service_Specific_Profile_Endpoint_Should_Move_Only_That_Service(bool serviceUrlSetting)
     {
         // The SDK treats the profile location as a credentials file and reads profile and services sections from the sibling config file.
         string credentials = Path.Combine(_profileDirectory, "credentials");
         File.WriteAllText(credentials, string.Empty);
         File.WriteAllText(Path.Combine(_profileDirectory, "config"),
             "[profile p3]\nservices = svc\n[services svc]\ns3 =\n  endpoint_url = http://b-host:4566\n");
-        var config = new Config(new ConfigOptions());
+        var config = new Config(serviceUrlSetting ? AssertAmazonClient.ServiceUrlSettingOptions() : new ConfigOptions(useSsl: AssertAmazonClient.UseSsl));
         var session = new Session(new SessionOptions("fixture-id", "fixture-secret", "fixture-token", AssertAmazonClient.TestAwsRegion), config,
-            new ProfileReflection(new Profile("p3", credentials)));
+            new ProfileSessionReflection(new Profile("p3", credentials)));
 
         using var s3 = (AmazonS3Client)session.CreateClientByInterface<IAmazonS3>();
         using var sns = (AmazonSimpleNotificationServiceClient)session.CreateClientByInterface<IAmazonSimpleNotificationService>();
@@ -38,39 +38,19 @@ public sealed class EndpointPrecedenceTests : IDisposable
         Assert.True(s3Config.ForcePathStyle);
         Assert.Equal(AssertAmazonClient.TestAwsRegion, s3Config.AuthenticationRegion);
 
+        // The other service keeps the Client's endpoint: through the proxy, or through its service URL with the setting on.
         AwsServiceEndpoint snsEndpoint = config.GetAwsServiceEndpoint(sns.Config.ServiceId)!;
-        Assert.Null(sns.Config.ServiceURL);
-        Assert.Equal(snsEndpoint.Host, sns.Config.ProxyHost);
-        Assert.Equal(snsEndpoint.Port, sns.Config.ProxyPort);
-    }
-
-    /// <summary>Adds a profile to the default helper's configuration, as an application's customized helper could.</summary>
-    private sealed class ProfileReflection : ISessionReflection
-    {
-        private readonly Utils.SessionReflection _inner = new();
-        private readonly Profile _profile;
-
-        public ProfileReflection(Profile profile)
+        if (serviceUrlSetting)
         {
-            _profile = profile;
+            Assert.Equal(snsEndpoint.ServiceUrl.AbsoluteUri, sns.Config.ServiceURL);
+            Assert.True(string.IsNullOrEmpty(sns.Config.ProxyHost));
+            Assert.Equal(AssertAmazonClient.TestAwsRegion, sns.Config.AuthenticationRegion);
         }
-
-        public IServiceMetadata ExtractServiceMetadata<TClient>() where TClient : AmazonServiceClient => _inner.ExtractServiceMetadata<TClient>();
-
-        public IServiceMetadata ExtractServiceMetadata(System.Type clientType) => _inner.ExtractServiceMetadata(clientType);
-
-        public ClientConfig CreateClientConfig<TClient>() where TClient : AmazonServiceClient => CreateClientConfig(typeof(TClient));
-
-        public ClientConfig CreateClientConfig(System.Type clientType)
+        else
         {
-            ClientConfig config = _inner.CreateClientConfig(clientType);
-            config.Profile = _profile;
-
-            return config;
+            Assert.Null(sns.Config.ServiceURL);
+            Assert.Equal(snsEndpoint.Host, sns.Config.ProxyHost);
+            Assert.Equal(snsEndpoint.Port, sns.Config.ProxyPort);
         }
-
-        public bool SetForcePathStyle(ClientConfig clientConfig, bool value = true) => _inner.SetForcePathStyle(clientConfig, value);
-
-        public void SetClientRegion(AmazonServiceClient amazonServiceClient, string systemName) => _inner.SetClientRegion(amazonServiceClient, systemName);
     }
 }

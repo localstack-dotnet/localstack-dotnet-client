@@ -29,16 +29,16 @@ public abstract class BaseScenario : IAsyncLifetime
     {
         ArgumentNullException.ThrowIfNull(emulatorFixture);
 
-        ConfigurationBuilder configurationBuilder = TestFixture.CreateConfigureAppConfiguration(configFile, emulatorFixture.HostEndpoint);
+        ConfigurationBuilder configurationBuilder = TestFixture.CreateConfigureAppConfiguration(configFile, emulatorFixture.HostEndpoint, useServiceUrl);
         Configuration = configurationBuilder.Build();
 
         IServiceCollection serviceCollection = TestFixture.CreateServiceCollection(Configuration);
 
-        serviceCollection.AddAwsService<IAmazonS3>(useServiceUrl: useServiceUrl)
-                         .AddAwsService<IAmazonDynamoDB>(useServiceUrl: useServiceUrl)
-                         .AddAwsService<IAmazonSQS>(useServiceUrl: useServiceUrl)
-                         .AddAwsService<IAmazonSimpleNotificationService>(useServiceUrl: useServiceUrl)
-                         .AddAwsService<IAmazonCloudFormation>(useServiceUrl: useServiceUrl);
+        serviceCollection.AddAwsService<IAmazonS3>()
+                         .AddAwsService<IAmazonDynamoDB>()
+                         .AddAwsService<IAmazonSQS>()
+                         .AddAwsService<IAmazonSimpleNotificationService>()
+                         .AddAwsService<IAmazonCloudFormation>();
 
         serviceCollection.AddLogging();
 

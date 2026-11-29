@@ -78,7 +78,9 @@ public abstract class BaseEndpointPrecedenceScenario
             "p11-fips" => builder.WithEnvironment("AWS_ENDPOINT_URL", endpointA).WithEnvironment("AWS_USE_FIPS_ENDPOINT", "true"),
             "p11-dualstack" => builder.WithEnvironment("AWS_ENDPOINT_URL", endpointA).WithEnvironment("AWS_USE_DUALSTACK_ENDPOINT", "true"),
             "p12-identical-region" => builder.WithEnvironment("AWS_ENDPOINT_URL", endpointA),
-            // p8 passes useServiceUrl inside the probe; p9 configures nothing AWS-standard.
+            // P8 sets LocalStack:Config:UseServiceUrl through the environment, as an application would.
+            "p8-service-url" => builder.WithEnvironment("LocalStack__Config__UseServiceUrl", "true"),
+            // p9 configures nothing AWS-standard.
             _ => builder,
         };
 

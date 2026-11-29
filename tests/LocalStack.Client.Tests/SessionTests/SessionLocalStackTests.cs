@@ -18,15 +18,16 @@ public class SessionLocalStackTests
     }
 
     [Fact]
-    public void CreateClientByImplementation_Should_Throw_MisconfiguredClientException_If_Given_RegionName_Property_Of_SessionOptions_IsNullOrEmpty_And_Given_UseServiceUrl_Is_False()
+    public void CreateClientByImplementation_Should_Throw_MisconfiguredClientException_If_Given_RegionName_Property_Of_SessionOptions_IsNullOrEmpty_And_The_UseServiceUrl_Setting_Is_False()
     {
         var mockSession = MockSession.Create();
+        mockSession.ConfigMock.Setup(config => config.GetConfigOptions()).Returns(() => new ConfigOptions());
 
         mockSession.SessionOptionsMock.SetupGet(options => options.RegionName).Returns((string)null!);
-        Assert.Throws<MisconfiguredClientException>(() => mockSession.CreateClientByImplementation<MockAmazonServiceClient>(false));
+        Assert.Throws<MisconfiguredClientException>(() => mockSession.CreateClientByImplementation<MockAmazonServiceClient>());
 
         mockSession.SessionOptionsMock.SetupGet(options => options.RegionName).Returns(string.Empty);
-        Assert.Throws<MisconfiguredClientException>(() => mockSession.CreateClientByImplementation<MockAmazonServiceClient>(false));
+        Assert.Throws<MisconfiguredClientException>(() => mockSession.CreateClientByImplementation<MockAmazonServiceClient>());
     }
 
     [Fact]
@@ -153,7 +154,7 @@ public class SessionLocalStackTests
     [Theory,
      InlineData("sa-east-1"),
      InlineData(null)]
-    public void CreateClientByImplementation_Should_Set_ServiceUrl_By_ServiceEndpoint_Configuration_And_RegionEndpoint_To_Null_If_Given_UseServiceUrl_Parameter_Is_True_Regardless_Of_Use_RegionName_Property_Of_SessionOptions_Has_Value_Or_Not(string? systemName)
+    public void CreateClientByImplementation_Should_Set_ServiceUrl_By_ServiceEndpoint_Configuration_And_RegionEndpoint_To_Null_If_The_UseServiceUrl_Setting_Is_True_Regardless_Of_Use_RegionName_Property_Of_SessionOptions_Has_Value_Or_Not(string? systemName)
     {
         var mockSession = MockSession.Create();
 
@@ -170,9 +171,9 @@ public class SessionLocalStackTests
         mockSession.SessionReflectionMock.Setup(reflection => reflection.SetForcePathStyle(mockClientConfig, true)).Returns(() => true);
 
         mockSession.ConfigMock.Setup(config => config.GetAwsServiceEndpoint(It.IsAny<string>())).Returns(() => mockAwsServiceEndpoint);
-        mockSession.ConfigMock.Setup(config => config.GetConfigOptions()).Returns(() => new ConfigOptions());
+        mockSession.ConfigMock.Setup(config => config.GetConfigOptions()).Returns(() => ServiceUrlOptions(true));
 
-        var mockAmazonServiceClient = mockSession.CreateClientByImplementation<MockAmazonServiceClient>(useServiceUrl: true);
+        var mockAmazonServiceClient = mockSession.CreateClientByImplementation<MockAmazonServiceClient>();
 
         Assert.NotNull(mockAmazonServiceClient);
         Assert.Null(mockAmazonServiceClient.Config.RegionEndpoint);
@@ -204,7 +205,7 @@ public class SessionLocalStackTests
     [Theory,
      InlineData(false),
      InlineData(true)]
-    public void CreateClientByImplementation_Should_Create_AmazonServiceClient_By_Given_Generic_Type_And_Configure_ServiceUrl_Or_RegionEndpoint_By_Given_UseServiceUrl_Parameter(bool useServiceUrl)
+    public void CreateClientByImplementation_Should_Create_AmazonServiceClient_By_Given_Generic_Type_And_Configure_ServiceUrl_Or_RegionEndpoint_By_The_UseServiceUrl_Setting(bool useServiceUrl)
     {
         var mockSession = MockSession.Create();
         var mockServiceMetadata = new MockServiceMetadata();
@@ -218,9 +219,9 @@ public class SessionLocalStackTests
         mockSession.SessionReflectionMock.Setup(reflection => reflection.SetForcePathStyle(mockClientConfig, true)).Returns(() => true);
 
         mockSession.ConfigMock.Setup(config => config.GetAwsServiceEndpoint(It.IsAny<string>())).Returns(() => mockAwsServiceEndpoint);
-        mockSession.ConfigMock.Setup(config => config.GetConfigOptions()).Returns(() => new ConfigOptions());
+        mockSession.ConfigMock.Setup(config => config.GetConfigOptions()).Returns(() => ServiceUrlOptions(useServiceUrl));
 
-        var mockAmazonServiceClient = mockSession.CreateClientByImplementation<MockAmazonServiceClient>(useServiceUrl);
+        var mockAmazonServiceClient = mockSession.CreateClientByImplementation<MockAmazonServiceClient>();
 
         Assert.NotNull(mockAmazonServiceClient);
 
@@ -269,15 +270,16 @@ public class SessionLocalStackTests
     }
 
     [Fact]
-    public void CreateClientByInterface_Should_Throw_MisconfiguredClientException_If_Given_RegionName_Property_Of_SessionOptions_IsNullOrEmpty_And_Given_UseServiceUrl_Is_False()
+    public void CreateClientByInterface_Should_Throw_MisconfiguredClientException_If_Given_RegionName_Property_Of_SessionOptions_IsNullOrEmpty_And_The_UseServiceUrl_Setting_Is_False()
     {
         var mockSession = MockSession.Create();
+        mockSession.ConfigMock.Setup(config => config.GetConfigOptions()).Returns(() => new ConfigOptions());
 
         mockSession.SessionOptionsMock.SetupGet(options => options.RegionName).Returns(default(string)!);
-        Assert.Throws<MisconfiguredClientException>(() => mockSession.CreateClientByInterface<IMockAmazonService>(false));
+        Assert.Throws<MisconfiguredClientException>(() => mockSession.CreateClientByInterface<IMockAmazonService>());
 
         mockSession.SessionOptionsMock.SetupGet(options => options.RegionName).Returns(string.Empty);
-        Assert.Throws<MisconfiguredClientException>(() => mockSession.CreateClientByInterface<IMockAmazonService>(false));
+        Assert.Throws<MisconfiguredClientException>(() => mockSession.CreateClientByInterface<IMockAmazonService>());
     }
 
     [Theory,
@@ -407,7 +409,7 @@ public class SessionLocalStackTests
     [Theory,
      InlineData("sa-east-1"),
      InlineData(null)]
-    public void CreateClientByInterface_Should_Set_ServiceUrl_By_ServiceEndpoint_Configuration_And_RegionEndpoint_To_Null_If_Given_UseServiceUrl_Parameter_Is_True_Regardless_Of_Use_RegionName_Property_Of_SessionOptions_Has_Value_Or_Not(string? systemName)
+    public void CreateClientByInterface_Should_Set_ServiceUrl_By_ServiceEndpoint_Configuration_And_RegionEndpoint_To_Null_If_The_UseServiceUrl_Setting_Is_True_Regardless_Of_Use_RegionName_Property_Of_SessionOptions_Has_Value_Or_Not(string? systemName)
     {
         var mockSession = MockSession.Create();
 
@@ -424,9 +426,9 @@ public class SessionLocalStackTests
         mockSession.SessionReflectionMock.Setup(reflection => reflection.SetForcePathStyle(mockClientConfig, true)).Returns(() => true);
 
         mockSession.ConfigMock.Setup(config => config.GetAwsServiceEndpoint(It.IsAny<string>())).Returns(() => mockAwsServiceEndpoint);
-        mockSession.ConfigMock.Setup(config => config.GetConfigOptions()).Returns(() => new ConfigOptions());
+        mockSession.ConfigMock.Setup(config => config.GetConfigOptions()).Returns(() => ServiceUrlOptions(true));
 
-        var mockAmazonServiceClient = mockSession.CreateClientByInterface<IMockAmazonService>(useServiceUrl: true) as MockAmazonServiceClient;
+        var mockAmazonServiceClient = mockSession.CreateClientByInterface<IMockAmazonService>() as MockAmazonServiceClient;
 
         Assert.NotNull(mockAmazonServiceClient);
         Assert.Null(mockAmazonServiceClient.Config.RegionEndpoint);
@@ -459,13 +461,13 @@ public class SessionLocalStackTests
     [Theory,
      InlineData(false),
      InlineData(true)]
-    public void CreateClientByInterface_Should_Create_AmazonServiceClient_By_Given_Generic_Type_And_Configure_ServiceUrl_Or_RegionEndpoint_By_Given_UseServiceUrl_Parameter(bool useServiceUrl)
+    public void CreateClientByInterface_Should_Create_AmazonServiceClient_By_Given_Generic_Type_And_Configure_ServiceUrl_Or_RegionEndpoint_By_The_UseServiceUrl_Setting(bool useServiceUrl)
     {
         var mockSession = MockSession.Create();
         var mockServiceMetadata = new MockServiceMetadata();
         var mockAwsServiceEndpoint = new MockAwsServiceEndpoint();
         var mockClientConfig = MockClientConfig.CreateDefaultMockClientConfig();
-        var configOptions = new ConfigOptions();
+        ConfigOptions configOptions = ServiceUrlOptions(useServiceUrl);
 
         (_, _, _, string regionName) = mockSession.SessionOptionsMock.SetupDefault();
 
@@ -476,7 +478,7 @@ public class SessionLocalStackTests
         mockSession.ConfigMock.Setup(config => config.GetAwsServiceEndpoint(It.IsAny<string>())).Returns(() => mockAwsServiceEndpoint);
         mockSession.ConfigMock.Setup(config => config.GetConfigOptions()).Returns(() => configOptions);
 
-        var mockAmazonServiceClient = mockSession.CreateClientByInterface<IMockAmazonService>(useServiceUrl) as MockAmazonServiceClient;
+        var mockAmazonServiceClient = mockSession.CreateClientByInterface<IMockAmazonService>() as MockAmazonServiceClient;
 
         Assert.NotNull(mockAmazonServiceClient);
 
@@ -499,4 +501,7 @@ public class SessionLocalStackTests
         mockSession.SessionReflectionMock.Verify(reflection => reflection.CreateClientConfig(It.Is<Type>(type => type == typeof(MockAmazonServiceClient))), Times.Once);
         mockSession.SessionReflectionMock.Verify(reflection => reflection.SetForcePathStyle(It.Is<ClientConfig>(config => config == mockClientConfig), true), Times.Once);
     }
+
+    private static ConfigOptions ServiceUrlOptions(bool useServiceUrl) =>
+        new(Constants.LocalStackHost, Constants.UseSsl, Constants.UseLegacyPorts, Constants.EdgePort, useServiceUrl);
 }

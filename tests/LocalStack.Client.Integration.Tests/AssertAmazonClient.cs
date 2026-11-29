@@ -5,6 +5,28 @@ internal static class AssertAmazonClient
     public const string TestAwsRegion = "eu-central-1";
     public const bool UseSsl = true;
 
+    /// <summary>The default LocalStack settings with <c>UseServiceUrl</c> on.</summary>
+    public static ConfigOptions ServiceUrlSettingOptions() =>
+        new(Constants.LocalStackHost, UseSsl, Constants.UseLegacyPorts, Constants.EdgePort, useServiceUrl: true);
+
+    /// <summary>Creates a client and turns a creation failure into an assertion failure that shows the SDK's message.</summary>
+    public static T Create<T>(Func<T> create)
+    {
+#if NETFRAMEWORK
+        if (create == null)
+        {
+            throw new ArgumentNullException(nameof(create));
+        }
+#else
+        ArgumentNullException.ThrowIfNull(create);
+#endif
+        T client = default!;
+        Exception? failure = Record.Exception(() => client = create());
+        Assert.True(failure is null, $"Creating the client failed: {failure}");
+
+        return client;
+    }
+
     public static void AssertClientConfiguration(AmazonServiceClient amazonServiceClient)
     {
 #if NETFRAMEWORK

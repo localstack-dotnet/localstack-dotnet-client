@@ -178,6 +178,26 @@ public sealed class NativeAotTests
     }
 
     [Fact]
+    public async Task S3_Should_Create_And_Delete_A_Bucket_In_The_Session_Region_With_The_Service_Url_Setting()
+    {
+        // The bucket region comes from the library's region through its S3 handler, which must work under Native AOT.
+        using ConfigurationRoot configuration = LoadLiveConfiguration();
+        configuration["LocalStack:Config:UseServiceUrl"] = "true";
+        var services = new ServiceCollection();
+        services.AddLocalStack(configuration);
+        services.AddAwsService<IAmazonS3>();
+        using ServiceProvider provider = services.BuildServiceProvider();
+        var s3 = provider.GetRequiredService<IAmazonS3>();
+        string bucket = $"native-aot-region-{Guid.NewGuid():N}";
+
+        await s3.PutBucketAsync(new PutBucketRequest { BucketName = bucket }, TestContext.Current.CancellationToken);
+        GetBucketLocationResponse location = await s3.GetBucketLocationAsync(new GetBucketLocationRequest { BucketName = bucket }, TestContext.Current.CancellationToken);
+        await s3.DeleteBucketAsync(new DeleteBucketRequest { BucketName = bucket }, TestContext.Current.CancellationToken);
+
+        Assert.Equal("eu-central-1", location.Location.Value);
+    }
+
+    [Fact]
     public async Task Sqs_Should_Create_And_List_A_Queue_Against_LocalStack()
     {
         using ConfigurationRoot configuration = LoadLiveConfiguration();

@@ -101,10 +101,29 @@ public sealed class SetClientRegionTests : IDisposable
         using AmazonServiceClient client = CreateClient<IAmazonSimpleNotificationService>(mode);
         string? endpoint = client.Config.ServiceURL;
 
-        TargetInvocationException failure = Assert.Throws<TargetInvocationException>(() => new Utils.SessionReflection().SetClientRegion(client, "bad_region"));
+        Exception failure = Assert.ThrowsAny<Exception>(() => new Utils.SessionReflection().SetClientRegion(client, "bad_region"));
 
-        Assert.IsType<AmazonClientException>(failure.InnerException);
+        // The shape differs by framework (see the next test); the SDK's exception is the same on every one.
+        AmazonClientException sdkFailure = Assert.IsType<AmazonClientException>(failure is TargetInvocationException { InnerException: { } inner } ? inner : failure);
+        Assert.Contains("'bad_region'", sdkFailure.Message, StringComparison.Ordinal);
         Assert.Equal(endpoint, client.Config.ServiceURL);
+    }
+
+    [Theory, InlineData(Mode.Proxy), InlineData(Mode.ServiceUrlSetting), InlineData(Mode.AwsStandardEndpoint)]
+    public void SetClientRegion_Should_Keep_The_3_0_Exception_Shape_Of_This_Framework_In_Every_Mode(string mode)
+    {
+        // A known limit since 3.0.0: the generated path on net10+ wraps the SDK's AmazonClientException in a
+        // TargetInvocationException, while the reflection path on net472 and netstandard2.0 lets it through. 3.1 keeps both
+        // shapes, and every mode within one framework throws the same one; unifying them would be a deliberate change here.
+        using AmazonServiceClient client = CreateClient<IAmazonSimpleNotificationService>(mode);
+
+        Exception failure = Assert.ThrowsAny<Exception>(() => new Utils.SessionReflection().SetClientRegion(client, "bad_region"));
+
+#if NETFRAMEWORK
+        Assert.IsType<AmazonClientException>(failure);
+#else
+        Assert.IsType<AmazonClientException>(Assert.IsType<TargetInvocationException>(failure).InnerException);
+#endif
     }
 
     [Fact]

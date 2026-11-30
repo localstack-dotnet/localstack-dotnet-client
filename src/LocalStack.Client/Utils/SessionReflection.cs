@@ -104,7 +104,12 @@ public class SessionReflection : ISessionReflection
         // An explicit endpoint stays (ADR 0005): the RegionEndpoint setter would clear ServiceURL, and the client would leave it.
         if (amazonServiceClient.Config is ClientConfig { ServiceURL: { Length: > 0 } } explicitConfig)
         {
-            explicitConfig.AuthenticationRegion = SigningRegion(systemName);
+#if NET10_0_OR_GREATER
+            explicitConfig.AuthenticationRegion = SigningRegion(systemName, WrapsRegionErrors(explicitConfig));
+#else
+            // The reflection path, the only one here, lets the SDK's exception through unwrapped, as 3.0.0 did.
+            explicitConfig.AuthenticationRegion = SigningRegion(systemName, wrapErrors: false);
+#endif
             return;
         }
 
@@ -129,10 +134,20 @@ public class SessionReflection : ISessionReflection
 #endif
     }
 
+#if NET10_0_OR_GREATER
+    // Whether the path a RegionEndpoint assignment takes for this configuration wraps the SDK's AmazonClientException in a
+    // TargetInvocationException, as 3.0.0 did: the generated plain-region path and the plain path wrap; the reflection fallback
+    // lets it through unwrapped, as the net472 and netstandard2.0 assets do. The explicit-endpoint branch throws the same
+    // shape, so a framework never has two.
+    private static bool WrapsRegionErrors(ClientConfig config) =>
+        (GeneratedClientRegistry.TryGetConfig(config.GetType(), out GeneratedClientRegistry.ConfigEntry? entry) && entry.PlainRegion) || !ReflectionFallback.IsSupported;
+
+#endif
+
     // The region the RegionEndpoint setter would keep: a fips- pseudo name maps to its base region, as it does at creation, and
-    // FIPS stays off because the client has a custom endpoint. A name that is not a host label throws, wrapped as the setter
-    // paths wrap it.
-    private static string SigningRegion(string systemName)
+    // FIPS stays off because the client has a custom endpoint. A name that is not a host label throws in the shape the
+    // framework's RegionEndpoint path throws it.
+    private static string SigningRegion(string systemName, bool wrapErrors)
     {
         try
         {
@@ -149,7 +164,7 @@ public class SessionReflection : ISessionReflection
 
             return RegionEndpoint.GetBySystemName(name).SystemName;
         }
-        catch (AmazonClientException exception)
+        catch (AmazonClientException exception) when (wrapErrors)
         {
             throw new TargetInvocationException(exception);
         }

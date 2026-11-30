@@ -41,4 +41,13 @@ Terms:
 | KL-15 | Proxy mode with `UseSsl` on | `https` target through the `http` proxy | Unchanged | Under research; this row may change | Differential `KL-15` (pending) |
 | unlisted | Usage no row above describes: `SetClientRegion` and a direct `RegionEndpoint` assignment on a proxy-mode client | Proxy kept; new `RegionEndpoint` | Unchanged | Must not change | Differential `unlisted` |
 
+## Known limit: the exception shape of an invalid region change
+
+`ISessionReflection.SetClientRegion` with a region name that is not a valid host label, such as `bad_region`, throws the AWS SDK's `AmazonClientException` ("The specified 'bad_region' region is not a valid hostname component."). How it reaches you depends on the target framework, as it did in 3.0.0:
+
+- On `net10.0` and `net11.0`, for clients the library's generated code knows, it is wrapped in a `TargetInvocationException`, with the `AmazonClientException` as its inner exception.
+- On `net472`, through the `netstandard2.0` asset (for example on .NET 8 or 9), and on `net10.0`+ for client types only the reflection fallback handles, it is thrown unwrapped.
+
+Every mode behaves the same within one framework. Catch `AmazonClientException` and also check `TargetInvocationException.InnerException` if your code runs on more than one framework. `SetClientRegionTests.SetClientRegion_Should_Keep_The_3_0_Exception_Shape_Of_This_Framework_In_Every_Mode` pins both shapes, so a future unification will be a visible change.
+
 A row marked pending pins today's behavior until the named work lands; the differential run lists those rows on every run. Rows without a differential id are covered by the offline tests named in the last column.

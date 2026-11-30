@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.IO;
 using LocalStack.Client.Contracts;
 
@@ -271,6 +272,81 @@ public sealed class SessionEndpointPrecedenceTests : IDisposable
         Assert.True(string.IsNullOrEmpty(client.Config.ProxyHost));
     }
 
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void Binary_Shim_Should_Use_ServiceUrl_When_Either_Call_Or_Setting_Is_True(bool call, bool setting)
+    {
+        ISession session = CreateSession(string.Empty, setting, Region, configure: null);
+        using AmazonServiceClient client = CallBinaryShim(session, call);
+
+        AssertServiceUrlMode(client.Config);
+    }
+
+    [Fact]
+    public void Binary_Shim_With_False_And_Setting_Off_Should_Match_Parameterless_Proxy_Mode()
+    {
+        Session session = CreateSession(string.Empty, serviceUrlSetting: false, Region, configure: null);
+        using AmazonServiceClient shim = CallBinaryShim(session, call: false);
+        using AmazonServiceClient parameterless = session.CreateClientByInterface<IMockAmazonService>();
+
+        AssertDefaultMode(shim.Config);
+        AssertDefaultMode(parameterless.Config);
+    }
+
+    [Fact]
+    public void Binary_Shim_With_True_Should_Allow_A_Blank_RegionName()
+    {
+        ISession session = CreateSession(string.Empty, serviceUrlSetting: false, string.Empty, configure: null);
+        using AmazonServiceClient client = CallBinaryShim(session, call: true);
+
+        Assert.Equal(_endpoint.ServiceUrl.AbsoluteUri, client.Config.ServiceURL);
+        Assert.Null(client.Config.AuthenticationRegion);
+        Assert.Null(client.Config.RegionEndpoint);
+    }
+
+    [Fact]
+    public void Aws_Standard_Endpoint_Should_Win_Over_The_Binary_Shim()
+    {
+        ISession session = CreateSession(ProfileEndpointLine, serviceUrlSetting: false, Region, configure: null);
+        using AmazonServiceClient client = CallBinaryShim(session, call: true);
+
+        Assert.Equal(ProfileEndpoint, client.Config.ServiceURL);
+        Assert.Equal(Region, client.Config.RegionEndpoint.SystemName);
+        Assert.Equal(Region, client.Config.AuthenticationRegion);
+        Assert.True(string.IsNullOrEmpty(client.Config.ProxyHost));
+    }
+
+    [Fact]
+    public static void Binary_Shim_Should_Be_Obsolete_And_Hidden_Without_A_Public_Session_Overload()
+    {
+        MethodInfo shim = GetBinaryShim();
+        var obsolete = shim.GetCustomAttribute<ObsoleteAttribute>();
+        Assert.NotNull(obsolete);
+        Assert.Equal("Kept only so LocalStack.Client.Extensions 3.0.x binaries keep working; removed in 4.0.0. Use LocalStack:Config:UseServiceUrl instead.", obsolete.Message);
+        Assert.False(obsolete.IsError);
+        Assert.Equal(EditorBrowsableState.Never, shim.GetCustomAttribute<EditorBrowsableAttribute>()?.State);
+        ParameterInfo parameter = Assert.Single(shim.GetParameters());
+        Assert.Equal("useServiceUrl", parameter.Name);
+        Assert.False(Assert.IsType<bool>(parameter.DefaultValue));
+        Assert.Null(typeof(Session).GetMethod(nameof(ISession.CreateClientByInterface), [typeof(bool)]));
+    }
+
+    // Bind the legacy member by signature so the same tests run against the pre-shim Core and need no obsolete-warning suppression.
+    private static MethodInfo GetBinaryShim()
+    {
+        MethodInfo? shim = typeof(ISession).GetMethod(nameof(ISession.CreateClientByInterface), [typeof(bool)]);
+        Assert.NotNull(shim);
+        return shim;
+    }
+
+    private static AmazonServiceClient CallBinaryShim(ISession session, bool call)
+    {
+        MethodInfo method = GetBinaryShim().MakeGenericMethod(typeof(IMockAmazonService));
+        var createClient = (Func<bool, AmazonServiceClient>)Delegate.CreateDelegate(typeof(Func<bool, AmazonServiceClient>), session, method);
+        return createClient(call);
+    }
+
     private static void EnableFipsAndDualStack(ClientConfig config)
     {
         config.UseFIPSEndpoint = true;
@@ -322,14 +398,18 @@ public sealed class SessionEndpointPrecedenceTests : IDisposable
     private AmazonServiceClient Create(bool byInterface, Type serviceInterface, Type implementation, string profileBody, bool serviceUrlSetting, string regionName,
                                        Action<ClientConfig>? configure)
     {
+        Session session = CreateSession(profileBody, serviceUrlSetting, regionName, configure);
+        return byInterface ? session.CreateClientByInterface(serviceInterface) : session.CreateClientByImplementation(implementation);
+    }
+
+    private Session CreateSession(string profileBody, bool serviceUrlSetting, string regionName, Action<ClientConfig>? configure)
+    {
         var reflection = new ProfileReflection(WriteProfile(profileBody), configure);
         var config = new Mock<IConfig>(MockBehavior.Strict);
         config.Setup(c => c.GetAwsServiceEndpoint(MockServiceMetadata.MockServiceId)).Returns(_endpoint);
         config.Setup(c => c.GetConfigOptions())
               .Returns(new ConfigOptions(Constants.LocalStackHost, Constants.UseSsl, Constants.UseLegacyPorts, Constants.EdgePort, serviceUrlSetting));
-        var session = new Session(new SessionOptions("fixture-id", "fixture-secret", "fixture-token", regionName), config.Object, reflection);
-
-        return byInterface ? session.CreateClientByInterface(serviceInterface) : session.CreateClientByImplementation(implementation);
+        return new Session(new SessionOptions("fixture-id", "fixture-secret", "fixture-token", regionName), config.Object, reflection);
     }
 
     private Profile WriteProfile(string body)

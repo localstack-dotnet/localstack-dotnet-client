@@ -82,8 +82,4 @@
 		<None Include="../../assets/localstack-dotnet-square.png" Pack="true" PackagePath="" />
 	</ItemGroup>
 
-	<PropertyGroup Condition="'$(IsLocalStackNetFrameworkTarget)' == 'true'">
-		<DefineConstants>NET472</DefineConstants>
-	</PropertyGroup>
-
 </Project>

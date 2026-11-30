@@ -147,4 +147,19 @@
 		<ProjectReference Include="..\..\src\LocalStack.Client\LocalStack.Client.csproj" />
 	</ItemGroup>
 
+	<!-- Records where each LocalStack.Client asset is built, so a test can read their metadata; see LibraryAssetTraceTests. -->
+	<ItemGroup>
+		<_LocalStackClientAssetFramework Include="$(LocalStackClientTargetFrameworks)" />
+	</ItemGroup>
+	<Target Name="AddLocalStackClientAssetPaths" BeforeTargets="GetAssemblyAttributes">
+		<MSBuild Projects="../../src/LocalStack.Client/LocalStack.Client.csproj" Targets="GetTargetPath" Properties="TargetFramework=%(_LocalStackClientAssetFramework.Identity)">
+			<Output TaskParameter="TargetOutputs" ItemName="_LocalStackClientAsset" />
+		</MSBuild>
+		<ItemGroup>
+			<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+				<_Parameter1>LocalStackClientAsset</_Parameter1>
+				<_Parameter2>@(_LocalStackClientAsset->'%(FullPath)')</_Parameter2>
+			</AssemblyAttribute>
+		</ItemGroup>
+	</Target>
 </Project>

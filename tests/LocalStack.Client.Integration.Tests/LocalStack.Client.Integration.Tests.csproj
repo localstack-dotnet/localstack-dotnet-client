@@ -6,6 +6,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="AWSSDK.Extensions.NETCore.Setup" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" />
 		<PackageReference Include="AWSSDK.Account" />
 		<PackageReference Include="AWSSDK.ACMPCA" />
 		<PackageReference Include="AWSSDK.Amplify" />
@@ -145,6 +146,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\src\LocalStack.Client\LocalStack.Client.csproj" />
+		<ProjectReference Include="..\..\src\LocalStack.Client.Extensions\LocalStack.Client.Extensions.csproj" />
 	</ItemGroup>
 
 	<!-- Records where each LocalStack.Client asset is built, so a test can read their metadata; see LibraryAssetTraceTests. -->

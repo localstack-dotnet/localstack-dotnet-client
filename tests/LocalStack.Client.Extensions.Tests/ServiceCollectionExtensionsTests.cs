@@ -130,6 +130,25 @@ public class ServiceCollectionExtensionsTests
         Assert.Equal(edgePort, configOptions.EdgePort);
     }
 
+    [Theory, InlineData("true"), InlineData("false"), InlineData("yes")]
+    public void AddLocalStack_Should_Ignore_A_Leftover_UseLegacyPorts_Key_Of_Any_Value(string value)
+    {
+        const int edgePort = 1245;
+        var settings = new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            ["LocalStack:Config:UseLegacyPorts"] = value,
+            ["LocalStack:Config:EdgePort"] = edgePort.ToString(CultureInfo.InvariantCulture),
+        };
+        IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
+        using ServiceProvider provider = new ServiceCollection().AddLocalStack(configuration).BuildServiceProvider();
+
+        var config = provider.GetRequiredService<IConfig>();
+        AwsServiceEndpoint? endpoint = config.GetAwsServiceEndpoint("S3");
+
+        Assert.NotNull(endpoint);
+        Assert.Equal(edgePort, endpoint.Port);
+    }
+
     [Fact]
     public void AddLocalStackServices_Should_Add_IConfig_To_Container_As_Config()
     {

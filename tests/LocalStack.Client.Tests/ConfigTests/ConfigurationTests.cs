@@ -3,6 +3,33 @@
 public class ConfigurationTests
 {
     [Fact]
+    public void Every_Endpoint_Should_Use_The_Edge_Port()
+    {
+        const int edgePort = 1234;
+        const string host = "fixture-host";
+        var options = new ConfigOptions(host, useSsl: true, edgePort: edgePort);
+        options.ApplyConfiguration(useLegacyPorts: true);
+        var config = new Config(options);
+
+        Assert.All(AwsServiceEndpointMetadata.All, metadata =>
+        {
+            AwsServiceEndpoint? endpoint = config.GetAwsServiceEndpoint(metadata.Enum);
+
+            Assert.NotNull(endpoint);
+            Assert.Equal(edgePort, endpoint.Port);
+            Assert.Equal($"https://{host}:{edgePort}/", endpoint.ServiceUrl.AbsoluteUri);
+        });
+    }
+
+    [Fact]
+    public void GetServiceUrl_Should_Use_The_Default_Edge_Port_When_The_Port_Is_Null()
+    {
+        Uri url = AwsServiceEndpointMetadata.S3.GetServiceUrl("http", "fixture-host");
+
+        Assert.Equal("http://fixture-host:4566/", url.AbsoluteUri);
+    }
+
+    [Fact]
     public void GetAwsServiceEndpoint_Should_Return_AwsServiceEndpoint_That_Host_Property_Equals_Set_LocalStackHost_Property_Of_ConfigOptions()
     {
         const string localStackHost = "myLocalHost";

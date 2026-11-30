@@ -148,7 +148,6 @@ internal static class Program
             .WithConfigurationOptions(new ConfigOptions(
                 localStackHost: Required(configuration, "LocalStack:Config:LocalStackHost"),
                 useSsl: bool.Parse(Required(configuration, "LocalStack:Config:UseSsl")),
-                useLegacyPorts: bool.Parse(Required(configuration, "LocalStack:Config:UseLegacyPorts")),
                 edgePort: int.Parse(Required(configuration, "LocalStack:Config:EdgePort"), CultureInfo.InvariantCulture)))
             .Create();
 

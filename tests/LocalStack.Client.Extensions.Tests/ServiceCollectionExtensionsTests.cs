@@ -104,14 +104,12 @@ public class ServiceCollectionExtensionsTests
     {
         const string localStackHost = "myhost";
         const bool useSsl = true;
-        const bool useLegacyPorts = true;
         const int edgePort = 1245;
 
         var configurationValue = new Dictionary<string, string?>(StringComparer.Ordinal)
         {
             { "LocalStack:Config:LocalStackHost", localStackHost },
             { "LocalStack:Config:UseSsl", useSsl.ToString() },
-            { "LocalStack:Config:UseLegacyPorts", useLegacyPorts.ToString() },
             { "LocalStack:Config:EdgePort", edgePort.ToString(CultureInfo.InvariantCulture) },
         };
 
@@ -126,8 +124,26 @@ public class ServiceCollectionExtensionsTests
         Assert.NotNull(configOptions);
         Assert.Equal(localStackHost, configOptions.LocalStackHost);
         Assert.Equal(useSsl, configOptions.UseSsl);
-        Assert.Equal(useLegacyPorts, configOptions.UseLegacyPorts);
         Assert.Equal(edgePort, configOptions.EdgePort);
+    }
+
+    [Theory, InlineData("true"), InlineData("false"), InlineData("yes")]
+    public void AddLocalStack_Should_Ignore_A_Leftover_UseLegacyPorts_Key_Of_Any_Value(string value)
+    {
+        const int edgePort = 1245;
+        var settings = new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            ["LocalStack:Config:UseLegacyPorts"] = value,
+            ["LocalStack:Config:EdgePort"] = edgePort.ToString(CultureInfo.InvariantCulture),
+        };
+        IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
+        using ServiceProvider provider = new ServiceCollection().AddLocalStack(configuration).BuildServiceProvider();
+
+        var config = provider.GetRequiredService<IConfig>();
+        AwsServiceEndpoint? endpoint = config.GetAwsServiceEndpoint("S3");
+
+        Assert.NotNull(endpoint);
+        Assert.Equal(edgePort, endpoint.Port);
     }
 
     [Fact]
@@ -246,7 +262,7 @@ public class ServiceCollectionExtensionsTests
 
         var mockServiceMetadata = new MockServiceMetadata();
         var mockAwsServiceEndpoint = new MockAwsServiceEndpoint();
-        var configOptions = new ConfigOptions(Constants.LocalStackHost, Constants.UseSsl, Constants.UseLegacyPorts, Constants.EdgePort, useServiceUrl);
+        var configOptions = new ConfigOptions(Constants.LocalStackHost, Constants.UseSsl, Constants.EdgePort, useServiceUrl);
 
         var mockConfig = new Mock<IConfig>(MockBehavior.Strict);
         IConfig mockConfigObject = mockConfig.Object;

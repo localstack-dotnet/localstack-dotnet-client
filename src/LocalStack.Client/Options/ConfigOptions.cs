@@ -11,27 +11,18 @@ public class ConfigOptions : IConfigOptions
 
     [SuppressMessage("Usage", "S3427: Method overloads with default parameter values should not overlap",
                      Justification = "The default constructor need for ConfigureOptions")]
-    public ConfigOptions(string localStackHost = Constants.LocalStackHost, bool useSsl = Constants.UseSsl, bool useLegacyPorts = Constants.UseLegacyPorts,
-                         int edgePort = Constants.EdgePort)
+    public ConfigOptions(string localStackHost = Constants.LocalStackHost, bool useSsl = Constants.UseSsl,
+                         int edgePort = Constants.EdgePort, bool useServiceUrl = false)
     {
         LocalStackHost = localStackHost;
         UseSsl = useSsl;
-        UseLegacyPorts = useLegacyPorts;
         EdgePort = edgePort;
-    }
-
-    /// <summary>Creates the options with every setting given, including <see cref="UseServiceUrl" />.</summary>
-    public ConfigOptions(string localStackHost, bool useSsl, bool useLegacyPorts, int edgePort, bool useServiceUrl)
-        : this(localStackHost, useSsl, useLegacyPorts, edgePort)
-    {
         UseServiceUrl = useServiceUrl;
     }
 
     public string LocalStackHost { get; private set; } = Constants.LocalStackHost;
 
     public bool UseSsl { get; private set;} = Constants.UseSsl;
-
-    public bool UseLegacyPorts { get; private set;} = Constants.UseLegacyPorts;
 
     public int EdgePort { get; private set;} = Constants.EdgePort;
 
@@ -47,7 +38,8 @@ public class ConfigOptions : IConfigOptions
     {
         LocalStackHost = localStackHost ?? LocalStackHost;
         UseSsl = useSsl ?? UseSsl;
-        UseLegacyPorts = useLegacyPorts ?? UseLegacyPorts;
+        // LP-3 ignores the legacy value, but the Extensions 3.0 binary still passes it.
+        _ = useLegacyPorts;
         EdgePort = edgePort ?? EdgePort;
     }
 

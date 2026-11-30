@@ -317,7 +317,7 @@ public sealed class S3BucketRegionTests : IDisposable
         }
 
         string host = string.Equals(mode, Mode.AwsStandardEndpoint, StringComparison.Ordinal) ? "library-endpoint" : "s3-emulator";
-        var config = new Config(new ConfigOptions(host, useSsl: false, useLegacyPorts: false, edgePort: 4566, useServiceUrl: string.Equals(mode, Mode.ServiceUrlSetting, StringComparison.Ordinal)));
+        var config = new Config(new ConfigOptions(host, useSsl: false, edgePort: 4566, useServiceUrl: string.Equals(mode, Mode.ServiceUrlSetting, StringComparison.Ordinal)));
         var session = new Session(new SessionOptions("region-id", "region-secret", "region-token", region), config,
             new ProfileSessionReflection(_environment.EmptyProfile()));
         return (AmazonS3Client)session.CreateClientByInterface<IAmazonS3>();

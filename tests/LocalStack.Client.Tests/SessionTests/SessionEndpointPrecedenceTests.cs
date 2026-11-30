@@ -408,7 +408,7 @@ public sealed class SessionEndpointPrecedenceTests : IDisposable
         var config = new Mock<IConfig>(MockBehavior.Strict);
         config.Setup(c => c.GetAwsServiceEndpoint(MockServiceMetadata.MockServiceId)).Returns(_endpoint);
         config.Setup(c => c.GetConfigOptions())
-              .Returns(new ConfigOptions(Constants.LocalStackHost, Constants.UseSsl, Constants.UseLegacyPorts, Constants.EdgePort, serviceUrlSetting));
+              .Returns(new ConfigOptions(Constants.LocalStackHost, Constants.UseSsl, Constants.EdgePort, serviceUrlSetting));
         return new Session(new SessionOptions("fixture-id", "fixture-secret", "fixture-token", regionName), config.Object, reflection);
     }
 

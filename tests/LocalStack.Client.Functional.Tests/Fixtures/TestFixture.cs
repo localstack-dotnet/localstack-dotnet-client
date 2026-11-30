@@ -16,7 +16,6 @@ internal static class TestFixture
             ["LocalStack:Config:LocalStackHost"] = hostEndpoint.Host,
             ["LocalStack:Config:EdgePort"] = hostEndpoint.Port.ToString(CultureInfo.InvariantCulture),
             ["LocalStack:Config:UseSsl"] = string.Equals(hostEndpoint.Scheme, Uri.UriSchemeHttps, StringComparison.Ordinal).ToString(CultureInfo.InvariantCulture),
-            ["LocalStack:Config:UseLegacyPorts"] = "false",
             ["LocalStack:Config:UseServiceUrl"] = useServiceUrl.ToString(CultureInfo.InvariantCulture),
             ["LocalStack:Session:AwsAccessKeyId"] = "my-AwsAccessKeyId",
             ["LocalStack:Session:AwsAccessKey"] = "my-AwsAccessKey",

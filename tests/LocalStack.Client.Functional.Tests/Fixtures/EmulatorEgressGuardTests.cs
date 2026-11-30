@@ -139,7 +139,7 @@ public sealed class EmulatorEgressGuardTests
     private static AmazonServiceClient CreateSnsClient(bool useServiceUrl, int port) =>
         SessionStandalone.Init()
                          .WithSessionOptions(new SessionOptions("egress-id", "egress-secret", "egress-token", "eu-central-1"))
-                         .WithConfigurationOptions(new ConfigOptions("127.0.0.1", useSsl: false, useLegacyPorts: false, edgePort: port, useServiceUrl))
+                         .WithConfigurationOptions(new ConfigOptions("127.0.0.1", useSsl: false, edgePort: port, useServiceUrl))
                          .Create()
                          .CreateClientByInterface<IAmazonSimpleNotificationService>();
 

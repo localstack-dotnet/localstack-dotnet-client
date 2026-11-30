@@ -83,7 +83,7 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
     {
         using var culture = new CultureScope();
         using var capture = new RequestCapture();
-        var config = new Config(new ConfigOptions(EmulatorHost, useSsl: false, useLegacyPorts: false, edgePort: EmulatorPort, useServiceUrl: true));
+        var config = new Config(new ConfigOptions(EmulatorHost, useSsl: false, edgePort: EmulatorPort, useServiceUrl: true));
         PresignCase presign = PresignCase.Create(service, CreateSession(config));
         using AmazonServiceClient client = presign.Client;
 
@@ -103,7 +103,7 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
         Environment.SetEnvironmentVariable(variable, $"http://{EmulatorHost}:{EmulatorPort}");
         FallbackInternalConfigurationFactory.Reset();
         using var capture = new RequestCapture();
-        var config = new Config(new ConfigOptions("library-endpoint", useSsl: false, useLegacyPorts: false, edgePort: EmulatorPort));
+        var config = new Config(new ConfigOptions("library-endpoint", useSsl: false, edgePort: EmulatorPort));
         PresignCase presign = PresignCase.Create(service, CreateSession(config));
         using AmazonServiceClient client = presign.Client;
 

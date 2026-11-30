@@ -29,7 +29,8 @@ internal static class ExpectedDifferences
             }
 
             ExpectedDelta[] deltas = [.. row.Value.GetProperty("deltas").EnumerateArray().Select(delta => new ExpectedDelta(
-                delta.GetProperty("field").GetString()!, delta.GetProperty("from").GetString()!, delta.GetProperty("to").GetString()!))];
+                delta.GetProperty("field").GetString()!, delta.GetProperty("from").GetString()!, delta.GetProperty("to").GetString()!,
+                Optional(delta, "targetFramework")))];
             rows.Add(row.Name, new ExpectedRow(row.Name, row.Value.GetProperty("summary").GetString()!, deltas,
                                                Optional(row.Value, "pendingTask"), Optional(row.Value, "pendingResearch")));
         }

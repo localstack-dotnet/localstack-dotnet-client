@@ -44,7 +44,7 @@ public class SessionStaticFactoryTests
         var config = new Mock<Contracts.IConfig>(MockBehavior.Strict);
         config.Setup(value => value.GetAwsServiceEndpoint(MockServiceMetadata.MockServiceId)).Returns(new MockAwsServiceEndpoint());
         config.Setup(value => value.GetConfigOptions())
-              .Returns(new ConfigOptions(Constants.LocalStackHost, Constants.UseSsl, Constants.UseLegacyPorts, Constants.EdgePort, useServiceUrl));
+              .Returns(new ConfigOptions(Constants.LocalStackHost, Constants.UseSsl, Constants.EdgePort, useServiceUrl));
         return new Session(new SessionOptions(regionName: "eu-west-2"), config.Object, new SessionReflection());
     }
 }

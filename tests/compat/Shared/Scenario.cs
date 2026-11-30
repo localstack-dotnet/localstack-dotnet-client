@@ -42,15 +42,13 @@ internal sealed class Scenario
 
     public bool UseSsl { get; }
 
-    /// <summary>The raw <c>UseLegacyPorts</c> value; dependency-injection scenarios bind it as configuration text.</summary>
+    /// <summary>The raw <c>UseLegacyPorts</c> value; 3.0 binds it and 3.1 must ignore it.</summary>
     public string UseLegacyPorts { get; }
 
     public string Action { get; }
 
     /// <summary><c>endpoint</c> (configuration plus endpoint resolution), <c>request</c> (a captured request) or <c>metadata</c>.</summary>
     public string Observe { get; }
-
-    public bool LegacyPortsFlag => bool.Parse(UseLegacyPorts);
 
     /// <summary>Expands every group of the scenario file; <c>@catalog</c> stands for the 3.0.0 catalog the file lists.</summary>
     public static IReadOnlyList<Scenario> Expand(JsonElement file)

@@ -507,5 +507,5 @@ public class SessionLocalStackTests
     }
 
     private static ConfigOptions ServiceUrlOptions(bool useServiceUrl) =>
-        new(Constants.LocalStackHost, Constants.UseSsl, Constants.UseLegacyPorts, Constants.EdgePort, useServiceUrl);
+        new(Constants.LocalStackHost, Constants.UseSsl, Constants.EdgePort, useServiceUrl);
 }

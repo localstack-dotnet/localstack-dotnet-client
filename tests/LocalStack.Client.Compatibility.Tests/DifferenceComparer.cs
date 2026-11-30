@@ -64,7 +64,8 @@ internal static class DifferenceComparer
     {
         if (!rows.TryGetValue(key, out RowResult? row))
         {
-            row = new RowResult(key, expected.TryGetValue(key, out ExpectedRow? entry) ? entry : null);
+            expected.TryGetValue(key, out ExpectedRow? entry);
+            row = new RowResult(key, entry?.ForFramework(HarnessProcess.TargetFramework));
             if (entry is null)
             {
                 row.Failures.Add($"Row {key}: no entry in expected-differences.json; add the row with its deltas, or an empty list if it is unchanged.");

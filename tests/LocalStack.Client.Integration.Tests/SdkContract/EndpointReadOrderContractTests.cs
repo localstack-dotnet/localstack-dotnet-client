@@ -308,7 +308,7 @@ public sealed class EndpointReadOrderContractTests : IDisposable
     private static ISession CreateSession(bool serviceUrlSetting, string regionName, bool useSsl = false) =>
         SessionStandalone.Init()
                          .WithSessionOptions(new SessionOptions("read-order-id", "read-order-secret", "read-order-token", regionName))
-                         .WithConfigurationOptions(new ConfigOptions("library-endpoint", useSsl, useLegacyPorts: false, edgePort: 4566, useServiceUrl: serviceUrlSetting))
+                         .WithConfigurationOptions(new ConfigOptions("library-endpoint", useSsl, edgePort: 4566, useServiceUrl: serviceUrlSetting))
                          .Create();
 
     private static AmazonServiceClient CreateS3(string path, bool serviceUrlSetting, string regionName, bool useSsl = false)

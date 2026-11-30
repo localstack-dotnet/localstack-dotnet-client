@@ -14,6 +14,7 @@ namespace LocalStack.Build;
 internal static partial class FunctionalEgressCheck
 {
     private const int MaxReportedConnections = 20;
+    private const string StraceGuidance = "Install strace (for example, 'sudo apt-get install -y strace') and run on a Linux host that allows strace to trace child processes.";
 
     /// <summary>
     /// Fails before the run when the check cannot work: not Linux, no strace, or a run that would restore or build.
@@ -31,11 +32,11 @@ internal static partial class FunctionalEgressCheck
         }
 
         return context.Tools.Resolve("strace") ??
-               throw new InvalidOperationException("--functional-egress-check needs strace on PATH. Install it, for example with 'sudo apt-get install -y strace'.");
+               throw new InvalidOperationException($"--functional-egress-check needs strace on PATH. {StraceGuidance}");
     }
 
     /// <summary>
-    /// Makes <paramref name="settings"/> start <c>dotnet test</c> through strace, which writes every <c>connect()</c> call of the process tree to <paramref name="traceFile"/>.
+    /// Makes <paramref name="settings"/> start <c>dotnet test</c> through strace, which writes all <c>connect()</c> and <c>exit_group()</c> calls of the process tree to <paramref name="traceFile"/>.
     /// </summary>
     public static void Apply(DotNetTestSettings settings, FilePath strace, FilePath traceFile)
     {
@@ -49,8 +50,8 @@ internal static partial class FunctionalEgressCheck
             ProcessArgumentBuilder dotnetArguments = testArguments is null ? args : testArguments(args);
             var traced = new ProcessArgumentBuilder();
 
-            // --seccomp-bpf stops the tracee only at connect(), so the tests run at almost full speed.
-            traced.Append("--follow-forks --seccomp-bpf -qq --trace=connect --signal=none")
+            // A process exit shows tracing worked even when the test tree made no connections.
+            traced.Append("--follow-forks --seccomp-bpf -qq --trace=connect,exit_group --signal=none")
                   .AppendSwitchQuoted("--output", "=", traceFile.FullPath)
                   .Append("--")
                   .AppendQuoted(dotnetHost);
@@ -70,22 +71,27 @@ internal static partial class FunctionalEgressCheck
 
     /// <summary>
     /// Reads the trace and throws when it shows a connection outside loopback, or cannot show that there was none.
+    /// Reports a pass only if the traced command also completed successfully.
     /// </summary>
-    public static void Verify(FilePath traceFile, string runName)
+    public static void Verify(FilePath traceFile, string runName, CakeException? testFailure)
     {
         if (!File.Exists(traceFile.FullPath))
         {
-            throw new InvalidOperationException($"Egress check for {runName}: strace wrote no trace file at {traceFile.FullPath}, so the run cannot be shown to have stayed on loopback.");
+            throw new InvalidOperationException($"Egress check for {runName}: strace wrote no trace file at {traceFile.FullPath}. {StraceGuidance}", testFailure);
         }
 
         var unexpected = new List<string>();
         int unixSocket = 0;
         int loopback = 0;
+        bool hasTraceEvidence = false;
 
         foreach (string line in File.ReadLines(traceFile.FullPath))
         {
             switch (Classify(line, out string? description))
             {
+                case ConnectKind.NotAConnect:
+                    hasTraceEvidence = hasTraceEvidence || ProcessExitLine().IsMatch(line);
+                    continue;
                 case ConnectKind.Unix:
                     unixSocket++;
                     break;
@@ -96,6 +102,14 @@ internal static partial class FunctionalEgressCheck
                     unexpected.Add(description!);
                     break;
             }
+
+            hasTraceEvidence = true;
+        }
+
+        if (!hasTraceEvidence)
+        {
+            throw new InvalidOperationException(
+                $"Egress check for {runName}: {traceFile.FullPath} contains no recognizable connect() or process-exit records. {StraceGuidance}", testFailure);
         }
 
         if (unexpected.Count > 0)
@@ -105,15 +119,19 @@ internal static partial class FunctionalEgressCheck
 
             throw new InvalidOperationException(
                 $"Egress check failed for {runName}: the test process tree made {unexpected.Count.ToString(CultureInfo.InvariantCulture)} connect() call(s) outside loopback. " +
-                $"The functional tests may connect only to loopback (the emulators' published ports) and to Unix sockets (Docker).{Environment.NewLine}{listed}{more}{Environment.NewLine}Trace: {traceFile.FullPath}");
+                $"The functional tests may connect only to loopback (the emulators' published ports) and to Unix sockets (Docker).{Environment.NewLine}{listed}{more}{Environment.NewLine}Trace: {traceFile.FullPath}", testFailure);
         }
 
-        ConsoleHelper.WriteSuccess($"Egress check passed for {runName}: 0 unexpected connections ({loopback.ToString(CultureInfo.InvariantCulture)} loopback, {unixSocket.ToString(CultureInfo.InvariantCulture)} Unix socket)");
+        if (testFailure is null)
+        {
+            ConsoleHelper.WriteSuccess($"Egress check passed for {runName}: 0 unexpected connections ({loopback.ToString(CultureInfo.InvariantCulture)} loopback, {unixSocket.ToString(CultureInfo.InvariantCulture)} Unix socket)");
+        }
     }
 
     internal enum ConnectKind
     {
         NotAConnect,
+        Other,
         Unix,
         Loopback,
         Unexpected,
@@ -135,7 +153,7 @@ internal static partial class FunctionalEgressCheck
         if (!string.Equals(family, "AF_INET", StringComparison.Ordinal) && !string.Equals(family, "AF_INET6", StringComparison.Ordinal))
         {
             // AF_UNIX is the Docker socket and the name service; AF_UNSPEC dissolves a UDP association. None leaves the machine.
-            return string.Equals(family, "AF_UNIX", StringComparison.Ordinal) ? ConnectKind.Unix : ConnectKind.NotAConnect;
+            return string.Equals(family, "AF_UNIX", StringComparison.Ordinal) ? ConnectKind.Unix : ConnectKind.Other;
         }
 
         Match address = IpAddress().Match(line);
@@ -158,6 +176,9 @@ internal static partial class FunctionalEgressCheck
 
     [GeneratedRegex(@"^(?<pid>\d+)\s+connect\(\d+, \{sa_family=(?<family>AF_[A-Z0-9]+)[^}]*\}(?:, \d+\)(?<result> = .*))?", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
     private static partial Regex ConnectLine();
+
+    [GeneratedRegex(@"^\d+\s+exit_group\(-?\d+\)\s+= \?$", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex ProcessExitLine();
 
     [GeneratedRegex("""sin6?_port=htons\((?<port>\d+)\).*?(?:inet_addr\("(?<address>[^"]+)"\)|inet_pton\(AF_INET6, "(?<address>[^"]+)")""", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
     private static partial Regex IpAddress();

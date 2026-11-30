@@ -108,10 +108,10 @@ public sealed class TestTask : FrostingTask<BuildContext>
             testFailure = exception;
         }
 
-        // Check the trace even when a test failed: dotnet test has already printed the test failures.
+        // Check for egress even when the traced command failed, but never announce a pass in that case.
         if (traceFile is not null)
         {
-            FunctionalEgressCheck.Verify(traceFile, runName);
+            FunctionalEgressCheck.Verify(traceFile, runName, testFailure);
         }
 
         if (testFailure is not null)

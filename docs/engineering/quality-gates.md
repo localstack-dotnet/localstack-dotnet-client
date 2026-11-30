@@ -51,9 +51,11 @@ The identical dual-configuration cases also run for each fixture; Floci shares i
 
 The egress checks cover our code and test processes, with emulator-initiated traffic such as licence checks, certificate downloads, and analytics outside their scope.
 
-On Linux, `--functional-egress-check true` runs each functional `dotnet test` under `strace --follow-forks --seccomp-bpf --trace=connect`. The Cake target fails on any IP `connect()` outside loopback. The trace includes the test process and its descendants. Docker runs image pulls, emulators, and probes outside that tree. The target checks the trace even when tests fail and writes it to `TestResults/<tfm>_connect.strace` in the functional project. CI uploads the trace when the job fails.
+On Linux, `--functional-egress-check true` runs each functional `dotnet test` under `strace --follow-forks --seccomp-bpf --trace=connect,exit_group`. The Cake target fails on any IP `connect()` outside loopback. A parsed connection or process exit shows that tracing worked. A missing, empty, or unrecognized trace fails the check. The trace includes the test process and its descendants. Docker runs image pulls, emulators, and probes outside that tree. The target checks the trace even when the traced command fails, but never reports a pass on a nonzero exit. It writes the trace to `TestResults/<tfm>_connect.strace` in the functional project. CI uploads the trace when the job fails.
 
-After building, run `./build.sh --target tests --skipFunctionalTest false --functional-egress-check true --exclusive` with `strace` on `PATH`. Add `--skipAuthenticatedFunctionalTest true` when running without a token. Cake sets both telemetry opt-outs for traced tests and rejects `--force-build` and `--force-restore`, which could introduce NuGet connections into the trace.
+After building, run `./build.sh --target tests --skipFunctionalTest false --functional-egress-check true --exclusive` with `strace` on `PATH`. If `strace` is missing or cannot trace the test process, the check fails with setup guidance. Install `strace` (for example, `sudo apt-get install -y strace` on Ubuntu) and run on a Linux host that permits it to trace child processes. Cake never falls back to an untraced run. Add `--skipAuthenticatedFunctionalTest true` when running without a token. Cake sets both telemetry opt-outs for traced tests and rejects `--force-build` and `--force-restore`, which could introduce NuGet connections into the trace.
+
+To test the check itself on Linux, run `./build.sh --target build`, then `sh build/scripts/test-functional-egress.sh`. The script exercises Cake with a fake `strace` and needs no network, Docker, or credentials. The main Linux CI job runs it after the build and source check.
 
 ## Evidence and CI
 

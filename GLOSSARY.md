@@ -17,7 +17,7 @@ The AWS SDK service identifier used to match a service to this library's endpoin
 _Avoid_: CLI name, enum name, or an unqualified service name for this identifier.
 
 **Configured LocalStack endpoint**:
-The host, scheme, and port this library associates with a cataloged AWS service. Several services can share a port, and the configured endpoint alone does not establish which operations the emulator supports.
+The host, scheme, and shared edge port this library associates with a cataloged AWS service. The configured endpoint alone does not establish which operations the emulator supports.
 _Avoid_: AWS region or service ID as synonyms for an endpoint.
 
 **LocalStack mode / AWS mode**:

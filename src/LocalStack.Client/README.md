@@ -125,7 +125,6 @@ app.Run();
 | `LocalStack:Session:RegionName` | `us-east-1` |
 | `LocalStack:Config:LocalStackHost` | `localhost.localstack.cloud` |
 | `LocalStack:Config:UseSsl` | `false` (see [HTTPS and certificate trust](#https-and-certificate-trust)) |
-| `LocalStack:Config:UseLegacyPorts` | `false` (only for LocalStack before 0.11.5) |
 | `LocalStack:Config:EdgePort` | `4566` |
 | `LocalStack:Config:UseServiceUrl` | `false` (see [endpoint precedence](#endpoint-precedence)) |
 
@@ -202,7 +201,7 @@ using var s3ByInterface = session.CreateClientByInterface<IAmazonS3>();
 ```
 
 The `Type`-based overloads are `CreateClientByImplementation(Type implType)` and `CreateClientByInterface(Type serviceInterfaceType)`.
-For service-URL mode, pass `new ConfigOptions(localStackHost, useSsl, useLegacyPorts, edgePort, useServiceUrl: true)`.
+For service-URL mode, pass `new ConfigOptions(localStackHost, useSsl, edgePort, useServiceUrl: true)`.
 
 ## Native AOT and trimming
 

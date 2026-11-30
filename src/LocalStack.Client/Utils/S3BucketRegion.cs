@@ -22,9 +22,9 @@ namespace LocalStack.Client.Utils;
 /// <para>
 /// Failsafe: when an <c>AWSSDK.S3</c> member it needs is missing or changed, the handler stops changing requests, so the
 /// AWS SDK's own behavior applies, and the handler attempts one <see cref="Trace.TraceWarning(string, object[])" /> line per
-/// process. A trace listener failure is ignored. Remove the handler when the SDK takes the bucket region from <c>AuthenticationRegion</c> or the signing region
-/// with an explicit endpoint; the contract test <c>Sdk_Should_Still_Ignore_AuthenticationRegion_For_The_PutBucket_Region</c>
-/// fails when it does.
+/// process. A trace listener failure is ignored. Remove the handler when https://github.com/aws/aws-sdk-net/issues/4608 is
+/// fixed in the pinned SDK and the contract test <c>Sdk_Should_Still_Ignore_AuthenticationRegion_For_The_PutBucket_Region_Async</c>
+/// fails.
 /// </para>
 /// </remarks>
 internal static class S3BucketRegion

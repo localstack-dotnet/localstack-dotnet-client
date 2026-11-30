@@ -8,12 +8,14 @@ namespace LocalStack.Client.Tests.SessionTests;
 /// <c>LocalStack:Config:UseServiceUrl</c> setting off and on.
 /// </summary>
 /// <remarks>
-/// Each case reads a temporary shared-config file through the client configuration's <see cref="Profile" />, so no
-/// environment variable is changed. The SDK reads the FIPS and dual-stack flags from the process environment and
+/// Each case reads a temporary shared-config file through the client configuration's <see cref="Profile" />. The class
+/// clears the variables that could override that file or move an endpoint or region, through <see cref="AwsEnvironmentScope" />,
+/// so it runs in a collection that never runs in parallel. The SDK reads the FIPS and dual-stack flags from the process environment and
 /// the default profile only, not from <see cref="ClientConfig.Profile" />, so the flag cases set them on the
 /// configuration the helper returns; the functional P11 cases exercise the environment variables. A row whose result
 /// does not depend on the setting runs in both modes; a row whose result does is a pair of tests, one per mode.
 /// </remarks>
+[Collection(nameof(ProcessEnvironmentCollectionDefinition))]
 public sealed class SessionEndpointPrecedenceTests : IDisposable
 {
     private const string Region = "eu-central-1";
@@ -26,6 +28,7 @@ public sealed class SessionEndpointPrecedenceTests : IDisposable
 
     private readonly string _profileDirectory = Path.Combine(Path.GetTempPath(), "localstack-endpoint-precedence-" + Guid.NewGuid().ToString("N"));
     private readonly MockAwsServiceEndpoint _endpoint = new();
+    private readonly AwsEnvironmentScope _environment = new();
 
     public SessionEndpointPrecedenceTests()
     {
@@ -36,6 +39,7 @@ public sealed class SessionEndpointPrecedenceTests : IDisposable
 
     public void Dispose()
     {
+        _environment.Dispose();
         Directory.Delete(_profileDirectory, recursive: true);
     }
 

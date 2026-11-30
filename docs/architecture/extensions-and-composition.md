@@ -1,6 +1,6 @@
 # Extensions and application composition
 
-Date: 2026-10-24
+Date: 2026-11-30
 
 `LocalStack.Client.Extensions` integrates the core package with .NET configuration and dependency injection. The [client runtime](client-runtime.md) owns endpoint mapping and LocalStack client creation; this document owns application-level composition.
 

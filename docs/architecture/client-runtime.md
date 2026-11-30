@@ -1,6 +1,6 @@
 # Client runtime and service mapping
 
-Date: 2026-11-29
+Date: 2026-11-30
 
 The core package creates AWS SDK service clients configured for LocalStack. The [glossary](../../GLOSSARY.md) distinguishes an AWS service, an SDK client, and a configured LocalStack endpoint.
 

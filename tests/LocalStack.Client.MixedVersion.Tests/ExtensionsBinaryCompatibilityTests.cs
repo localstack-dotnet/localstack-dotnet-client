@@ -64,7 +64,24 @@ public sealed class ExtensionsBinaryCompatibilityTests : IDisposable
         IClientConfig config = provider.GetRequiredService<IAmazonS3>().Config;
         Assert.Equal("http://127.0.0.1:4516/", config.ServiceURL);
         Assert.True(string.IsNullOrEmpty(config.ProxyHost));
+        Assert.Equal(0, config.ProxyPort);
+        Assert.Null(config.RegionEndpoint);
         Assert.Equal(LocalStackRegion, config.AuthenticationRegion);
+    }
+
+    [Fact]
+    public void Published_Registration_With_True_Should_Accept_A_Blank_RegionName_With_The_Setting_Off()
+    {
+        ServiceCollection services = CreateServices(useLocalStack: true, regionName: string.Empty);
+        services.AddAwsService<IAmazonS3>(useServiceUrl: true);
+        using ServiceProvider provider = services.BuildServiceProvider();
+
+        IClientConfig config = provider.GetRequiredService<IAmazonS3>().Config;
+        Assert.Equal("http://127.0.0.1:4516/", config.ServiceURL);
+        Assert.True(string.IsNullOrEmpty(config.ProxyHost));
+        Assert.Equal(0, config.ProxyPort);
+        Assert.Null(config.RegionEndpoint);
+        Assert.Null(config.AuthenticationRegion);
     }
 
     [Fact]
@@ -82,9 +99,11 @@ public sealed class ExtensionsBinaryCompatibilityTests : IDisposable
         Assert.Equal("ap-southeast-2", config.RegionEndpoint.SystemName);
         Assert.Null(config.ServiceURL);
         Assert.True(string.IsNullOrEmpty(config.ProxyHost));
+        Assert.Equal(0, config.ProxyPort);
+        Assert.Null(config.AuthenticationRegion);
     }
 
-    private static ServiceCollection CreateServices(bool useLocalStack)
+    private static ServiceCollection CreateServices(bool useLocalStack, string regionName = LocalStackRegion)
     {
         var settings = new Dictionary<string, string?>(StringComparer.Ordinal)
         {
@@ -92,7 +111,7 @@ public sealed class ExtensionsBinaryCompatibilityTests : IDisposable
             ["LocalStack:Session:AwsAccessKeyId"] = "fixture-id",
             ["LocalStack:Session:AwsAccessKey"] = "fixture-secret",
             ["LocalStack:Session:AwsSessionToken"] = "fixture-token",
-            ["LocalStack:Session:RegionName"] = LocalStackRegion,
+            ["LocalStack:Session:RegionName"] = regionName,
             ["LocalStack:Config:LocalStackHost"] = LocalStackHost,
             ["LocalStack:Config:EdgePort"] = "4516",
         };
@@ -107,5 +126,6 @@ public sealed class ExtensionsBinaryCompatibilityTests : IDisposable
         Assert.Equal(LocalStackHost, config.ProxyHost);
         Assert.Equal(EdgePort, config.ProxyPort);
         Assert.Equal(LocalStackRegion, config.RegionEndpoint.SystemName);
+        Assert.Null(config.AuthenticationRegion);
     }
 }

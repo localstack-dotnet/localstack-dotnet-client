@@ -65,12 +65,15 @@ public class Session : ISession
     }
 
     public AmazonServiceClient CreateClientByInterface<TClient>() where TClient : IAmazonService =>
-        CreateClientByInterface<TClient>(useServiceUrlForCall: false);
+        CreateClientByInterfaceCore<TClient>(useServiceUrlForCall: false);
+
+    public AmazonServiceClient CreateClientByInterface(Type serviceInterfaceType) =>
+        CreateClientByInterfaceCore(serviceInterfaceType, useServiceUrlForCall: false);
 
     AmazonServiceClient ISession.CreateClientByInterface<TClient>(bool useServiceUrl) =>
-        CreateClientByInterface<TClient>(useServiceUrlForCall: useServiceUrl);
+        CreateClientByInterfaceCore<TClient>(useServiceUrlForCall: useServiceUrl);
 
-    private AmazonServiceClient CreateClientByInterface<TClient>(bool useServiceUrlForCall) where TClient : IAmazonService
+    private AmazonServiceClient CreateClientByInterfaceCore<TClient>(bool useServiceUrlForCall) where TClient : IAmazonService
     {
 #if NET10_0_OR_GREATER
         if (_sessionReflection.GetType() == typeof(SessionReflection))
@@ -80,13 +83,10 @@ public class Session : ISession
 #endif
         Type serviceInterfaceType = typeof(TClient);
 
-        return CreateClientByInterface(serviceInterfaceType, useServiceUrlForCall);
+        return CreateClientByInterfaceCore(serviceInterfaceType, useServiceUrlForCall);
     }
 
-    public AmazonServiceClient CreateClientByInterface(Type serviceInterfaceType) =>
-        CreateClientByInterface(serviceInterfaceType, useServiceUrlForCall: false);
-
-    private AmazonServiceClient CreateClientByInterface(Type serviceInterfaceType, bool useServiceUrlForCall)
+    private AmazonServiceClient CreateClientByInterfaceCore(Type serviceInterfaceType, bool useServiceUrlForCall)
     {
         if (serviceInterfaceType == null)
         {

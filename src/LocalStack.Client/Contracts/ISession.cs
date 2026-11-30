@@ -8,7 +8,8 @@ namespace LocalStack.Client.Contracts;
 /// explicit <c>ServiceURL</c> when <see cref="Options.ConfigOptions.UseServiceUrl" /> or <see cref="IConfigOptions.UseSsl" />
 /// is on or the client's configuration rejects a
 /// region, and through the proxy otherwise. <see cref="ISessionOptions.RegionName" /> must be set unless
-/// <see cref="Options.ConfigOptions.UseServiceUrl" /> is on; an explicit endpoint signs for that region when it is set.
+/// <see cref="Options.ConfigOptions.UseServiceUrl" /> is on or the hidden 3.0 compatibility overload is called with <c>true</c>
+/// (<see cref="IConfigOptions.UseSsl" /> alone is not enough); an explicit endpoint signs for that region when it is set.
 /// </remarks>
 public interface ISession
 {

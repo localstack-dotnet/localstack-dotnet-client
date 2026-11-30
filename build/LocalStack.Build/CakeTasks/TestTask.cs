@@ -14,7 +14,6 @@ public sealed class TestTask : FrostingTask<BuildContext>
     public override void Run(BuildContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        var settings = CreateTestSettings(context);
         IEnumerable<ProjMetadata> projMetadata = context.GetProjMetadata();
         string netFrameworkTargetFramework = context.LocalStackNetFrameworkTargetFramework;
         var missingResults = new List<string>();
@@ -52,7 +51,7 @@ public sealed class TestTask : FrostingTask<BuildContext>
                     continue;
                 }
 
-                if (!RunTests(context, settings, testProj, targetFramework))
+                if (!RunTests(context, testProj, targetFramework))
                 {
                     missingResults.Add($"{testProj.AssemblyName} ({targetFramework})");
                 }
@@ -72,32 +71,30 @@ public sealed class TestTask : FrostingTask<BuildContext>
     /// Microsoft.Testing.Platform already fails an unbuilt tree, a missing assembly or a run that selects no test.
     /// The result-file check covers a run that exits 0 without writing results, so a missing file fails the task.
     /// </remarks>
-    private static bool RunTests(BuildContext context, DotNetTestSettings settings, ProjMetadata testProj, string targetFramework)
+    private static bool RunTests(BuildContext context, ProjMetadata testProj, string targetFramework)
     {
+        DotNetTestSettings settings = CreateTestSettings(context);
         settings.Framework = targetFramework;
+        bool isFunctional = string.Equals(testProj.AssemblyName, FunctionalTestsAssemblyName, StringComparison.Ordinal);
 
-        if (string.Equals(testProj.AssemblyName, FunctionalTestsAssemblyName, StringComparison.Ordinal) && context.SkipAuthenticatedFunctionalTest)
+        if (isFunctional && context.SkipAuthenticatedFunctionalTest)
         {
             settings.Filter = "LocalStackAuth!=Required";
             ConsoleHelper.WriteWarning("Skipping functional tests that need LOCALSTACK_AUTH_TOKEN (trait LocalStackAuth=Required)");
-        }
-        else
-        {
-            settings.Filter = null;
         }
 
         string resultFileName = $"{targetFramework.Replace('.', '-')}_results.trx";
         DirectoryPath resultsDirectory = context.Directory(testProj.DirectoryPath).Path.Combine("TestResults");
         FilePath resultFile = resultsDirectory.CombineWithFilePath(resultFileName);
-
-        // A result file left by an earlier run must not stand in for this one.
-        if (context.FileExists(resultFile))
-        {
-            context.DeleteFile(resultFile);
-        }
+        DeleteStaleFile(context, resultFile);
 
         settings.ResultsDirectory = resultsDirectory;
         settings.ArgumentCustomization = args => args.Append($"--report-xunit-trx --report-xunit-trx-filename {resultFileName}");
+
+        FilePath? traceFile = isFunctional && context.FunctionalEgressCheck ? PrepareEgressTrace(context, settings, resultsDirectory, targetFramework) : null;
+
+        string runName = $"{testProj.AssemblyName} ({targetFramework})";
+        CakeException? testFailure = null;
         try
         {
             context.DotNetTest(testProj.CsProjPath, settings);
@@ -108,7 +105,18 @@ public sealed class TestTask : FrostingTask<BuildContext>
         }
         catch (CakeException exception)
         {
-            throw new InvalidOperationException($"dotnet test failed for {testProj.AssemblyName} ({targetFramework}): {exception.Message}", exception);
+            testFailure = exception;
+        }
+
+        // Check for egress even when the traced command failed, but never announce a pass in that case.
+        if (traceFile is not null)
+        {
+            FunctionalEgressCheck.Verify(traceFile, runName, testFailure);
+        }
+
+        if (testFailure is not null)
+        {
+            throw new InvalidOperationException($"dotnet test failed for {runName}: {testFailure.Message}", testFailure);
         }
 
         if (!context.FileExists(resultFile))
@@ -126,6 +134,30 @@ public sealed class TestTask : FrostingTask<BuildContext>
     private static bool IsInformational(BuildContext context, ProjMetadata testProj) =>
         string.Equals(testProj.AssemblyName, CompatibilityTestsAssemblyName, StringComparison.Ordinal) &&
         string.Equals(context.AwsSetupTrack, "latest", StringComparison.Ordinal);
+
+    /// <summary>
+    /// Routes the run through strace and returns the trace file that <see cref="FunctionalEgressCheck.Verify"/> reads afterwards.
+    /// </summary>
+    private static FilePath PrepareEgressTrace(BuildContext context, DotNetTestSettings settings, DirectoryPath resultsDirectory, string targetFramework)
+    {
+        FilePath traceFile = resultsDirectory.CombineWithFilePath($"{targetFramework.Replace('.', '-')}_connect.strace");
+        context.EnsureDirectoryExists(resultsDirectory);
+        DeleteStaleFile(context, traceFile);
+
+        FunctionalEgressCheck.Apply(settings, FunctionalEgressCheck.ResolveStrace(context), traceFile);
+        ConsoleHelper.WriteInfo($"Egress check: tracing connect() calls of the test process tree to {traceFile.FullPath}");
+
+        return traceFile;
+    }
+
+    // A file left by an earlier run must not stand in for this one.
+    private static void DeleteStaleFile(BuildContext context, FilePath file)
+    {
+        if (context.FileExists(file))
+        {
+            context.DeleteFile(file);
+        }
+    }
 
     private static DotNetTestSettings CreateTestSettings(BuildContext context)
     {

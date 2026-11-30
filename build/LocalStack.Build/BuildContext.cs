@@ -33,6 +33,7 @@ public sealed class BuildContext : FrostingContext
         PackageSource = context.Argument("package-source", GitHubPackageSource);
         SkipFunctionalTest = context.Argument("skipFunctionalTest", defaultValue: true);
         SkipAuthenticatedFunctionalTest = context.Argument("skipAuthenticatedFunctionalTest", defaultValue: false);
+        FunctionalEgressCheck = context.Argument("functional-egress-check", defaultValue: false);
 
         // New version generation arguments
         UseDirectoryPropsVersion = context.Argument("use-directory-props-version", defaultValue: false);
@@ -79,6 +80,11 @@ public sealed class BuildContext : FrostingContext
     public bool SkipFunctionalTest { get; }
 
     public bool SkipAuthenticatedFunctionalTest { get; }
+
+    /// <summary>
+    /// Gets whether the functional test runs are traced with strace and fail on any connection outside loopback (Linux only).
+    /// </summary>
+    public bool FunctionalEgressCheck { get; }
 
     public string PackageVersion { get; }
 

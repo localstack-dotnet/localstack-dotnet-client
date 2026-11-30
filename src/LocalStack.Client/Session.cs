@@ -38,7 +38,11 @@ public class Session : ISession
         ClientConfig clientConfig = _sessionReflection.CreateClientConfig(implType);
 
         _sessionReflection.SetForcePathStyle(clientConfig);
-        ApplyEndpoint(clientConfig, awsServiceEndpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl);
+#if NET10_0_OR_GREATER
+        ApplyEndpoint(clientConfig, awsServiceEndpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl, () => CreateFreshConfig(implType, clientConfig));
+#else
+        ApplyEndpoint(clientConfig, awsServiceEndpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl, () => CreateLegacyConfig(clientConfig.GetType()));
+#endif
 
 #if NET10_0_OR_GREATER
         if (implType == null)
@@ -94,7 +98,11 @@ public class Session : ISession
         ClientConfig clientConfig = _sessionReflection.CreateClientConfig(clientType);
 
         _sessionReflection.SetForcePathStyle(clientConfig);
-        ApplyEndpoint(clientConfig, awsServiceEndpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl);
+#if NET10_0_OR_GREATER
+        ApplyEndpoint(clientConfig, awsServiceEndpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl, () => CreateFreshConfig(clientType, clientConfig));
+#else
+        ApplyEndpoint(clientConfig, awsServiceEndpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl, () => CreateLegacyConfig(clientConfig.GetType()));
+#endif
 
         AmazonServiceClient? client = CreateInterface(clientType, awsCredentials, clientConfig);
 
@@ -122,7 +130,7 @@ public class Session : ISession
         AWSCredentials awsCredentials = new SessionAWSCredentials(_sessionOptions.AwsAccessKeyId, _sessionOptions.AwsAccessKey, _sessionOptions.AwsSessionToken);
 
         S3ForcePathStyle.TrySet(clientConfig, true);
-        ApplyEndpoint(clientConfig, awsServiceEndpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl);
+        ApplyEndpoint(clientConfig, awsServiceEndpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl, TClient.CreateDefaultClientConfig);
 
         IAmazonService client;
         try
@@ -163,7 +171,8 @@ public class Session : ISession
     /// then resolves the SDK's standard endpoint settings. The proxy is set only when used, because its setters cannot be
     /// undone on every target.
     /// </remarks>
-    private static void ApplyEndpoint(ClientConfig clientConfig, AwsServiceEndpoint endpoint, bool useSsl, string? regionName, bool useServiceUrl)
+    private static void ApplyEndpoint(ClientConfig clientConfig, AwsServiceEndpoint endpoint, bool useSsl, string? regionName, bool useServiceUrl,
+                                      Func<ClientConfig?> createFreshConfig)
     {
         clientConfig.UseHttp = !useSsl;
         RegionEndpoint? region = null;
@@ -182,12 +191,12 @@ public class Session : ISession
         if (!string.IsNullOrEmpty(configured))
         {
             // The AWS-standard endpoint wins. A client that rejects a region gets it through the setter, which clears RegionEndpoint.
-            if (region is not null && RejectsRegionEndpoint(clientConfig))
+            if (region is not null && RegionEndpointRejection.Rejects(clientConfig, createFreshConfig, region))
             {
                 clientConfig.ServiceURL = configured;
             }
         }
-        else if (useServiceUrl || (region is not null && RejectsRegionEndpoint(clientConfig)))
+        else if (useServiceUrl || (region is not null && RegionEndpointRejection.Rejects(clientConfig, createFreshConfig, region)))
         {
             // The SDK clears RegionEndpoint when this setter runs.
             clientConfig.ServiceURL = endpoint.ServiceUrl.AbsoluteUri;
@@ -220,24 +229,27 @@ public class Session : ISession
         clientConfig.UseDualstackEndpoint = false;
     }
 
-    /// <summary>Asks the SDK whether this client's configuration rejects <see cref="ClientConfig.RegionEndpoint" />, which is set.</summary>
-    /// <remarks>
-    /// The SDK has no other public signal: a data-plane configuration such as <c>AmazonIotDataConfig</c> rejects a region only
-    /// in <see cref="ClientConfig.Validate" />, which the client constructor calls. Re-assigning <c>ServiceURL</c> for every
-    /// client would clear <c>RegionEndpoint</c> for all of them. <c>Validate</c> only reads the configuration.
-    /// </remarks>
-    private static bool RejectsRegionEndpoint(ClientConfig clientConfig)
+#if NET10_0_OR_GREATER
+    // A new configuration of the live one's type for RegionEndpointRejection, created without calling the injected helper again.
+    private static ClientConfig? CreateFreshConfig(Type clientType, ClientConfig liveConfig)
     {
-        try
+        if (GeneratedClientRegistry.TryGetClient(clientType, out GeneratedClientRegistry.ClientEntry? entry))
         {
-            clientConfig.Validate();
-            return false;
+            ClientConfig fresh = entry.CreateConfig();
+            if (fresh.GetType() == liveConfig.GetType())
+            {
+                return fresh;
+            }
         }
-        catch (AmazonClientException)
-        {
-            return true;
-        }
+
+        return ReflectionFallback.IsSupported ? CreateLegacyConfig(liveConfig.GetType()) : null;
     }
+
+#endif
+#if NET10_0_OR_GREATER
+    [RequiresUnreferencedCode("Dynamically loaded configurations require their original constructors.")]
+#endif
+    private static ClientConfig? CreateLegacyConfig(Type configType) => Activator.CreateInstance(configType) as ClientConfig;
 
     private static Type? FindClientType(Assembly assembly, string name)
     {

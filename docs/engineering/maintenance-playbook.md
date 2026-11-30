@@ -74,7 +74,7 @@ For documentation-only work, check links, claims, whitespace, and affected copie
 
 ## 5. Propagate and dogfood through actual consumers
 
-Dogfood Client and [Aspire Hosting](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack) releases through BadgeSmith, applicable demos, and other Client consumers. Discover each consumer's actual direct and transitive dependencies at maintenance time before deciding which update applies.
+The intended rollout is: a new LocalStack image feeds the [Aspire Hosting integration](https://github.com/localstack-dotnet/dotnet-aspire-for-localstack); integration/client releases then feed BadgeSmith and applicable demos, alongside other Client consumers. Discover each consumer's actual direct and transitive dependencies at maintenance time before deciding which update applies. This is the maintainer's rollout direction, not an audited description of today's cross-repository dependency graph.
 
 Use current compatible published packages in the intended channel. Update consumers that use Client directly as well as those reached through the integration; do not introduce an Aspire dependency into a consumer that has none. Pin package/image inputs for repeatable runs and identify canary experiments separately. Record the consumer revision, actual dependency path, exercised scenario, result, and any consumer or scenario not checked. Feed regressions back to the owning repository with their reproducible inputs.
 

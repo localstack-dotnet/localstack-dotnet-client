@@ -24,7 +24,7 @@ collection.Configure<SessionOptions>(options => configuration.GetSection("LocalS
  * ==== Default Values ====
  * LocalStackHost: localhost
  * UseSsl: false
- * EdgePort: 4566 (It doesn't matter if use legacy ports)
+ * EdgePort: 4566
  */
 collection.Configure<ConfigOptions>(options => configuration.GetSection("LocalStack")
                                                             .GetSection(nameof(LocalStackOptions.Config))

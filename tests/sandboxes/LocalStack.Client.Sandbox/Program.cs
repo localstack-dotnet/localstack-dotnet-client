@@ -14,9 +14,9 @@ var sessionOptions = new SessionOptions();
  * ==== Default Values ====
  * LocalStackHost: localhost.localstack.cloud
  * UseSsl: false
- * EdgePort: 4566 (It doesn't matter if use legacy ports)
+ * EdgePort: 4566
  * ==== Custom Values ====
- * var configOptions = new ConfigOptions("mylocalhost", false, false, 4566);
+ * var configOptions = new ConfigOptions("mylocalhost", useSsl: false, edgePort: 4566);
  */
 var configOptions = new ConfigOptions();
 

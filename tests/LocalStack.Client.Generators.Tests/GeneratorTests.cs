@@ -186,10 +186,10 @@ public class GeneratorTests
         Assert.Equal(1, fixture.GetField("ConfigCalls")!.GetValue(null));
         Assert.True(reflection.SetForcePathStyle(config));
         var session = new Session(new Options.SessionOptions("fixture-id", "fixture-secret", "fixture-token", "eu-west-2"),
-            new Config(new Options.ConfigOptions(localStackHost: "fixture-host", useLegacyPorts: true)), reflection);
+            new Config(new Options.ConfigOptions(localStackHost: "fixture-host")), reflection);
         using AmazonServiceClient client = session.CreateClientByImplementation(clientType);
         Assert.Equal(clientType, client.GetType());
-        Assert.Equal(4569, client.Config.ProxyPort);
+        Assert.Equal(4566, client.Config.ProxyPort);
         Assert.Equal("fixture-host", client.Config.ProxyHost);
         Assert.Equal("eu-west-2", client.Config.RegionEndpoint.SystemName);
     }
@@ -204,7 +204,7 @@ public class GeneratorTests
         object?[] lookup = { clientType, null };
         Assert.False((bool)registry.GetMethod("TryGetClient")!.Invoke(null, lookup)!);
         var session = new Session(new Options.SessionOptions("fixture-id", "fixture-secret", "fixture-token", "eu-west-2"),
-            new Config(new Options.ConfigOptions(localStackHost: "fixture-host", useSsl: false, useLegacyPorts: true, edgePort: 4566, useServiceUrl: true)),
+            new Config(new Options.ConfigOptions(localStackHost: "fixture-host", useSsl: false, edgePort: 4566, useServiceUrl: true)),
             new Utils.SessionReflection());
 
         // The JIT fallback builds this client, so it must apply the same endpoint rules as the generated paths.

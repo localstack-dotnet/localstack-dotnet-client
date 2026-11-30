@@ -14,7 +14,6 @@ public class OptionsBindingCompatibilityTests
             ["LocalStack:Session:RegionName"] = "eu-west-2",
             ["LocalStack:Config:LocalStackHost"] = "fixture-host",
             ["LocalStack:Config:UseSsl"] = "true",
-            ["LocalStack:Config:UseLegacyPorts"] = "true",
             ["LocalStack:Config:EdgePort"] = "0x1234",
             ["LocalStack:Ignored"] = "ignored",
         });
@@ -41,7 +40,6 @@ public class OptionsBindingCompatibilityTests
         {
             Assert.Equal("fixture-host", value.LocalStackHost);
             Assert.True(value.UseSsl);
-            Assert.True(value.UseLegacyPorts);
             Assert.Equal(4660, value.EdgePort);
         }
 
@@ -156,7 +154,6 @@ public class OptionsBindingCompatibilityTests
         Assert.Equal(new ConfigOptions().LocalStackHost, config.LocalStackHost);
         Assert.Equal(new ConfigOptions().EdgePort, config.EdgePort);
         Assert.Equal(new ConfigOptions().UseSsl, config.UseSsl);
-        Assert.Equal(new ConfigOptions().UseLegacyPorts, config.UseLegacyPorts);
     }
 
     [Theory]

@@ -12,7 +12,7 @@ public class SessionCompatibilityTests
     {
         var reflection = new RecordingReflection();
         var session = new Session(new SessionOptions("fixture-id", "fixture-secret", "fixture-token", "eu-west-2"),
-                                  new Config(new ConfigOptions(localStackHost: "fixture-host", useLegacyPorts: true)), reflection);
+                                  new Config(new ConfigOptions(localStackHost: "fixture-host")), reflection);
         using var client = (MockAmazonServiceClient)(byInterface
             ? session.CreateClientByInterface<IMockAmazonService>()
             : session.CreateClientByImplementation<MockAmazonServiceClient>());
@@ -20,7 +20,7 @@ public class SessionCompatibilityTests
         Assert.Equal(ExpectedCalls, reflection.Calls, StringComparer.Ordinal);
         Assert.Same(reflection.Config, client.Config);
         Assert.Equal(TimeSpan.FromSeconds(42), client.Config.Timeout);
-        Assert.Equal(4569, client.Config.ProxyPort);
+        Assert.Equal(4566, client.Config.ProxyPort);
         Assert.Equal("fixture-host", client.Config.ProxyHost);
         Assert.Equal("eu-west-2", client.Config.RegionEndpoint.SystemName);
         Assert.True(client.Config.UseHttp);

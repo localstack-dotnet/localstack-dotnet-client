@@ -1276,9 +1276,124 @@
       "deltas": []
     },
     "B20": {
-      "summary": "A leftover LocalStack:Config:UseLegacyPorts key (true, \"yes\"): legacy ports still exist, so 3.1 behaves as 3.0 (per-service port; \"yes\" fails binding). Pending: this pins today's behavior, not the table's 3.1 column.",
-      "pendingTask": "T6: legacy port removal makes 3.1 ignore the key and use the edge port; T6 adds the config.proxy port and creation deltas here.",
-      "deltas": []
+      "summary": "3.1 ignores a leftover LocalStack:Config:UseLegacyPorts key set to true and uses EdgePort instead of per-service ports.",
+      "deltas": [
+        {
+          "field": "config.proxy",
+          "from": "http://localhost.localstack.cloud:4572/",
+          "to": "http://localhost.localstack.cloud:4566/"
+        },
+        {
+          "field": "config.proxy",
+          "from": "http://localhost.localstack.cloud:4575/",
+          "to": "http://localhost.localstack.cloud:4566/"
+        }
+      ]
+    },
+    "B20/non-boolean": {
+      "summary": "3.1 ignores a leftover LocalStack:Config:UseLegacyPorts key with a non-boolean value such as \"yes\", so binding and client creation succeed with EdgePort.",
+      "deltas": [
+        {
+          "field": "config.authenticationRegion",
+          "from": "<absent>",
+          "to": "<none>"
+        },
+        {
+          "field": "config.disableHostPrefixInjection",
+          "from": "<absent>",
+          "to": "false"
+        },
+        {
+          "field": "config.forcePathStyle",
+          "from": "<absent>",
+          "to": "true"
+        },
+        {
+          "field": "config.proxy",
+          "from": "<absent>",
+          "to": "http://localhost.localstack.cloud:4566/"
+        },
+        {
+          "field": "config.regionEndpoint",
+          "from": "<absent>",
+          "to": "eu-central-1"
+        },
+        {
+          "field": "config.serviceUrl",
+          "from": "<absent>",
+          "to": "<none>"
+        },
+        {
+          "field": "config.useDualstackEndpoint",
+          "from": "<absent>",
+          "to": "false"
+        },
+        {
+          "field": "config.useFipsEndpoint",
+          "from": "<absent>",
+          "to": "false"
+        },
+        {
+          "field": "config.useHttp",
+          "from": "<absent>",
+          "to": "true"
+        },
+        {
+          "field": "creation",
+          "from": "System.InvalidOperationException > System.FormatException > System.FormatException: String 'yes' was not recognized as a valid Boolean.",
+          "to": "ok"
+        },
+        {
+          "field": "request.accessKeyId",
+          "from": "<absent>",
+          "to": "accessKey"
+        },
+        {
+          "field": "request.host",
+          "from": "<absent>",
+          "to": "s3.eu-central-1.amazonaws.com"
+        },
+        {
+          "field": "request.host",
+          "from": "<absent>",
+          "to": "sns.eu-central-1.amazonaws.com"
+        },
+        {
+          "field": "request.outcome",
+          "from": "<absent>",
+          "to": "captured"
+        },
+        {
+          "field": "request.path",
+          "from": "<absent>",
+          "to": "/"
+        },
+        {
+          "field": "request.port",
+          "from": "<absent>",
+          "to": "80"
+        },
+        {
+          "field": "request.scheme",
+          "from": "<absent>",
+          "to": "http"
+        },
+        {
+          "field": "request.signingRegion",
+          "from": "<absent>",
+          "to": "eu-central-1"
+        },
+        {
+          "field": "request.signingService",
+          "from": "<absent>",
+          "to": "s3"
+        },
+        {
+          "field": "request.signingService",
+          "from": "<absent>",
+          "to": "sns"
+        }
+      ]
     }
   }
 }

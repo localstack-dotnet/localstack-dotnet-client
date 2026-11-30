@@ -104,14 +104,12 @@ public class ServiceCollectionExtensionsTests
     {
         const string localStackHost = "myhost";
         const bool useSsl = true;
-        const bool useLegacyPorts = true;
         const int edgePort = 1245;
 
         var configurationValue = new Dictionary<string, string?>(StringComparer.Ordinal)
         {
             { "LocalStack:Config:LocalStackHost", localStackHost },
             { "LocalStack:Config:UseSsl", useSsl.ToString() },
-            { "LocalStack:Config:UseLegacyPorts", useLegacyPorts.ToString() },
             { "LocalStack:Config:EdgePort", edgePort.ToString(CultureInfo.InvariantCulture) },
         };
 
@@ -126,7 +124,6 @@ public class ServiceCollectionExtensionsTests
         Assert.NotNull(configOptions);
         Assert.Equal(localStackHost, configOptions.LocalStackHost);
         Assert.Equal(useSsl, configOptions.UseSsl);
-        Assert.Equal(useLegacyPorts, configOptions.UseLegacyPorts);
         Assert.Equal(edgePort, configOptions.EdgePort);
     }
 
@@ -265,7 +262,7 @@ public class ServiceCollectionExtensionsTests
 
         var mockServiceMetadata = new MockServiceMetadata();
         var mockAwsServiceEndpoint = new MockAwsServiceEndpoint();
-        var configOptions = new ConfigOptions(Constants.LocalStackHost, Constants.UseSsl, Constants.UseLegacyPorts, Constants.EdgePort, useServiceUrl);
+        var configOptions = new ConfigOptions(Constants.LocalStackHost, Constants.UseSsl, Constants.EdgePort, useServiceUrl);
 
         var mockConfig = new Mock<IConfig>(MockBehavior.Strict);
         IConfig mockConfigObject = mockConfig.Object;

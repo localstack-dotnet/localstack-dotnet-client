@@ -59,7 +59,7 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
     [Theory, MemberData(nameof(Scenarios))]
     public void Every_Catalog_Client_Should_Follow_The_Endpoint_Precedence(bool serviceUrlSetting, bool standardEndpoint, bool useSsl)
     {
-        var config = new Config(new ConfigOptions(Constants.LocalStackHost, useSsl, Constants.UseLegacyPorts, Constants.EdgePort, serviceUrlSetting));
+        var config = new Config(new ConfigOptions(Constants.LocalStackHost, useSsl, Constants.EdgePort, serviceUrlSetting));
         Profile profile = WriteProfile(standardEndpoint ? "endpoint_url = http://b-host:4566" : string.Empty);
         var session = new Session(new SessionOptions("fixture-id", "fixture-secret", "fixture-token", AssertAmazonClient.TestAwsRegion), config,
             new ProfileSessionReflection(profile));

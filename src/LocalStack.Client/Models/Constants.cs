@@ -6,8 +6,6 @@ public static class Constants
 
     public const bool UseSsl = false;
 
-    public const bool UseLegacyPorts = false;
-
     public const int EdgePort = 4566;
 
     public const string AwsAccessKeyId = "accessKey";

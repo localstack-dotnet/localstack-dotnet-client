@@ -134,7 +134,7 @@ internal static class LibraryAdapter
 
 #if LOCALSTACK_CLIENT_V30
     private static ConfigOptions CreateConfigOptions(Scenario scenario) =>
-        new(Constants.LocalStackHost, scenario.UseSsl, scenario.LegacyPortsFlag, Constants.EdgePort);
+        new(Constants.LocalStackHost, scenario.UseSsl, bool.Parse(scenario.UseLegacyPorts), Constants.EdgePort);
 
     /// <summary>3.0: the mode is a parameter of every creation call.</summary>
     private sealed class SessionClients(ISession session, bool useServiceUrl)
@@ -147,7 +147,7 @@ internal static class LibraryAdapter
     }
 #else
     private static ConfigOptions CreateConfigOptions(Scenario scenario) =>
-        new(Constants.LocalStackHost, scenario.UseSsl, scenario.LegacyPortsFlag, Constants.EdgePort, scenario.UseServiceUrl);
+        new(Constants.LocalStackHost, scenario.UseSsl, Constants.EdgePort, scenario.UseServiceUrl);
 
     /// <summary>3.1: the mode is in the session's <see cref="ConfigOptions" />.</summary>
     private sealed class SessionClients(ISession session)

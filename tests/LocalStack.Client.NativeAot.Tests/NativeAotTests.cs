@@ -114,7 +114,7 @@ public sealed class NativeAotTests
     [InlineData(true, true, true)]
     public static void Session_Should_Configure_S3_Clients_On_Every_Creation_Path(bool useServiceUrl, bool useSsl, bool standalone)
     {
-        var configOptions = new ConfigOptions("native-aot-host", useSsl, useLegacyPorts: false, edgePort: 4566, useServiceUrl);
+        var configOptions = new ConfigOptions("native-aot-host", useSsl, edgePort: 4566, useServiceUrl);
         var config = new Config(configOptions);
         ISession session = CreateSession(configOptions, standalone);
 
@@ -143,7 +143,7 @@ public sealed class NativeAotTests
     [InlineData(true, true, true)]
     public static void Session_Should_Configure_Sqs_Clients_On_Every_Creation_Path(bool useServiceUrl, bool useSsl, bool standalone)
     {
-        var configOptions = new ConfigOptions("native-aot-host", useSsl, useLegacyPorts: false, edgePort: 4566, useServiceUrl);
+        var configOptions = new ConfigOptions("native-aot-host", useSsl, edgePort: 4566, useServiceUrl);
         var config = new Config(configOptions);
         ISession session = CreateSession(configOptions, standalone);
 

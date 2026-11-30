@@ -7,7 +7,7 @@ internal static class AssertAmazonClient
 
     /// <summary>The default LocalStack settings with <c>UseServiceUrl</c> on.</summary>
     public static ConfigOptions ServiceUrlSettingOptions() =>
-        new(Constants.LocalStackHost, UseSsl, Constants.UseLegacyPorts, Constants.EdgePort, useServiceUrl: true);
+        new(Constants.LocalStackHost, UseSsl, Constants.EdgePort, useServiceUrl: true);
 
     /// <summary>Creates a client and turns a creation failure into an assertion failure that shows the SDK's message.</summary>
     public static T Create<T>(Func<T> create)

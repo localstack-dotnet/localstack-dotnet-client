@@ -121,7 +121,7 @@ public sealed class SetClientRegionTests : IDisposable
             RegionTestEnvironment.Set("AWS_ENDPOINT_URL", Emulator);
         }
 
-        var config = new Config(new ConfigOptions(EmulatorHost, useSsl: false, useLegacyPorts: false, edgePort: 4566, useServiceUrl: useServiceUrl));
+        var config = new Config(new ConfigOptions(EmulatorHost, useSsl: false, edgePort: 4566, useServiceUrl: useServiceUrl));
         var reflection = new Utils.SessionReflection();
         using AmazonServiceClient created = Create(region);
         using AmazonServiceClient changed = Create(NewRegion);
@@ -228,7 +228,7 @@ public sealed class SetClientRegionTests : IDisposable
         }
 
         string host = string.Equals(mode, Mode.AwsStandardEndpoint, StringComparison.Ordinal) ? "library-endpoint" : EmulatorHost;
-        var config = new Config(new ConfigOptions(host, useSsl: false, useLegacyPorts: false, edgePort: 4566,
+        var config = new Config(new ConfigOptions(host, useSsl: false, edgePort: 4566,
             useServiceUrl: string.Equals(mode, Mode.ServiceUrlSetting, StringComparison.Ordinal)));
         var session = new Session(new SessionOptions("region-id", "region-secret", "region-token", Region), config,
             new ProfileSessionReflection(_environment.EmptyProfile()));

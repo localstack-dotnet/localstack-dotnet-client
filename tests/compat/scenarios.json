@@ -953,7 +953,7 @@
     },
     {
       "id": "legacy-ports-yes",
-      "row": "B20",
+      "row": "B20/non-boolean",
       "services": [
         "S3",
         "SNS"

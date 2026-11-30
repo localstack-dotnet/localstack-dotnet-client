@@ -91,11 +91,11 @@ public class ConfigurationTests
     }
 
     [Fact]
-    public void GetAwsServiceEndpoint_Should_Return_AwsServiceEndpoint_That_Port_Property_Equals_To_Set_EdgePort_Property_Of_ConfigOptions_If_UseLegacyPorts_Property_Is_False()
+    public void GetAwsServiceEndpoint_Should_Return_AwsServiceEndpoint_That_Port_Property_Equals_To_Set_EdgePort_Property_Of_ConfigOptions()
     {
         const int edgePort = 1234;
 
-        var config = new Config(new ConfigOptions(useLegacyPorts: false, edgePort: edgePort));
+        var config = new Config(new ConfigOptions(edgePort: edgePort));
         AwsServiceEndpoint? awsServiceEndpoint = config.GetAwsServiceEndpoint(AwsService.ApiGateway);
 
         Assert.NotNull(awsServiceEndpoint);
@@ -108,29 +108,18 @@ public class ConfigurationTests
     }
 
     [Theory,
-     InlineData(true, false, "localhost", 1111, "http://localhost"),
-     InlineData(true, true, "localhost", 1111, "https://localhost"),
-     InlineData(false, false, "localhost", 1111, "http://localhost:1111"),
-     InlineData(false, true, "localhost", 1111, "https://localhost:1111"),
-     InlineData(true, false, "myHost", 2222, "http://myHost"),
-     InlineData(true, true, "myHost2", 3334, "https://myHost2"),
-     InlineData(false, false, "myHost3", 4432, "http://myHost3:4432"),
-     InlineData(false, true, "myHost4", 2124, "https://myHost4:2124")]
-    // slopwatch-ignore: SW002 InlineData supplies URL text before the test constructs the expected URI; remove if the theory data changes.
-    [SuppressMessage("Design", "CA1054:URI-like parameters should not be strings", Justification = "InlineData supplies URL text before the test constructs the expected URI.")]
-    public void GetAwsServiceEndpoint_Should_Return_AwsServiceEndpoint_That_ServiceUrl_Property_Equals_To_Combination_Of_Host_Protocol_And_Port(bool useLegacyPorts, bool useSsl, string localStackHost, int edgePort, string expectedServiceUrl)
+     InlineData(false, "localhost", 1111, "http"),
+     InlineData(true, "localhost", 1111, "https"),
+     InlineData(false, "myHost3", 4432, "http"),
+     InlineData(true, "myHost4", 2124, "https")]
+    public void GetAwsServiceEndpoint_Should_Return_AwsServiceEndpoint_That_ServiceUrl_Property_Equals_To_Combination_Of_Host_Protocol_And_Port(bool useSsl, string localStackHost, int edgePort, string expectedScheme)
     {
-        var config = new Config(new ConfigOptions(localStackHost, useLegacyPorts: useLegacyPorts, edgePort: edgePort, useSsl: useSsl));
+        var config = new Config(new ConfigOptions(localStackHost, useSsl, edgePort));
         AwsServiceEndpoint? awsServiceEndpoint = config.GetAwsServiceEndpoint(AwsService.ApiGatewayV2);
 
         Assert.NotNull(awsServiceEndpoint);
-        
-        if (useLegacyPorts)
-        {
-            expectedServiceUrl = $"{expectedServiceUrl}:{awsServiceEndpoint.Port.ToString(CultureInfo.InvariantCulture)}";
-        }
 
-        var expectedUrl = new Uri(expectedServiceUrl);
+        Uri expectedUrl = new UriBuilder(expectedScheme, localStackHost, edgePort).Uri;
 
         Assert.Equal(expectedUrl, awsServiceEndpoint.ServiceUrl);
 
@@ -141,39 +130,28 @@ public class ConfigurationTests
     }
 
     [Theory,
-     InlineData(true, false, "localhost", 1111, "http://localhost"),
-     InlineData(true, true, "localhost", 1111, "https://localhost"),
-     InlineData(false, false, "localhost", 1111, "http://localhost:1111"),
-     InlineData(false, true, "localhost", 1111, "https://localhost:1111"),
-     InlineData(true, false, "myHost", 2222, "http://myHost"),
-     InlineData(true, true, "myHost2", 3334, "https://myHost2"),
-     InlineData(false, false, "myHost3", 4432, "http://myHost3:4432"),
-     InlineData(false, true, "myHost4", 2124, "https://myHost4:2124")]
-    // slopwatch-ignore: SW002 InlineData supplies URL text before the test constructs the expected URI; remove if the theory data changes.
-    [SuppressMessage("Design", "CA1054:URI-like parameters should not be strings", Justification = "InlineData supplies URL text before the test constructs the expected URI.")]
-    public void GetAwsServiceEndpoint_Should_Return_AwsServiceEndpoint_That_ServiceUrl_Property_Property_Of_Every_Item_Equals_To_Combination_Of_Host_Protocol_And_Port(bool useLegacyPorts, bool useSsl, string localStackHost, int edgePort, string expectedServiceUrl)
+     InlineData(false, "localhost", 1111, "http"),
+     InlineData(true, "localhost", 1111, "https"),
+     InlineData(false, "myHost3", 4432, "http"),
+     InlineData(true, "myHost4", 2124, "https")]
+    public void GetAwsServiceEndpoint_Should_Return_AwsServiceEndpoint_That_ServiceUrl_Property_Property_Of_Every_Item_Equals_To_Combination_Of_Host_Protocol_And_Port(bool useSsl, string localStackHost, int edgePort, string expectedScheme)
     {
-        var config = new Config(new ConfigOptions(localStackHost, useLegacyPorts: useLegacyPorts, edgePort: edgePort, useSsl: useSsl));
+        var config = new Config(new ConfigOptions(localStackHost, useSsl, edgePort));
 
         IList<AwsServiceEndpoint> awsServiceEndpoints = config.GetAwsServiceEndpoints().ToList();
 
         Assert.NotNull(awsServiceEndpoints);
         Assert.NotEmpty(awsServiceEndpoints);
-        Assert.All(awsServiceEndpoints, endpoint =>
-        {
-            string serviceUrl = useLegacyPorts ? $"{expectedServiceUrl}:{endpoint.Port.ToString(CultureInfo.InvariantCulture)}" : expectedServiceUrl;
-            var expectedUrl = new Uri(serviceUrl);
-            
-            Assert.Equal(expectedUrl, endpoint.ServiceUrl);
-        });
+        Uri expectedUrl = new UriBuilder(expectedScheme, localStackHost, edgePort).Uri;
+        Assert.All(awsServiceEndpoints, endpoint => Assert.Equal(expectedUrl, endpoint.ServiceUrl));
     }
 
     [Fact]
-    public void GetAwsServiceEndpoints_Should_Return_List_Of_AwsServiceEndpoint_That_Port_Property_Of_Every_Item_Equals_To_Set_EdgePort_Property_Of_ConfigOptions_If_UseLegacyPorts_Property_Is_False()
+    public void GetAwsServiceEndpoints_Should_Return_List_Of_AwsServiceEndpoint_That_Port_Property_Of_Every_Item_Equals_To_Set_EdgePort_Property_Of_ConfigOptions()
     {
         const int edgePort = 1234;
 
-        var config = new Config(new ConfigOptions(useLegacyPorts: false, edgePort: edgePort));
+        var config = new Config(new ConfigOptions(edgePort: edgePort));
 
         IList<AwsServiceEndpoint> awsServiceEndpoints = config.GetAwsServiceEndpoints().ToList();
 
@@ -183,82 +161,18 @@ public class ConfigurationTests
     }
 
     [Fact]
-    public void GetAwsServicePort_Should_Return_Integer_Port_Value_That_Equals_To_Port_Property_Of_Related_AwsServiceEndpoint_If_UseLegacyPorts_Property_Is_True()
-    {
-        var config = new Config(new ConfigOptions(useLegacyPorts: true));
-
-        foreach (AwsServiceEndpointMetadata awsServiceEndpointMetadata in AwsServiceEndpointMetadata.All)
-        {
-            int awsServicePort = config.GetAwsServicePort(awsServiceEndpointMetadata.Enum);
-
-            Assert.Equal(awsServiceEndpointMetadata.Port, awsServicePort);
-        }
-    }
-
-    [Fact]
-    public void GetAwsServicePort_Should_Return_Integer_Port_Value_That_Equals_To_Set_EdgePort_Property_Of_ConfigOptions_If_UseLegacyPorts_Property_Is_False()
-    {
-        const int edgePort = 1234;
-
-        var config = new Config(new ConfigOptions(useLegacyPorts: false, edgePort: edgePort));
-
-        foreach (AwsServiceEndpointMetadata awsServiceEndpointMetadata in AwsServiceEndpointMetadata.All)
-        {
-            int awsServicePort = config.GetAwsServicePort(awsServiceEndpointMetadata.Enum);
-
-            Assert.Equal(edgePort, awsServicePort);
-        }
-    }
-
-    [Fact]
-    public void
-        GetAwsServicePorts_Should_Return_AwsServiceEnum_And_Integer_Port_Value_Pair_That_Port_Property_Of_The_Pair_Equals_To_Port_Property_Of_Related_AwsServiceEndpoint_If_UseLegacyPorts_Property_Is_True()
-    {
-        var config = new Config(new ConfigOptions(useLegacyPorts: true));
-
-        IDictionary<AwsService, int> awsServicePorts = config.GetAwsServicePorts();
-
-        foreach (AwsServiceEndpointMetadata awsServiceEndpointMetadata in AwsServiceEndpointMetadata.All)
-        {
-            KeyValuePair<AwsService, int> keyValuePair = awsServicePorts.First(pair => pair.Key == awsServiceEndpointMetadata.Enum);
-
-            Assert.Equal(awsServiceEndpointMetadata.Enum, keyValuePair.Key);
-            Assert.Equal(awsServiceEndpointMetadata.Port, keyValuePair.Value);
-        }
-    }
-
-    [Fact]
-    public void GetAwsServicePorts_Should_Return_AwsServiceEnum_And_Integer_Port_Value_Pair_That_Port_Property_Of_The_Pair_Equals_To_Set_EdgePort_Property_Of_ConfigOptions_If_UseLegacyPorts_Property_Is_False()
-    {
-        const int edgePort = 1234;
-        var config = new Config(new ConfigOptions(useLegacyPorts: false, edgePort: edgePort));
-
-        IDictionary<AwsService, int> awsServicePorts = config.GetAwsServicePorts();
-
-        foreach (AwsServiceEndpointMetadata awsServiceEndpointMetadata in AwsServiceEndpointMetadata.All)
-        {
-            KeyValuePair<AwsService, int> keyValuePair = awsServicePorts.First(pair => pair.Key == awsServiceEndpointMetadata.Enum);
-
-            Assert.Equal(awsServiceEndpointMetadata.Enum, keyValuePair.Key);
-            Assert.Equal(edgePort, keyValuePair.Value);
-        }
-    }
-
-    [Fact]
 
     public void GetConfigOptions_Should_Return_Given_ConfigOptions()
     {
         const string localStackHost = Constants.LocalStackHost;
         const bool useSsl = true;
-        const bool useLegacyPorts = false;
         const int edgePort = Constants.EdgePort;
 
-        var configOptions = new ConfigOptions(localStackHost, useSsl, useLegacyPorts, edgePort);
+        var configOptions = new ConfigOptions(localStackHost, useSsl, edgePort);
         var config = new Config(configOptions);
 
         Assert.Equal(configOptions.LocalStackHost, config.GetConfigOptions().LocalStackHost);
         Assert.Equal(configOptions.UseSsl, config.GetConfigOptions().UseSsl);
-        Assert.Equal(configOptions.UseLegacyPorts, config.GetConfigOptions().UseLegacyPorts);
         Assert.Equal(configOptions.EdgePort, config.GetConfigOptions().EdgePort);
     }
 }

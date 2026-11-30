@@ -33,7 +33,7 @@ public sealed class RegionRejectionProbeTests : IDisposable
             RegionEndpoint = RegionEndpoint.EUCentral1, ForcePathStyle = true, Profile = _environment.EmptyProfile(),
         });
         var session = new Session(new SessionOptions("probe-id", "probe-secret", "probe-token", "eu-central-1"),
-            new Config(new ConfigOptions("library-endpoint", useSsl: false, useLegacyPorts: false, edgePort: 4566, useServiceUrl: serviceUrlSetting)),
+            new Config(new ConfigOptions("library-endpoint", useSsl: false, edgePort: 4566, useServiceUrl: serviceUrlSetting)),
             new ProfileSessionReflection(_environment.EmptyProfile()));
 
         using AmazonServiceClient library = session.CreateClientByInterface<IAmazonS3>();

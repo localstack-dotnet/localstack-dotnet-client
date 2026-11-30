@@ -37,7 +37,6 @@ public abstract class BaseIdenticalDualConfigurationScenario
             .WithEnvironment("LocalStack__Config__LocalStackHost", host)
             .WithEnvironment("LocalStack__Config__EdgePort", "4566")
             .WithEnvironment("LocalStack__Config__UseSsl", "false")
-            .WithEnvironment("LocalStack__Config__UseLegacyPorts", "false")
             .WithEnvironment("LocalStack__Session__AwsAccessKeyId", "test")
             .WithEnvironment("LocalStack__Session__AwsAccessKey", "test")
             .WithEnvironment("LocalStack__Session__AwsSessionToken", "test")

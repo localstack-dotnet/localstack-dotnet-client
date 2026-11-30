@@ -100,7 +100,7 @@ public sealed class SetClientRegionTests : IDisposable
         get
         {
             var cases = new TheoryData<string, bool, bool>();
-            foreach (string region in new[] { "fips-us-east-1", "us-gov-west-1-fips", "eu-central-1" })
+            foreach (string region in new[] { "fips-us-east-1", "us-gov-west-1-fips", "bedrock-fips-ca-central-1", "eu-central-1" })
             {
                 cases.Add(region, true, true);
                 cases.Add(region, true, false);

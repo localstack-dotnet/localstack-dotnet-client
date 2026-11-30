@@ -165,15 +165,19 @@ public class SessionReflection : ISessionReflection
         }
 
         // Some custom configurations require constructor arguments. Keep the existing normalization when there is no probe.
+        // This fallback leaves embedded markers such as bedrock-fips-ca-central-1 intact. The SDK normalizes those markers.
+        const string fipsPrefix = "fips-";
+        const string fipsSuffix = "-fips";
+
         string name = region.SystemName;
-        if (name.StartsWith("fips-", StringComparison.Ordinal))
+        if (name.StartsWith(fipsPrefix, StringComparison.Ordinal))
         {
-            name = name.Substring("fips-".Length);
+            name = name.Substring(fipsPrefix.Length);
         }
 
-        if (name.EndsWith("-fips", StringComparison.Ordinal))
+        if (name.EndsWith(fipsSuffix, StringComparison.Ordinal))
         {
-            name = name.Substring(0, name.Length - "-fips".Length);
+            name = name.Substring(0, name.Length - fipsSuffix.Length);
         }
 
         return GetSigningRegionEndpoint(name, wrapErrors).SystemName;

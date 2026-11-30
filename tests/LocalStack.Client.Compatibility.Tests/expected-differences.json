@@ -1341,7 +1341,14 @@
         {
           "field": "creation",
           "from": "System.InvalidOperationException > System.FormatException > System.FormatException: String 'yes' was not recognized as a valid Boolean.",
-          "to": "ok"
+          "to": "ok",
+          "targetFramework": "net10.0"
+        },
+        {
+          "field": "creation",
+          "from": "System.InvalidOperationException > System.FormatException > System.FormatException: String was not recognized as a valid Boolean.",
+          "to": "ok",
+          "targetFramework": "net472"
         },
         {
           "field": "request.accessKeyId",

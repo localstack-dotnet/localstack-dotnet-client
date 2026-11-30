@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using Trace = System.Diagnostics.Trace;
 using System.Threading;
 using System.Threading.Tasks;
@@ -279,6 +280,35 @@ public sealed class S3BucketRegionTests : IDisposable
     }
 
 
+    [Fact]
+    public async Task Handler_Should_Disarm_And_Continue_When_The_Trace_Listener_Throws_Async()
+    {
+        using var capture = new RequestCapture();
+        using AmazonS3Client s3 = CreateLibraryClient(Mode.ServiceUrlSetting, Region);
+        using var warnings = new ThrowingTraceListener();
+        IS3BucketRequestMembers members = S3BucketRegion.Members;
+        S3BucketRegion.Members = new MissingMembers();
+        Trace.Listeners.Add(warnings);
+        try
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            CapturedRequest first = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, cancellationToken));
+
+            S3BucketRegion.Members = members;
+            CapturedRequest second = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, cancellationToken));
+
+            Assert.Empty(first.LocationConstraints);
+            Assert.Empty(second.LocationConstraints);
+            Assert.Equal(1, warnings.Attempts);
+        }
+        finally
+        {
+            Trace.Listeners.Remove(warnings);
+            S3BucketRegion.Members = members;
+            S3BucketRegion.ResetFailsafe();
+        }
+    }
+
     private AmazonS3Client CreateLibraryClient(string mode, string region)
     {
         if (string.Equals(mode, Mode.AwsStandardEndpoint, StringComparison.Ordinal))
@@ -448,6 +478,22 @@ public sealed class S3BucketRegionTests : IDisposable
         }
 
         public bool TrySetDeleteBucketUseClientRegion(object request, bool value) => false;
+    }
+
+    private sealed class ThrowingTraceListener : TraceListener
+    {
+        public int Attempts { get; private set; }
+
+        public override void Write(string? message) => WriteLine(message);
+
+        public override void WriteLine(string? message)
+        {
+            if (message is not null && IsHandlerWarning(message))
+            {
+                Attempts++;
+                throw new IOException("The trace listener could not write the warning.");
+            }
+        }
     }
 
     /// <summary>Records every line written to <see cref="Trace" /> while it is registered.</summary>

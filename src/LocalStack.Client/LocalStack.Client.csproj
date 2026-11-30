@@ -61,6 +61,11 @@
 		</ItemGroup>
 	</Target>
 
+	<Target Name="RequireTraceForFailsafe" BeforeTargets="CoreCompile">
+		<Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(DefineConstants)', '(^|[;,])\s*TRACE\s*([;,]|$)'))"
+		       Text="The LocalStack.Client S3 bucket-region failsafe requires TRACE in DefineConstants for $(TargetFramework)." />
+	</Target>
+
 	<Target Name="PreBuild" AfterTargets="PreBuildEvent">
 		<ItemGroup>
 			<LicenseFile Include="../../LICENSE" />

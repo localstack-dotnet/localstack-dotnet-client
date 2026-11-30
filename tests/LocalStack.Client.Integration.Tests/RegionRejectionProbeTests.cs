@@ -1,4 +1,5 @@
 using LocalStack.Client.Integration.Tests.SdkContract;
+using Moq;
 
 namespace LocalStack.Client.Integration.Tests;
 
@@ -12,6 +13,9 @@ namespace LocalStack.Client.Integration.Tests;
 [Collection(nameof(ProcessEnvironmentCollectionDefinition))]
 public sealed class RegionRejectionProbeTests : IDisposable
 {
+    private const string EmulatedHost = "library-endpoint";
+    private const string RejectedRegion = "eu-central-1";
+    private const string AcceptedRegion = "us-east-1";
     private const string AccelerateEndpoint = "https://s3-accelerate.amazonaws.com";
 
     private readonly RegionTestEnvironment _environment = new();
@@ -39,5 +43,80 @@ public sealed class RegionRejectionProbeTests : IDisposable
         Assert.Equal(plainConfig.ServiceURL, libraryConfig.ServiceURL);
         Assert.Equal(plainConfig.UseAccelerateEndpoint, libraryConfig.UseAccelerateEndpoint);
         Assert.True(libraryConfig.ForcePathStyle);
+    }
+
+    [Fact]
+    public void Configuration_With_A_Required_Constructor_Argument_Should_Still_Create_The_Client()
+    {
+        var config = new ArgumentS3Config(_environment.EmptyProfile());
+        using AmazonS3Client client = CreateClient(config, RejectedRegion);
+
+        Assert.Same(config, client.Config);
+        Assert.Equal(RejectedRegion, client.Config.RegionEndpoint?.SystemName);
+        Assert.Equal(EmulatedHost, client.Config.ProxyHost);
+    }
+
+    [Theory, InlineData(false), InlineData(true)]
+    public void A_Configuration_Should_Reject_Only_Its_Unsupported_Region_In_Both_Orders(bool rejectedFirst)
+    {
+        // Separate types give both orders a cold cache.
+        if (rejectedFirst)
+        {
+            AssertServiceUrlClient<RegionSensitiveS3Config<string>>(RejectedRegion);
+            AssertProxyClient<RegionSensitiveS3Config<string>>(AcceptedRegion);
+        }
+        else
+        {
+            AssertProxyClient<RegionSensitiveS3Config<int>>(AcceptedRegion);
+            AssertServiceUrlClient<RegionSensitiveS3Config<int>>(RejectedRegion);
+        }
+    }
+
+    private void AssertProxyClient<TConfig>(string region) where TConfig : AmazonS3Config, new()
+    {
+        using AmazonS3Client client = CreateClient(new TConfig { Profile = _environment.EmptyProfile() }, region);
+
+        Assert.Equal(region, client.Config.RegionEndpoint?.SystemName);
+        Assert.Equal(EmulatedHost, client.Config.ProxyHost);
+        Assert.Null(client.Config.ServiceURL);
+    }
+
+    private void AssertServiceUrlClient<TConfig>(string region) where TConfig : AmazonS3Config, new()
+    {
+        using AmazonS3Client client = CreateClient(new TConfig { Profile = _environment.EmptyProfile() }, region);
+
+        Assert.Equal($"http://{EmulatedHost}:4566/", client.Config.ServiceURL);
+        Assert.Equal(region, client.Config.AuthenticationRegion);
+        Assert.Null(client.Config.RegionEndpoint);
+        Assert.True(string.IsNullOrEmpty(client.Config.ProxyHost));
+    }
+
+    private static AmazonS3Client CreateClient(AmazonS3Config config, string region)
+    {
+        var metadata = new Utils.SessionReflection().ExtractServiceMetadata<AmazonS3Client>();
+        var reflection = new Mock<ISessionReflection>();
+        reflection.Setup(helper => helper.ExtractServiceMetadata(It.Is<System.Type>(type => type == typeof(AmazonS3Client)))).Returns(metadata);
+        reflection.Setup(helper => helper.CreateClientConfig(It.Is<System.Type>(type => type == typeof(AmazonS3Client)))).Returns(config);
+        var session = new Session(new SessionOptions("probe-id", "probe-secret", "probe-token", region),
+            new Config(new ConfigOptions(EmulatedHost)), reflection.Object);
+        return session.CreateClientByImplementation<AmazonS3Client>();
+    }
+
+    private sealed class ArgumentS3Config : AmazonS3Config
+    {
+        public ArgumentS3Config(Profile profile) => Profile = profile;
+    }
+
+    private sealed class RegionSensitiveS3Config<TOrder> : AmazonS3Config
+    {
+        public override void Validate()
+        {
+            if (string.Equals(RegionEndpoint?.SystemName, RejectedRegion, StringComparison.Ordinal))
+            {
+                throw new AmazonClientException($"The {typeof(TOrder).Name} probe configuration requires a service URL in {RejectedRegion}.");
+            }
+
+            base.Validate();
+        }
     }
 }

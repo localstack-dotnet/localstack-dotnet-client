@@ -21,8 +21,8 @@ namespace LocalStack.Client.Utils;
 /// </para>
 /// <para>
 /// Failsafe: when an <c>AWSSDK.S3</c> member it needs is missing or changed, the handler stops changing requests, so the
-/// AWS SDK's own behavior applies, throws nothing, and writes one <see cref="Trace.TraceWarning(string, object[])" /> line per
-/// process. Remove the handler when the SDK takes the bucket region from <c>AuthenticationRegion</c> or the signing region
+/// AWS SDK's own behavior applies, and the handler attempts one <see cref="Trace.TraceWarning(string, object[])" /> line per
+/// process. A trace listener failure is ignored. Remove the handler when the SDK takes the bucket region from <c>AuthenticationRegion</c> or the signing region
 /// with an explicit endpoint; the contract test <c>Sdk_Should_Still_Ignore_AuthenticationRegion_For_The_PutBucket_Region</c>
 /// fails when it does.
 /// </para>
@@ -159,13 +159,29 @@ internal static class S3BucketRegion
         {
             if (Interlocked.Exchange(ref _disabled, 1) == 0)
             {
+                WarnMissingMember(member);
+            }
+
+            return null;
+        }
+
+        // slopwatch-ignore: SW002 EP-9a.2 requires a catch-all for this best-effort trace write.
+        [SuppressMessage("Design", "CA1031:Do not catch general exception types",
+                         Justification = "EP-9a.2: the failsafe's one-time signal must never fail the request; trace listeners may throw any exception type.")]
+        private static void WarnMissingMember(string member)
+        {
+            try
+            {
                 Trace.TraceWarning(
                     "LocalStack.Client: AWSSDK.S3 no longer has {0} as expected, so S3 bucket requests now get their region from the AWS SDK alone. " +
                     "Set PutBucketRequest.BucketRegionName yourself, and report this at https://github.com/localstack-dotnet/localstack-dotnet-client/issues.",
                     member);
             }
-
-            return null;
+            // slopwatch-ignore: SW003 A trace listener failure must leave the disarmed handler and the request alone.
+            catch
+            {
+                // The handler is already disarmed. Continue the request with the SDK's own behavior.
+            }
         }
 
         public override void InvokeSync(IExecutionContext executionContext)

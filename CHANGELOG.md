@@ -33,7 +33,10 @@ These apply to clients built with `UseLocalStack: true`; with `UseLocalStack: fa
 
 ### Fixed
 
-- The `net472` asset was compiled without the `TRACE` symbol from 3.0.0 on, because the project file replaced `DefineConstants` for that target, so the compiler removed `System.Diagnostics.Trace` calls from it. 3.0.0 made no such call, so it had no visible effect until now. It is fixed: the S3 bucket-region handler's one-time warning reaches trace listeners on .NET Framework too, and `LibraryAssetTraceTests` checks every built asset, `net472` included, for the call.
+- The `net472` asset was compiled without the `TRACE` symbol from 3.0.0 on, because the project file replaced `DefineConstants` for that target, so the compiler removed `System.Diagnostics.Trace` calls from it. 3.0.0 made no such call, so it had no visible effect until now. It is fixed: the S3 bucket-region handler's one-time warning reaches trace listeners on .NET Framework too, and the build requires `TRACE` on every target framework and `LibraryAssetTraceTests` checks the asset loaded on each test framework.
+- A custom configuration without an accessible parameterless constructor can still create a client. When the region probe cannot construct the configuration, the client's own validation applies.
+- Automatic service-URL selection now caches region acceptance per configuration type and region, so a custom configuration can reject one region and accept another regardless of client creation order.
+- S3 bucket requests continue with the AWS SDK's behavior if a trace listener throws while the library reports a missing SDK member.
 
 ### Build, tests and CI
 

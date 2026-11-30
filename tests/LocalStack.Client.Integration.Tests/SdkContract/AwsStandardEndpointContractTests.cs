@@ -26,16 +26,10 @@ public sealed class AwsStandardEndpointContractTests : IDisposable
     private const string IgnoreVariable = "AWS_IGNORE_CONFIGURED_ENDPOINT_URLS";
     private const string S3Variable = "AWS_ENDPOINT_URL_S3";
     private const string IotDataVariable = "AWS_ENDPOINT_URL_IOT_DATA_PLANE";
-    private const string ProfileVariable = "AWS_PROFILE";
-    private const string ConfigFileVariable = "AWS_CONFIG_FILE";
-
-    // AWS_SHARED_CREDENTIALS_FILE is not listed: the SDK reads it only for its default credentials path, which an explicit
-    // Profile location replaces.
-    private static readonly string[] TouchedVariables = [GlobalVariable, IgnoreVariable, S3Variable, IotDataVariable, ProfileVariable, ConfigFileVariable];
 
     // The temporary directory comes first, so a failure there cannot leave the variables cleared.
     private readonly TemporaryProfiles _profiles = new();
-    private readonly ProcessEnvironmentScope _environment = new(TouchedVariables);
+    private readonly ProcessEnvironmentScope _environment = ProcessEnvironmentScope.ForEndpointTests();
 
     public void Dispose()
     {

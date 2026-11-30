@@ -18,15 +18,7 @@ namespace LocalStack.Client.Integration.Tests;
 [Collection(nameof(ProcessEnvironmentCollectionDefinition))]
 public sealed class CatalogEndpointPrecedenceTests : IDisposable
 {
-    // A set AWS_CONFIG_FILE would make the SDK read it instead of the config file beside the profile location; the scope
-    // clears it and every other variable that moves an endpoint or region, and restores them without reading them out.
-    private static readonly string[] IsolatedVariables =
-    [
-        "AWS_CONFIG_FILE", "AWS_SHARED_CREDENTIALS_FILE", "AWS_PROFILE", "AWS_REGION", "AWS_DEFAULT_REGION", "AWS_ENDPOINT_URL", "AWS_ENDPOINT_URL_S3",
-        "AWS_ENDPOINT_URL_SNS", "AWS_IGNORE_CONFIGURED_ENDPOINT_URLS", "AWS_USE_FIPS_ENDPOINT", "AWS_USE_DUALSTACK_ENDPOINT", "AWS_EC2_METADATA_DISABLED",
-    ];
-
-    private readonly ProcessEnvironmentScope _environment = new(IsolatedVariables);
+    private readonly ProcessEnvironmentScope _environment = ProcessEnvironmentScope.ForEndpointTests();
     private const string ProfileEndpoint = "http://b-host:4566/";
 
     // Written out independently of the library's detection.
@@ -36,7 +28,6 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
 
     public CatalogEndpointPrecedenceTests()
     {
-        Environment.SetEnvironmentVariable("AWS_EC2_METADATA_DISABLED", "true");
         Directory.CreateDirectory(_profileDirectory);
     }
 

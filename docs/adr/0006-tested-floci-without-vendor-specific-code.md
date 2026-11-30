@@ -23,7 +23,7 @@ Floci copies LocalStack's client-facing conventions on the server side: edge por
 
 - **Default proxy mode relies on behavior Floci does not document.** The library's default sends absolute-form requests through the emulator as an HTTP forward proxy. It works on the tested Floci release and the tests pin that, but Floci's documented setup is the explicit endpoint, so a Floci release could change the proxy path without notice. The matrix is the safeguard, and the explicit-endpoint paths that [ADR 0005](0005-endpoint-precedence-and-signing-region.md) decides are the fallback. That fallback is a tested path: the shared scenarios also run with `LocalStack:Config:UseServiceUrl` on, against every tested backend.
 - **TLS is off by default on Floci**, so `UseSsl` must be false against a default instance and a presigned URL needs `Protocol = HTTP`. Signature validation is also off by default; with it on, credentials must match on any emulator.
-- **Cost.** The matrix multiplies container starts by backend and runtime profile, and a Floci release can fail the lane without any library change. The image is pinned by digest to a multi-platform index so a rerun tests the same bytes on both CPU architectures.
+- **Cost.** The matrix multiplies container starts by backend and runtime profile, and a Floci release can fail the lane without any library change.
 - **Scope.** Only the AWS side is covered. Floci's Azure emulator is outside this library.
 
 The image selection and test runtime policy are owned by the [maintenance playbook](../engineering/maintenance-playbook.md) and the [quality gates](../engineering/quality-gates.md).

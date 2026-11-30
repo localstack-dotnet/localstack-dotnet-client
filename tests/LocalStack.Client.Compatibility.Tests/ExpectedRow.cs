@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace LocalStack.Client.Compatibility.Tests;
 
@@ -22,4 +23,7 @@ internal sealed class ExpectedRow(string key, string summary, IReadOnlyList<Expe
 
     /// <summary>The row does not yet certify the behavior table's 3.1 column.</summary>
     public bool IsPending => PendingTask is not null || PendingResearch is not null;
+
+    public ExpectedRow ForFramework(string framework) =>
+        new(Key, Summary, [.. Deltas.Where(delta => delta.AppliesTo(framework))], PendingTask, PendingResearch);
 }

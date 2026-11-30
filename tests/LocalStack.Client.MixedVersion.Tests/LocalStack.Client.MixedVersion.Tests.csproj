@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="AWSSDK.Extensions.NETCore.Setup" />
+		<PackageReference Include="AWSSDK.S3" />
+		<!-- slopwatch-ignore: SW006 The mixed-version contract test loads the published Extensions 3.0.0 binary against Core 3.1 source; it must not follow a central version. -->
+		<PackageReference Include="LocalStack.Client.Extensions" VersionOverride="3.0.0" />
+		<PackageReference Include="Microsoft.Extensions.Configuration" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+		<PackageReference Include="xunit.v3" />
+		<ProjectReference Include="..\..\src\LocalStack.Client\LocalStack.Client.csproj" />
+	</ItemGroup>
+</Project>

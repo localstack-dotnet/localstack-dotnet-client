@@ -64,20 +64,29 @@ public class Session : ISession
         return clientInstance;
     }
 
-    public AmazonServiceClient CreateClientByInterface<TClient>() where TClient : IAmazonService
+    public AmazonServiceClient CreateClientByInterface<TClient>() where TClient : IAmazonService =>
+        CreateClientByInterfaceCore<TClient>(useServiceUrlForCall: false);
+
+    public AmazonServiceClient CreateClientByInterface(Type serviceInterfaceType) =>
+        CreateClientByInterfaceCore(serviceInterfaceType, useServiceUrlForCall: false);
+
+    AmazonServiceClient ISession.CreateClientByInterface<TClient>(bool useServiceUrl) =>
+        CreateClientByInterfaceCore<TClient>(useServiceUrlForCall: useServiceUrl);
+
+    private AmazonServiceClient CreateClientByInterfaceCore<TClient>(bool useServiceUrlForCall) where TClient : IAmazonService
     {
 #if NET10_0_OR_GREATER
         if (_sessionReflection.GetType() == typeof(SessionReflection))
         {
-            return CreateClientByStaticFactory<TClient>();
+            return CreateClientByStaticFactory<TClient>(useServiceUrlForCall);
         }
 #endif
         Type serviceInterfaceType = typeof(TClient);
 
-        return CreateClientByInterface(serviceInterfaceType);
+        return CreateClientByInterfaceCore(serviceInterfaceType, useServiceUrlForCall);
     }
 
-    public AmazonServiceClient CreateClientByInterface(Type serviceInterfaceType)
+    private AmazonServiceClient CreateClientByInterfaceCore(Type serviceInterfaceType, bool useServiceUrlForCall)
     {
         if (serviceInterfaceType == null)
         {
@@ -93,7 +102,7 @@ public class Session : ISession
         }
 
         IConfigOptions configOptions = _config.GetConfigOptions();
-        bool useServiceUrl = UsesServiceUrl(configOptions);
+        bool useServiceUrl = UsesServiceUrl(configOptions) || useServiceUrlForCall;
         ValidateRegionName(useServiceUrl);
 
         IServiceMetadata serviceMetadata = _sessionReflection.ExtractServiceMetadata(clientType);
@@ -125,10 +134,10 @@ public class Session : ISession
     }
 
 #if NET10_0_OR_GREATER
-    private AmazonServiceClient CreateClientByStaticFactory<TClient>() where TClient : IAmazonService
+    private AmazonServiceClient CreateClientByStaticFactory<TClient>(bool useServiceUrlForCall) where TClient : IAmazonService
     {
         IConfigOptions configOptions = _config.GetConfigOptions();
-        bool useServiceUrl = UsesServiceUrl(configOptions);
+        bool useServiceUrl = UsesServiceUrl(configOptions) || useServiceUrlForCall;
         ValidateRegionName(useServiceUrl);
 
         Func<ClientConfig> createConfig = TClient.CreateDefaultClientConfig;

@@ -1,6 +1,6 @@
 # Extensions and application composition
 
-Date: 2026-10-24
+Date: 2026-11-30
 
 `LocalStack.Client.Extensions` integrates the core package with .NET configuration and dependency injection. The [client runtime](client-runtime.md) owns endpoint mapping and LocalStack client creation; this document owns application-level composition.
 
@@ -12,4 +12,4 @@ It registers `IConfig` as transient and `ISessionReflection`, `ISession`, and `I
 
 The AWS-mode wrapper obtains the client factory from the SDK's public `AddAWSService<TService>` registration and invokes it with the original `IServiceProvider`. This preserves SDK options fallback and logger access without reflecting over private SDK members or constructing a second provider. Explicit options still override provider defaults, the outer registration owns the client lifetime, and factory exceptions retain the `TargetInvocationException` boundary. The public wrapper and interface remain available. The [decision record](../adr/0002-aws-setup-constructor-compatibility.md) explains the provider-aware public factory choice.
 
-The registration methods take no endpoint argument. `LocalStack:Config:UseServiceUrl` (default `false`) is bound by the same LocalStack binder as the other `Config` keys, into `ConfigOptions.UseServiceUrl`, and applies to every client the service collection creates; it selects service-URL mode after LocalStack mode is chosen and is distinct from `UseLocalStack`. Extensions reaches it through the friend-assembly member `ConfigOptions.ApplyServiceUrl`, added beside the unchanged `ApplyConfiguration`.
+The 3.1 registration methods take no endpoint argument. Published Extensions 3.0.x binaries still run with Core 3.1 through the [hidden, obsolete `ISession` overload](client-runtime.md#client-creation), which will be removed in 4.0.0. `LocalStack:Config:UseServiceUrl` (default `false`) is bound by the same LocalStack binder as the other `Config` keys, into `ConfigOptions.UseServiceUrl`, and applies to every client the service collection creates; it selects service-URL mode after LocalStack mode is chosen and is distinct from `UseLocalStack`. Extensions reaches it through the friend-assembly member `ConfigOptions.ApplyServiceUrl`, added beside the unchanged `ApplyConfiguration`.

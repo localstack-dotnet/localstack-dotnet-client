@@ -160,6 +160,28 @@ public class OptionsBindingCompatibilityTests
     }
 
     [Theory]
+    [InlineData(null, false)]
+    [InlineData("false", false)]
+    [InlineData("true", true)]
+    [InlineData("True", true)]
+    public void AddLocalStack_Should_Bind_UseServiceUrl_And_Default_It_To_False(string? text, bool expected)
+    {
+        var values = new Dictionary<string, string?>(StringComparer.Ordinal) { ["LocalStack:Config:LocalStackHost"] = "binder-host" };
+        if (text is not null)
+        {
+            values["LocalStack:Config:UseServiceUrl"] = text;
+        }
+
+        var services = new ServiceCollection();
+        services.AddLocalStack(Configuration(values));
+        using ServiceProvider provider = services.BuildServiceProvider();
+
+        Assert.False(new ConfigOptions().UseServiceUrl);
+        Assert.Equal(expected, provider.GetRequiredService<IOptions<ConfigOptions>>().Value.UseServiceUrl);
+        Assert.Equal(expected, provider.GetRequiredService<IOptions<LocalStackOptions>>().Value.Config.UseServiceUrl);
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void AddLocalStack_Should_Create_Null_Nested_Options_Only_When_The_Section_Has_Children(bool hasChildren)

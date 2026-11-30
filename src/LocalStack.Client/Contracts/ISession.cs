@@ -1,12 +1,25 @@
 ﻿namespace LocalStack.Client.Contracts;
 
+/// <summary>Creates AWS SDK service clients configured for LocalStack, applying the library's endpoint precedence to each client.</summary>
+/// <remarks>
+/// Each client uses an AWS-standard endpoint when the AWS SDK resolves one; otherwise the LocalStack endpoint, through an
+/// explicit <c>ServiceURL</c> when <see cref="Options.ConfigOptions.UseServiceUrl" /> is on or the client's configuration rejects a
+/// region, and through the proxy otherwise. <see cref="ISessionOptions.RegionName" /> must be set unless
+/// <see cref="Options.ConfigOptions.UseServiceUrl" /> is on; an explicit endpoint signs for that region when it is set.
+/// </remarks>
 public interface ISession
 {
-    TClient CreateClientByImplementation<TClient>(bool useServiceUrl = false) where TClient : AmazonServiceClient;
+    /// <summary>Creates a client of the given implementation type.</summary>
+    TClient CreateClientByImplementation<TClient>() where TClient : AmazonServiceClient;
 
-    AmazonServiceClient CreateClientByImplementation(Type implType, bool useServiceUrl = false);
+    /// <summary>Creates a client of the given implementation type.</summary>
+    /// <param name="implType">The AWS SDK service client type.</param>
+    AmazonServiceClient CreateClientByImplementation(Type implType);
 
-    AmazonServiceClient CreateClientByInterface<TClient>(bool useServiceUrl = false) where TClient: IAmazonService;
+    /// <summary>Creates the client that implements the given AWS service interface.</summary>
+    AmazonServiceClient CreateClientByInterface<TClient>() where TClient: IAmazonService;
 
-    AmazonServiceClient CreateClientByInterface(Type serviceInterfaceType, bool useServiceUrl = false);
+    /// <summary>Creates the client that implements the given AWS service interface.</summary>
+    /// <param name="serviceInterfaceType">The AWS SDK service interface type.</param>
+    AmazonServiceClient CreateClientByInterface(Type serviceInterfaceType);
 }

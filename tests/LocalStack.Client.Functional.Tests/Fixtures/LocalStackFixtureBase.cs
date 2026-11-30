@@ -20,6 +20,7 @@ public abstract class LocalStackFixtureBase : IAsyncLifetime, IEmulatorFixture
     public async ValueTask InitializeAsync()
     {
         await LocalStackContainer.StartAsync().ConfigureAwait(false);
+        EmulatorEgressGuard.Allow(HostEndpoint);
     }
 
     public async ValueTask DisposeAsync()

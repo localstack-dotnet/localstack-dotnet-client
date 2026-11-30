@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFrameworks>$(LocalStackModernMinimumTargetFramework);$(LocalStackNetFrameworkTargetFramework)</TargetFrameworks>
+		<!-- The comparer references no LocalStack.Client; the harnesses are the consumers. -->
+		<LocalStackSkipInRepoGenerator>true</LocalStackSkipInRepoGenerator>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="xunit.v3" />
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(IsLocalStackNetFrameworkTarget)' == 'true'">
+		<PackageReference Include="System.Text.Json" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Built for the comparer's own target framework, so net472 compares the net472 harnesses. Not referenced:
+		     each harness runs as its own process from its own output folder. -->
+		<CompatHarness Include="../compat/LocalStack.Client.Compat.Harness.V30/LocalStack.Client.Compat.Harness.V30.csproj" />
+		<CompatHarness Include="../compat/LocalStack.Client.Compat.Harness.V31/LocalStack.Client.Compat.Harness.V31.csproj" />
+		<ProjectReference Include="@(CompatHarness)" ReferenceOutputAssembly="false" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Content Include="../compat/scenarios.json" Link="scenarios.json" CopyToOutputDirectory="PreserveNewest" />
+		<Content Include="expected-differences.json" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<!-- Records each harness's built executable, this project's TestResults folder and the target framework as assembly metadata. -->
+	<Target Name="AddCompatHarnessPaths" BeforeTargets="GetAssemblyAttributes">
+		<MSBuild Projects="@(CompatHarness)" Targets="GetTargetPath" Properties="TargetFramework=$(TargetFramework)">
+			<Output TaskParameter="TargetOutputs" ItemName="_CompatHarnessTargetPath" />
+		</MSBuild>
+		<ItemGroup>
+			<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+				<_Parameter1>%(_CompatHarnessTargetPath.Filename)</_Parameter1>
+				<_Parameter2>%(_CompatHarnessTargetPath.FullPath)</_Parameter2>
+			</AssemblyAttribute>
+			<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+				<_Parameter1>DefaultResultsDirectory</_Parameter1>
+				<_Parameter2>$(MSBuildProjectDirectory)/TestResults</_Parameter2>
+			</AssemblyAttribute>
+			<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+				<_Parameter1>TargetFramework</_Parameter1>
+				<_Parameter2>$(TargetFramework)</_Parameter2>
+			</AssemblyAttribute>
+		</ItemGroup>
+	</Target>
+</Project>

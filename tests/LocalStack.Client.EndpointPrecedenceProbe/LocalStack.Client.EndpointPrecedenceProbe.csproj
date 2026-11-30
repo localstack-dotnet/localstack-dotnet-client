@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(LocalStackModernTargetFrameworks)</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="AWSSDK.Extensions.NETCore.Setup" />
+    <PackageReference Include="AWSSDK.S3" />
+    <PackageReference Include="AWSSDK.SimpleNotificationService" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The same egress guard as the functional tests, so the probe's clients cannot leave the two emulators either. -->
+    <Compile Include="../LocalStack.Client.Functional.Tests/Fixtures/EmulatorEgressGuard.cs" Link="EmulatorEgressGuard.cs" />
+    <Compile Include="../LocalStack.Client.Functional.Tests/Fixtures/EgressBlockedException.cs" Link="EgressBlockedException.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/LocalStack.Client.Extensions/LocalStack.Client.Extensions.csproj" />
+  </ItemGroup>
+</Project>

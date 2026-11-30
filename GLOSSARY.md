@@ -50,18 +50,19 @@ _Avoid_: Free, Hobby, Pro, Community, as names for a runtime.
 
 **Standard endpoint setting**:
 A configuration the AWS SDK itself reads to choose a service endpoint: `AWS_ENDPOINT_URL_<SERVICE_ID>`, `AWS_ENDPOINT_URL`, the service-specific or global `endpoint_url` of the active profile, and the switch `AWS_IGNORE_CONFIGURED_ENDPOINT_URLS` that turns them off. The library asks the SDK for the result instead of reading these settings itself.
+_Also_: *AWS-standard endpoint*, in prose, for the endpoint such a setting names.
 _Avoid_: Endpoint override, ambient endpoint, environment endpoint.
 
 **Explicit endpoint**:
-A `ServiceURL` on a client, whether it comes from a standard endpoint setting or from `useServiceUrl: true`. An explicit endpoint is the address in the request, is used to build a presigned URL, and is never combined with a proxy.
+A `ServiceURL` on a client, whether it comes from a standard endpoint setting, from the `LocalStack:Config:UseServiceUrl` setting, or from automatic detection for a client whose configuration rejects a region. An explicit endpoint is the address in the request, is used to build a presigned URL, and is never combined with a proxy.
 _Avoid_: Custom endpoint, direct mode, as a synonym for either source alone.
 
 **Endpoint precedence**:
-The rule that decides which endpoint a client built by this library uses: a standard endpoint setting wins, then `useServiceUrl`, then the configured endpoint through the proxy. It governs the endpoint only; the signing region, the credentials and the FIPS and dual-stack flags stay with the library.
+The rule that decides which endpoint a client built by this library uses: a standard endpoint setting wins, then the `UseServiceUrl` setting, then an automatic service URL for a client that rejects a region, then the configured endpoint through the proxy. It governs the endpoint only; the signing region, the credentials and the FIPS and dual-stack flags stay with the library.
 _Avoid_: Override order, when the region or credentials are meant.
 
 **Signing region**:
-The region a SigV4 signature, and the credential scope of a presigned URL, is computed for. The library takes it from its own `RegionName`, never from `AWS_REGION` or a profile. It can differ from the region in an endpoint's host name.
+The region a SigV4 signature, and the credential scope of a presigned URL, is computed for. The library takes it from its own `RegionName`, never from `AWS_REGION` or a profile; only a `RegionName` set to blank, which the `UseServiceUrl` setting alone accepts, leaves it to the SDK. It can differ from the region in an endpoint's host name.
 _Avoid_: Region, when the signed region and the endpoint host's region could differ.
 
 **Identical-value contract**:
@@ -77,7 +78,7 @@ _Avoid_: Signed endpoint.
 These three terms describe different decisions made by different parties and are not interchangeable with each other or with **LocalStack mode / AWS mode**.
 
 **Client mode**:
-Which of three endpoint branches the library applies to one client it builds: *standard-endpoint mode* (the SDK resolved an explicit endpoint), *service-URL mode* (`useServiceUrl: true` set one), or *proxy mode* (the default: the configured endpoint is reached through the proxy). The library chooses it per client, from the SDK's resolution and the arguments of the call.
+Which of three endpoint branches the library applies to one client it builds: *standard-endpoint mode* (the SDK resolved an explicit endpoint), *service-URL mode* (the library set one, because the `UseServiceUrl` setting is on or the client's configuration rejects a region), or *proxy mode* (the default: the configured endpoint is reached through the proxy). The library chooses it per client, from the SDK's resolution, the setting and the client's configuration.
 _Avoid_: LocalStack mode / AWS mode, which is the application's choice of factory, and connection style.
 
 **Connection style**:

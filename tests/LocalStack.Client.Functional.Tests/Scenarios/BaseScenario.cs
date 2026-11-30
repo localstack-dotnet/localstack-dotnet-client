@@ -29,16 +29,16 @@ public abstract class BaseScenario : IAsyncLifetime
     {
         ArgumentNullException.ThrowIfNull(emulatorFixture);
 
-        ConfigurationBuilder configurationBuilder = TestFixture.CreateConfigureAppConfiguration(configFile, emulatorFixture.HostEndpoint);
+        ConfigurationBuilder configurationBuilder = TestFixture.CreateConfigureAppConfiguration(configFile, emulatorFixture.HostEndpoint, useServiceUrl);
         Configuration = configurationBuilder.Build();
 
         IServiceCollection serviceCollection = TestFixture.CreateServiceCollection(Configuration);
 
-        serviceCollection.AddAwsService<IAmazonS3>(useServiceUrl: useServiceUrl)
-                         .AddAwsService<IAmazonDynamoDB>(useServiceUrl: useServiceUrl)
-                         .AddAwsService<IAmazonSQS>(useServiceUrl: useServiceUrl)
-                         .AddAwsService<IAmazonSimpleNotificationService>(useServiceUrl: useServiceUrl)
-                         .AddAwsService<IAmazonCloudFormation>(useServiceUrl: useServiceUrl);
+        serviceCollection.AddAwsService<IAmazonS3>()
+                         .AddAwsService<IAmazonDynamoDB>()
+                         .AddAwsService<IAmazonSQS>()
+                         .AddAwsService<IAmazonSimpleNotificationService>()
+                         .AddAwsService<IAmazonCloudFormation>();
 
         serviceCollection.AddLogging();
 
@@ -53,15 +53,30 @@ public abstract class BaseScenario : IAsyncLifetime
     protected TClient GetScenarioClient<TClient>() where TClient : class, IAmazonService
     {
         TClient client = ServiceProvider.GetRequiredService<TClient>();
+        AssertRoutedToEmulator(client);
+
+        return client;
+    }
+
+    /// <summary>
+    /// Fails, before any service request, unless the client's requests reach the fixture's emulator: through its explicit
+    /// endpoint, or through the proxy. Call it again after a test changes a client's configuration.
+    /// </summary>
+    protected void AssertRoutedToEmulator(IAmazonService client)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+
         var config = (ClientConfig)client.Config;
-        Assert.Equal(_hostEndpoint.Host, config.ProxyHost);
-        Assert.Equal(_hostEndpoint.Port, config.ProxyPort);
+        // A client with an explicit endpoint has no proxy; check whichever one carries its requests.
         if (config.ServiceURL is { } url)
         {
             Assert.Equal(_hostEndpoint, new Uri(url));
         }
-
-        return client;
+        else
+        {
+            Assert.Equal(_hostEndpoint.Host, config.ProxyHost);
+            Assert.Equal(_hostEndpoint.Port, config.ProxyPort);
+        }
     }
 
     public virtual ValueTask InitializeAsync()

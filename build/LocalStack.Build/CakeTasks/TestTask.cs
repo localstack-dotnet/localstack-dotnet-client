@@ -7,6 +7,10 @@ public sealed class TestTask : FrostingTask<BuildContext>
 {
     private const string FunctionalTestsAssemblyName = "LocalStack.Client.Functional.Tests";
 
+    // The 3.0 to 3.1 differential test compares two library versions on one set of AWS SDK versions. On the floating
+    // canary track a difference points at AWS SDK drift, not at the library, so there it reports without failing.
+    private const string CompatibilityTestsAssemblyName = "LocalStack.Client.Compatibility.Tests";
+
     public override void Run(BuildContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -98,6 +102,10 @@ public sealed class TestTask : FrostingTask<BuildContext>
         {
             context.DotNetTest(testProj.CsProjPath, settings);
         }
+        catch (CakeException exception) when (IsInformational(context, testProj))
+        {
+            ConsoleHelper.WriteWarning($"{testProj.AssemblyName} ({targetFramework}) failed on the '{context.AwsSetupTrack}' AWS SDK track, where it is informational: {exception.Message}");
+        }
         catch (CakeException exception)
         {
             throw new InvalidOperationException($"dotnet test failed for {testProj.AssemblyName} ({targetFramework}): {exception.Message}", exception);
@@ -114,6 +122,10 @@ public sealed class TestTask : FrostingTask<BuildContext>
 
         return true;
     }
+
+    private static bool IsInformational(BuildContext context, ProjMetadata testProj) =>
+        string.Equals(testProj.AssemblyName, CompatibilityTestsAssemblyName, StringComparison.Ordinal) &&
+        string.Equals(context.AwsSetupTrack, "latest", StringComparison.Ordinal);
 
     private static DotNetTestSettings CreateTestSettings(BuildContext context)
     {

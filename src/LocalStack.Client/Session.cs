@@ -1,7 +1,15 @@
-﻿namespace LocalStack.Client;
+﻿#if NET10_0_OR_GREATER
+using System.Runtime.CompilerServices;
+#endif
+
+namespace LocalStack.Client;
 
 public class Session : ISession
 {
+#if NET10_0_OR_GREATER
+    // SetClientRegion receives a client instance, so it needs to recover the factory of the interface used at creation.
+    private static readonly ConditionalWeakTable<ClientConfig, Func<ClientConfig>> StaticConfigFactories = new();
+#endif
     private readonly IConfig _config;
     private readonly ISessionOptions _sessionOptions;
     private readonly ISessionReflection _sessionReflection;
@@ -17,21 +25,18 @@ public class Session : ISession
         _sessionReflection = sessionReflection;
     }
 
-    public TClient CreateClientByImplementation<TClient>(bool useServiceUrl = false) where TClient : AmazonServiceClient
+    public TClient CreateClientByImplementation<TClient>() where TClient : AmazonServiceClient
     {
         Type clientType = typeof(TClient);
 
-        return (TClient)CreateClientByImplementation(clientType, useServiceUrl);
+        return (TClient)CreateClientByImplementation(clientType);
     }
 
-    public AmazonServiceClient CreateClientByImplementation(
-        Type implType,
-        bool useServiceUrl = false)
+    public AmazonServiceClient CreateClientByImplementation(Type implType)
     {
-        if (!useServiceUrl && string.IsNullOrWhiteSpace(_sessionOptions.RegionName))
-        {
-            throw new MisconfiguredClientException($"{nameof(_sessionOptions.RegionName)} must be set if {nameof(useServiceUrl)} is false.");
-        }
+        IConfigOptions configOptions = _config.GetConfigOptions();
+        bool useServiceUrl = UsesServiceUrl(configOptions);
+        ValidateRegionName(useServiceUrl);
 
         IServiceMetadata serviceMetadata = _sessionReflection.ExtractServiceMetadata(implType);
         AwsServiceEndpoint awsServiceEndpoint = _config.GetAwsServiceEndpoint(serviceMetadata.ServiceId) ??
@@ -40,19 +45,12 @@ public class Session : ISession
         AWSCredentials awsCredentials = new SessionAWSCredentials(_sessionOptions.AwsAccessKeyId, _sessionOptions.AwsAccessKey, _sessionOptions.AwsSessionToken);
         ClientConfig clientConfig = _sessionReflection.CreateClientConfig(implType);
 
-        clientConfig.UseHttp = !_config.GetConfigOptions().UseSsl;
         _sessionReflection.SetForcePathStyle(clientConfig);
-        clientConfig.ProxyHost = awsServiceEndpoint.Host;
-        clientConfig.ProxyPort = awsServiceEndpoint.Port;
-
-        if (useServiceUrl)
-        {
-            clientConfig.ServiceURL = awsServiceEndpoint.ServiceUrl.AbsoluteUri;
-        }
-        else if (!string.IsNullOrWhiteSpace(_sessionOptions.RegionName))
-        {
-            clientConfig.RegionEndpoint = RegionEndpoint.GetBySystemName(_sessionOptions.RegionName);
-        }
+#if NET10_0_OR_GREATER
+        ApplyEndpoint(clientConfig, awsServiceEndpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl, () => CreateFreshConfig(implType, clientConfig));
+#else
+        ApplyEndpoint(clientConfig, awsServiceEndpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl, () => CreateLegacyConfig(clientConfig.GetType()));
+#endif
 
 #if NET10_0_OR_GREATER
         if (implType == null)
@@ -66,22 +64,20 @@ public class Session : ISession
         return clientInstance;
     }
 
-    public AmazonServiceClient CreateClientByInterface<TClient>(bool useServiceUrl = false) where TClient : IAmazonService
+    public AmazonServiceClient CreateClientByInterface<TClient>() where TClient : IAmazonService
     {
 #if NET10_0_OR_GREATER
         if (_sessionReflection.GetType() == typeof(SessionReflection))
         {
-            return CreateClientByStaticFactory<TClient>(useServiceUrl);
+            return CreateClientByStaticFactory<TClient>();
         }
 #endif
         Type serviceInterfaceType = typeof(TClient);
 
-        return CreateClientByInterface(serviceInterfaceType, useServiceUrl);
+        return CreateClientByInterface(serviceInterfaceType);
     }
 
-    public AmazonServiceClient CreateClientByInterface(
-        Type serviceInterfaceType,
-        bool useServiceUrl = false)
+    public AmazonServiceClient CreateClientByInterface(Type serviceInterfaceType)
     {
         if (serviceInterfaceType == null)
         {
@@ -96,10 +92,9 @@ public class Session : ISession
             throw new AmazonClientException($"Failed to find service client {clientTypeName} which implements {serviceInterfaceType.FullName}.");
         }
 
-        if (!useServiceUrl && string.IsNullOrWhiteSpace(_sessionOptions.RegionName))
-        {
-            throw new MisconfiguredClientException($"{nameof(_sessionOptions.RegionName)} must be set if {nameof(useServiceUrl)} is false.");
-        }
+        IConfigOptions configOptions = _config.GetConfigOptions();
+        bool useServiceUrl = UsesServiceUrl(configOptions);
+        ValidateRegionName(useServiceUrl);
 
         IServiceMetadata serviceMetadata = _sessionReflection.ExtractServiceMetadata(clientType);
 
@@ -110,19 +105,12 @@ public class Session : ISession
 
         ClientConfig clientConfig = _sessionReflection.CreateClientConfig(clientType);
 
-        clientConfig.UseHttp = !_config.GetConfigOptions().UseSsl;
         _sessionReflection.SetForcePathStyle(clientConfig);
-        clientConfig.ProxyHost = awsServiceEndpoint.Host;
-        clientConfig.ProxyPort = awsServiceEndpoint.Port;
-
-        if (useServiceUrl)
-        {
-            clientConfig.ServiceURL = awsServiceEndpoint.ServiceUrl.AbsoluteUri;
-        }
-        else if (!string.IsNullOrWhiteSpace(_sessionOptions.RegionName))
-        {
-            clientConfig.RegionEndpoint = RegionEndpoint.GetBySystemName(_sessionOptions.RegionName);
-        }
+#if NET10_0_OR_GREATER
+        ApplyEndpoint(clientConfig, awsServiceEndpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl, () => CreateFreshConfig(clientType, clientConfig));
+#else
+        ApplyEndpoint(clientConfig, awsServiceEndpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl, () => CreateLegacyConfig(clientConfig.GetType()));
+#endif
 
         AmazonServiceClient? client = CreateInterface(clientType, awsCredentials, clientConfig);
 
@@ -137,32 +125,21 @@ public class Session : ISession
     }
 
 #if NET10_0_OR_GREATER
-    private AmazonServiceClient CreateClientByStaticFactory<TClient>(bool useServiceUrl) where TClient : IAmazonService
+    private AmazonServiceClient CreateClientByStaticFactory<TClient>() where TClient : IAmazonService
     {
-        if (!useServiceUrl && string.IsNullOrWhiteSpace(_sessionOptions.RegionName))
-        {
-            throw new MisconfiguredClientException($"{nameof(_sessionOptions.RegionName)} must be set if {nameof(useServiceUrl)} is false.");
-        }
+        IConfigOptions configOptions = _config.GetConfigOptions();
+        bool useServiceUrl = UsesServiceUrl(configOptions);
+        ValidateRegionName(useServiceUrl);
 
-        ClientConfig clientConfig = TClient.CreateDefaultClientConfig();
+        Func<ClientConfig> createConfig = TClient.CreateDefaultClientConfig;
+        ClientConfig clientConfig = createConfig();
         string serviceId = clientConfig.ServiceId;
         AwsServiceEndpoint awsServiceEndpoint = _config.GetAwsServiceEndpoint(serviceId) ??
                                                 throw new NotSupportedClientException($"{serviceId} is not supported by this mock session.");
         AWSCredentials awsCredentials = new SessionAWSCredentials(_sessionOptions.AwsAccessKeyId, _sessionOptions.AwsAccessKey, _sessionOptions.AwsSessionToken);
 
-        clientConfig.UseHttp = !_config.GetConfigOptions().UseSsl;
         S3ForcePathStyle.TrySet(clientConfig, true);
-        clientConfig.ProxyHost = awsServiceEndpoint.Host;
-        clientConfig.ProxyPort = awsServiceEndpoint.Port;
-
-        if (useServiceUrl)
-        {
-            clientConfig.ServiceURL = awsServiceEndpoint.ServiceUrl.AbsoluteUri;
-        }
-        else if (!string.IsNullOrWhiteSpace(_sessionOptions.RegionName))
-        {
-            clientConfig.RegionEndpoint = RegionEndpoint.GetBySystemName(_sessionOptions.RegionName);
-        }
+        ApplyEndpoint(clientConfig, awsServiceEndpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl, createConfig);
 
         IAmazonService client;
         try
@@ -174,9 +151,120 @@ public class Session : ISession
             throw new TargetInvocationException(exception);
         }
 
+        StaticConfigFactories.AddOrUpdate(clientConfig, createConfig);
         return (AmazonServiceClient)client;
     }
 #endif
+
+    // The setting lives on ConfigOptions only; a custom IConfigOptions keeps the default (off).
+    private static bool UsesServiceUrl(IConfigOptions configOptions) => configOptions is ConfigOptions { UseServiceUrl: true };
+
+    private void ValidateRegionName(bool useServiceUrl)
+    {
+        if (!useServiceUrl && string.IsNullOrWhiteSpace(_sessionOptions.RegionName))
+        {
+            throw new MisconfiguredClientException(
+                $"{nameof(_sessionOptions.RegionName)} must be set unless {nameof(ConfigOptions)}.{nameof(ConfigOptions.UseServiceUrl)} is true.");
+        }
+    }
+
+    /// <summary>
+    /// Applies the endpoint precedence every creation path shares (ADR 0005): an AWS-standard endpoint wins, then the
+    /// <c>UseServiceUrl</c> setting, then an automatic service URL for a client that rejects <see cref="ClientConfig.RegionEndpoint" />,
+    /// then the configured endpoint through the proxy. An explicit endpoint signs for the region the
+    /// <see cref="ClientConfig.RegionEndpoint" /> setter kept: the base region of a fips pseudo name.
+    /// </summary>
+    /// <remarks>
+    /// The SDK dictates the order. Both setters clear a preset <see cref="ClientConfig.ServiceURL" />: setting
+    /// <see cref="ClientConfig.RegionEndpoint" /> also fixes the region, and setting <c>ServiceURL = null</c> stops a later
+    /// <c>RegionEndpoint</c> read from probing a default region and dropping the endpoint. The first <c>ServiceURL</c> read
+    /// then resolves the SDK's standard endpoint settings. The proxy is set only when used, because its setters cannot be
+    /// undone on every target.
+    /// </remarks>
+    private static void ApplyEndpoint(ClientConfig clientConfig, AwsServiceEndpoint endpoint, bool useSsl, string? regionName, bool useServiceUrl,
+                                      Func<ClientConfig?> createFreshConfig)
+    {
+        clientConfig.UseHttp = !useSsl;
+        RegionEndpoint? region = null;
+        if (regionName is { } name && !string.IsNullOrWhiteSpace(name))
+        {
+            clientConfig.RegionEndpoint = RegionEndpoint.GetBySystemName(name);
+            // The setter maps a fips- pseudo region to its base region; every mode signs for that one.
+            region = clientConfig.RegionEndpoint;
+        }
+        else
+        {
+            clientConfig.ServiceURL = null;
+        }
+
+        string? configured = clientConfig.ServiceURL;
+        if (!string.IsNullOrEmpty(configured))
+        {
+            // The AWS-standard endpoint wins. A client that rejects a region gets it through the setter, which clears RegionEndpoint.
+            if (region is not null && RegionEndpointRejection.Rejects(clientConfig, createFreshConfig, region))
+            {
+                clientConfig.ServiceURL = configured;
+            }
+        }
+        else if (useServiceUrl || (region is not null && RegionEndpointRejection.Rejects(clientConfig, createFreshConfig, region)))
+        {
+            // The SDK clears RegionEndpoint when this setter runs.
+            clientConfig.ServiceURL = endpoint.ServiceUrl.AbsoluteUri;
+        }
+        else
+        {
+            // An empty AWS_ENDPOINT_URL or AWS_ENDPOINT_URL_<SERVICE> resolves to an empty ServiceURL, which the SDK's
+            // endpoint rules reject; setting the region again clears it.
+            if (configured is not null && region is not null)
+            {
+                clientConfig.RegionEndpoint = region;
+            }
+
+            clientConfig.ProxyHost = endpoint.Host;
+            clientConfig.ProxyPort = endpoint.Port;
+            return;
+        }
+
+        // Every configuration that reaches this point has an explicit endpoint.
+        if (region is not null)
+        {
+            clientConfig.AuthenticationRegion = region.SystemName;
+            // S3 takes the bucket region from the endpoint host or the environment instead; the handler gives it this one (ADR 0005).
+            S3BucketRegion.Track(clientConfig);
+        }
+
+        // A host prefix would change the configured host, and AWS's endpoint rules reject FIPS or dual-stack with a custom endpoint.
+        clientConfig.DisableHostPrefixInjection = true;
+        clientConfig.UseFIPSEndpoint = false;
+        clientConfig.UseDualstackEndpoint = false;
+    }
+
+#if NET10_0_OR_GREATER
+    // Obtain a configuration of the live one's type without calling the injected helper again.
+    internal static ClientConfig? CreateFreshConfig(Type clientType, ClientConfig liveConfig)
+    {
+        if (StaticConfigFactories.TryGetValue(liveConfig, out Func<ClientConfig>? createConfig))
+        {
+            return createConfig();
+        }
+
+        if (GeneratedClientRegistry.TryGetClient(clientType, out GeneratedClientRegistry.ClientEntry? entry))
+        {
+            ClientConfig fresh = entry.CreateConfig();
+            if (fresh.GetType() == liveConfig.GetType())
+            {
+                return fresh;
+            }
+        }
+
+        return ReflectionFallback.IsSupported ? CreateLegacyConfig(liveConfig.GetType()) : null;
+    }
+
+#endif
+#if NET10_0_OR_GREATER
+    [RequiresUnreferencedCode("Dynamically loaded configurations require their original constructors.")]
+#endif
+    internal static ClientConfig? CreateLegacyConfig(Type configType) => Activator.CreateInstance(configType) as ClientConfig;
 
     private static Type? FindClientType(Assembly assembly, string name)
     {

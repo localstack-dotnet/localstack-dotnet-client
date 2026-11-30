@@ -3,12 +3,18 @@
     <Project Path="build\LocalStack.Build\LocalStack.Build.csproj" />
   </Folder>
   <Folder Name="/test/">
+    <Project Path="tests\LocalStack.Client.Compatibility.Tests\LocalStack.Client.Compatibility.Tests.csproj" />
+    <Project Path="tests\LocalStack.Client.EndpointPrecedenceProbe\LocalStack.Client.EndpointPrecedenceProbe.csproj" />
     <Project Path="tests\LocalStack.Client.Generators.Tests\LocalStack.Client.Generators.Tests.csproj" />
     <Project Path="tests\LocalStack.Client.Extensions.Tests\LocalStack.Client.Extensions.Tests.csproj" />
     <Project Path="tests\LocalStack.Client.Functional.Tests\LocalStack.Client.Functional.Tests.csproj" />
     <Project Path="tests\LocalStack.Client.Integration.Tests\LocalStack.Client.Integration.Tests.csproj" />
     <Project Path="tests\LocalStack.Client.NativeAot.Tests\LocalStack.Client.NativeAot.Tests.csproj" />
     <Project Path="tests\LocalStack.Client.Tests\LocalStack.Client.Tests.csproj" />
+  </Folder>
+  <Folder Name="/test/compat/">
+    <Project Path="tests\compat\LocalStack.Client.Compat.Harness.V30\LocalStack.Client.Compat.Harness.V30.csproj" />
+    <Project Path="tests\compat\LocalStack.Client.Compat.Harness.V31\LocalStack.Client.Compat.Harness.V31.csproj" />
   </Folder>
   <Folder Name="/test/common/">
     <Project Path="tests\common\LocalStack.Tests.Common\LocalStack.Tests.Common.csproj" Type="Classic C#" />

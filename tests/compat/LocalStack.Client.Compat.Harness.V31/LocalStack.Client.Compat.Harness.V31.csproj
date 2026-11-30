@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../LocalStack.Client.Compat.Harness.props" />
+
+  <ItemGroup>
+    <ProjectReference Include="../../../src/LocalStack.Client.Extensions/LocalStack.Client.Extensions.csproj" />
+  </ItemGroup>
+</Project>

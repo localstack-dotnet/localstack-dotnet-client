@@ -56,9 +56,7 @@
         <LocalStackNetFrameworkAndModernTargetFrameworks>$(LocalStackNetFrameworkTargetFramework);$(LocalStackModernTargetFrameworks)</LocalStackNetFrameworkAndModernTargetFrameworks>
 
         <!-- Package validation compares each package with this published version. -->
-        <LocalStackPackageValidationBaselineVersion>2.0.0</LocalStackPackageValidationBaselineVersion>
-        <!-- Assets the baseline has and this release drops on purpose (.NET 8/9 end of support; those apps use netstandard2.0). -->
-        <LocalStackPackageValidationDroppedTargetFrameworks>net8.0;net9.0</LocalStackPackageValidationDroppedTargetFrameworks>
+        <LocalStackPackageValidationBaselineVersion>3.0.0</LocalStackPackageValidationBaselineVersion>
 
     </PropertyGroup>
 

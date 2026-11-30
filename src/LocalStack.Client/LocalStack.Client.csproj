@@ -26,10 +26,6 @@
 		<NoWarn>$(NoWarn);CA1510</NoWarn>
 	</PropertyGroup>
 
-	<ItemGroup>
-		<PackageValidationBaselineFrameworkToIgnore Include="$(LocalStackPackageValidationDroppedTargetFrameworks)" />
-	</ItemGroup>
-
 	<PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
 		<ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
 	</PropertyGroup>
@@ -65,6 +61,11 @@
 		</ItemGroup>
 	</Target>
 
+	<Target Name="RequireTraceForFailsafe" BeforeTargets="CoreCompile">
+		<Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(DefineConstants)', '(^|[;,])\s*TRACE\s*([;,]|$)'))"
+		       Text="The LocalStack.Client S3 bucket-region failsafe requires TRACE in DefineConstants for $(TargetFramework)." />
+	</Target>
+
 	<Target Name="PreBuild" AfterTargets="PreBuildEvent">
 		<ItemGroup>
 			<LicenseFile Include="../../LICENSE" />
@@ -85,9 +86,5 @@
 		</None>
 		<None Include="../../assets/localstack-dotnet-square.png" Pack="true" PackagePath="" />
 	</ItemGroup>
-
-	<PropertyGroup Condition="'$(IsLocalStackNetFrameworkTarget)' == 'true'">
-		<DefineConstants>NET472</DefineConstants>
-	</PropertyGroup>
 
 </Project>

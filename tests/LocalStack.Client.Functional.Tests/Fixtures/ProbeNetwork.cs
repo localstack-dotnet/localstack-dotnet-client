@@ -36,5 +36,13 @@ internal sealed class ProbeNetwork : IAsyncDisposable
         }
     }
 
+    /// <summary>Connects another container, such as a second emulator, to this network.</summary>
+    public Task ConnectAsync(IContainer other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        return other.ConnectAsync(Network);
+    }
+
     public ValueTask DisposeAsync() => Network.DisposeAsync();
 }

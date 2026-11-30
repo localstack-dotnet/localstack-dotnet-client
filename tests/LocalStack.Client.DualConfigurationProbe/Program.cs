@@ -11,6 +11,7 @@ using Amazon.SimpleNotificationService.Model;
 using LocalStack.Client;
 using LocalStack.Client.Contracts;
 using LocalStack.Client.Extensions;
+using LocalStack.Client.Functional.Tests.Fixtures;
 using LocalStack.Client.Options;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -23,6 +24,8 @@ internal static class Program
 
     public static async Task Main(string[] args)
     {
+        // Every SDK client this probe builds, including the parameterless ones, may reach only the emulator.
+        EmulatorEgressGuard.Install();
         string mode = args[0];
         string bucket = args[1];
         string topic = args[2];
@@ -31,6 +34,7 @@ internal static class Program
         CancellationToken cancellationToken = timeout.Token;
         using var configuration = (ConfigurationRoot)new ConfigurationBuilder().AddEnvironmentVariables().Build();
         string endpoint = Required(configuration, "AWS_ENDPOINT_URL");
+        AllowEmulator(configuration, endpoint);
         ValidateInputs(configuration, endpoint, mode, serviceEndpoint);
 
         var credentials = new BasicAWSCredentials("test", "test");
@@ -78,6 +82,14 @@ internal static class Program
         }
 
         Console.WriteLine(args[4]);
+    }
+
+    // The AWS-standard endpoint and the Client's configured endpoint name the same emulator, possibly by different names.
+    private static void AllowEmulator(IConfiguration configuration, string endpoint)
+    {
+        EmulatorEgressGuard.Allow(new Uri(endpoint));
+        EmulatorEgressGuard.Allow(new UriBuilder(Uri.UriSchemeHttp, Required(configuration, "LocalStack:Config:LocalStackHost"),
+            int.Parse(Required(configuration, "LocalStack:Config:EdgePort"), CultureInfo.InvariantCulture)).Uri);
     }
 
     private static async Task CheckOrdinarySnsRegionAsync(string topic, CancellationToken cancellationToken)

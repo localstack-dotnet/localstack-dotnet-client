@@ -195,6 +195,28 @@ public class GeneratorTests
     }
 
     [Fact]
+    public void Fallback_Client_Should_Get_The_Shared_Endpoint_Rules()
+    {
+        (_, Compilation output) = Generate(PrivateGenericFixture);
+        Assembly assembly = Load(output);
+        Type clientType = (Type)assembly.GetType("Fixture", throwOnError: true)!.GetProperty("ClientType")!.GetValue(null)!;
+        Type registry = typeof(Session).Assembly.GetType("LocalStack.Client.Utils.GeneratedClientRegistry", throwOnError: true)!;
+        object?[] lookup = { clientType, null };
+        Assert.False((bool)registry.GetMethod("TryGetClient")!.Invoke(null, lookup)!);
+        var session = new Session(new Options.SessionOptions("fixture-id", "fixture-secret", "fixture-token", "eu-west-2"),
+            new Config(new Options.ConfigOptions(localStackHost: "fixture-host", useSsl: false, useLegacyPorts: true, edgePort: 4566, useServiceUrl: true)),
+            new Utils.SessionReflection());
+
+        // The JIT fallback builds this client, so it must apply the same endpoint rules as the generated paths.
+        using AmazonServiceClient client = session.CreateClientByImplementation(clientType);
+
+        Assert.Equal(clientType, client.GetType());
+        Assert.Equal("eu-west-2", client.Config.AuthenticationRegion);
+        Assert.True(string.IsNullOrEmpty(client.Config.ProxyHost));
+        Assert.True(client.Config.DisableHostPrefixInjection);
+    }
+
+    [Fact]
     public void Generator_Should_Not_Evaluate_Client_Or_Config_Operations_During_Registration()
     {
         (_, Compilation output) = Generate(EligibleFixture);
@@ -341,6 +363,8 @@ public class GeneratorTests
         var config = (ClientConfig)Activator.CreateInstance(shadow)!;
         var create = Operation<Func<AWSCredentials, ClientConfig, AmazonServiceClient?>>(Entry(assembly.GetType("MetadataClient", true)!, "TryGetClient"), "Create");
         using AmazonServiceClient client = create(new AnonymousAWSCredentials(), config)!;
+        // The fixture sets a ServiceURL, which a region change would keep; without it the shadowing property is set.
+        config.ServiceURL = null;
         reflection.SetClientRegion(client, "us-west-2");
         Assert.Equal(Amazon.RegionEndpoint.USWest2, shadow.GetProperty("RegionEndpoint")!.GetValue(config));
         Assert.Null(config.RegionEndpoint);
@@ -765,8 +789,17 @@ public class GeneratorTests
             Assert.True(((AmazonS3Config)client.Config).ForcePathStyle);
         }
 
+        // One configuration per creation, plus one fresh instance per configuration type that the region check asks.
         Assert.Equal(arguments.Length, calls.GetField("Metadata")!.GetValue(null));
-        Assert.Equal(arguments.Length, calls.GetField("Config")!.GetValue(null));
+        Assert.Equal(2 * arguments.Length, calls.GetField("Config")!.GetValue(null));
+
+        foreach (Type argument in arguments)
+        {
+            using AmazonServiceClient again = session.CreateClientByImplementation(clientDefinition.MakeGenericType(argument));
+        }
+
+        // The answer is kept per type: a second creation constructs only its own configuration.
+        Assert.Equal(3 * arguments.Length, calls.GetField("Config")!.GetValue(null));
     }
 
     [Fact]

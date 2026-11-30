@@ -9,6 +9,7 @@ The public repository must explain its current behavior and accepted decisions w
 | How do contributors change code, select assertions and review a diff? | [Coding style](coding-style.md), [testing style](testing-style.md), [workflow](workflow.md) and [slop review](slop-review.md) |
 | What does the core session do, and how is a service mapped? | [Client runtime](../architecture/client-runtime.md) |
 | How does application configuration choose a LocalStack or ordinary AWS client? | [Extensions and composition](../architecture/extensions-and-composition.md) |
+| How does each client's endpoint, signing and region behave, and what changed from 3.0? | [Endpoint behavior reference](../reference/endpoint-behavior.md), indexing [ADR 0005](../adr/0005-endpoint-precedence-and-signing-region.md) |
 | What is shipped, on which frameworks, and what is the Native AOT boundary? | [Platform and packaging](../architecture/platform-and-packaging.md) |
 | Which words distinguish the library, emulator, service identity, and client? | [Root glossary](../../GLOSSARY.md) |
 | What checks and safety constraints apply to builds and tests? | [Quality gates](quality-gates.md); actual commands in the [build tasks](../../build/LocalStack.Build/CakeTasks/) and [workflows](../../.github/workflows/) |

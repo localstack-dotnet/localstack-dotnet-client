@@ -46,7 +46,7 @@ public class CreateClientByInterfaceTests
         using AmazonServiceClient client = (useServiceUrl ? ServiceUrlSettingSession : Session).CreateClientByInterface(s3 ? typeof(IAmazonS3) : typeof(IAmazonSQS));
         Assert.Equal(implementation, client.GetType());
         AssertAmazonClient.AssertClientConfiguration(client);
-        Assert.Equal(useServiceUrl, client.Config.ServiceURL != null);
+        Assert.NotNull(client.Config.ServiceURL);
         if (s3)
         {
             Assert.True(((AmazonS3Config)client.Config).ForcePathStyle);

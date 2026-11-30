@@ -42,19 +42,10 @@ public sealed class EndpointPrecedenceTests : IDisposable
         Assert.True(s3Config.ForcePathStyle);
         Assert.Equal(AssertAmazonClient.TestAwsRegion, s3Config.AuthenticationRegion);
 
-        // The other service keeps the Client's endpoint: through the proxy, or through its service URL with the setting on.
-        AwsServiceEndpoint snsEndpoint = config.GetAwsServiceEndpoint(sns.Config.ServiceId)!;
-        if (serviceUrlSetting)
-        {
-            Assert.Equal(snsEndpoint.ServiceUrl.AbsoluteUri, sns.Config.ServiceURL);
-            Assert.True(string.IsNullOrEmpty(sns.Config.ProxyHost));
-            Assert.Equal(AssertAmazonClient.TestAwsRegion, sns.Config.AuthenticationRegion);
-        }
-        else
-        {
-            Assert.Null(sns.Config.ServiceURL);
-            Assert.Equal(snsEndpoint.Host, sns.Config.ProxyHost);
-            Assert.Equal(snsEndpoint.Port, sns.Config.ProxyPort);
-        }
+        // The other service uses the configured HTTPS endpoint regardless of the UseServiceUrl setting.
+        Assert.Equal("https://localhost.localstack.cloud:4566/", sns.Config.ServiceURL);
+        Assert.True(string.IsNullOrEmpty(sns.Config.ProxyHost));
+        Assert.Null(sns.Config.RegionEndpoint);
+        Assert.Equal(AssertAmazonClient.TestAwsRegion, sns.Config.AuthenticationRegion);
     }
 }

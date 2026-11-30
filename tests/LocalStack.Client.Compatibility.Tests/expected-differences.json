@@ -393,13 +393,52 @@
       ]
     },
     "KL-15": {
-      "summary": "Default proxy mode with UseSsl=true: identical configuration and request in both (https target through the http proxy).",
-      "pendingResearch": "KL-15: a real fix for proxy-mode HTTPS is under research; this row may become a behavior change.",
-      "deltas": []
+      "summary": "With UseSsl=true, 3.0 targeted the AWS HTTPS host through the proxy. 3.1 targets the configured HTTPS endpoint directly.",
+      "deltas": [
+        {
+          "field": "config.authenticationRegion",
+          "from": "<none>",
+          "to": "eu-central-1"
+        },
+        {
+          "field": "config.disableHostPrefixInjection",
+          "from": "false",
+          "to": "true"
+        },
+        {
+          "field": "config.proxy",
+          "from": "http://localhost.localstack.cloud:4566/",
+          "to": "<none>"
+        },
+        {
+          "field": "config.regionEndpoint",
+          "from": "eu-central-1",
+          "to": "<none>"
+        },
+        {
+          "field": "config.serviceUrl",
+          "from": "<none>",
+          "to": "https://localhost.localstack.cloud:4566/"
+        },
+        {
+          "field": "request.host",
+          "from": "s3.eu-central-1.amazonaws.com",
+          "to": "localhost.localstack.cloud"
+        },
+        {
+          "field": "request.host",
+          "from": "sns.eu-central-1.amazonaws.com",
+          "to": "localhost.localstack.cloud"
+        },
+        {
+          "field": "request.port",
+          "from": "443",
+          "to": "4566"
+        }
+      ]
     },
     "B4/use-ssl": {
       "summary": "B4 with UseSsl=true.",
-      "pendingResearch": "KL-15: proxy-mode HTTPS is under research (owner hold, 2026-11-30); the service-URL rows here may change with it.",
       "deltas": [
         {
           "field": "config.authenticationRegion",
@@ -420,6 +459,456 @@
           "field": "request.signingRegion",
           "from": "us-east-1",
           "to": "eu-central-1"
+        }
+      ]
+    },
+    "B31": {
+      "summary": "UseSsl with no standard endpoint selects direct HTTPS. S3 presigning uses the emulator host and session region.",
+      "deltas": [
+        {
+          "field": "config.authenticationRegion",
+          "from": "<none>",
+          "to": "eu-central-1"
+        },
+        {
+          "field": "config.disableHostPrefixInjection",
+          "from": "false",
+          "to": "true"
+        },
+        {
+          "field": "config.proxy",
+          "from": "http://localhost.localstack.cloud:4566/",
+          "to": "<none>"
+        },
+        {
+          "field": "config.regionEndpoint",
+          "from": "eu-central-1",
+          "to": "<none>"
+        },
+        {
+          "field": "config.serviceUrl",
+          "from": "<none>",
+          "to": "https://localhost.localstack.cloud:4566/"
+        },
+        {
+          "field": "presign.host",
+          "from": "s3.eu-central-1.amazonaws.com",
+          "to": "localhost.localstack.cloud"
+        },
+        {
+          "field": "presign.port",
+          "from": "443",
+          "to": "4566"
+        },
+        {
+          "field": "request.host",
+          "from": "s3.eu-central-1.amazonaws.com",
+          "to": "localhost.localstack.cloud"
+        },
+        {
+          "field": "request.port",
+          "from": "443",
+          "to": "4566"
+        }
+      ]
+    },
+    "B32": {
+      "summary": "UseSsl and the UseServiceUrl setting select direct HTTPS. S3 presigning uses the session region.",
+      "deltas": [
+        {
+          "field": "config.authenticationRegion",
+          "from": "<none>",
+          "to": "eu-central-1"
+        },
+        {
+          "field": "config.disableHostPrefixInjection",
+          "from": "false",
+          "to": "true"
+        },
+        {
+          "field": "config.proxy",
+          "from": "http://localhost.localstack.cloud:4566/",
+          "to": "<none>"
+        },
+        {
+          "field": "presign.signingRegion",
+          "from": "us-east-1",
+          "to": "eu-central-1"
+        },
+        {
+          "field": "request.signingRegion",
+          "from": "us-east-1",
+          "to": "eu-central-1"
+        }
+      ]
+    },
+    "B12/use-ssl": {
+      "summary": "Data-plane clients with UseSsl use the direct HTTPS service URL. 3.0 could not create them without the setting.",
+      "deltas": [
+        {
+          "field": "config.authenticationRegion",
+          "from": "<absent>",
+          "to": "eu-central-1"
+        },
+        {
+          "field": "config.disableHostPrefixInjection",
+          "from": "<absent>",
+          "to": "true"
+        },
+        {
+          "field": "config.proxy",
+          "from": "<absent>",
+          "to": "<none>"
+        },
+        {
+          "field": "config.regionEndpoint",
+          "from": "<absent>",
+          "to": "<none>"
+        },
+        {
+          "field": "config.serviceUrl",
+          "from": "<absent>",
+          "to": "https://localhost.localstack.cloud:4566/"
+        },
+        {
+          "field": "config.useDualstackEndpoint",
+          "from": "<absent>",
+          "to": "false"
+        },
+        {
+          "field": "config.useFipsEndpoint",
+          "from": "<absent>",
+          "to": "false"
+        },
+        {
+          "field": "config.useHttp",
+          "from": "<absent>",
+          "to": "false"
+        },
+        {
+          "field": "creation",
+          "from": "System.Reflection.TargetInvocationException > Amazon.Runtime.AmazonClientException: The RegionEndpoint property is not applicable for AmazonElementalMediaStoreDataPlaneClient and should not be set.",
+          "to": "ok"
+        },
+        {
+          "field": "creation",
+          "from": "System.Reflection.TargetInvocationException > Amazon.Runtime.AmazonClientException: The RegionEndpoint property is not applicable for AmazonIoTJobsDataPlaneClient and should not be set.",
+          "to": "ok"
+        },
+        {
+          "field": "creation",
+          "from": "System.Reflection.TargetInvocationException > Amazon.Runtime.AmazonClientException: The RegionEndpoint property is not applicable for AmazonIotDataClient and should not be set.",
+          "to": "ok"
+        },
+        {
+          "field": "request.accessKeyId",
+          "from": "<absent>",
+          "to": "accessKey"
+        },
+        {
+          "field": "request.host",
+          "from": "<absent>",
+          "to": "localhost.localstack.cloud"
+        },
+        {
+          "field": "request.outcome",
+          "from": "<absent>",
+          "to": "captured"
+        },
+        {
+          "field": "request.path",
+          "from": "<absent>",
+          "to": "/"
+        },
+        {
+          "field": "request.path",
+          "from": "<absent>",
+          "to": "/retainedMessage"
+        },
+        {
+          "field": "request.path",
+          "from": "<absent>",
+          "to": "/things/compat-thing/jobs"
+        },
+        {
+          "field": "request.port",
+          "from": "<absent>",
+          "to": "4566"
+        },
+        {
+          "field": "request.scheme",
+          "from": "<absent>",
+          "to": "https"
+        },
+        {
+          "field": "request.signingRegion",
+          "from": "<absent>",
+          "to": "eu-central-1"
+        },
+        {
+          "field": "request.signingService",
+          "from": "<absent>",
+          "to": "iot-jobs-data"
+        },
+        {
+          "field": "request.signingService",
+          "from": "<absent>",
+          "to": "iotdata"
+        },
+        {
+          "field": "request.signingService",
+          "from": "<absent>",
+          "to": "mediastore"
+        }
+      ]
+    },
+    "B26/use-ssl": {
+      "summary": "SetClientRegion keeps the HTTPS service URL and moves signing to the new region.",
+      "deltas": [
+        {
+          "field": "config.authenticationRegion",
+          "from": "<none>",
+          "to": "eu-west-1"
+        },
+        {
+          "field": "config.disableHostPrefixInjection",
+          "from": "false",
+          "to": "true"
+        },
+        {
+          "field": "config.proxy",
+          "from": "http://localhost.localstack.cloud:4566/",
+          "to": "<none>"
+        },
+        {
+          "field": "config.regionEndpoint",
+          "from": "eu-west-1",
+          "to": "<none>"
+        },
+        {
+          "field": "config.serviceUrl",
+          "from": "<none>",
+          "to": "https://localhost.localstack.cloud:4566/"
+        },
+        {
+          "field": "request.host",
+          "from": "s3.eu-west-1.amazonaws.com",
+          "to": "localhost.localstack.cloud"
+        },
+        {
+          "field": "request.host",
+          "from": "sns.eu-west-1.amazonaws.com",
+          "to": "localhost.localstack.cloud"
+        },
+        {
+          "field": "request.host",
+          "from": "sqs.eu-west-1.amazonaws.com",
+          "to": "localhost.localstack.cloud"
+        },
+        {
+          "field": "request.port",
+          "from": "443",
+          "to": "4566"
+        }
+      ]
+    },
+    "B27/use-ssl": {
+      "summary": "PutBucket on the automatic HTTPS endpoint keeps the session region for the location constraint and signing.",
+      "deltas": [
+        {
+          "field": "config.authenticationRegion",
+          "from": "<none>",
+          "to": "eu-central-1"
+        },
+        {
+          "field": "config.disableHostPrefixInjection",
+          "from": "false",
+          "to": "true"
+        },
+        {
+          "field": "config.proxy",
+          "from": "http://localhost.localstack.cloud:4566/",
+          "to": "<none>"
+        },
+        {
+          "field": "config.regionEndpoint",
+          "from": "eu-central-1",
+          "to": "<none>"
+        },
+        {
+          "field": "config.serviceUrl",
+          "from": "<none>",
+          "to": "https://localhost.localstack.cloud:4566/"
+        },
+        {
+          "field": "request.host",
+          "from": "s3.eu-central-1.amazonaws.com",
+          "to": "localhost.localstack.cloud"
+        },
+        {
+          "field": "request.port",
+          "from": "443",
+          "to": "4566"
+        }
+      ]
+    },
+    "B28/use-ssl": {
+      "summary": "DeleteBucket on the automatic HTTPS endpoint signs for the session region.",
+      "deltas": [
+        {
+          "field": "config.authenticationRegion",
+          "from": "<none>",
+          "to": "eu-central-1"
+        },
+        {
+          "field": "config.disableHostPrefixInjection",
+          "from": "false",
+          "to": "true"
+        },
+        {
+          "field": "config.proxy",
+          "from": "http://localhost.localstack.cloud:4566/",
+          "to": "<none>"
+        },
+        {
+          "field": "config.regionEndpoint",
+          "from": "eu-central-1",
+          "to": "<none>"
+        },
+        {
+          "field": "config.serviceUrl",
+          "from": "<none>",
+          "to": "https://localhost.localstack.cloud:4566/"
+        },
+        {
+          "field": "request.host",
+          "from": "s3.eu-central-1.amazonaws.com",
+          "to": "localhost.localstack.cloud"
+        },
+        {
+          "field": "request.port",
+          "from": "443",
+          "to": "4566"
+        }
+      ]
+    },
+    "B29/use-ssl": {
+      "summary": "The RDS cross-region presign limit also applies to the automatic HTTPS endpoint.",
+      "deltas": [
+        {
+          "field": "config.authenticationRegion",
+          "from": "<none>",
+          "to": "eu-central-1"
+        },
+        {
+          "field": "config.disableHostPrefixInjection",
+          "from": "false",
+          "to": "true"
+        },
+        {
+          "field": "config.proxy",
+          "from": "http://localhost.localstack.cloud:4566/",
+          "to": "<none>"
+        },
+        {
+          "field": "config.regionEndpoint",
+          "from": "eu-central-1",
+          "to": "<none>"
+        },
+        {
+          "field": "config.serviceUrl",
+          "from": "<none>",
+          "to": "https://localhost.localstack.cloud:4566/"
+        },
+        {
+          "field": "request.accessKeyId",
+          "from": "accessKey",
+          "to": "<absent>"
+        },
+        {
+          "field": "request.host",
+          "from": "rds.eu-central-1.amazonaws.com",
+          "to": "<absent>"
+        },
+        {
+          "field": "request.outcome",
+          "from": "captured",
+          "to": "System.NullReferenceException: Object reference not set to an instance of an object."
+        },
+        {
+          "field": "request.path",
+          "from": "/",
+          "to": "<absent>"
+        },
+        {
+          "field": "request.port",
+          "from": "443",
+          "to": "<absent>"
+        },
+        {
+          "field": "request.scheme",
+          "from": "https",
+          "to": "<absent>"
+        },
+        {
+          "field": "request.signingRegion",
+          "from": "eu-central-1",
+          "to": "<absent>"
+        },
+        {
+          "field": "request.signingService",
+          "from": "rds",
+          "to": "<absent>"
+        }
+      ]
+    },
+    "KL-1/use-ssl": {
+      "summary": "Direct RegionEndpoint assignment clears the automatic HTTPS endpoint, with no proxy to carry the request.",
+      "deltas": [
+        {
+          "field": "config.authenticationRegion",
+          "from": "<none>",
+          "to": "eu-central-1"
+        },
+        {
+          "field": "config.disableHostPrefixInjection",
+          "from": "false",
+          "to": "true"
+        },
+        {
+          "field": "config.proxy",
+          "from": "http://localhost.localstack.cloud:4566/",
+          "to": "<none>"
+        },
+        {
+          "field": "request.signingRegion",
+          "from": "eu-west-1",
+          "to": "eu-central-1"
+        }
+      ]
+    },
+    "B10/use-ssl": {
+      "summary": "UseSsl alone still rejects a blank RegionName.",
+      "deltas": [
+        {
+          "field": "creation",
+          "from": "LocalStack.Client.Exceptions.MisconfiguredClientException: RegionName must be set if useServiceUrl is false.",
+          "to": "LocalStack.Client.Exceptions.MisconfiguredClientException: RegionName must be set unless ConfigOptions.UseServiceUrl is true."
+        }
+      ]
+    },
+    "B4/use-ssl-blank-region": {
+      "summary": "UseSsl and the UseServiceUrl setting accept a blank RegionName and leave signing to the SDK.",
+      "deltas": [
+        {
+          "field": "config.disableHostPrefixInjection",
+          "from": "false",
+          "to": "true"
+        },
+        {
+          "field": "config.proxy",
+          "from": "http://localhost.localstack.cloud:4566/",
+          "to": "<none>"
         }
       ]
     },
@@ -763,7 +1252,7 @@
       ]
     },
     "B29": {
-      "summary": "RDS CopyDBSnapshot with SourceRegion and no PreSignedUrl in service-URL mode: both versions throw NullReferenceException before sending, which measures the table's 3.0 column (written as an inference). A known limit; the library adds no handler for it. Only the B4 configuration deltas differ.",
+      "summary": "RDS CopyDBSnapshot with SourceRegion and no PreSignedUrl in service-URL mode: both versions throw NullReferenceException before sending. A known limit; the library adds no handler for it. Only the B4 configuration deltas differ.",
       "deltas": [
         {
           "field": "config.authenticationRegion",

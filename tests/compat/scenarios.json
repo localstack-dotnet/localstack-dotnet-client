@@ -606,6 +606,186 @@
       "observe": "request"
     },
     {
+      "id": "presign-use-ssl-default",
+      "row": "B31",
+      "services": [
+        "S3"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "action": "presign",
+      "observe": "request",
+      "useSsl": true
+    },
+    {
+      "id": "presign-use-ssl-service-url",
+      "row": "B32",
+      "services": [
+        "S3"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "serviceUrl": true,
+      "action": "presign",
+      "observe": "request",
+      "useSsl": true
+    },
+    {
+      "id": "data-plane-use-ssl",
+      "row": "B12/use-ssl",
+      "services": [
+        "IoT Data Plane",
+        "IoT Jobs Data Plane",
+        "MediaStore Data"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "observe": "request",
+      "useSsl": true
+    },
+    {
+      "id": "set-client-region-use-ssl",
+      "row": "B26/use-ssl",
+      "services": [
+        "S3",
+        "SNS",
+        "SQS"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "action": "setClientRegion",
+      "observe": "request",
+      "useSsl": true
+    },
+    {
+      "id": "put-bucket-use-ssl",
+      "row": "B27/use-ssl",
+      "services": [
+        "S3"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "action": "putBucket",
+      "observe": "request",
+      "useSsl": true
+    },
+    {
+      "id": "delete-bucket-use-ssl",
+      "row": "B28/use-ssl",
+      "services": [
+        "S3"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "action": "deleteBucket",
+      "observe": "request",
+      "useSsl": true
+    },
+    {
+      "id": "cross-region-copy-use-ssl",
+      "row": "B29/use-ssl",
+      "services": [
+        "RDS"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "observe": "request",
+      "useSsl": true
+    },
+    {
+      "id": "assign-region-endpoint-use-ssl",
+      "row": "KL-1/use-ssl",
+      "services": [
+        "S3",
+        "SNS",
+        "SQS"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "action": "assignRegionEndpoint",
+      "observe": "request",
+      "useSsl": true
+    },
+    {
+      "id": "blank-region-use-ssl-default",
+      "row": "B10/use-ssl",
+      "services": [
+        "S3",
+        "SNS",
+        "IoT Data Plane"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "region": "",
+      "observe": "request",
+      "useSsl": true
+    },
+    {
+      "id": "blank-region-use-ssl-service-url",
+      "row": "B4/use-ssl-blank-region",
+      "services": [
+        "S3",
+        "SNS",
+        "IoT Data Plane"
+      ],
+      "paths": [
+        "Interface",
+        "InterfaceType",
+        "Implementation",
+        "Standalone",
+        "DependencyInjection"
+      ],
+      "serviceUrl": true,
+      "region": "",
+      "observe": "request",
+      "useSsl": true
+    },
+    {
       "id": "set-client-region-proxy",
       "row": "unlisted",
       "services": [

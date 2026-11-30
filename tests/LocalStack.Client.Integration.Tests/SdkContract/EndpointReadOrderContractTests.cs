@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Amazon.IotData.Model;
 using Amazon.Runtime.Endpoints;
 using Amazon.S3.Model;
+using LocalStack.Client.Exceptions;
 using LocalStack.Client.Extensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -32,6 +33,7 @@ public sealed class EndpointReadOrderContractTests : IDisposable
     private const string StandardEndpoint = "http://standard-emulator:4566";
     private const string StandardHost = "standard-emulator";
     private const string Bucket = "probe-bucket";
+    private const string LibraryHttpsEndpoint = "https://library-endpoint:4566";
 
     // Type values, not literals, so the calls exercise the Type overloads the generic ones would bypass.
     private static readonly System.Type S3Interface = typeof(IAmazonS3);
@@ -63,6 +65,114 @@ public sealed class EndpointReadOrderContractTests : IDisposable
     }
 
     public void Dispose() => _environment.Dispose();
+
+    public static TheoryData<string, bool, bool, bool> HttpsRows
+    {
+        get
+        {
+            var rows = new TheoryData<string, bool, bool, bool>();
+            foreach (string path in new[] { Path.StaticFactory, Path.InterfaceType, Path.ImplementationGeneric, Path.ImplementationType, Path.DependencyInjection, Path.ReflectionFallback })
+            {
+                rows.Add(path, false, false, false);
+                rows.Add(path, true, false, false);
+                rows.Add(path, true, false, true);
+                rows.Add(path, false, true, false);
+                rows.Add(path, true, true, true);
+            }
+
+            return rows;
+        }
+    }
+
+    [Theory, MemberData(nameof(HttpsRows))]
+    public void UseSsl_Should_Resolve_An_Explicit_Endpoint_On_Every_Creation_Path(string path, bool serviceUrlSetting, bool standardEndpoint, bool blankRegion)
+    {
+        RegionTestEnvironment.SetAmbientRegion("us-west-2");
+        RegionTestEnvironment.Set("AWS_USE_FIPS_ENDPOINT", "true");
+        RegionTestEnvironment.Set("AWS_USE_DUALSTACK_ENDPOINT", "true");
+        if (standardEndpoint)
+        {
+            UseStandardEndpoint(Source.Variable, ambientRegion: false);
+        }
+
+        string? region = blankRegion ? null : "eu-central-1";
+        using AmazonServiceClient client = CreateS3(path, serviceUrlSetting, region ?? string.Empty, useSsl: true);
+        var expected = new Uri(standardEndpoint ? StandardEndpoint : LibraryHttpsEndpoint);
+        var resolved = new Uri(client.Config.DetermineServiceOperationEndpoint(new ServiceOperationEndpointParameters(new PutBucketRequest { BucketName = Bucket })).URL);
+
+        Assert.Equal(expected.Scheme, resolved.Scheme);
+        Assert.Equal(expected.Host, resolved.Host);
+        Assert.Equal(expected.Port, resolved.Port);
+        AssertExplicitHttpsConfiguration(client.Config, expected, standardEndpoint ? region : null, region);
+        Assert.True(Assert.IsType<AmazonS3Config>(client.Config).ForcePathStyle);
+
+        // The reflection fallback stand-in has the S3 configuration but does not expose S3 operations.
+        if (client is IAmazonS3 s3)
+        {
+            var presigned = new Uri(s3.GetPreSignedURL(new GetPreSignedUrlRequest
+            {
+                BucketName = Bucket,
+                Key = "probe-key",
+                Expires = DateTime.UtcNow.AddMinutes(5),
+                Protocol = standardEndpoint ? Amazon.S3.Protocol.HTTP : Amazon.S3.Protocol.HTTPS,
+            }));
+            Assert.Equal(expected.Scheme, presigned.Scheme);
+            Assert.Equal(expected.Host, presigned.Host);
+            Assert.Equal(expected.Port, presigned.Port);
+            Assert.Equal("/probe-bucket/probe-key", presigned.AbsolutePath);
+            Assert.Contains($"/{region ?? "us-west-2"}/s3/aws4_request", Uri.UnescapeDataString(presigned.Query), StringComparison.Ordinal);
+        }
+    }
+
+    [Theory, InlineData(false), InlineData(true)]
+    public void UseSsl_Without_The_ServiceUrl_Setting_Should_Still_Reject_A_Blank_Region(bool standardEndpoint)
+    {
+        if (standardEndpoint)
+        {
+            UseStandardEndpoint(Source.Variable, ambientRegion: true);
+        }
+
+        ISession session = CreateSession(serviceUrlSetting: false, string.Empty, useSsl: true);
+
+        var exception = Assert.Throws<MisconfiguredClientException>(() => session.CreateClientByInterface<IAmazonS3>());
+        Assert.Equal("RegionName must be set unless ConfigOptions.UseServiceUrl is true.", exception.Message);
+    }
+
+    [Theory, InlineData(false), InlineData(true)]
+    public void UseSsl_Should_Keep_Data_Plane_Clients_On_Explicit_Endpoints(bool standardEndpoint)
+    {
+        if (standardEndpoint)
+        {
+            UseStandardEndpoint(Source.Variable, ambientRegion: true);
+        }
+
+        var expected = new Uri(standardEndpoint ? StandardEndpoint : LibraryHttpsEndpoint);
+        ISession session = CreateSession(serviceUrlSetting: false, "eu-central-1", useSsl: true);
+
+        using AmazonServiceClient generic = session.CreateClientByInterface<IAmazonIotData>();
+        using AmazonServiceClient byType = session.CreateClientByInterface(IotDataInterface);
+
+        foreach (AmazonServiceClient client in new[] { generic, byType })
+        {
+            var resolved = new Uri(client.Config.DetermineServiceOperationEndpoint(new ServiceOperationEndpointParameters(new PublishRequest { Topic = "read-order" })).URL);
+            Assert.Equal(expected.Scheme, resolved.Scheme);
+            Assert.Equal(expected.Host, resolved.Host);
+            Assert.Equal(expected.Port, resolved.Port);
+            AssertExplicitHttpsConfiguration(client.Config, expected, regionEndpoint: null, "eu-central-1");
+        }
+    }
+
+    private static void AssertExplicitHttpsConfiguration(IClientConfig config, Uri expected, string? regionEndpoint, string? authenticationRegion)
+    {
+        Assert.Equal(expected.AbsoluteUri, config.ServiceURL);
+        Assert.True(string.IsNullOrEmpty(config.ProxyHost));
+        Assert.Equal(regionEndpoint, config.RegionEndpoint?.SystemName);
+        Assert.Equal(authenticationRegion, config.AuthenticationRegion);
+        Assert.False(config.UseHttp);
+        Assert.False(config.UseFIPSEndpoint);
+        Assert.False(config.UseDualstackEndpoint);
+        Assert.True(config.DisableHostPrefixInjection);
+    }
 
     [Theory, MemberData(nameof(Sources))]
     public void A_Fresh_Config_With_No_Early_Read_Should_Keep_The_Standard_Endpoint(string source)
@@ -195,13 +305,13 @@ public sealed class EndpointReadOrderContractTests : IDisposable
     private static string ResolvedIotDataHost(AmazonServiceClient client) =>
         new Uri(client.Config.DetermineServiceOperationEndpoint(new ServiceOperationEndpointParameters(new PublishRequest { Topic = "read-order" })).URL).Host;
 
-    private static ISession CreateSession(bool serviceUrlSetting, string regionName) =>
+    private static ISession CreateSession(bool serviceUrlSetting, string regionName, bool useSsl = false) =>
         SessionStandalone.Init()
                          .WithSessionOptions(new SessionOptions("read-order-id", "read-order-secret", "read-order-token", regionName))
-                         .WithConfigurationOptions(new ConfigOptions("library-endpoint", useSsl: false, useLegacyPorts: false, edgePort: 4566, useServiceUrl: serviceUrlSetting))
+                         .WithConfigurationOptions(new ConfigOptions("library-endpoint", useSsl, useLegacyPorts: false, edgePort: 4566, useServiceUrl: serviceUrlSetting))
                          .Create();
 
-    private static AmazonServiceClient CreateS3(string path, bool serviceUrlSetting, string regionName)
+    private static AmazonServiceClient CreateS3(string path, bool serviceUrlSetting, string regionName, bool useSsl = false)
     {
         if (string.Equals(path, Path.DependencyInjection, StringComparison.Ordinal))
         {
@@ -210,6 +320,7 @@ public sealed class EndpointReadOrderContractTests : IDisposable
                 ["LocalStack:UseLocalStack"] = "true",
                 ["LocalStack:Session:RegionName"] = regionName,
                 ["LocalStack:Config:LocalStackHost"] = "library-endpoint",
+                ["LocalStack:Config:UseSsl"] = useSsl ? "true" : "false",
                 ["LocalStack:Config:UseServiceUrl"] = serviceUrlSetting ? "true" : "false",
             }).Build();
             var services = new ServiceCollection();
@@ -220,12 +331,13 @@ public sealed class EndpointReadOrderContractTests : IDisposable
             return (AmazonServiceClient)provider.GetRequiredService<IAmazonS3>();
         }
 
-        ISession session = CreateSession(serviceUrlSetting, regionName);
+        ISession session = CreateSession(serviceUrlSetting, regionName, useSsl);
         return path switch
         {
             Path.StaticFactory => session.CreateClientByInterface<IAmazonS3>(),
             Path.InterfaceType => session.CreateClientByInterface(S3Interface),
             Path.ImplementationGeneric => session.CreateClientByImplementation<AmazonS3Client>(),
+            Path.ReflectionFallback => session.CreateClientByImplementation(FallbackClientType),
             _ => session.CreateClientByImplementation(S3Implementation),
         };
     }
@@ -287,5 +399,6 @@ public sealed class EndpointReadOrderContractTests : IDisposable
         public const string ImplementationGeneric = "CreateClientByImplementation<T>";
         public const string ImplementationType = "CreateClientByImplementation(Type)";
         public const string DependencyInjection = "AddAwsService<T> (Extensions)";
+        public const string ReflectionFallback = "reflection fallback";
     }
 }

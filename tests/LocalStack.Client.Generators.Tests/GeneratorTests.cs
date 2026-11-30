@@ -789,8 +789,17 @@ public class GeneratorTests
             Assert.True(((AmazonS3Config)client.Config).ForcePathStyle);
         }
 
+        // One configuration per creation, plus one fresh instance per configuration type that the region check asks.
         Assert.Equal(arguments.Length, calls.GetField("Metadata")!.GetValue(null));
-        Assert.Equal(arguments.Length, calls.GetField("Config")!.GetValue(null));
+        Assert.Equal(2 * arguments.Length, calls.GetField("Config")!.GetValue(null));
+
+        foreach (Type argument in arguments)
+        {
+            using AmazonServiceClient again = session.CreateClientByImplementation(clientDefinition.MakeGenericType(argument));
+        }
+
+        // The answer is kept per type: a second creation constructs only its own configuration.
+        Assert.Equal(3 * arguments.Length, calls.GetField("Config")!.GetValue(null));
     }
 
     [Fact]

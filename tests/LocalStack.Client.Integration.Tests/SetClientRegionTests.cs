@@ -7,7 +7,7 @@ using LocalStack.Client.Integration.Tests.SdkContract;
 namespace LocalStack.Client.Integration.Tests;
 
 /// <summary>
-/// Pins what a region change after creation does (spec B26, D1 (b′)). <see cref="ISessionReflection.SetClientRegion" /> keeps
+/// Pins what a region change after creation does (rows B26 and KL-1 of <c>docs/reference/endpoint-behavior.md</c>). <see cref="ISessionReflection.SetClientRegion" /> keeps
 /// every client that has a <c>ServiceURL</c> on that endpoint and moves only its signing region, whichever mode supplied the
 /// endpoint: the <c>UseServiceUrl</c> setting, the automatic service URL of a client that rejects <c>RegionEndpoint</c>, or the
 /// user's own AWS-standard endpoint. A proxy-mode client changes its <c>RegionEndpoint</c> and stays on the proxy. The one

@@ -7,7 +7,7 @@ using System.Text.Json;
 
 namespace LocalStack.Client.Compatibility.Tests;
 
-/// <summary>Reads <c>expected-differences.json</c>: the intended differences, keyed by behavior-table row.</summary>
+/// <summary>Reads <c>expected-differences.json</c>: the intended differences, keyed by the row ids of <c>docs/reference/endpoint-behavior.md</c>.</summary>
 internal static class ExpectedDifferences
 {
     private static readonly string[] RowProperties = ["summary", "deltas", "pendingTask", "pendingResearch"];

@@ -6,8 +6,9 @@ using Xunit;
 namespace LocalStack.Client.Compatibility.Tests;
 
 /// <summary>
-/// Spec requirement T-6: every everyday 3.0 usage, run against the published 3.0.0 packages and against this source, may
-/// differ only as the behavior table says. The intended differences are in <c>expected-differences.json</c>.
+/// Every everyday 3.0 usage, run against the published 3.0.0 packages and against this source, may differ only as the
+/// endpoint behavior table (<c>docs/reference/endpoint-behavior.md</c>) says. The intended differences are in
+/// <c>expected-differences.json</c>, keyed by that table's row ids.
 /// </summary>
 /// <remarks>
 /// A pass certifies the behavior table's 3.1 column for every row except the pending rows: a row with a <c>pendingTask</c>

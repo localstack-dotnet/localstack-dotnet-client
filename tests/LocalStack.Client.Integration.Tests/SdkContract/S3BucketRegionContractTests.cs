@@ -7,7 +7,7 @@ using LocalStack.Client.Utils;
 namespace LocalStack.Client.Integration.Tests.SdkContract;
 
 /// <summary>
-/// Pins every AWS SDK internal the library's S3 bucket-region handler (<see cref="S3BucketRegion" />, ADR 0005 EP-9) relies on:
+/// Pins every AWS SDK internal the library's S3 bucket-region handler (<see cref="S3BucketRegion" />, ADR 0005) relies on:
 /// each <c>AWSSDK.S3</c> member it reaches by name, the pipeline order it needs, the SDK rules it leans on, and the SDK defect
 /// it works around. A failure names the internal that moved; until the handler follows it, the handler's failsafe falls
 /// back to the AWS SDK's own behavior.

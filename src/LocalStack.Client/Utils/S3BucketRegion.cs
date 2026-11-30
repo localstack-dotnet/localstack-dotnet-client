@@ -6,8 +6,8 @@ using System.Threading.Tasks;
 namespace LocalStack.Client.Utils;
 
 /// <summary>
-/// Gives S3 bucket requests the library's region on the S3 clients the library builds with an explicit endpoint (ADR 0005,
-/// EP-9 and SR-6). With a <c>ServiceURL</c>, the AWS SDK's <c>AmazonS3PreMarshallHandler</c> takes the bucket region from the
+/// Gives S3 bucket requests the library's region on the S3 clients the library builds with an explicit endpoint (ADR 0005;
+/// rows B27 and B28 of <c>docs/reference/endpoint-behavior.md</c>). With a <c>ServiceURL</c>, the AWS SDK's <c>AmazonS3PreMarshallHandler</c> takes the bucket region from the
 /// endpoint host or the ambient region, never from <c>AuthenticationRegion</c>: PutBucket then sends no or the wrong location
 /// constraint, and DeleteBucket signs with the ambient region.
 /// </summary>

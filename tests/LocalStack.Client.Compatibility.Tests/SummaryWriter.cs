@@ -20,7 +20,7 @@ internal static class SummaryWriter
             .AppendLine(Line("- AWSSDK.Core `{0}`, Setup `{1}`; runtime `{2}` (`{3}`)",
                              v31.Versions["awsSdkCore"], v31.Versions["awsSdkSetup"], v31.Versions["framework"], v31.Versions["targetFramework"]))
             .AppendLine(Line("- Scenarios: {0} per harness; rows: {1}; failing rows: {2}", v30.Scenarios.Count, rows.Count, rows.Count(row => row.Failures.Count > 0)))
-            .AppendLine(Line("- A pass means every row matches the behavior table's 3.1 column, except the {0} pending row(s) listed at the end, which pin today's behavior until their task lands.",
+            .AppendLine(Line("- A pass means every row matches the 3.1 column of docs/reference/endpoint-behavior.md, except the {0} pending row(s) listed at the end, which pin today's behavior until their task lands.",
                              rows.Count(row => row.Expected?.IsPending == true)))
             .AppendLine()
             .AppendLine("| Row | Scenarios | Result | What the scenarios show | Intended difference (3.0 → 3.1) | Pending |")

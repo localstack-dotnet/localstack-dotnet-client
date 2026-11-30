@@ -1,5 +1,5 @@
 {
-  "$comment": "The intended differences between LocalStack.Client 3.0.0 and 3.1, keyed by the behavior-table row of the 3.1 spec (section 5). Each delta is one field: 'from' is what the 3.0 harness observes, 'to' what the 3.1 harness observes; '<absent>' means the field was not observed, for example because creation threw. An empty list means the row must not change. A row with 'pendingTask' ('<task>: <reason>') or 'pendingResearch' pins today's behavior, not the table's 3.1 column, until that task lands; every run lists those rows. A pull request that changes a row's behavior updates its deltas in the same pull request (docs/engineering/testing-style.md).",
+  "$comment": "The intended differences between LocalStack.Client 3.0.0 and 3.1, keyed by the row ids of the endpoint behavior table (docs/reference/endpoint-behavior.md). Each delta is one field: 'from' is what the 3.0 harness observes, 'to' what the 3.1 harness observes; '<absent>' means the field was not observed, for example because creation threw. An empty list means the row must not change. A row with 'pendingTask' ('<task>: <reason>') or 'pendingResearch' pins today's behavior, not the table's 3.1 column, until that task lands; every run lists those rows. A pull request that changes a row's behavior updates its deltas in the same pull request (docs/engineering/testing-style.md).",
   "rows": {
     "B14": {
       "summary": "Default proxy mode, nothing set: proxy to the emulator, RegionEndpoint RegionName, presigned host s3.<region>.amazonaws.com, AuthenticationRegion null. Every 3.0.0 catalog service except the three data-plane clients, every creation path; also S3 path style, PutBucket (constraint eu-central-1), DeleteBucket, presign and an RDS cross-region copy.",
@@ -50,7 +50,7 @@
       "deltas": []
     },
     "B12": {
-      "summary": "IoT Data Plane, IoT Jobs Data Plane and MediaStore Data with the setting off: 3.0 throws at creation; 3.1 auto-detects service-URL mode, no proxy, signs RegionName (AD-1).",
+      "summary": "IoT Data Plane, IoT Jobs Data Plane and MediaStore Data with the setting off: 3.0 throws at creation; 3.1 auto-detects service-URL mode, no proxy, signs RegionName.",
       "deltas": [
         {
           "field": "config.authenticationRegion",
@@ -170,7 +170,7 @@
       ]
     },
     "B27": {
-      "summary": "S3 PutBucket without a bucket region in setting mode, RegionName eu-central-1, no ambient region (D2 (A)): 3.1 sends the library region as the location constraint and signs it; 3.0 sent none and signed us-east-1.",
+      "summary": "S3 PutBucket without a bucket region in setting mode, RegionName eu-central-1, no ambient region: 3.1 sends the library region as the location constraint and signs it; 3.0 sent none and signed us-east-1.",
       "deltas": [
         {
           "field": "config.authenticationRegion",
@@ -200,7 +200,7 @@
       ]
     },
     "B28/no-ambient-region": {
-      "summary": "S3 DeleteBucket in setting mode without an ambient region (the table's B28 needs one; the harness scrubs AWS_*): 3.1 signs RegionName, the bucket-scoped signing D2 (A) decides; 3.0 signed us-east-1.",
+      "summary": "S3 DeleteBucket in setting mode without an ambient region (the table's B28 needs one; the harness scrubs AWS_*): 3.1 signs RegionName, the bucket-scoped signing of B28; 3.0 signed us-east-1.",
       "deltas": [
         {
           "field": "config.authenticationRegion",
@@ -235,7 +235,7 @@
       ]
     },
     "B4/blank-region": {
-      "summary": "B4 with a blank RegionName (BR-2): no signing region is set, so both sign with the SDK fallback; only the proxy and host-prefix flag change.",
+      "summary": "B4 with a blank RegionName: no signing region is set, so both sign with the SDK fallback; only the proxy and host-prefix flag change.",
       "deltas": [
         {
           "field": "config.disableHostPrefixInjection",
@@ -254,7 +254,7 @@
       "deltas": []
     },
     "B11": {
-      "summary": "Explicit endpoint (setting) with a RegionName that is not a host label: 3.0 accepted it and signed us-east-1; 3.1 throws AmazonClientException at creation (IR-1).",
+      "summary": "Explicit endpoint (setting) with a RegionName that is not a host label: 3.0 accepted it and signed us-east-1; 3.1 throws AmazonClientException at creation.",
       "deltas": [
         {
           "field": "config.authenticationRegion",
@@ -368,7 +368,7 @@
       "deltas": []
     },
     "B11/unknown-valid-region": {
-      "summary": "Explicit endpoint (setting) with an unknown but valid RegionName: 3.1 accepts and signs it (IR-1).",
+      "summary": "Explicit endpoint (setting) with an unknown but valid RegionName: 3.1 accepts and signs it.",
       "deltas": [
         {
           "field": "config.authenticationRegion",
@@ -428,7 +428,7 @@
       "deltas": []
     },
     "B26": {
-      "summary": "SetClientRegion after creation on a setting-mode client (D1 (b′)): 3.1 keeps ServiceURL, so the request still targets the emulator, with no proxy, and AuthenticationRegion and signing follow the new region; 3.0 cleared ServiceURL and reached the emulator only through the proxy.",
+      "summary": "SetClientRegion after creation on a setting-mode client: 3.1 keeps ServiceURL, so the request still targets the emulator, with no proxy, and AuthenticationRegion and signing follow the new region; 3.0 cleared ServiceURL and reached the emulator only through the proxy.",
       "deltas": [
         {
           "field": "config.authenticationRegion",
@@ -763,7 +763,7 @@
       ]
     },
     "B29": {
-      "summary": "RDS CopyDBSnapshot with SourceRegion and no PreSignedUrl in service-URL mode: both versions throw NullReferenceException before sending, which measures the table's 3.0 column (written as an inference). Known limit KL-6 (O-7 decided (a): no handler). Only the B4 configuration deltas differ.",
+      "summary": "RDS CopyDBSnapshot with SourceRegion and no PreSignedUrl in service-URL mode: both versions throw NullReferenceException before sending, which measures the table's 3.0 column (written as an inference). A known limit; the library adds no handler for it. Only the B4 configuration deltas differ.",
       "deltas": [
         {
           "field": "config.authenticationRegion",
@@ -783,7 +783,7 @@
       ]
     },
     "B18": {
-      "summary": "ServiceURL preset by an injected ISessionReflection: discarded in both (EP-4).",
+      "summary": "ServiceURL preset by an injected ISessionReflection: discarded in both.",
       "deltas": []
     },
     "B20": {

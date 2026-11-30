@@ -1,5 +1,5 @@
 {
-  "$comment": "Shared by both compatibility harnesses (tests/compat). Each group expands to services x paths; '@catalog' is the LocalStack.Client 3.0.0 catalog below, which the 3.0 harness checks against the package. 'row' is the behavior-table row of the 3.1 spec, the key into tests/LocalStack.Client.Compatibility.Tests/expected-differences.json.",
+  "$comment": "Shared by both compatibility harnesses (tests/compat). Each group expands to services x paths; '@catalog' is the LocalStack.Client 3.0.0 catalog below, which the 3.0 harness checks against the package. 'row' is the row id of docs/reference/endpoint-behavior.md, the key into tests/LocalStack.Client.Compatibility.Tests/expected-differences.json.",
   "catalog": [
     "API Gateway",
     "ApiGatewayV2",

@@ -155,16 +155,16 @@ public sealed class S3BucketRegionContractTests : IDisposable
     [Fact]
     public async Task Sdk_Should_Still_Ignore_AuthenticationRegion_For_The_PutBucket_Region_Async()
     {
-        // The removal condition (ADR 0005): when this fails, the SDK takes the bucket region from AuthenticationRegion with an
-        // explicit endpoint, and S3BucketRegion can go.
+        // Removal condition (ADR 0005): remove the handler when https://github.com/aws/aws-sdk-net/issues/4608 is fixed in
+        // the pinned SDK and this contract test fails.
         using var capture = new RequestCapture();
         using AmazonS3Client s3 = CreatePlainClient();
 
         CapturedRequest put = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, TestContext.Current.CancellationToken));
 
         Assert.True(put.LocationConstraints.Count == 0,
-            $"The AWS SDK now sends LocationConstraint [{string.Join(", ", put.LocationConstraints)}] from AuthenticationRegion with an explicit endpoint: " +
-            "remove S3BucketRegion (ADR 0005, removal condition).");
+            $"The AWS SDK now sends LocationConstraint [{string.Join(", ", put.LocationConstraints)}] with an explicit endpoint. " +
+            "Remove S3BucketRegion if https://github.com/aws/aws-sdk-net/issues/4608 is fixed in the pinned SDK (ADR 0005).");
     }
 
     private static string Describe(PropertyInfo? property)

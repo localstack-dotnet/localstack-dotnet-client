@@ -245,7 +245,9 @@ public sealed class NativeAotTests
     {
         var endpoint = config.GetAwsServiceEndpoint(service);
         Assert.NotNull(endpoint);
-        if (useServiceUrl)
+        bool useSsl = config.GetConfigOptions().UseSsl;
+        bool explicitEndpoint = useServiceUrl || useSsl;
+        if (explicitEndpoint)
         {
             Assert.Equal(endpoint.ServiceUrl.AbsoluteUri, client.Config.ServiceURL);
             Assert.Null(client.Config.RegionEndpoint);
@@ -256,8 +258,8 @@ public sealed class NativeAotTests
             Assert.Equal("eu-central-1", client.Config.RegionEndpoint.SystemName);
         }
 
-        Assert.Equal(!config.GetConfigOptions().UseSsl, client.Config.UseHttp);
-        if (useServiceUrl)
+        Assert.Equal(!useSsl, client.Config.UseHttp);
+        if (explicitEndpoint)
         {
             Assert.True(string.IsNullOrEmpty(client.Config.ProxyHost));
             Assert.Equal("eu-central-1", client.Config.AuthenticationRegion);

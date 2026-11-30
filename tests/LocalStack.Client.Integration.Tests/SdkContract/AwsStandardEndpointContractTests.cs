@@ -14,10 +14,10 @@ namespace LocalStack.Client.Integration.Tests.SdkContract;
 /// values; clearing <c>AWS_CONFIG_FILE</c> keeps the SDK reading the temporary profile's sibling config file. Each case
 /// builds a fresh configuration with a temporary profile, so the user's shared config files are never read for endpoints.
 /// Every test starts in a <see cref="CultureScope" />, because the SDK derives the variable name and profile key with
-/// culture-sensitive casing. <see cref="ClientConfig.IgnoreConfiguredEndpointUrls" /> otherwise comes from the SDK's process-wide
-/// <see cref="FallbackInternalConfigurationFactory" /> cache, so every case pins it to false except the one that tests the
-/// variable, which calls <see cref="FallbackInternalConfigurationFactory.Reset" /> after setting it; dispose resets the cache
-/// again after restoring the variables.
+/// culture-sensitive casing (https://github.com/aws/aws-sdk-net/issues/4607). <see cref="ClientConfig.IgnoreConfiguredEndpointUrls" />
+/// otherwise comes from the SDK's process-wide <see cref="FallbackInternalConfigurationFactory" /> cache, so every case pins
+/// it to false except the one that tests the variable, which calls <see cref="FallbackInternalConfigurationFactory.Reset" />
+/// after setting it; dispose resets the cache again after restoring the variables.
 /// </remarks>
 [Collection(nameof(ProcessEnvironmentCollectionDefinition))]
 public sealed class AwsStandardEndpointContractTests : IDisposable

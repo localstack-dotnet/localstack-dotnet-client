@@ -7,13 +7,13 @@ using System.Linq;
 namespace LocalStack.Client.Integration.Tests;
 
 /// <summary>
-/// Creates every cataloged SDK client the test project references, offline and without process environment variables, in four
-/// scenarios: the proxy default, the <c>UseServiceUrl</c> setting, an AWS-standard endpoint from a profile, and both together.
+/// Creates every cataloged SDK client the test project references, offline and without process environment variables, with
+/// the HTTP proxy default and with <c>UseSsl</c>, crossing <c>UseServiceUrl</c> and a profile endpoint.
 /// </summary>
 /// <remarks>
 /// A client whose configuration rejects <c>RegionEndpoint</c> (the SDK's data-plane clients) must get an explicit endpoint
-/// in every scenario and must keep an AWS-standard endpoint without a region; every other client keeps
-/// <c>RegionEndpoint</c> set to the region.
+/// in every scenario and must keep an AWS-standard endpoint without a region. Other clients keep <c>RegionEndpoint</c>
+/// in proxy mode and with an AWS-standard endpoint.
 /// </remarks>
 [Collection(nameof(ProcessEnvironmentCollectionDefinition))]
 public sealed class CatalogEndpointPrecedenceTests : IDisposable
@@ -31,7 +31,14 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
         Directory.CreateDirectory(_profileDirectory);
     }
 
-    public static TheoryData<bool, bool> Scenarios => new() { { false, false }, { true, false }, { false, true }, { true, true } };
+    public static TheoryData<bool, bool, bool> Scenarios => new()
+    {
+        { false, false, false },
+        { false, false, true },
+        { true, false, true },
+        { false, true, true },
+        { true, true, true },
+    };
 
     public void Dispose()
     {
@@ -50,9 +57,9 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
     }
 
     [Theory, MemberData(nameof(Scenarios))]
-    public void Every_Catalog_Client_Should_Follow_The_Endpoint_Precedence(bool serviceUrlSetting, bool standardEndpoint)
+    public void Every_Catalog_Client_Should_Follow_The_Endpoint_Precedence(bool serviceUrlSetting, bool standardEndpoint, bool useSsl)
     {
-        var config = new Config(serviceUrlSetting ? AssertAmazonClient.ServiceUrlSettingOptions() : new ConfigOptions(useSsl: AssertAmazonClient.UseSsl));
+        var config = new Config(new ConfigOptions(Constants.LocalStackHost, useSsl, Constants.UseLegacyPorts, Constants.EdgePort, serviceUrlSetting));
         Profile profile = WriteProfile(standardEndpoint ? "endpoint_url = http://b-host:4566" : string.Empty);
         var session = new Session(new SessionOptions("fixture-id", "fixture-secret", "fixture-token", AssertAmazonClient.TestAwsRegion), config,
             new ProfileSessionReflection(profile));
@@ -90,7 +97,7 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
             IClientConfig clientConfig = client.Config;
             bool rejecting = RegionRejectingServiceIds.Contains(serviceId);
             string expectedUrl = standardEndpoint ? ProfileEndpoint : config.GetAwsServiceEndpoint(serviceId)!.ServiceUrl.AbsoluteUri;
-            bool explicitEndpoint = standardEndpoint || serviceUrlSetting || rejecting;
+            bool explicitEndpoint = standardEndpoint || serviceUrlSetting || config.GetConfigOptions().UseSsl || rejecting;
             string observed = $"ServiceURL={clientConfig.ServiceURL ?? "<null>"}, ProxyHost={clientConfig.ProxyHost ?? "<null>"}, " +
                               $"RegionEndpoint={clientConfig.RegionEndpoint?.SystemName ?? "<null>"}, AuthenticationRegion={clientConfig.AuthenticationRegion ?? "<null>"}";
 
@@ -102,7 +109,7 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
                     : "expected the proxy and RegionEndpoint; observed " + observed;
             }
 
-            // A standard endpoint keeps RegionEndpoint, except for a client that rejects it; the setting's service URL clears it.
+            // An AWS-standard endpoint keeps RegionEndpoint on clients that accept it. Assigning a service URL clears it.
             string? expectedRegionEndpoint = standardEndpoint && !rejecting ? AssertAmazonClient.TestAwsRegion : null;
             bool matches = string.Equals(clientConfig.ServiceURL, expectedUrl, StringComparison.Ordinal) && string.IsNullOrEmpty(clientConfig.ProxyHost) &&
                            string.Equals(clientConfig.AuthenticationRegion, AssertAmazonClient.TestAwsRegion, StringComparison.Ordinal) &&

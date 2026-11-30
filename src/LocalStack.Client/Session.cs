@@ -170,9 +170,9 @@ public class Session : ISession
 
     /// <summary>
     /// Applies the endpoint precedence every creation path shares (ADR 0005): an AWS-standard endpoint wins, then the
-    /// <c>UseServiceUrl</c> setting, then an automatic service URL for a client that rejects <see cref="ClientConfig.RegionEndpoint" />,
-    /// then the configured endpoint through the proxy. An explicit endpoint signs for the region the
-    /// <see cref="ClientConfig.RegionEndpoint" /> setter kept: the base region of a fips pseudo name.
+    /// configured service URL when <c>UseServiceUrl</c> or <c>UseSsl</c> is on or the client rejects
+    /// <see cref="ClientConfig.RegionEndpoint" />, then the configured endpoint through the HTTP proxy. An explicit
+    /// endpoint signs for the region the <see cref="ClientConfig.RegionEndpoint" /> setter kept: the base region of a fips pseudo name.
     /// </summary>
     /// <remarks>
     /// The SDK dictates the order. Both setters clear a preset <see cref="ClientConfig.ServiceURL" />: setting
@@ -206,7 +206,7 @@ public class Session : ISession
                 clientConfig.ServiceURL = configured;
             }
         }
-        else if (useServiceUrl || (region is not null && RegionEndpointRejection.Rejects(clientConfig, createFreshConfig, region)))
+        else if (useServiceUrl || useSsl || (region is not null && RegionEndpointRejection.Rejects(clientConfig, createFreshConfig, region)))
         {
             // The SDK clears RegionEndpoint when this setter runs.
             clientConfig.ServiceURL = endpoint.ServiceUrl.AbsoluteUri;

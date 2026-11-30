@@ -234,6 +234,24 @@ public sealed class SessionEndpointPrecedenceTests : IDisposable
     }
 
     [Theory, MemberData(nameof(PathsAndModes))]
+    public void RegionName_That_Is_Not_A_Host_Label_Should_Throw_With_A_Profile_Endpoint_In_Both_Modes(bool byInterface, bool serviceUrlSetting)
+    {
+        // The RegionEndpoint setter rejects the name before the AWS-standard endpoint is read, so the profile does not rescue it.
+        var exception = Assert.Throws<AmazonClientException>(() =>
+            CreateClient(byInterface, ProfileEndpointLine, serviceUrlSetting, regionName: "bad_region"));
+
+        Assert.Contains("'bad_region'", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Theory, MemberData(nameof(PathsAndModes))]
+    public void RegionName_That_Is_Not_A_Host_Label_Should_Throw_For_A_Client_That_Rejects_RegionEndpoint_In_Both_Modes(bool byInterface, bool serviceUrlSetting)
+    {
+        var exception = Assert.Throws<AmazonClientException>(() => CreateRegionRejectingClient(byInterface, serviceUrlSetting: serviceUrlSetting, regionName: "bad_region"));
+
+        Assert.Contains("'bad_region'", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Theory, MemberData(nameof(PathsAndModes))]
     public void Client_That_Rejects_RegionEndpoint_Should_Get_The_Service_Url_In_Both_Modes(bool byInterface, bool serviceUrlSetting)
     {
         // The double is outside the service catalog; the SDK's own Validate() contract identifies it.
@@ -296,9 +314,10 @@ public sealed class SessionEndpointPrecedenceTests : IDisposable
         Assert.IsType<MockAmazonServiceClient>(Create(byInterface, MockServiceInterface, typeof(MockAmazonServiceClient), profileBody, serviceUrlSetting, regionName,
             configure));
 
-    private MockRegionRejectingServiceClient CreateRegionRejectingClient(bool byInterface, string profileBody = "", bool serviceUrlSetting = false) =>
+    private MockRegionRejectingServiceClient CreateRegionRejectingClient(bool byInterface, string profileBody = "", bool serviceUrlSetting = false,
+                                                                          string regionName = Region) =>
         Assert.IsType<MockRegionRejectingServiceClient>(Create(byInterface, RegionRejectingInterface, typeof(MockRegionRejectingServiceClient), profileBody,
-            serviceUrlSetting, Region, configure: null));
+            serviceUrlSetting, regionName, configure: null));
 
     private AmazonServiceClient Create(bool byInterface, Type serviceInterface, Type implementation, string profileBody, bool serviceUrlSetting, string regionName,
                                        Action<ClientConfig>? configure)

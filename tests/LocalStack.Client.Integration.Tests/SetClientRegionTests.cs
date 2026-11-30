@@ -95,6 +95,55 @@ public sealed class SetClientRegionTests : IDisposable
         Assert.False(client.Config.UseFIPSEndpoint);
     }
 
+    public static TheoryData<string, bool, bool> SigningRegionCases
+    {
+        get
+        {
+            var cases = new TheoryData<string, bool, bool>();
+            foreach (string region in new[] { "fips-us-east-1", "us-gov-west-1-fips", "eu-central-1" })
+            {
+                cases.Add(region, true, true);
+                cases.Add(region, true, false);
+                cases.Add(region, false, true);
+                cases.Add(region, false, false);
+            }
+
+            return cases;
+        }
+    }
+
+    [Theory, MemberData(nameof(SigningRegionCases))]
+    public void SetClientRegion_Should_Match_The_Signing_Region_Used_At_Creation(string region, bool useServiceUrl, bool byInterface)
+    {
+        // With the setting off, an AWS-standard endpoint still reaches the explicit-endpoint branch.
+        if (!useServiceUrl)
+        {
+            RegionTestEnvironment.Set("AWS_ENDPOINT_URL", Emulator);
+        }
+
+        var config = new Config(new ConfigOptions(EmulatorHost, useSsl: false, useLegacyPorts: false, edgePort: 4566, useServiceUrl: useServiceUrl));
+        var reflection = new Utils.SessionReflection();
+        using AmazonServiceClient created = Create(region);
+        using AmazonServiceClient changed = Create(NewRegion);
+        string? originalRegion = changed.Config.RegionEndpoint?.SystemName;
+
+        reflection.SetClientRegion(changed, region);
+
+        Assert.NotNull(created.Config.AuthenticationRegion);
+        Assert.Equal(created.Config.AuthenticationRegion, changed.Config.AuthenticationRegion);
+        Assert.Equal(Emulator + "/", changed.Config.ServiceURL);
+        Assert.Equal(originalRegion, changed.Config.RegionEndpoint?.SystemName);
+        Assert.False(changed.Config.UseFIPSEndpoint);
+
+        AmazonServiceClient Create(string regionName)
+        {
+            var session = new Session(new SessionOptions("region-id", "region-secret", "region-token", regionName), config, reflection);
+            return byInterface
+                ? session.CreateClientByInterface<IAmazonSimpleNotificationService>()
+                : session.CreateClientByImplementation<AmazonSimpleNotificationServiceClient>();
+        }
+    }
+
     [Theory, InlineData(Mode.Proxy), InlineData(Mode.ServiceUrlSetting)]
     public void SetClientRegion_Should_Reject_A_Region_That_Is_Not_A_Host_Label_In_Every_Mode(string mode)
     {

@@ -30,18 +30,8 @@ internal static class RegionEndpointRejection
             return known;
         }
 
-        ClientConfig? probe;
-        try
-        {
-            probe = createFresh();
-        }
-        catch (Exception exception) when (exception is MemberAccessException or TargetInvocationException or NotSupportedException or InvalidOperationException)
-        {
-            // MemberAccessException also covers a missing or inaccessible constructor. The client still validates its own configuration.
-            return false;
-        }
-
-        if (probe is null || probe.GetType() != type || ReferenceEquals(probe, liveConfig))
+        ClientConfig? probe = TryCreateFresh(liveConfig, createFresh);
+        if (probe is null)
         {
             // No separate instance of the same type to ask; the client constructor's own validation still applies.
             return false;
@@ -61,5 +51,23 @@ internal static class RegionEndpointRejection
 
         regionAnswers.TryAdd(region.SystemName, rejects);
         return rejects;
+    }
+
+    internal static ClientConfig? TryCreateFresh(ClientConfig liveConfig, Func<ClientConfig?> createFresh)
+    {
+        ClientConfig? probe;
+        try
+        {
+            probe = createFresh();
+        }
+        catch (Exception exception) when (exception is MemberAccessException or TargetInvocationException or NotSupportedException or InvalidOperationException)
+        {
+            // MemberAccessException also covers a missing or inaccessible constructor.
+            return null;
+        }
+
+        return probe is not null && probe.GetType() == liveConfig.GetType() && !ReferenceEquals(probe, liveConfig)
+            ? probe
+            : null;
     }
 }

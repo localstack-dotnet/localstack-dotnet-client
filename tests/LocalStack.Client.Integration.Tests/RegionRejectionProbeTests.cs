@@ -56,6 +56,22 @@ public sealed class RegionRejectionProbeTests : IDisposable
         Assert.Equal(EmulatedHost, client.Config.ProxyHost);
     }
 
+    [Fact]
+    public void SetClientRegion_Should_Normalize_A_Fips_Region_When_The_Configuration_Requires_A_Constructor_Argument()
+    {
+        const string endpoint = "http://region-fallback:4566/";
+        RegionTestEnvironment.Set("AWS_ENDPOINT_URL_S3", endpoint);
+        var config = new ArgumentS3Config(_environment.EmptyProfile());
+        using AmazonS3Client client = CreateClient(config, RejectedRegion);
+
+        new Utils.SessionReflection().SetClientRegion(client, "us-gov-west-1-fips");
+
+        Assert.Equal("us-gov-west-1", client.Config.AuthenticationRegion);
+        Assert.Equal(endpoint, client.Config.ServiceURL);
+        Assert.Equal(RejectedRegion, client.Config.RegionEndpoint?.SystemName);
+        Assert.False(client.Config.UseFIPSEndpoint);
+    }
+
     [Theory, InlineData(false), InlineData(true)]
     public void A_Configuration_Should_Reject_Only_Its_Unsupported_Region_In_Both_Orders(bool rejectedFirst)
     {

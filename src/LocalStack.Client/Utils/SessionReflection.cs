@@ -105,10 +105,12 @@ public class SessionReflection : ISessionReflection
         if (amazonServiceClient.Config is ClientConfig { ServiceURL: { Length: > 0 } } explicitConfig)
         {
 #if NET10_0_OR_GREATER
-            explicitConfig.AuthenticationRegion = SigningRegion(systemName, WrapsRegionErrors(explicitConfig));
+            explicitConfig.AuthenticationRegion = SigningRegion(explicitConfig, systemName, WrapsRegionErrors(explicitConfig),
+                () => Session.CreateFreshConfig(amazonServiceClient.GetType(), explicitConfig));
 #else
             // The reflection path, the only one here, lets the SDK's exception through unwrapped, as 3.0.0 did.
-            explicitConfig.AuthenticationRegion = SigningRegion(systemName, wrapErrors: false);
+            explicitConfig.AuthenticationRegion = SigningRegion(explicitConfig, systemName, wrapErrors: false,
+                () => Session.CreateLegacyConfig(explicitConfig.GetType()));
 #endif
             return;
         }
@@ -144,25 +146,44 @@ public class SessionReflection : ISessionReflection
 
 #endif
 
-    // The region the RegionEndpoint setter would keep: a fips- pseudo name maps to its base region, as it does at creation, and
-    // FIPS stays off because the client has a custom endpoint. A name that is not a host label throws in the shape the
-    // framework's RegionEndpoint path throws it.
-    private static string SigningRegion(string systemName, bool wrapErrors)
+    private static string SigningRegion(ClientConfig liveConfig, string systemName, bool wrapErrors, Func<ClientConfig?> createFresh)
+    {
+        RegionEndpoint region = GetSigningRegionEndpoint(systemName, wrapErrors);
+        ClientConfig? probe = RegionEndpointRejection.TryCreateFresh(liveConfig, createFresh);
+        if (probe is not null)
+        {
+            try
+            {
+                // Match endpoint creation through the SDK setter. The explicit endpoint keeps FIPS off on the live config.
+                probe.RegionEndpoint = region;
+                return probe.RegionEndpoint.SystemName;
+            }
+            catch (AmazonClientException exception) when (wrapErrors)
+            {
+                throw new TargetInvocationException(exception);
+            }
+        }
+
+        // Some custom configurations require constructor arguments. Keep the existing normalization when there is no probe.
+        string name = region.SystemName;
+        if (name.StartsWith("fips-", StringComparison.Ordinal))
+        {
+            name = name.Substring("fips-".Length);
+        }
+
+        if (name.EndsWith("-fips", StringComparison.Ordinal))
+        {
+            name = name.Substring(0, name.Length - "-fips".Length);
+        }
+
+        return GetSigningRegionEndpoint(name, wrapErrors).SystemName;
+    }
+
+    private static RegionEndpoint GetSigningRegionEndpoint(string systemName, bool wrapErrors)
     {
         try
         {
-            string name = RegionEndpoint.GetBySystemName(systemName).SystemName;
-            if (name.StartsWith("fips-", StringComparison.Ordinal))
-            {
-                name = name.Substring("fips-".Length);
-            }
-
-            if (name.EndsWith("-fips", StringComparison.Ordinal))
-            {
-                name = name.Substring(0, name.Length - "-fips".Length);
-            }
-
-            return RegionEndpoint.GetBySystemName(name).SystemName;
+            return RegionEndpoint.GetBySystemName(systemName);
         }
         catch (AmazonClientException exception) when (wrapErrors)
         {

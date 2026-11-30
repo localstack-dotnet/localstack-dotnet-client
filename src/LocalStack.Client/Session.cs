@@ -1,7 +1,15 @@
-﻿namespace LocalStack.Client;
+﻿#if NET10_0_OR_GREATER
+using System.Runtime.CompilerServices;
+#endif
+
+namespace LocalStack.Client;
 
 public class Session : ISession
 {
+#if NET10_0_OR_GREATER
+    // SetClientRegion receives a client instance, so it needs to recover the factory of the interface used at creation.
+    private static readonly ConditionalWeakTable<ClientConfig, Func<ClientConfig>> StaticConfigFactories = new();
+#endif
     private readonly IConfig _config;
     private readonly ISessionOptions _sessionOptions;
     private readonly ISessionReflection _sessionReflection;
@@ -123,14 +131,15 @@ public class Session : ISession
         bool useServiceUrl = UsesServiceUrl(configOptions);
         ValidateRegionName(useServiceUrl);
 
-        ClientConfig clientConfig = TClient.CreateDefaultClientConfig();
+        Func<ClientConfig> createConfig = TClient.CreateDefaultClientConfig;
+        ClientConfig clientConfig = createConfig();
         string serviceId = clientConfig.ServiceId;
         AwsServiceEndpoint awsServiceEndpoint = _config.GetAwsServiceEndpoint(serviceId) ??
                                                 throw new NotSupportedClientException($"{serviceId} is not supported by this mock session.");
         AWSCredentials awsCredentials = new SessionAWSCredentials(_sessionOptions.AwsAccessKeyId, _sessionOptions.AwsAccessKey, _sessionOptions.AwsSessionToken);
 
         S3ForcePathStyle.TrySet(clientConfig, true);
-        ApplyEndpoint(clientConfig, awsServiceEndpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl, TClient.CreateDefaultClientConfig);
+        ApplyEndpoint(clientConfig, awsServiceEndpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl, createConfig);
 
         IAmazonService client;
         try
@@ -142,6 +151,7 @@ public class Session : ISession
             throw new TargetInvocationException(exception);
         }
 
+        StaticConfigFactories.AddOrUpdate(clientConfig, createConfig);
         return (AmazonServiceClient)client;
     }
 #endif
@@ -230,9 +240,14 @@ public class Session : ISession
     }
 
 #if NET10_0_OR_GREATER
-    // A new configuration of the live one's type for RegionEndpointRejection, created without calling the injected helper again.
-    private static ClientConfig? CreateFreshConfig(Type clientType, ClientConfig liveConfig)
+    // Obtain a configuration of the live one's type without calling the injected helper again.
+    internal static ClientConfig? CreateFreshConfig(Type clientType, ClientConfig liveConfig)
     {
+        if (StaticConfigFactories.TryGetValue(liveConfig, out Func<ClientConfig>? createConfig))
+        {
+            return createConfig();
+        }
+
         if (GeneratedClientRegistry.TryGetClient(clientType, out GeneratedClientRegistry.ClientEntry? entry))
         {
             ClientConfig fresh = entry.CreateConfig();
@@ -249,7 +264,7 @@ public class Session : ISession
 #if NET10_0_OR_GREATER
     [RequiresUnreferencedCode("Dynamically loaded configurations require their original constructors.")]
 #endif
-    private static ClientConfig? CreateLegacyConfig(Type configType) => Activator.CreateInstance(configType) as ClientConfig;
+    internal static ClientConfig? CreateLegacyConfig(Type configType) => Activator.CreateInstance(configType) as ClientConfig;
 
     private static Type? FindClientType(Assembly assembly, string name)
     {

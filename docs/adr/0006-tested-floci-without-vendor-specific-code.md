@@ -4,7 +4,7 @@ Floci, a token-free AWS emulator, is a tested backend of this library: the share
 
 ## What "tested backend" means
 
-- Every common scenario of the functional matrix runs on every backend. Behavior that exists on one backend only gets its own dedicated tests, and a shared assertion is never relaxed to make a backend pass.
+- Every common scenario runs on both AWS backends, including both the legacy and current [runtime profiles](../../GLOSSARY.md#emulators-and-backends) of LocalStack. Backend-specific behavior gets dedicated tests. Never relax a shared assertion to make a backend pass.
 - A public support claim reaches only as far as passing scenarios in CI. A Floci claim names the scenarios it rests on and links to the tests, and none is made before those scenarios pass in CI. Catalog membership and a green client-construction test are not operation coverage.
 - Backend-specific *test* code (a fixture, an image pin, a TLS setting) is expected and allowed. The prohibition covers the shipped packages only.
 

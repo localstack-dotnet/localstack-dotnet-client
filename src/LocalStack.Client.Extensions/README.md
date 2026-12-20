@@ -139,13 +139,24 @@ When `UseLocalStack` is `false`, the ordinary `AWS` section and `AddDefaultAWSOp
 
 ## Registering clients
 
-`AddAwsService<TService>`, `TryAddAwsService<TService>`, `AddAWSServiceLocalStack<TService>`, and `TryAddAWSServiceLocalStack<TService>` each have two overloads:
+`AddAwsService<TService>` and `TryAddAwsService<TService>` accept these arguments:
 
 - `(ServiceLifetime lifetime = ServiceLifetime.Singleton)`
 - `(AWSOptions? options, ServiceLifetime lifetime = ServiceLifetime.Singleton)`
+- `(Action<ClientConfig, IServiceProvider>? configAction, ServiceLifetime lifetime = ServiceLifetime.Singleton)`
+- `(AWSOptions? options, Action<ClientConfig, IServiceProvider>? configAction, ServiceLifetime lifetime = ServiceLifetime.Singleton)`
 
-The `Try*` methods register a client only if its service type is not registered yet. `AddAWSServiceLocalStack` is an alias of `AddAwsService` that avoids confusion with the AWS SDK's `AddAWSService`.
-`AddDefaultAwsOptions(AWSOptions)` delegates to the SDK's `AddDefaultAWSOptions`.
+On .NET 10 and 11, `AddKeyedAwsService<TService>` and `TryAddKeyedAwsService<TService>` take `object? serviceKey` first, then the same arguments. `TryAdd` skips an existing registration for the same service type and key. A null key is unkeyed. `AddAWSServiceLocalStack` and `TryAddAWSServiceLocalStack` remain aliases for the first two forms only.
+
+`AddDefaultAwsOptions` and `TryAddDefaultAwsOptions` accept an `AWSOptions` instance (with no lifetime parameter) or a `Func<IServiceProvider, AWSOptions>` factory with an optional lifetime (singleton by default). AWS mode applies explicit or default options before calling `configAction` with the resolving provider. A non-null callback uses AWS Setup directly, bypassing a replacement `IAwsClientFactoryWrapper`.
+
+LocalStack mode ignores `AWSOptions`. The callback runs once per client after endpoint resolution. You can change timeouts and retries. Changes to routing or signing scope throw `MisconfiguredClientException`; S3 path style is reapplied. A replacement `ISession` must implement `IConfigurableSession` to accept callbacks. Standalone callers can cast `SessionStandalone.Init().Create()` to `IConfigurableSession` and pass an `Action<ClientConfig>` to a creation method.
+
+```csharp
+builder.Services.AddAwsService<IAmazonS3>((config, _) => config.Timeout = TimeSpan.FromSeconds(30));
+```
+
+With C# 12 or earlier, both `AddAwsService` and `TryAddAwsService` can be ambiguous with `(null)`, `(null, lifetime)` or `(default, lifetime)`. Use `options: null` or omit the options argument; naming only `lifetime` is insufficient. The same guidance applies after a service key. In Visual Basic, importing `Microsoft.Extensions.DependencyInjection` makes AWS Setup's extensions clash with LocalStack's because Setup's registration extensions live in that namespace, so an ordinary `AddAwsService(Of IAmazonS3)()` call reports BC30521. The unqualified class name `ServiceCollectionExtensions` is also ambiguous with DI's class of the same name (BC30561). Call the class explicitly, for example `LocalStack.Client.Extensions.ServiceCollectionExtensions.AddKeyedAwsService(Of IAmazonS3)(services, "files")`.
 
 Every LocalStack client gets the configured session credentials (dummy values by default) and S3 path-style addressing. By default it uses the configured emulator through an HTTP proxy. Its endpoint follows the [endpoint precedence](#endpoint-precedence).
 `LocalStack:UseLocalStack` selects LocalStack or AWS client creation. The `UseServiceUrl` and `UseSsl` settings apply to LocalStack clients.

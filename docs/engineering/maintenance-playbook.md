@@ -1,6 +1,6 @@
 # Maintenance playbook
 
-Date: 2026-11-30
+Date: 2026-12-19
 
 This living procedure records the maintainer's preferred maintenance flow. Use it for a routine refresh or select the applicable steps for a focused repair. The order below is present guidance; the representative Git history at the end does not establish a universal historical sequence.
 
@@ -17,6 +17,8 @@ Current behavior remains owned by [client runtime](../architecture/client-runtim
 - Record exact resolved versions for reproducibility. Framework or SDK upgrades that exceed the refresh's scope can remain separate work.
 
 ## 2. Reconcile the service catalog and its tests
+
+This procedure covers the hand-maintained catalog. [ADR 0009](../adr/0009-service-catalog.md) describes the pending move to generated metadata. Once generation lands, the verified AWS Service Ledger release will own identities and vendor listings. Keep historical comparisons with the Python client separate from membership decisions. A new catalog pin will not require an emulator image change in this repository or in Hosting.
 
 Inspect the official [LocalStack Python client](https://github.com/localstack/localstack-python-client) at a recorded commit. Compare its catalog with this library and the selected AWS SDK; record relevant additions, removals, renames, and intentional differences. Do not copy an upstream name without checking its meaning.
 

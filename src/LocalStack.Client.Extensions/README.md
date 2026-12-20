@@ -56,12 +56,18 @@ dotnet add package LocalStack.Client.Extensions --prerelease --source github-loc
 
 ## Prerequisites
 
-Run LocalStack with Docker or docker-compose; follow the [installation guide](https://docs.localstack.cloud/aws/getting-started/installation/).
+Start the AWS emulator separately. For LocalStack with Docker or docker-compose, follow the [installation guide](https://docs.localstack.cloud/aws/getting-started/installation/).
 
 From 2026.03.0 on, every LocalStack for AWS image (including `localstack/localstack:latest`) needs `LOCALSTACK_AUTH_TOKEN`, even on the Hobby plan, which is free for non-commercial use.
 The token belongs to the container: LocalStack.NET does not read it, and it is not an AWS credential.
 `localstack/localstack:4.14.0` is the last image that starts without a token; it receives no further updates.
 See the official [auth-token documentation](https://docs.localstack.cloud/aws/getting-started/auth-token/) and [CI guidance](https://docs.localstack.cloud/aws/ci-pipelines/).
+
+## Emulators
+
+The 3.1 branch runs [shared functional scenarios](https://github.com/localstack-dotnet/localstack-dotnet-client/tree/release/3.1/tests/LocalStack.Client.Functional.Tests/Scenarios) against current and legacy LocalStack and Floci for AWS. They cover selected S3, SQS, SNS, DynamoDB, SNS-to-SQS and CloudFormation operations. See the [CI run including Floci](https://github.com/localstack-dotnet/localstack-dotnet-client/actions/runs/46273479790) for the tested revision.
+
+For Floci, keep `LocalStack:UseLocalStack` enabled and supply the emulator address using [configuration](#configuration) or the [AWS-standard endpoint](#endpoint-precedence). No vendor selector or LocalStack activation token is needed for Floci. Use the host and port reachable from the application. `UseLocalStack=false` selects ordinary AWS client creation; it does not select Floci.
 
 ## Quick start
 

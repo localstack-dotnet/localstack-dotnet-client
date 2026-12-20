@@ -150,6 +150,7 @@
     <PackageReference Include="AWSSDK.XRay" />
     <PackageReference Include="Microsoft.Extensions.Configuration" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="System.Formats.Cbor" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(IsLocalStackNetFrameworkTarget)' == 'true'">

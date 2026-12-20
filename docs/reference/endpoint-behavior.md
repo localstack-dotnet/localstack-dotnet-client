@@ -1,6 +1,6 @@
 # Endpoint behavior reference
 
-Date: 2026-11-30
+Date: 2026-12-19
 
 This table lists the endpoint, signing and region behaviors of clients that `LocalStack.Client` builds with `UseLocalStack: true`, and how each one changed from 3.0.x to 3.1. The rules behind it are in [ADR 0005](../adr/0005-endpoint-precedence-and-signing-region.md) and the README's [endpoint precedence](../../README.md#endpoint-precedence) section; this page is their row-by-row index. The [differential compatibility test](../engineering/quality-gates.md) compares this source with the published 3.0.0 packages per row: [`expected-differences.json`](../../tests/LocalStack.Client.Compatibility.Tests/expected-differences.json) is keyed by the ids below and lists each row's exact field differences, so a row with no differences there must behave identically.
 
@@ -44,7 +44,7 @@ Terms:
 | B18 | An injected `ISessionReflection` presets `ServiceURL` | Discarded | Discarded | The library's precedence decides, not a preset | Differential `B18`; `SessionEndpointPrecedenceTests` |
 | B19 | `UseLocalStack: false` | AWS's own client factory | Unchanged | The library does nothing | Differential `B19` |
 | B20 | A leftover `LocalStack:Config:UseLegacyPorts` key (`true`, `false`, or a non-boolean value such as `yes`) | `true` selects per-service ports; `false` selects the edge port; `yes` fails binding | The key is ignored for any value; every configured LocalStack endpoint uses `EdgePort` | The edge port is the only port model | `AddLocalStack_Should_Ignore_A_Leftover_UseLegacyPorts_Key_Of_Any_Value`, `Every_Endpoint_Should_Use_The_Edge_Port`, differential `B20` and `B20/non-boolean` |
-| B24 | The service catalog rows (CLI name, `AwsService` member and value) | 3.0.0 catalog | Unchanged for the 3.0.0 services | The catalog is the supported-service list | Differential `B24` (pending: the catalog refresh adds rows) |
+| B24 | The service catalog rows (CLI name, `AwsService` member and value) | 3.0.0 catalog | Unchanged in this implementation; see B25 for pending CLI changes | Existing enum names and values stay stable. A catalog row is metadata, not operation coverage. | Differential `B24` (pending: [catalog refresh](../adr/0009-service-catalog.md)) |
 | B25 | CLI names of ElasticSearch and EventBridge | As in 3.0.0 | Unchanged for now | As B24 | Differential `B25` (pending: the catalog refresh renames them) |
 | B26 | `ISessionReflection.SetClientRegion` on a service-URL client | `ServiceURL` cleared; the proxy carried the request to the emulator, signed for the new region | `ServiceURL` kept; the request goes to the emulator directly and signs for the new region (`AuthenticationRegion`) | A region change keeps an explicit endpoint, in every explicit mode | Differential `B26`; `SetClientRegionTests`; functional SNS region scenario |
 | B26/auto-detected | `SetClientRegion` on an auto-detected client | Not creatable | `ServiceURL` kept, emulator, new signing region | As B26 | Differential `B26/auto-detected`; `SetClientRegionTests` |

@@ -1,6 +1,6 @@
 # Platform and packaging boundary
 
-Date: 2026-11-29
+Date: 2026-12-19
 
 The source of package versions, target frameworks, and dependencies is the project configuration, not a prose copy of their values:
 
@@ -32,7 +32,11 @@ The floor applies to the packed package. Repository test and sandbox projects th
 
 The modern-only Options 8.0.2 reference is a 3.0.0 Native AOT fix, not a blanket dependency refresh; like the other floors it is a `VersionOverride`, so refreshing its central version does not move it. It also raises the transitive `Microsoft.Extensions.Primitives` minimum to 8.0.0 on those assets. The `netstandard2.0` dependency floor is unchanged. The centrally managed versions of other Microsoft.Extensions packages used by tests and sandboxes are not consumer minimums; successful execution with a higher resolved graph does not qualify every declared minimum-version combination.
 
-Core targets `netstandard2.0`, `net472`, and the modern targets (`net10.0`, `net11.0`); Extensions targets `netstandard2.0` and the modern targets. Adding a .NET version means adding it to `LocalStackModernTargetFrameworks`; the projects, the packaged generator gate (generated into `buildTransitive/LocalStack.Client.props` at pack time), Cake and the CI Native AOT steps all read it. .NET 8/9 apps select `netstandard2.0` under JIT, without Native AOT; both runtimes reached end of support on 2026-11-10. The stable SDK selected by [global.json](../../global.json) builds every asset. Shared library code retains C# 13: the SDK upgrade does not require newer syntax or justify new runtime dependencies on legacy targets. [`Directory.Build.props`](../../Directory.Build.props) declares the package versions. Versions before 3.0.0 are not supported; the [security policy](../../.github/SECURITY.md) owns support windows. Consult the actual package feed before claiming publication.
+Core targets `netstandard2.0`, `net472`, and the modern targets (`net10.0`, `net11.0`); Extensions targets `netstandard2.0` and the modern targets. Adding a .NET version means adding it to `LocalStackModernTargetFrameworks`; the projects, the packaged generator gate (generated into `buildTransitive/LocalStack.Client.props` at pack time), Cake and the CI Native AOT steps all read it. .NET 8/9 apps select `netstandard2.0` under JIT, without Native AOT; both runtimes reached end of support on 2026-11-10.
+
+Contributors build all assets with the .NET 11 SDK selected by [global.json](../../global.json) and C# 15 from [`Directory.Build.props`](../../Directory.Build.props). Shared code must compile against every target’s reference assemblies without adding runtime dependencies to legacy assets. Package consumers keep their own language version. Their compiler resolves overloads, so check source compatibility separately from target framework support.
+
+[`Directory.Build.props`](../../Directory.Build.props) declares the package versions. Versions before 3.0.0 are not supported; the [security policy](../../.github/SECURITY.md) owns support windows. Consult the actual package feed before claiming publication.
 
 ## Native AOT and trimming
 

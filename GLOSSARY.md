@@ -30,6 +30,10 @@ _Avoid_: An unqualified “LocalStack version” when referring to the library.
 
 ## Emulators and backends
 
+**Cloud**:
+The platform whose resources an application uses. This library concerns AWS.
+_Avoid_: Vendor, backend.
+
 **Emulator**:
 A local stand-in for AWS APIs that a client can be pointed at, such as LocalStack or Floci. The library builds AWS SDK clients for an emulator; it does not start or configure one.
 _Avoid_: Mock, fake AWS, local cloud.
@@ -39,8 +43,24 @@ The project that supplies an emulator, such as LocalStack or Floci.
 _Avoid_: Provider, flavor.
 
 **Backend**:
-One vendor's emulator at a selected runtime, as the library's tests exercise it: legacy LocalStack, current LocalStack, or Floci. A backend is a **tested backend** only for the scenarios that pass against it; the term implies no support claim beyond them.
-_Avoid_: Engine, implementation, supported emulator, when only a scenario subset is tested.
+One vendor's emulator for one cloud. LocalStack for AWS and Floci for AWS are distinct backends.
+_Avoid_: Runtime profile, engine.
+
+**Runtime**:
+The particular version of a backend in use.
+_Avoid_: Backend, runtime profile.
+
+**Runtime profile**:
+A category of runtime used for qualification. Legacy and current are two profiles of the same LocalStack AWS backend.
+_Avoid_: Separate backend, edition.
+
+**Capability**:
+A specific behavior verified on a backend under stated conditions, such as sending and receiving an SQS message. Catalog membership alone does not establish it.
+_Avoid_: Blanket service support.
+
+**Tested backend**:
+A backend on which the named scenarios passed for the stated runtime profile. The claim extends only to those scenarios.
+_Avoid_: Supported emulator, when only a scenario subset is tested.
 
 **Legacy runtime / Authenticated runtime**:
 A legacy runtime is a LocalStack container version that starts without a platform authentication token; an authenticated runtime requires one. Both describe a runtime choice, not a separate product edition, and neither names a particular image version.
@@ -82,7 +102,7 @@ Which of three endpoint branches the library applies to one client it builds: *s
 _Avoid_: LocalStack mode / AWS mode, which is the application's choice of factory, and connection style.
 
 **Connection style**:
-The one set of settings by which a host or orchestrator points a workload at an emulator: the library's own `LocalStack:*` configuration, the AWS SDK's standard settings, or contained (no emulator and no real AWS). The host chooses it per workload; it decides which Client mode the library then reaches.
+The AWS configuration a host selects for a workload: LocalStack.Client with matching standard endpoint and region settings, AWS SDK, or contained. Contained supplies a local identity without an emulator endpoint or a grant of real AWS access.
 _Avoid_: Client mode, for the host's choice; mode, profile, lane.
 
 **Proxy**:

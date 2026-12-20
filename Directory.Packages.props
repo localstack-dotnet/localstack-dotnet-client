@@ -158,6 +158,8 @@
     <PackageVersion Include="AWSSDK.WAFV2" Version="4.1.3" />
     <PackageVersion Include="AWSSDK.XRay" Version="4.1.0.2" />
     <PackageVersion Include="Cake.Frosting" Version="7.0.0" />
+    <!-- Remove when Cake's IdentityModel dependency resolves a fix for GHSA-jhxf-6qff-p2jg. -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" Condition="'$(MSBuildProjectName)' == 'LocalStack.Build'" />
     <!-- Test, sandbox and canary-track versions are independent of the Extensions package's consumer minimums, which its
          project pins on the default track only. Keep the Microsoft.Extensions versions a coherent set: the canary track
          resolves them as Extensions' own references, and a version below what a sibling requires fails restore (NU1605). -->
@@ -176,7 +178,10 @@
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.100" />
     <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageVersion Include="NuGet.Versioning" Version="8.0.0" />
-    <PackageVersion Include="System.Text.Json" Version="10.0.13" />
+    <!-- Test-only servicing for CborProtocol and Configuration.Json. Keep net472 harnesses on JSON 10. -->
+    <PackageVersion Include="System.Formats.Cbor" Version="11.0.1" />
+    <PackageVersion Include="System.Text.Json" Version="10.0.16" Condition="'$(TargetFramework)' == 'net472'" />
+    <PackageVersion Include="System.Text.Json" Version="11.0.1" Condition="'$(TargetFramework)' == 'net10.0'" />
     <PackageVersion Include="System.ValueTuple" Version="4.6.2" />
     <!-- test packages -->
     <PackageVersion Include="AutoFixture" Version="4.18.1" />

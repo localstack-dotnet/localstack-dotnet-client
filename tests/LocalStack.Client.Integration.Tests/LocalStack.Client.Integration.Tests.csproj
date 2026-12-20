@@ -142,6 +142,7 @@
 		<PackageReference Include="AWSSDK.XRay" />
 
 		<PackageReference Include="Moq" />
+		<PackageReference Include="System.Formats.Cbor" />
 		<PackageReference Include="xunit.v3" />
 	</ItemGroup>
 

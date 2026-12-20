@@ -1,6 +1,6 @@
 # Client runtime and service mapping
 
-Date: 2026-11-30
+Date: 2026-12-19
 
 The core package creates AWS SDK service clients configured for LocalStack. The [glossary](../../GLOSSARY.md) distinguishes an AWS service, an SDK client, and a configured LocalStack endpoint.
 
@@ -8,7 +8,9 @@ The core package creates AWS SDK service clients configured for LocalStack. The 
 
 [`AwsServiceEndpointMetadata.All`](../../src/LocalStack.Client/Enums/AwsServiceEndpointMetadata.cs) is the catalog of service IDs, CLI names, and catalog keys. [`Config`](../../src/LocalStack.Client/Config.cs) derives each endpoint from that catalog and `ConfigOptions`: a host, HTTP or HTTPS scheme, and the shared `EdgePort`. The service ID lookup is an exact match against the AWS SDK's metadata value; a CLI name or enum spelling is not interchangeable with it.
 
-The catalog is a mapping in **this library**, not a list of all AWS operations available in LocalStack. LocalStack's own service, edition, release, and operation coverage determines emulator capability. The official [LocalStack Python client](https://github.com/localstack/localstack-python-client) is an input when this catalog gains services, but a Python mapping is not itself proof of emulator behavior or of a mapping in this .NET release. A particular .NET release can create a LocalStack-configured client through `Session` for a service only after its own catalog contains the service ID. Until then, `Session` throws `NotSupportedClientException` for the missing mapping; that exception does **not** mean the emulator lacks the service. Functional-test counts do not define product support. Claims about an exact operation on a named LocalStack image or edition need separate evidence.
+In the current implementation, `Session` throws `NotSupportedClientException` if its configuration returns no mapping. That describes a missing .NET mapping, not a missing emulator operation. [ADR 0009](../adr/0009-service-catalog.md) records the pending change to allow construction without a catalog row. Until that change lands, the [current maintenance procedure](../engineering/maintenance-playbook.md#2-reconcile-the-service-catalog-and-its-tests) still applies.
+
+Catalog membership, SDK client construction and a successful operation are different claims. For example, creating an SQS client does not prove it can consume a message on a particular LocalStack or Floci runtime. The [shared functional matrix](../engineering/quality-gates.md#shared-functional-scenario-matrix) defines the operations to check.
 
 ## Client creation
 

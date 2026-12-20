@@ -17,7 +17,7 @@ namespace LocalStack.Client.Tests.SessionTests;
 /// does not depend on the setting runs in both modes; a row whose result does is a pair of tests, one per mode.
 /// </remarks>
 [Collection(nameof(ProcessEnvironmentCollectionDefinition))]
-public sealed class SessionEndpointPrecedenceTests : IDisposable
+public sealed partial class SessionEndpointPrecedenceTests : IDisposable
 {
     private const string Region = "eu-central-1";
     private const string ProfileEndpoint = "http://b-host:4566/";

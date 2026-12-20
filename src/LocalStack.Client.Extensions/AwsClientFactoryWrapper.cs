@@ -2,10 +2,21 @@ namespace LocalStack.Client.Extensions;
 
 public sealed class AwsClientFactoryWrapper : IAwsClientFactoryWrapper
 {
-    public AmazonServiceClient CreateServiceClient<TClient>(IServiceProvider provider, AWSOptions? awsOptions) where TClient : IAmazonService
+    public AmazonServiceClient CreateServiceClient<TClient>(IServiceProvider provider, AWSOptions? awsOptions) where TClient : IAmazonService =>
+        Create<TClient>(provider, awsOptions, null);
+
+    internal static AmazonServiceClient Create<TClient>(IServiceProvider provider, AWSOptions? awsOptions,
+        Action<ClientConfig, IServiceProvider>? configAction) where TClient : IAmazonService
     {
         IServiceCollection services = new ServiceDescriptors();
-        services.AddAWSService<TClient>(awsOptions!);
+        if (configAction is null)
+        {
+            services.AddAWSService<TClient>(awsOptions!);
+        }
+        else
+        {
+            services.AddAWSService<TClient>(awsOptions!, configAction);
+        }
         Func<IServiceProvider, object> factory = services[0].ImplementationFactory ??
             throw new LocalStackClientConfigurationException($"AWS SDK registration did not provide a client factory for {typeof(TClient)}.");
 

@@ -1,6 +1,6 @@
 ﻿namespace LocalStack.Client.Extensions;
 
-public static class ServiceCollectionExtensions
+public static partial class ServiceCollectionExtensions
 {
     private const string LocalStackSectionName = "LocalStack";
 
@@ -42,7 +42,7 @@ public static class ServiceCollectionExtensions
     /// <returns>Returns back the IServiceCollection to continue the fluent system of IServiceCollection.</returns>
     public static IServiceCollection AddAwsService<TService>(this IServiceCollection collection, ServiceLifetime lifetime = ServiceLifetime.Singleton) where TService : IAmazonService
     {
-        return AddAwsService<TService>(collection, null, lifetime);
+        return AddAwsService<TService>(collection, options: null, lifetime);
     }
 
     /// <summary>
@@ -59,16 +59,7 @@ public static class ServiceCollectionExtensions
                                                              ServiceLifetime lifetime = ServiceLifetime.Singleton)
         where TService : IAmazonService
     {
-        ServiceDescriptor descriptor = GetServiceFactoryDescriptor<TService>(options, lifetime);
-
-        if (collection == null)
-        {
-            throw new ArgumentNullException(nameof(collection));
-        }
-
-        collection.Add(descriptor);
-
-        return collection;
+        return Register(collection, GetServiceFactoryDescriptor<TService>(options, lifetime), tryAdd: false);
     }
 
     /// <summary>
@@ -113,7 +104,7 @@ public static class ServiceCollectionExtensions
     /// <returns>Returns back the IServiceCollection to continue the fluent system of IServiceCollection.</returns>
     public static IServiceCollection TryAddAwsService<TService>(this IServiceCollection collection, ServiceLifetime lifetime = ServiceLifetime.Singleton) where TService : IAmazonService
     {
-        return TryAddAwsService<TService>(collection, null, lifetime);
+        return TryAddAwsService<TService>(collection, options: null, lifetime);
     }
 
     /// <summary>
@@ -189,29 +180,33 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    private static ServiceDescriptor GetServiceFactoryDescriptor<TService>(AWSOptions? options, ServiceLifetime lifetime)
+    private static ServiceDescriptor GetServiceFactoryDescriptor<TService>(AWSOptions? options, ServiceLifetime lifetime,
+        Action<ClientConfig, IServiceProvider>? configAction = null)
         where TService : IAmazonService
+        => new(typeof(TService), provider => CreateClient<TService>(provider, options, configAction), lifetime);
+
+    private static AmazonServiceClient CreateClient<TService>(IServiceProvider provider, AWSOptions? options,
+        Action<ClientConfig, IServiceProvider>? configAction) where TService : IAmazonService
     {
-        var descriptor = new ServiceDescriptor(typeof(TService), provider =>
+        if (!provider.GetRequiredService<IOptions<LocalStackOptions>>().Value.UseLocalStack)
         {
-            LocalStackOptions localStackOptions = provider.GetRequiredService<IOptions<LocalStackOptions>>().Value;
+            return configAction is null
+                ? provider.GetRequiredService<IAwsClientFactoryWrapper>().CreateServiceClient<TService>(provider, options)
+                : AwsClientFactoryWrapper.Create<TService>(provider, options, configAction);
+        }
 
-            AmazonServiceClient serviceInstance;
+        var session = provider.GetRequiredService<ISession>();
+        if (configAction is null)
+        {
+            return session.CreateClientByInterface<TService>();
+        }
 
-            if (localStackOptions.UseLocalStack)
-            {
-                var session = provider.GetRequiredService<ISession>();
-                serviceInstance = session.CreateClientByInterface<TService>();
-            }
-            else
-            {
-                var clientFactory = provider.GetRequiredService<IAwsClientFactoryWrapper>();
-                serviceInstance = clientFactory.CreateServiceClient<TService>(provider, options!);
-            }
+        if (session is not IConfigurableSession configurable)
+        {
+            throw new LocalStackClientConfigurationException(
+                $"A configAction requires an ISession that implements IConfigurableSession; {session.GetType()} does not.");
+        }
 
-            return serviceInstance;
-        }, lifetime);
-
-        return descriptor;
+        return configurable.CreateClientByInterface<TService>(config => configAction(config, provider));
     }
 }

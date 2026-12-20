@@ -4,7 +4,7 @@ State the consumer-visible behavior or engineering problem and the proof expecte
 
 Cake Frosting owns reusable build, test and package logic. GitHub Actions owns event selection, runners, permissions, credential delivery and artifact transport. When moving a command into Cake, compare evaluated frameworks, test identities, exit behavior and artifact contents on the old and new paths. Never infer publication from a successful local pack.
 
-Use Conventional Commits without attribution trailers. Request review with the head revision, actual gates, failures and missing evidence. The maintainer reviews the complete diff before merging. Issue comments or closures, repository settings and releases need explicit authorization.
+Use Conventional Commits without attribution trailers. Request review with the head revision, actual gates, failures and missing evidence. Agents commit on feature branches, push, open pull requests and dispatch CI without asking. An agent may merge a pull request into the integration branch (`release/3.1`) once CI is green and an independent reviewer has checked the complete diff and found nothing blocking; the push publishes a preview to GitHub Packages only, as [ADR 0008](../adr/0008-release-branch-preview-publication.md) describes. The maintainer decides NuGet.org publication and releases, anything on `master`, force-pushes to shared branches, repository settings, secrets and workflow permissions, posts outside the `localstack-dotnet` organization, consumer minimums, and the product policy the [deviation protocol](deviation-protocol.md) reserves.
 
 ## How the reference standards apply to Client
 

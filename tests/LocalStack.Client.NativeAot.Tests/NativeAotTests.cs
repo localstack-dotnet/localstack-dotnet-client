@@ -27,6 +27,33 @@ public sealed class NativeAotTests
     private static readonly Type SqsImplementation = typeof(AmazonSQSClient);
 
     [Fact]
+    public void Configurable_Session_Should_Reject_An_In_Place_Proxy_Change()
+    {
+        var session = Assert.IsAssignableFrom<IConfigurableSession>(SessionStandalone.Init().Create());
+        var error = Assert.Throws<Exceptions.MisconfiguredClientException>(() => session.CreateClientByInterface<IAmazonS3>(config =>
+        {
+            var proxy = Assert.IsType<Amazon.Runtime.Internal.Util.WebProxy>(config.GetWebProxy());
+            proxy.ProxyUri = null;
+        }));
+        Assert.Contains("ProxyUri", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Configurable_Session_Should_Keep_Path_Style_And_Reject_Rerouting()
+    {
+        var session = Assert.IsAssignableFrom<IConfigurableSession>(SessionStandalone.Init().Create());
+        using AmazonServiceClient client = session.CreateClientByInterface<IAmazonS3>(config =>
+        {
+            config.Timeout = TimeSpan.FromSeconds(17);
+            ((AmazonS3Config)config).ForcePathStyle = false;
+        });
+        Assert.Equal(TimeSpan.FromSeconds(17), client.Config.Timeout);
+        Assert.True(((AmazonS3Config)client.Config).ForcePathStyle);
+        Assert.Throws<Exceptions.MisconfiguredClientException>(() =>
+            session.CreateClientByInterface<IAmazonS3>(config => config.ServiceURL = "https://other.invalid/"));
+    }
+
+    [Fact]
     public void AddAwsService_Should_Configure_S3_For_LocalStack_With_Existing_Consumer_Calls()
     {
         using ConfigurationRoot configuration = LoadConfiguration();

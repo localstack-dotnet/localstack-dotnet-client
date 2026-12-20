@@ -25,6 +25,21 @@ var s3 = provider.GetRequiredService<IAmazonS3>();
 
 // A Type-based API: served by the source generator that arrives through the package.
 var session = provider.GetRequiredService<ISession>();
+using var configured = ((IConfigurableSession)session).CreateClientByInterface<IAmazonS3>(config =>
+{
+    config.Timeout = TimeSpan.FromSeconds(17);
+    ((AmazonS3Config)config).ForcePathStyle = false;
+});
+if (configured.Config.Timeout != TimeSpan.FromSeconds(17))
+{
+    Console.Error.WriteLine("Expected the configured timeout to be preserved.");
+    return 1;
+}
+if (!((AmazonS3Config)configured.Config).ForcePathStyle)
+{
+    Console.Error.WriteLine("Expected session-owned S3 path style to be reapplied.");
+    return 1;
+}
 using var sqs = (IAmazonSQS)session.CreateClientByInterface(typeof(IAmazonSQS));
 string serviceId = provider.GetRequiredService<ISessionReflection>().ExtractServiceMetadata(typeof(AmazonSQSClient)).ServiceId;
 

@@ -1,6 +1,6 @@
 # Extensions and application composition
 
-Date: 2026-11-30
+Date: 2026-12-12
 
 `LocalStack.Client.Extensions` integrates the core package with .NET configuration and dependency injection. The [client runtime](client-runtime.md) owns endpoint mapping and LocalStack client creation; this document owns application-level composition.
 
@@ -11,5 +11,9 @@ It registers `IConfig` as transient and `ISessionReflection`, `ISession`, and `I
 `AddAwsService<TService>` registers an AWS service interface (singleton by default). When the configured `UseLocalStack` value is `true`, resolution calls `Session.CreateClientByInterface<TService>` and uses the LocalStack catalog. When it is `false`—the options default—resolution calls [`AwsClientFactoryWrapper`](../../src/LocalStack.Client.Extensions/AwsClientFactoryWrapper.cs) to create an ordinary AWS SDK client. `AddAWSServiceLocalStack<TService>` is an alias for the registration method, **not** an override of the mode switch. `TryAddAwsService<TService>` only adds a registration when one is absent.
 
 The AWS-mode wrapper obtains the client factory from the SDK's public `AddAWSService<TService>` registration and invokes it with the original `IServiceProvider`. This preserves SDK options fallback and logger access without reflecting over private SDK members or constructing a second provider. Explicit options still override provider defaults, the outer registration owns the client lifetime, and factory exceptions retain the `TargetInvocationException` boundary. The public wrapper and interface remain available. The [decision record](../adr/0002-aws-setup-constructor-compatibility.md) explains the provider-aware public factory choice.
+
+With a non-null `configAction`, AWS mode uses the SDK's callback factory directly because a replacement `IAwsClientFactoryWrapper` has no callback parameter. LocalStack mode ignores `AWSOptions` and passes the resolving provider to the callback via the [configurable session](client-runtime.md#client-creation). A replaced `ISession` without that capability raises `LocalStackClientConfigurationException` on resolution. Null callbacks use the original session or wrapper.
+
+The [registration overloads](../../README.md#registering-clients) mirror Setup, including default options factories and `TryAdd`. Keyed descriptors on modern targets use the key for lookup and duplicate detection; the client factory receives the original provider. The eight callback overloads have priority −1 to keep existing options calls binding on C# 13+. The .NET Standard asset supplies the attribute internally for its four unkeyed callback overloads. See [ADR 0010](../adr/0010-registration-callbacks.md).
 
 The 3.1 registration methods take no endpoint argument. Published Extensions 3.0.x binaries still run with Core 3.1 through the [hidden, obsolete `ISession` overload](client-runtime.md#client-creation), which will be removed in 4.0.0. `LocalStack:Config:UseServiceUrl` (default `false`) is bound by the same LocalStack binder as the other `Config` keys, into `ConfigOptions.UseServiceUrl`, and applies to every client the service collection creates; it selects service-URL mode after LocalStack mode is chosen and is distinct from `UseLocalStack`. Extensions reaches it through the friend-assembly member `ConfigOptions.ApplyServiceUrl`, added beside the unchanged `ApplyConfiguration`.

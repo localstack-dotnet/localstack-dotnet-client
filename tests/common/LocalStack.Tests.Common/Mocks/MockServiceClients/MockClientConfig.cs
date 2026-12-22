@@ -1,4 +1,4 @@
-﻿using Amazon.Runtime.Endpoints;
+using Amazon.Runtime.Endpoints;
 
 namespace LocalStack.Tests.Common.Mocks.MockServiceClients;
 

@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Options;
+namespace LocalStack.Client.Options;
 
 #if NET8_0_OR_GREATER
 [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.NonPublicProperties)]

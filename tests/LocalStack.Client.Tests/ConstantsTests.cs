@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Tests;
+namespace LocalStack.Client.Tests;
 
 public class ConstantsTests
 {

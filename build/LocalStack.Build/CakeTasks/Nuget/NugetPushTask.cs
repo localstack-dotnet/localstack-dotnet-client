@@ -1,4 +1,4 @@
-﻿using LocalStack.Build.CakeTasks.Nuget.Services;
+using LocalStack.Build.CakeTasks.Nuget.Services;
 
 namespace LocalStack.Build;
 

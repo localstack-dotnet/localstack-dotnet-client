@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Functional.Tests.CloudFormation;
+namespace LocalStack.Client.Functional.Tests.CloudFormation;
 
 internal sealed partial class CloudFormationProvisioner
 {

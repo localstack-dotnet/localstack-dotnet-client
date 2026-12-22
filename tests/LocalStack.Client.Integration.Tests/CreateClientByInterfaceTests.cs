@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Integration.Tests;
+namespace LocalStack.Client.Integration.Tests;
 
 public class CreateClientByInterfaceTests
 {

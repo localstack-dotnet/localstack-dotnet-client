@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client;
+namespace LocalStack.Client;
 
 public class Config : IConfig
 {

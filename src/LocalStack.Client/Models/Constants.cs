@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Models;
+namespace LocalStack.Client.Models;
 
 public static class Constants
 {

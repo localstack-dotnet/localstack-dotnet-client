@@ -1,4 +1,4 @@
-﻿global using Cake.Common;
+global using Cake.Common;
 global using Cake.Common.Diagnostics;
 global using Cake.Common.IO;
 global using Cake.Common.IO.Paths;

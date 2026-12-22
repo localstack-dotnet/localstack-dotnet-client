@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Exceptions;
+namespace LocalStack.Client.Exceptions;
 
 [Serializable]
 #if NETFRAMEWORK

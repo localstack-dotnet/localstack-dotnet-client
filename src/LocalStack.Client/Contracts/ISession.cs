@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 
 namespace LocalStack.Client.Contracts;
 
@@ -21,7 +21,7 @@ public interface ISession
     AmazonServiceClient CreateClientByImplementation(Type implType);
 
     /// <summary>Creates the client that implements the given AWS service interface.</summary>
-    AmazonServiceClient CreateClientByInterface<TClient>() where TClient: IAmazonService;
+    AmazonServiceClient CreateClientByInterface<TClient>() where TClient : IAmazonService;
 
     /// <summary>
     /// Exists only for LocalStack.Client.Extensions 3.0.x binaries and will be removed in 4.0.0.

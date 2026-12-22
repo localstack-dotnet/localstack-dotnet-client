@@ -1,10 +1,20 @@
 # LocalStack .NET Client — agent guide
 
+**Existing AWS SDK for .NET code runs against LocalStack, Floci or real AWS by changing only configuration.** [The vision](docs/VISION.md) owns this sentence. Every design, plan, and brief starts from it.
+
 This public repository owns its current behavior, terminology, and accepted decisions. Read the document for the task; avoid loading historical plans or a full tool inventory for every change.
 
 ## Always
 
 - Check Git status before editing. Preserve changes and deletions you did not make.
+- Build nothing that nobody asked for. An example in a request points at a goal; it is not the scope.
+- Before asking the maintainer, look in the code, the pinned AWS SDK source, and the accepted decisions. Ask once, in plain words, with the options and your recommendation.
+- A test protects product behavior or a failure that happened. If nobody can name the defect that would go unnoticed without it, do not write it ([testing style](docs/engineering/testing-style.md#a-test-protects-the-product)).
+- The maintainer decides each new suppression, and any change to `docs/VISION.md`.
+- Tests that shipped in a published release stay; they are many years of the maintainer's work, and only the maintainer decides about one. [Gardening](docs/engineering/slop-review.md#gardening) works only on tests added since then, and needs no question to the maintainer.
+- Every review also answers "what can be deleted?" for the code, tests, prose, and configuration in the diff.
+- Write "the AWS SDK, LocalStack, or Floci cannot do this" only after you checked the pinned source, the configuration, and a real run. Until then, say where you looked.
+- Fix a problem you find inside your change. Record only what you truly leave open.
 - Use the checked-in source, projects, workflows, and their pinned versions for implementation facts. Treat locally ignored `artifacts/` files and unmerged branches as dated leads, not current policy.
 - Keep the [root README](README.md) and the two tracked package README copies consistent; both packages include that text. Check the actual package feed before claiming a declared version is published.
 - Preserve intentional Extensions consumer minimums during routine dependency refreshes; follow the [maintenance policy](docs/engineering/maintenance-playbook.md#1-refresh-dependencies-deliberately) and [platform contract](docs/architecture/platform-and-packaging.md) for their ownership and evidence.
@@ -16,6 +26,7 @@ This public repository owns its current behavior, terminology, and accepted deci
 
 | Task | Read first |
 | --- | --- |
+| What to build next, whether something belongs here, or any design, plan, or brief | [Vision](docs/VISION.md) |
 | Writing or reviewing a change | [Coding style](docs/engineering/coding-style.md), [testing style](docs/engineering/testing-style.md), [workflow](docs/engineering/workflow.md), and [slop review](docs/engineering/slop-review.md) |
 | Core session, AWS client creation, endpoint catalog, or service-support wording | [Client runtime](docs/architecture/client-runtime.md) and [glossary](GLOSSARY.md) |
 | `AddLocalStack`, DI, AWS-mode factory, or Extensions | [Extensions and composition](docs/architecture/extensions-and-composition.md) |

@@ -44,9 +44,6 @@ internal sealed class RegionTestEnvironment : IDisposable
         ProcessEnvironmentScope.ResetSdkCaches();
     }
 
-    /// <summary>Gives the default profile of the temporary shared config file a region, as a developer's own profile might.</summary>
-    public void SetDefaultProfileRegion(string region) => SetDefaultProfile($"region = {region}");
-
     /// <summary>Replaces the default profile of the temporary shared config file with <paramref name="body" />.</summary>
     public void SetDefaultProfile(string body)
     {

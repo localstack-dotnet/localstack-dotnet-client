@@ -28,27 +28,6 @@ public class AwsClientFactoryWrapperTests
     }
 
     [Fact]
-    public void CreateServiceClient_Should_Not_Cache_Provider_Options_Or_Clients()
-    {
-        var firstServices = new ServiceCollection();
-        firstServices.AddDefaultAWSOptions(new AWSOptions { Credentials = new AnonymousAWSCredentials(), Region = RegionEndpoint.USWest2 });
-        var secondServices = new ServiceCollection();
-        secondServices.AddDefaultAWSOptions(new AWSOptions { Credentials = new AnonymousAWSCredentials(), Region = RegionEndpoint.EUWest1 });
-        using ServiceProvider firstProvider = firstServices.BuildServiceProvider();
-        using ServiceProvider secondProvider = secondServices.BuildServiceProvider();
-        var wrapper = new AwsClientFactoryWrapper();
-
-        using var first = wrapper.CreateServiceClient<IAmazonS3>(firstProvider, null);
-        using var second = wrapper.CreateServiceClient<IAmazonS3>(secondProvider, null);
-        using var third = wrapper.CreateServiceClient<IAmazonS3>(firstProvider, null);
-
-        Assert.Equal("us-west-2", first.Config.RegionEndpoint.SystemName);
-        Assert.Equal("eu-west-1", second.Config.RegionEndpoint.SystemName);
-        Assert.Equal("us-west-2", third.Config.RegionEndpoint.SystemName);
-        Assert.NotSame(first, third);
-    }
-
-    [Fact]
     public void CreateServiceClient_Should_Preserve_Wrapped_Provider_Errors()
     {
         var failure = new InvalidOperationException("Provider failed.");

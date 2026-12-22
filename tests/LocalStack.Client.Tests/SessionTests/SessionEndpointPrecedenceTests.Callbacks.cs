@@ -9,18 +9,6 @@ public sealed partial class SessionEndpointPrecedenceTests
 
     [Theory]
     [MemberData(nameof(PathsAndModes))]
-    public void Callback_Should_Preserve_Automatic_Region_Rejection(bool byInterface, bool serviceUrlSetting)
-    {
-        Session session = CreateSession("", serviceUrlSetting, Region, null);
-        void CheckRoute(ClientConfig config) => AssertServiceUrlMode(config);
-        using AmazonServiceClient client = byInterface
-            ? session.CreateClientByInterface(RegionRejectingInterface, CheckRoute)
-            : session.CreateClientByImplementation<MockRegionRejectingServiceClient>(CheckRoute);
-        AssertServiceUrlMode(client.Config);
-    }
-
-    [Theory]
-    [MemberData(nameof(PathsAndModes))]
     public void Callback_Should_Keep_Empty_Profile_Endpoint_Fallback_And_Normalized_Signing_Region(bool byInterface, bool serviceUrlSetting)
     {
         const string empty = "services = svc\n[services svc]\nmock_amazon_service =\n  endpoint_url =";

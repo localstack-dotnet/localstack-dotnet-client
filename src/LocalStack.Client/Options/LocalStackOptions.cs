@@ -25,6 +25,7 @@ public class LocalStackOptions : ILocalStackOptions
 
     public ConfigOptions Config { get; private set; }
 
+    // Extensions calls this through InternalsVisibleTo, so its signature stays as 3.0 shipped it.
     internal void ApplyConfiguration(bool? useLocalStack = null, SessionOptions? session = null, ConfigOptions? config = null)
     {
         if (useLocalStack.HasValue)

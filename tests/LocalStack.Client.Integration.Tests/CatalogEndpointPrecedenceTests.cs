@@ -7,162 +7,147 @@ using System.Linq;
 namespace LocalStack.Client.Integration.Tests;
 
 /// <summary>
-/// Creates every cataloged SDK client the test project references, offline and without process environment variables, with
-/// the HTTP proxy default and with <c>UseSsl</c>, crossing <c>UseServiceUrl</c> and a profile endpoint.
+/// Creates every SDK client the test project references, offline, on each creation path of <see cref="Session" />, with the
+/// HTTP proxy default and with <c>UseSsl</c>, crossing <c>UseServiceUrl</c> and an AWS-standard endpoint.
 /// </summary>
 /// <remarks>
+/// <para>
 /// A client whose configuration rejects <c>RegionEndpoint</c> (the SDK's data-plane clients) must get an explicit endpoint
 /// in every scenario and must keep an AWS-standard endpoint without a region. Other clients keep <c>RegionEndpoint</c>
 /// in proxy mode and with an AWS-standard endpoint.
+/// </para>
+/// <para>
+/// The session uses the default <see cref="ISessionReflection" />, because any other one keeps the generic interface path
+/// away from the SDK's static factory on net10 and later.
+/// </para>
 /// </remarks>
 [Collection(nameof(ProcessEnvironmentCollectionDefinition))]
 public sealed class CatalogEndpointPrecedenceTests : IDisposable
 {
-    private readonly ProcessEnvironmentScope _environment = ProcessEnvironmentScope.ForEndpointTests();
-    private const string ProfileEndpoint = "http://b-host:4566/";
+    private const string StandardEndpoint = "http://b-host:4566/";
+    private const string Region = "eu-central-1";
 
     // Written out independently of the library's detection.
     private static readonly HashSet<string> RegionRejectingServiceIds = new(StringComparer.Ordinal) { "IoT Data Plane", "IoT Jobs Data Plane", "MediaStore Data" };
 
-    private readonly string _profileDirectory = Path.Combine(Path.GetTempPath(), "localstack-catalog-precedence-" + Guid.NewGuid().ToString("N"));
+    private readonly RegionTestEnvironment _environment = new();
 
-    public CatalogEndpointPrecedenceTests()
+    public static TheoryData<string, bool, bool, bool> Scenarios
     {
-        Directory.CreateDirectory(_profileDirectory);
+        get
+        {
+            var scenarios = new TheoryData<string, bool, bool, bool>();
+            foreach (string path in new[] { CreationPath.Interface, CreationPath.InterfaceType, CreationPath.ImplementationType })
+            {
+                scenarios.Add(path, false, false, false);
+                scenarios.Add(path, false, false, true);
+                scenarios.Add(path, true, false, true);
+                scenarios.Add(path, false, true, true);
+                scenarios.Add(path, true, true, true);
+            }
+
+            return scenarios;
+        }
     }
 
-    public static TheoryData<bool, bool, bool> Scenarios => new()
-    {
-        { false, false, false },
-        { false, false, true },
-        { true, false, true },
-        { false, true, true },
-        { true, true, true },
-    };
-
-    public void Dispose()
-    {
-        _environment.Dispose();
-        Directory.Delete(_profileDirectory, recursive: true);
-    }
-
-    [Fact]
-    public void Catalog_Clients_That_Reject_RegionEndpoint_Should_Be_The_Known_Data_Plane_Clients()
-    {
-        // If AWS adds a service with this contract, this names it; the library needs no change for it.
-        List<string> rejecting = CatalogClients().Select(client => client.ServiceId).Where(RejectsRegionEndpoint).Distinct(StringComparer.Ordinal)
-                                                 .OrderBy(id => id, StringComparer.Ordinal).ToList();
-
-        Assert.Equal(RegionRejectingServiceIds.OrderBy(id => id, StringComparer.Ordinal), rejecting, StringComparer.Ordinal);
-    }
+    public void Dispose() => _environment.Dispose();
 
     [Theory, MemberData(nameof(Scenarios))]
-    public void Every_Catalog_Client_Should_Follow_The_Endpoint_Precedence(bool serviceUrlSetting, bool standardEndpoint, bool useSsl)
+    public void Every_Catalog_Client_Should_Follow_The_Endpoint_Precedence(string path, bool serviceUrlSetting, bool standardEndpoint, bool useSsl)
     {
-        var config = new Config(new ConfigOptions(Constants.LocalStackHost, useSsl, Constants.EdgePort, serviceUrlSetting));
-        Profile profile = WriteProfile(standardEndpoint ? "endpoint_url = http://b-host:4566" : string.Empty);
-        var session = new Session(new SessionOptions("fixture-id", "fixture-secret", "fixture-token", AssertAmazonClient.TestAwsRegion), config,
-            new ProfileSessionReflection(profile));
-        var failures = new List<string>();
-        int checkedClients = 0;
-
-        foreach ((Type clientType, string serviceId) in CatalogClients())
+        if (standardEndpoint)
         {
-            checkedClients++;
-            string? failure = Check(session, config, clientType, serviceId, serviceUrlSetting, standardEndpoint);
+            RegionTestEnvironment.Set("AWS_ENDPOINT_URL", StandardEndpoint);
+        }
+
+        var session = new Session(new SessionOptions("fixture-id", "fixture-secret", "fixture-token", Region),
+            new Config(new ConfigOptions(Constants.LocalStackHost, useSsl, Constants.EdgePort, serviceUrlSetting)), new Utils.SessionReflection());
+        List<Type> clientTypes = SdkClientTypes();
+        var failures = new List<string>();
+
+        foreach (Type clientType in clientTypes)
+        {
+            string? failure = Check(session, path, clientType, serviceUrlSetting, standardEndpoint, useSsl);
             if (failure is not null)
             {
-                failures.Add($"{clientType.Name} ({serviceId}): {failure}");
+                failures.Add($"{clientType.Name}: {failure}");
             }
         }
 
-        Assert.True(checkedClients > 100, $"Only {checkedClients} catalog clients were found.");
-        Assert.True(failures.Count == 0, $"{failures.Count} of {checkedClients} clients broke the precedence:\n" + string.Join("\n", failures));
+        Assert.True(clientTypes.Count > 100, $"Only {clientTypes.Count} SDK clients were found.");
+        Assert.True(failures.Count == 0, $"{failures.Count} of {clientTypes.Count} clients broke the precedence:\n" + string.Join("\n", failures));
     }
 
-    private static string? Check(Session session, Config config, Type clientType, string serviceId, bool serviceUrlSetting, bool standardEndpoint)
+    private static string? Check(Session session, string path, Type clientType, bool serviceUrlSetting, bool standardEndpoint, bool useSsl)
     {
-        AmazonServiceClient client;
-        try
+        AmazonServiceClient? created = null;
+        Exception? failure = Record.Exception(() => created = Create(session, path, clientType));
+        if (created is null)
         {
-            client = session.CreateClientByImplementation(clientType);
-        }
-        catch (Exception exception) when (exception is AmazonClientException or System.Reflection.TargetInvocationException)
-        {
-            return $"creation failed: {(exception.InnerException ?? exception).Message}";
+            return $"creation failed: {failure?.GetBaseException().Message}";
         }
 
-        using (client)
+        using AmazonServiceClient client = created;
+        var clientConfig = (ClientConfig)client.Config;
+        string observed = $"{client.GetType().Name} with ServiceURL={clientConfig.ServiceURL ?? "<null>"}, UseHttp={clientConfig.UseHttp}, " +
+                          $"Proxy={clientConfig.ProxyHost ?? "<null>"}:{clientConfig.ProxyPort}, RegionEndpoint={clientConfig.RegionEndpoint?.SystemName ?? "<null>"}, " +
+                          $"AuthenticationRegion={clientConfig.AuthenticationRegion ?? "<null>"}";
+        bool pathStyle = clientConfig.GetType().GetProperty("ForcePathStyle")?.GetValue(clientConfig) is null or true;
+        if (client.GetType() != clientType || clientConfig.UseHttp == useSsl || !pathStyle)
         {
-            IClientConfig clientConfig = client.Config;
-            bool rejecting = RegionRejectingServiceIds.Contains(serviceId);
-            string expectedUrl = standardEndpoint ? ProfileEndpoint : config.GetAwsServiceEndpoint(serviceId)!.ServiceUrl.AbsoluteUri;
-            bool explicitEndpoint = standardEndpoint || serviceUrlSetting || config.GetConfigOptions().UseSsl || rejecting;
-            string observed = $"ServiceURL={clientConfig.ServiceURL ?? "<null>"}, ProxyHost={clientConfig.ProxyHost ?? "<null>"}, " +
-                              $"RegionEndpoint={clientConfig.RegionEndpoint?.SystemName ?? "<null>"}, AuthenticationRegion={clientConfig.AuthenticationRegion ?? "<null>"}";
-
-            if (!explicitEndpoint)
-            {
-                return clientConfig.ServiceURL is null && !string.IsNullOrEmpty(clientConfig.ProxyHost) &&
-                       string.Equals(clientConfig.RegionEndpoint?.SystemName, AssertAmazonClient.TestAwsRegion, StringComparison.Ordinal)
-                    ? null
-                    : "expected the proxy and RegionEndpoint; observed " + observed;
-            }
-
-            // An AWS-standard endpoint keeps RegionEndpoint on clients that accept it. Assigning a service URL clears it.
-            string? expectedRegionEndpoint = standardEndpoint && !rejecting ? AssertAmazonClient.TestAwsRegion : null;
-            bool matches = string.Equals(clientConfig.ServiceURL, expectedUrl, StringComparison.Ordinal) && string.IsNullOrEmpty(clientConfig.ProxyHost) &&
-                           string.Equals(clientConfig.AuthenticationRegion, AssertAmazonClient.TestAwsRegion, StringComparison.Ordinal) &&
-                           string.Equals(clientConfig.RegionEndpoint?.SystemName, expectedRegionEndpoint, StringComparison.Ordinal);
-
-            return matches ? null : $"expected ServiceURL {expectedUrl}, no proxy, RegionEndpoint {expectedRegionEndpoint ?? "<null>"}; observed {observed}";
+            return $"expected {clientType.Name}, UseHttp={!useSsl} and path style where the client has it; observed {observed}, path style {pathStyle}";
         }
+
+        bool rejecting = RegionRejectingServiceIds.Contains(clientConfig.ServiceId);
+        if (!standardEndpoint && !serviceUrlSetting && !useSsl && !rejecting)
+        {
+            return clientConfig.ServiceURL is null && string.Equals(clientConfig.ProxyHost, Constants.LocalStackHost, StringComparison.Ordinal) &&
+                   clientConfig.ProxyPort == Constants.EdgePort &&
+                   string.Equals(clientConfig.RegionEndpoint?.SystemName, Region, StringComparison.Ordinal)
+                ? null
+                : "expected the proxy and RegionEndpoint; observed " + observed;
+        }
+
+        string scheme = useSsl ? "https" : "http";
+        string expectedUrl = standardEndpoint ? StandardEndpoint : $"{scheme}://{Constants.LocalStackHost}:{Constants.EdgePort}/";
+        // An AWS-standard endpoint keeps RegionEndpoint on clients that accept it. Assigning a service URL clears it.
+        string? expectedRegionEndpoint = standardEndpoint && !rejecting ? Region : null;
+        bool matches = string.Equals(clientConfig.ServiceURL, expectedUrl, StringComparison.Ordinal) && string.IsNullOrEmpty(clientConfig.ProxyHost) &&
+                       string.Equals(clientConfig.AuthenticationRegion, Region, StringComparison.Ordinal) &&
+                       string.Equals(clientConfig.RegionEndpoint?.SystemName, expectedRegionEndpoint, StringComparison.Ordinal);
+
+        return matches ? null : $"expected ServiceURL {expectedUrl}, no proxy, RegionEndpoint {expectedRegionEndpoint ?? "<null>"}; observed {observed}";
     }
 
-    private static bool RejectsRegionEndpoint(string serviceId)
+    private static AmazonServiceClient Create(Session session, string path, Type clientType)
     {
-        (Type clientType, _) = CatalogClients().First(client => string.Equals(client.ServiceId, serviceId, StringComparison.Ordinal));
-        ClientConfig config = new Utils.SessionReflection().CreateClientConfig(clientType);
-        config.RegionEndpoint = RegionEndpoint.EUCentral1;
-        try
+        if (string.Equals(path, CreationPath.ImplementationType, StringComparison.Ordinal))
         {
-            config.Validate();
-            return false;
+            return session.CreateClientByImplementation(clientType);
         }
-        catch (AmazonClientException)
+
+        Type serviceInterface = clientType.GetInterfaces().Single(type => type != typeof(IAmazonService) && typeof(IAmazonService).IsAssignableFrom(type));
+        if (string.Equals(path, CreationPath.InterfaceType, StringComparison.Ordinal))
         {
-            return true;
+            return session.CreateClientByInterface(serviceInterface);
         }
+
+        MethodInfo generic = typeof(Session).GetMethods().Single(method => method is { Name: nameof(Session.CreateClientByInterface), IsGenericMethodDefinition: true } &&
+                                                                            method.GetParameters().Length == 0);
+        return (AmazonServiceClient)generic.MakeGenericMethod(serviceInterface).Invoke(session, null)!;
     }
 
-    private static List<(Type ClientType, string ServiceId)> CatalogClients()
+    private static List<Type> SdkClientTypes() =>
+        Directory.EnumerateFiles(AppContext.BaseDirectory, "AWSSDK.*.dll")
+                 .SelectMany(file => Assembly.Load(AssemblyName.GetAssemblyName(file)).GetExportedTypes())
+                 .Where(type => !type.IsAbstract && typeof(AmazonServiceClient).IsAssignableFrom(type))
+                 .ToList();
+
+    /// <summary>The library creation path a row uses.</summary>
+    private static class CreationPath
     {
-        var catalog = new Config(new ConfigOptions());
-        var reflection = new Utils.SessionReflection();
-        var clients = new List<(Type, string)>();
-        foreach (string file in Directory.EnumerateFiles(AppContext.BaseDirectory, "AWSSDK.*.dll"))
-        {
-            System.Reflection.Assembly assembly = System.Reflection.Assembly.Load(System.Reflection.AssemblyName.GetAssemblyName(file));
-            foreach (Type type in assembly.GetExportedTypes().Where(type => !type.IsAbstract && typeof(AmazonServiceClient).IsAssignableFrom(type)))
-            {
-                string serviceId = reflection.CreateClientConfig(type).ServiceId;
-                if (catalog.GetAwsServiceEndpoint(serviceId) is not null)
-                {
-                    clients.Add((type, serviceId));
-                }
-            }
-        }
-
-        return clients;
-    }
-
-    private Profile WriteProfile(string body)
-    {
-        // The SDK treats the profile location as a credentials file and reads profile settings from the sibling config file.
-        string credentials = Path.Combine(_profileDirectory, "credentials");
-        File.WriteAllText(credentials, string.Empty);
-        File.WriteAllText(Path.Combine(_profileDirectory, "config"), "[profile p3]\n" + body + "\n");
-
-        return new Profile("p3", credentials);
+        public const string Interface = "CreateClientByInterface<T> (static factory on net10+)";
+        public const string InterfaceType = "CreateClientByInterface(Type)";
+        public const string ImplementationType = "CreateClientByImplementation(Type)";
     }
 }

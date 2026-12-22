@@ -38,7 +38,7 @@ public class ConfigOptions : IConfigOptions
     {
         LocalStackHost = localStackHost ?? LocalStackHost;
         UseSsl = useSsl ?? UseSsl;
-        // LP-3 ignores the legacy value, but the Extensions 3.0 binary still passes it.
+        // Legacy ports no longer exist, but the Extensions 3.0 binary still passes the value.
         _ = useLegacyPorts;
         EdgePort = edgePort ?? EdgePort;
     }

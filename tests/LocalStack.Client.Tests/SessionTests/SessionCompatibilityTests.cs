@@ -44,13 +44,23 @@ public class SessionCompatibilityTests
     }
 
     [Fact]
-    public void CreateClientByImplementation_Should_Rethrow_Injected_Failure_And_Make_No_Later_Calls()
+    public void A_Service_Outside_The_Catalog_Should_Be_Refused_By_Name_On_Every_Creation_Path()
     {
-        var reflection = new RecordingReflection { Failure = new InvalidOperationException("fixture metadata failure") };
-        var session = new Session(new SessionOptions(), new Config(new ConfigOptions()), reflection);
-        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.CreateClientByImplementation<MockAmazonServiceClient>());
-        Assert.Same(reflection.Failure, error);
-        Assert.Equal("metadata", Assert.Single(reflection.Calls));
+        // The default helper sends the generic interface call through the SDK's static factory on net10 and later.
+        var session = new Session(new SessionOptions(), new Config(new ConfigOptions()), new SessionReflection());
+        Type serviceInterface = typeof(IMockAmazonServiceWithServiceMetadata);
+        Type implementation = typeof(MockAmazonServiceWithServiceMetadataClient);
+
+        Assert.All(new Func<AmazonServiceClient>[]
+        {
+            session.CreateClientByInterface<IMockAmazonServiceWithServiceMetadata>,
+            () => session.CreateClientByInterface(serviceInterface),
+            () => session.CreateClientByImplementation(implementation),
+        }, create =>
+        {
+            NotSupportedClientException exception = Assert.Throws<NotSupportedClientException>(create);
+            Assert.Equal($"{MockServiceMetadata.MockServiceId} is not supported by this mock session.", exception.Message);
+        });
     }
 
     [Fact]
@@ -129,18 +139,12 @@ public class SessionCompatibilityTests
     {
         public List<string> Calls { get; } = new();
         public StyleConfig Config { get; } = new() { Timeout = TimeSpan.FromSeconds(42) };
-        public Exception? Failure { get; set; }
         public Type ExpectedType { get; set; } = typeof(MockAmazonServiceClient);
         public IServiceMetadata ExtractServiceMetadata<TClient>() where TClient : AmazonServiceClient => ExtractServiceMetadata(typeof(TClient));
         public IServiceMetadata ExtractServiceMetadata(Type clientType)
         {
             Assert.Equal(ExpectedType, clientType);
             Calls.Add("metadata");
-            if (Failure != null)
-            {
-                throw Failure;
-            }
-
             return new DynamoMetadata();
         }
 

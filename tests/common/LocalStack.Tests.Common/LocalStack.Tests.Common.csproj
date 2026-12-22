@@ -6,15 +6,12 @@
 
     <ItemGroup>
         <PackageReference Include="AWSSDK.Core"/>
+        <!-- No code here uses it: the Sonar analyzers apply their test-code rules to a project that references a mocking library. -->
         <PackageReference Include="Moq" />
     </ItemGroup>
 
     <ItemGroup Condition="'$(IsLocalStackNetFrameworkTarget)' == 'true'">
       <PackageReference Include="System.ValueTuple"/>
-    </ItemGroup>
-
-    <ItemGroup>
-      <ProjectReference Include="..\..\..\src\LocalStack.Client\LocalStack.Client.csproj" />
     </ItemGroup>
 
     <ItemGroup>

@@ -61,7 +61,7 @@ internal sealed class ProcessEnvironmentScope : IDisposable
         SaveAndSet(IgnoreEndpointVariables, "true");
     }
 
-    internal ProcessEnvironmentScope(IEnumerable<string> variables)
+    private ProcessEnvironmentScope(IEnumerable<string> variables)
     {
         try
         {

@@ -6,8 +6,7 @@ namespace LocalStack.Client.Integration.Tests.SdkContract;
 /// <remarks>
 /// The AWS SDK derives endpoint setting names with culture-sensitive casing (https://github.com/aws/aws-sdk-net/issues/4607),
 /// so the contract tests fix the culture for their own duration instead of depending on the machine. The culture flows with
-/// the test's execution context, so a test running in parallel keeps its own culture; <see cref="CultureScopeIsolationTests" />
-/// proves that.
+/// the test's execution context, so a test running in parallel keeps its own culture.
 /// </remarks>
 internal sealed class CultureScope : IDisposable
 {

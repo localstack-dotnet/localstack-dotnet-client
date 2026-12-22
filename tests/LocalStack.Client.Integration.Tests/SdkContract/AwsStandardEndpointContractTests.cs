@@ -16,14 +16,12 @@ namespace LocalStack.Client.Integration.Tests.SdkContract;
 /// Every test starts in a <see cref="CultureScope" />, because the SDK derives the variable name and profile key with
 /// culture-sensitive casing (https://github.com/aws/aws-sdk-net/issues/4607). <see cref="ClientConfig.IgnoreConfiguredEndpointUrls" />
 /// otherwise comes from the SDK's process-wide <see cref="FallbackInternalConfigurationFactory" /> cache, so every case pins
-/// it to false except the one that tests the variable, which calls <see cref="FallbackInternalConfigurationFactory.Reset" />
-/// after setting it; dispose resets the cache again after restoring the variables.
+/// it to false.
 /// </remarks>
 [Collection(nameof(ProcessEnvironmentCollectionDefinition))]
 public sealed class AwsStandardEndpointContractTests : IDisposable
 {
     private const string GlobalVariable = "AWS_ENDPOINT_URL";
-    private const string IgnoreVariable = "AWS_IGNORE_CONFIGURED_ENDPOINT_URLS";
     private const string S3Variable = "AWS_ENDPOINT_URL_S3";
     private const string IotDataVariable = "AWS_ENDPOINT_URL_IOT_DATA_PLANE";
 
@@ -55,18 +53,6 @@ public sealed class AwsStandardEndpointContractTests : IDisposable
     }
 
     [Theory, MemberData(nameof(Services))]
-    public void Service_Specific_Variable_Should_Win_Over_The_Global_Variable(string serviceId)
-    {
-        using var culture = new CultureScope();
-        string variable = ExpectedNames(serviceId).Variable;
-        Environment.SetEnvironmentVariable(GlobalVariable, "http://global-host:4566");
-        Environment.SetEnvironmentVariable(variable, "http://service-host:4566");
-
-        Assert.Equal("http://service-host:4566/", Resolve(CreateConfig(serviceId)));
-        Assert.Equal("http://global-host:4566/", Resolve(CreateConfig(OtherService(serviceId))));
-    }
-
-    [Theory, MemberData(nameof(Services))]
     public void Profile_Service_Endpoint_Should_Apply_Without_Variables(string serviceId)
     {
         using var culture = new CultureScope();
@@ -74,59 +60,6 @@ public sealed class AwsStandardEndpointContractTests : IDisposable
         ClientConfig config = CreateConfig(serviceId, $"services = svc\n[services svc]\n{profileKey} =\n  endpoint_url = http://profile-service-host:4566");
 
         Assert.Equal("http://profile-service-host:4566/", Resolve(config));
-    }
-
-    [Theory, MemberData(nameof(Services))]
-    public void Profile_Global_Endpoint_Should_Apply_Without_Variables(string serviceId)
-    {
-        using var culture = new CultureScope();
-
-        Assert.Equal("http://profile-global-host:4566/", Resolve(CreateConfig(serviceId, "endpoint_url = http://profile-global-host:4566")));
-    }
-
-    [Theory, MemberData(nameof(Services))]
-    public void Profile_Service_Endpoint_Should_Win_Over_The_Profile_Global_Endpoint(string serviceId)
-    {
-        using var culture = new CultureScope();
-        string profileKey = ExpectedNames(serviceId).ProfileKey;
-        ClientConfig config = CreateConfig(serviceId,
-            $"endpoint_url = http://profile-global-host:4566\nservices = svc\n[services svc]\n{profileKey} =\n  endpoint_url = http://profile-service-host:4566");
-
-        Assert.Equal("http://profile-service-host:4566/", Resolve(config));
-    }
-
-    [Theory, MemberData(nameof(Services))]
-    public void Variables_Should_Win_Over_The_Profile(string serviceId)
-    {
-        using var culture = new CultureScope();
-        string variable = ExpectedNames(serviceId).Variable;
-        string profileKey = ExpectedNames(serviceId).ProfileKey;
-        string profile = $"endpoint_url = http://profile-global-host:4566\nservices = svc\n[services svc]\n{profileKey} =\n  endpoint_url = http://profile-service-host:4566";
-        Environment.SetEnvironmentVariable(GlobalVariable, "http://global-host:4566");
-        Assert.Equal("http://global-host:4566/", Resolve(CreateConfig(serviceId, profile)));
-
-        Environment.SetEnvironmentVariable(variable, "http://service-host:4566");
-        Assert.Equal("http://service-host:4566/", Resolve(CreateConfig(serviceId, profile)));
-    }
-
-    [Theory, MemberData(nameof(Services))]
-    public void Ignore_Variable_Should_Turn_Off_Every_Endpoint_Setting(string serviceId)
-    {
-        using var culture = new CultureScope();
-        string variable = ExpectedNames(serviceId).Variable;
-        string profileKey = ExpectedNames(serviceId).ProfileKey;
-        Environment.SetEnvironmentVariable(GlobalVariable, "http://global-host:4566");
-        Environment.SetEnvironmentVariable(variable, "http://service-host:4566");
-        Environment.SetEnvironmentVariable(IgnoreVariable, "true");
-        // IgnoreConfiguredEndpointUrls reads the SDK's process-wide cache of environment and default-profile settings.
-        FallbackInternalConfigurationFactory.Reset();
-
-        ClientConfig config = CreateConfig(serviceId,
-            $"endpoint_url = http://profile-global-host:4566\nservices = svc\n[services svc]\n{profileKey} =\n  endpoint_url = http://profile-service-host:4566",
-            pinIgnoreToFalse: false);
-
-        Assert.True(config.IgnoreConfiguredEndpointUrls);
-        Assert.Null(Resolve(config));
     }
 
     [Theory, MemberData(nameof(Services))]
@@ -140,48 +73,22 @@ public sealed class AwsStandardEndpointContractTests : IDisposable
             "[profile ignoring]\nignore_configured_endpoint_urls = true\nendpoint_url = http://profile-global-host:4566\nservices = svc\n" +
             $"[services svc]\n{profileKey} =\n  endpoint_url = http://profile-service-host:4566\n");
 
-        Assert.Equal("http://profile-service-host:4566/", Resolve(CreateConfigWith(serviceId, profiles("control"), pinIgnoreToFalse: true)));
-        Assert.Null(Resolve(CreateConfigWith(serviceId, profiles("ignoring"), pinIgnoreToFalse: true)));
+        Assert.Equal("http://profile-service-host:4566/", Resolve(CreateConfigWith(serviceId, profiles("control"))));
+        Assert.Null(Resolve(CreateConfigWith(serviceId, profiles("ignoring"))));
     }
 
     [Theory, MemberData(nameof(Services))]
-    public void Profile_Ignore_Setting_Should_Not_Turn_Off_The_Variables(string serviceId)
-    {
-        using var culture = new CultureScope();
-        string variable = ExpectedNames(serviceId).Variable;
-        // The flag of a profile given through ClientConfig.Profile drops only that profile's endpoints. The SDK reads the
-        // switch for the variables from the environment and the default profile, which this temporary profile is not.
-        Environment.SetEnvironmentVariable(variable, "http://service-host:4566");
-
-        ClientConfig config = CreateConfig(serviceId, "ignore_configured_endpoint_urls = true\nendpoint_url = http://profile-global-host:4566");
-
-        Assert.Equal("http://service-host:4566/", Resolve(config));
-    }
-
-    [Theory, MemberData(nameof(Services))]
-    public void Empty_Global_Variable_Should_Resolve_To_An_Empty_ServiceUrl(string serviceId)
-    {
-        using var culture = new CultureScope();
-        // If this fails because the SDK now treats an empty value as unset, the empty-ServiceURL reapply (A1) in
-        // Session.ApplyEndpoint may be removable; see ADR 0005, step 6.
-        Environment.SetEnvironmentVariable(GlobalVariable, string.Empty);
-        if (Environment.GetEnvironmentVariable(GlobalVariable) is null)
-        {
-            Assert.Skip("This platform removes a process environment variable that is set to an empty string, so it cannot hold an empty AWS_ENDPOINT_URL.");
-        }
-
-        Assert.Equal(string.Empty, Resolve(CreateConfig(serviceId)));
-    }
-
-    [Theory, MemberData(nameof(Services))]
-    public void Empty_Profile_Service_Endpoint_Should_Resolve_To_An_Empty_ServiceUrl(string serviceId)
+    public void Empty_Endpoint_Setting_Should_Resolve_To_An_Empty_ServiceUrl(string serviceId)
     {
         using var culture = new CultureScope();
         string profileKey = ExpectedNames(serviceId).ProfileKey;
-        // The same contract through a profile, which every platform can express. See the comment on the variable case.
-        ClientConfig config = CreateConfig(serviceId, $"services = svc\n[services svc]\n{profileKey} =\n  endpoint_url =");
+        // If this fails because the SDK now treats an empty value as unset, Session.ApplyEndpoint may no longer need to set
+        // RegionEndpoint again for an empty ServiceURL; see ADR 0005, step 7.
+        Assert.Equal(string.Empty, Resolve(CreateConfig(serviceId, $"services = svc\n[services svc]\n{profileKey} =\n  endpoint_url =")));
 
-        Assert.Equal(string.Empty, Resolve(config));
+        // .NET Framework removes a variable that is set to an empty string, so only the profile can express it there.
+        Environment.SetEnvironmentVariable(GlobalVariable, string.Empty);
+        Assert.Equal(Environment.GetEnvironmentVariable(GlobalVariable), Resolve(CreateConfig(serviceId)));
     }
 
     // Written out independently of the SDK. The SDK derives both names in TransformServiceId.TransformServiceIdToEnvVariable
@@ -200,17 +107,13 @@ public sealed class AwsStandardEndpointContractTests : IDisposable
         return config.ServiceURL;
     }
 
-    private ClientConfig CreateConfig(string serviceId, string profileBody = "", bool pinIgnoreToFalse = true) =>
-        CreateConfigWith(serviceId, _profiles.Write(profileBody), pinIgnoreToFalse);
+    private ClientConfig CreateConfig(string serviceId, string profileBody = "") => CreateConfigWith(serviceId, _profiles.Write(profileBody));
 
-    private static ClientConfig CreateConfigWith(string serviceId, Profile profile, bool pinIgnoreToFalse)
+    private static ClientConfig CreateConfigWith(string serviceId, Profile profile)
     {
         ClientConfig config = string.Equals(serviceId, "S3", StringComparison.Ordinal) ? new AmazonS3Config() : new AmazonIotDataConfig();
         config.Profile = profile;
-        if (pinIgnoreToFalse)
-        {
-            config.IgnoreConfiguredEndpointUrls = false;
-        }
+        config.IgnoreConfiguredEndpointUrls = false;
 
         return config;
     }

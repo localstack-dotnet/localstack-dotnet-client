@@ -5,7 +5,6 @@ global using System.Globalization;
 global using System.IO;
 global using System.Linq;
 global using System.Net;
-global using System.Security.Cryptography;
 global using System.Text;
 global using System.Threading;
 global using System.Threading.Tasks;
@@ -39,13 +38,10 @@ global using LocalStack.Client.Extensions;
 global using LocalStack.Client.Enums;
 global using LocalStack.Client.Contracts;
 global using LocalStack.Client.Extensions.Tests.Extensions;
-global using LocalStack.Client.Functional.Tests.CloudFormation;
 global using LocalStack.Client.Functional.Tests.Fixtures;
 global using LocalStack.Client.Functional.Tests.Scenarios.DynamoDb.Entities;
 global using LocalStack.Client.Functional.Tests.Scenarios.SQS.Models;
 global using LocalStack.Client.Functional.Tests.Scenarios.SNS.Models;
-
-global using Microsoft.Extensions.Logging;
 
 global using Testcontainers.LocalStack;
 

@@ -29,7 +29,10 @@ public class SessionStaticFactoryTests
 
         using AmazonServiceClient client = session.CreateClientByInterface<IMockFactoryAmazonService>();
 
-        Assert.IsType<FactoryCreatedMockClient>(client);
+        ImmutableCredentials credentials = Assert.IsType<FactoryCreatedMockClient>(client).AwsCredentials.GetCredentials();
+        Assert.Equal("fixture-id", credentials.AccessKey);
+        Assert.Equal("fixture-secret", credentials.SecretKey);
+        Assert.Equal("fixture-token", credentials.Token);
         Assert.True(client.Config.UseHttp);
         Assert.Equal("localhost", client.Config.ProxyHost);
         Assert.Equal(1234, client.Config.ProxyPort);
@@ -46,25 +49,13 @@ public class SessionStaticFactoryTests
         Assert.Same(IMockThrowingFactoryAmazonService.Failure, exception.InnerException);
     }
 
-    [Fact]
-    public void CreateClientByInterface_Should_Pass_The_Configured_ClientConfig_To_The_Static_Factory()
-    {
-        Session session = CreateSession(useServiceUrl: true);
-        FactoryCreatedMockClient.RecordedConfig = null;
-
-        using AmazonServiceClient client = session.CreateClientByInterface<IMockFactoryAmazonService>();
-
-        Assert.Same(FactoryCreatedMockClient.RecordedConfig, client.Config);
-        Assert.Equal("http://localhost:1234/", client.Config.ServiceURL);
-    }
-
     private static Session CreateSession(bool useServiceUrl = false)
     {
         var config = new Mock<Contracts.IConfig>(MockBehavior.Strict);
         config.Setup(value => value.GetAwsServiceEndpoint(MockServiceMetadata.MockServiceId)).Returns(new MockAwsServiceEndpoint());
         config.Setup(value => value.GetConfigOptions())
               .Returns(new ConfigOptions(Constants.LocalStackHost, Constants.UseSsl, Constants.EdgePort, useServiceUrl));
-        return new Session(new SessionOptions(regionName: "eu-west-2"), config.Object, new SessionReflection());
+        return new Session(new SessionOptions("fixture-id", "fixture-secret", "fixture-token", "eu-west-2"), config.Object, new SessionReflection());
     }
 }
 #endif

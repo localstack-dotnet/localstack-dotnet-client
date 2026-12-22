@@ -20,7 +20,7 @@ cat > "$fixture/src/LocalStack.Client/LocalStack.Client.csproj" <<'EOF'
 <Project><PropertyGroup><LocalStackNetFrameworkTargetFramework>net472</LocalStackNetFrameworkTargetFramework></PropertyGroup></Project>
 EOF
 cat > "$fixture/tests/functional/LocalStack.Client.Functional.Tests.csproj" <<'EOF'
-<Project><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>
+<Project><PropertyGroup><AssemblyName>LocalStack.Client.Functional.Tests</AssemblyName><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>
 EOF
 
 cat > "$fixture/bin/strace" <<'EOF'

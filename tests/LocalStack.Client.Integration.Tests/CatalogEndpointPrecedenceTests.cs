@@ -25,6 +25,7 @@ namespace LocalStack.Client.Integration.Tests;
 public sealed class CatalogEndpointPrecedenceTests : IDisposable
 {
     private const string StandardEndpoint = "http://b-host:4566/";
+    private const string Region = "eu-central-1";
 
     // Written out independently of the library's detection.
     private static readonly HashSet<string> RegionRejectingServiceIds = new(StringComparer.Ordinal) { "IoT Data Plane", "IoT Jobs Data Plane", "MediaStore Data" };
@@ -59,7 +60,7 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
             RegionTestEnvironment.Set("AWS_ENDPOINT_URL", StandardEndpoint);
         }
 
-        var session = new Session(new SessionOptions("fixture-id", "fixture-secret", "fixture-token", AssertAmazonClient.TestAwsRegion),
+        var session = new Session(new SessionOptions("fixture-id", "fixture-secret", "fixture-token", Region),
             new Config(new ConfigOptions(Constants.LocalStackHost, useSsl, Constants.EdgePort, serviceUrlSetting)), new Utils.SessionReflection());
         List<Type> clientTypes = SdkClientTypes();
         var failures = new List<string>();
@@ -102,7 +103,7 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
         {
             return clientConfig.ServiceURL is null && string.Equals(clientConfig.ProxyHost, Constants.LocalStackHost, StringComparison.Ordinal) &&
                    clientConfig.ProxyPort == Constants.EdgePort &&
-                   string.Equals(clientConfig.RegionEndpoint?.SystemName, AssertAmazonClient.TestAwsRegion, StringComparison.Ordinal)
+                   string.Equals(clientConfig.RegionEndpoint?.SystemName, Region, StringComparison.Ordinal)
                 ? null
                 : "expected the proxy and RegionEndpoint; observed " + observed;
         }
@@ -110,9 +111,9 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
         string scheme = useSsl ? "https" : "http";
         string expectedUrl = standardEndpoint ? StandardEndpoint : $"{scheme}://{Constants.LocalStackHost}:{Constants.EdgePort}/";
         // An AWS-standard endpoint keeps RegionEndpoint on clients that accept it. Assigning a service URL clears it.
-        string? expectedRegionEndpoint = standardEndpoint && !rejecting ? AssertAmazonClient.TestAwsRegion : null;
+        string? expectedRegionEndpoint = standardEndpoint && !rejecting ? Region : null;
         bool matches = string.Equals(clientConfig.ServiceURL, expectedUrl, StringComparison.Ordinal) && string.IsNullOrEmpty(clientConfig.ProxyHost) &&
-                       string.Equals(clientConfig.AuthenticationRegion, AssertAmazonClient.TestAwsRegion, StringComparison.Ordinal) &&
+                       string.Equals(clientConfig.AuthenticationRegion, Region, StringComparison.Ordinal) &&
                        string.Equals(clientConfig.RegionEndpoint?.SystemName, expectedRegionEndpoint, StringComparison.Ordinal);
 
         return matches ? null : $"expected ServiceURL {expectedUrl}, no proxy, RegionEndpoint {expectedRegionEndpoint ?? "<null>"}; observed {observed}";

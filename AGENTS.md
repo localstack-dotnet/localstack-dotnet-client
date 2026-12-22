@@ -10,7 +10,8 @@ This public repository owns its current behavior, terminology, and accepted deci
 - Build nothing that nobody asked for. An example in a request points at a goal; it is not the scope.
 - Before asking the maintainer, look in the code, the pinned AWS SDK source, and the accepted decisions. Ask once, in plain words, with the options and your recommendation.
 - A test protects product behavior or a failure that happened. If nobody can name the defect that would go unnoticed without it, do not write it ([testing style](docs/engineering/testing-style.md#a-test-protects-the-product)).
-- Never delete, merge, shorten, skip or weaken an existing test, or test infrastructure, unless the maintainer approved that test by name. That another test also catches the defect is no reason. Tell the maintainer which tests you would remove, who wrote them and when, and what each one catches. The tests of this library are many years of the maintainer's work.
+- Tests that shipped in a published release stay; they are many years of the maintainer's work, and only the maintainer decides about one. [Gardening](docs/engineering/slop-review.md#gardening) works only on tests added since then, and needs no question to the maintainer.
+- Every review also answers "what can be deleted?" for the code, tests, prose, and configuration in the diff.
 - Write "the AWS SDK, LocalStack, or Floci cannot do this" only after you checked the pinned source, the configuration, and a real run. Until then, say where you looked.
 - Fix a problem you find inside your change. Record only what you truly leave open.
 - Use the checked-in source, projects, workflows, and their pinned versions for implementation facts. Treat locally ignored `artifacts/` files and unmerged branches as dated leads, not current policy.

@@ -39,7 +39,7 @@ Name each new test and the defect that only it catches, or write "none" and how 
 See [testing style](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/docs/engineering/testing-style.md#a-test-protects-the-product).
 
 **Removed, shortened or skipped tests:**
-Write "none", or link the maintainer's approval and name each test, the defect it caught, and what catches that defect now.
+Write "none", or name each test, the defect it caught, and what catches that defect now. A test from a published release also needs the maintainer's approval.
 
 **Test Environment:**
 

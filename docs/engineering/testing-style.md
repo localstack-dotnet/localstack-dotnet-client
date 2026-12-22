@@ -4,7 +4,7 @@
 
 A test protects product behavior or a failure that happened. If nobody can name the defect that would go unnoticed without it, do not write it.
 
-This rule is for new tests. It is no reason to remove an existing one: an existing test, and the infrastructure it uses, changes or goes only when the maintainer approved it by name.
+This rule decides about new tests and about tests added since the last published release. Tests that shipped in a release stay ([gardening](slop-review.md#gardening)).
 
 Prove every change, but do not keep every proof as a test. A new test stays only when it catches a real defect that nothing else catches: not the compiler, an analyzer, package validation, the differential compatibility test, or another test. "No new test" is a valid result when the pull request says how the change was proven. When a test is needed, extend an existing one before writing a new one, and test a behavior at one layer, the cheapest one that shows the defect.
 

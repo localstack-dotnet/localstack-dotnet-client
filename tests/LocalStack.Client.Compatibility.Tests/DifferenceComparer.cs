@@ -13,7 +13,7 @@ internal static class DifferenceComparer
 {
     public static IReadOnlyList<RowResult> Compare(HarnessRun v30, HarnessRun v31, IReadOnlyDictionary<string, ExpectedRow> expected)
     {
-        var rows = new SortedDictionary<string, RowResult>(RowKeyComparer.Instance);
+        var rows = new SortedDictionary<string, RowResult>(StringComparer.Ordinal);
         Dictionary<string, ScenarioObservation> byId31 = v31.Scenarios.ToDictionary(scenario => scenario.Id, StringComparer.Ordinal);
         var matchedDeltas = new HashSet<ExpectedDelta>();
 

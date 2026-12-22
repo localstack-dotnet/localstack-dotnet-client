@@ -3,7 +3,9 @@
 internal static class AssertAmazonClient
 {
     public const string TestAwsRegion = "eu-central-1";
-    public const bool UseSsl = true;
+
+    // HTTPS alone selects a direct endpoint, so with it on no test here would see the proxy default or why a client has a service URL.
+    public const bool UseSsl = false;
 
     /// <summary>The default LocalStack settings with <c>UseServiceUrl</c> on.</summary>
     public static ConfigOptions ServiceUrlSettingOptions() =>

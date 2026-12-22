@@ -1,4 +1,4 @@
-﻿
+
 namespace LocalStack.Build;
 
 #pragma warning disable CA1515 // The exported Cake tasks expose this context in their base type and Run signature.

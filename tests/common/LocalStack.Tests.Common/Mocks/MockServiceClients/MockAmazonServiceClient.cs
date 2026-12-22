@@ -1,4 +1,4 @@
-﻿
+
 namespace LocalStack.Tests.Common.Mocks.MockServiceClients;
 
 public class MockAmazonServiceClient : AmazonServiceClient, IMockAmazonService

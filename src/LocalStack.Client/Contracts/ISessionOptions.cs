@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Contracts;
+namespace LocalStack.Client.Contracts;
 
 public interface ISessionOptions
 {

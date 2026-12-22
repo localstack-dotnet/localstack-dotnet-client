@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Utils;
+namespace LocalStack.Client.Utils;
 
 public class SessionReflection : ISessionReflection
 {

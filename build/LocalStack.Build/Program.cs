@@ -1,1 +1,1 @@
-﻿return new CakeHost().UseContext<BuildContext>().Run(args);
+return new CakeHost().UseContext<BuildContext>().Run(args);

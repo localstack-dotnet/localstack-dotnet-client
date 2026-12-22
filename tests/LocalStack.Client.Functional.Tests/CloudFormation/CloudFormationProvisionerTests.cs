@@ -97,7 +97,8 @@ public sealed class CloudFormationProvisionerTests
                   if (request.StackName is not null)
                   {
                       return Task.FromException<DescribeStacksResponse>(new AmazonCloudFormationException(
-                          missingStackMessage) { ErrorCode = "ValidationError" });
+                          missingStackMessage)
+                      { ErrorCode = "ValidationError" });
                   }
 
                   return Task.FromResult(new DescribeStacksResponse

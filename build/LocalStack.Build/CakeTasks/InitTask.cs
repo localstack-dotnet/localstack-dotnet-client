@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Build;
+namespace LocalStack.Build;
 
 [TaskName("init")]
 #pragma warning disable CA1515 // Cake Frosting discovers tasks using Assembly.GetExportedTypes().

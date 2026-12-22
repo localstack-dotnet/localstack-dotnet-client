@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Extensions;
+namespace LocalStack.Client.Extensions;
 
 public static partial class ServiceCollectionExtensions
 {

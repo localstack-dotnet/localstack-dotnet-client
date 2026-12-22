@@ -427,7 +427,11 @@ internal static class Program
             // Explicit FIPS and dual-stack values keep the P11 environment from rejecting these custom endpoints.
             _s3 = new AmazonS3Client(_credentials, new AmazonS3Config
             {
-                ServiceURL = endpoint.AbsoluteUri, AuthenticationRegion = Region, ForcePathStyle = true, UseFIPSEndpoint = false, UseDualstackEndpoint = false,
+                ServiceURL = endpoint.AbsoluteUri,
+                AuthenticationRegion = Region,
+                ForcePathStyle = true,
+                UseFIPSEndpoint = false,
+                UseDualstackEndpoint = false,
             });
         }
 
@@ -515,7 +519,10 @@ internal static class Program
         private AmazonSimpleNotificationServiceClient CreateSns(string region) =>
             new(_credentials, new AmazonSimpleNotificationServiceConfig
             {
-                ServiceURL = Endpoint.AbsoluteUri, AuthenticationRegion = region, UseFIPSEndpoint = false, UseDualstackEndpoint = false,
+                ServiceURL = Endpoint.AbsoluteUri,
+                AuthenticationRegion = region,
+                UseFIPSEndpoint = false,
+                UseDualstackEndpoint = false,
             });
     }
 }

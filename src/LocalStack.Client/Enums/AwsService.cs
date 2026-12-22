@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Enums;
+namespace LocalStack.Client.Enums;
 
 public enum AwsService
 {

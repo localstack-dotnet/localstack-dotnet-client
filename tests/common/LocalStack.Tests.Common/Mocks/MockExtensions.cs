@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Tests.Common.Mocks;
+namespace LocalStack.Tests.Common.Mocks;
 
 public static class MockExtensions
 {

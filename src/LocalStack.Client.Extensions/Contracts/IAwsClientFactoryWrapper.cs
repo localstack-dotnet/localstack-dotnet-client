@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Extensions.Contracts;
+namespace LocalStack.Client.Extensions.Contracts;
 
 public interface IAwsClientFactoryWrapper
 {

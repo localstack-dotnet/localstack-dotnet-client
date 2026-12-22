@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Tests.SessionTests;
+namespace LocalStack.Client.Tests.SessionTests;
 
 public class SessionLocalStackTests
 {
@@ -408,7 +408,6 @@ public class SessionLocalStackTests
         Assert.Null(mockAmazonServiceClient.Config.ServiceURL);
         Assert.Equal(RegionEndpoint.GetBySystemName(regionName), mockAmazonServiceClient.Config.RegionEndpoint);
     }
-
 
     [Theory,
      InlineData("sa-east-1"),

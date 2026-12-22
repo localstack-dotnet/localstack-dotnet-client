@@ -182,7 +182,10 @@ public sealed class S3BucketRegionContractTests : IDisposable
     private AmazonS3Client CreatePlainClient() =>
         new(new BasicAWSCredentials("contract-id", "contract-secret"), new AmazonS3Config
         {
-            ServiceURL = Emulator, AuthenticationRegion = Region, ForcePathStyle = true, Profile = _environment.EmptyProfile(),
+            ServiceURL = Emulator,
+            AuthenticationRegion = Region,
+            ForcePathStyle = true,
+            Profile = _environment.EmptyProfile(),
         });
 
     /// <summary>Records whether the PutBucket request's <c>BucketRegion</c> was still unset when the outermost probe ran.</summary>

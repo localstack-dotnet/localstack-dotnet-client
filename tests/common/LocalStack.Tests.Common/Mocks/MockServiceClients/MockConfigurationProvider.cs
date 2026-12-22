@@ -1,4 +1,4 @@
-﻿using Amazon;
+using Amazon;
 
 namespace LocalStack.Tests.Common.Mocks.MockServiceClients;
 

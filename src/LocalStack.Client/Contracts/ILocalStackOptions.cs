@@ -2,9 +2,9 @@ namespace LocalStack.Client.Contracts;
 
 public interface ILocalStackOptions
 {
-    bool UseLocalStack { get; }
+    public bool UseLocalStack { get; }
 
-    SessionOptions Session { get; }
+    public SessionOptions Session { get; }
 
-    ConfigOptions Config { get; }
+    public ConfigOptions Config { get; }
 }

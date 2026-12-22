@@ -2,11 +2,11 @@ namespace LocalStack.Client.Contracts;
 
 public interface IConfig
 {
-    IEnumerable<AwsServiceEndpoint> GetAwsServiceEndpoints();
+    public IEnumerable<AwsServiceEndpoint> GetAwsServiceEndpoints();
 
-    AwsServiceEndpoint? GetAwsServiceEndpoint(AwsService awsService);
+    public AwsServiceEndpoint? GetAwsServiceEndpoint(AwsService awsService);
 
-    AwsServiceEndpoint? GetAwsServiceEndpoint(string serviceId);
+    public AwsServiceEndpoint? GetAwsServiceEndpoint(string serviceId);
 
-    IConfigOptions GetConfigOptions();
+    public IConfigOptions GetConfigOptions();
 }

@@ -4,5 +4,5 @@ namespace LocalStack.Client.Functional.Tests.Fixtures;
 [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "Public xUnit scenario bases expose this fixture contract.")]
 public interface IEmulatorFixture
 {
-    Uri HostEndpoint { get; }
+    public Uri HostEndpoint { get; }
 }

@@ -2,9 +2,9 @@ namespace LocalStack.Client.Contracts;
 
 public interface IConfigOptions
 {
-    string LocalStackHost { get; }
+    public string LocalStackHost { get; }
 
-    bool UseSsl { get; }
+    public bool UseSsl { get; }
 
-    int EdgePort { get; }
+    public int EdgePort { get; }
 }

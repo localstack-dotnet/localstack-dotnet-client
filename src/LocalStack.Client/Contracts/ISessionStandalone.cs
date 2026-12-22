@@ -2,9 +2,9 @@ namespace LocalStack.Client.Contracts;
 
 public interface ISessionStandalone
 {
-    ISessionStandalone WithSessionOptions(ISessionOptions sessionOptions);
+    public ISessionStandalone WithSessionOptions(ISessionOptions sessionOptions);
 
-    ISessionStandalone WithConfigurationOptions(IConfigOptions configOptions);
+    public ISessionStandalone WithConfigurationOptions(IConfigOptions configOptions);
 
-    ISession Create();
+    public ISession Create();
 }

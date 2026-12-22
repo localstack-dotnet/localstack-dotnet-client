@@ -8,11 +8,11 @@ namespace LocalStack.Client.Contracts;
 /// </remarks>
 public interface IConfigurableSession : ISession
 {
-    TClient CreateClientByImplementation<TClient>(Action<ClientConfig> configureClient) where TClient : AmazonServiceClient;
+    public TClient CreateClientByImplementation<TClient>(Action<ClientConfig> configureClient) where TClient : AmazonServiceClient;
 
-    AmazonServiceClient CreateClientByImplementation(Type implType, Action<ClientConfig> configureClient);
+    public AmazonServiceClient CreateClientByImplementation(Type implType, Action<ClientConfig> configureClient);
 
-    AmazonServiceClient CreateClientByInterface<TClient>(Action<ClientConfig> configureClient) where TClient : IAmazonService;
+    public AmazonServiceClient CreateClientByInterface<TClient>(Action<ClientConfig> configureClient) where TClient : IAmazonService;
 
-    AmazonServiceClient CreateClientByInterface(Type serviceInterfaceType, Action<ClientConfig> configureClient);
+    public AmazonServiceClient CreateClientByInterface(Type serviceInterfaceType, Action<ClientConfig> configureClient);
 }

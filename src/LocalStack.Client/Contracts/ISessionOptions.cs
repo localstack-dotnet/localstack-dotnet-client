@@ -2,11 +2,11 @@ namespace LocalStack.Client.Contracts;
 
 public interface ISessionOptions
 {
-    string AwsAccessKeyId { get; }
+    public string AwsAccessKeyId { get; }
 
-    string AwsAccessKey { get; }
+    public string AwsAccessKey { get; }
 
-    string AwsSessionToken { get; }
+    public string AwsSessionToken { get; }
 
-    string RegionName { get; }
+    public string RegionName { get; }
 }

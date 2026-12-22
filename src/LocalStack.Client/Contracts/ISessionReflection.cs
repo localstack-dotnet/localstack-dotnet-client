@@ -2,15 +2,15 @@ namespace LocalStack.Client.Contracts;
 
 public interface ISessionReflection
 {
-    IServiceMetadata ExtractServiceMetadata<TClient>() where TClient : AmazonServiceClient;
+    public IServiceMetadata ExtractServiceMetadata<TClient>() where TClient : AmazonServiceClient;
 
-    IServiceMetadata ExtractServiceMetadata(Type clientType);
+    public IServiceMetadata ExtractServiceMetadata(Type clientType);
 
-    ClientConfig CreateClientConfig<TClient>() where TClient : AmazonServiceClient;
+    public ClientConfig CreateClientConfig<TClient>() where TClient : AmazonServiceClient;
 
-    ClientConfig CreateClientConfig(Type clientType);
+    public ClientConfig CreateClientConfig(Type clientType);
 
-    bool SetForcePathStyle(ClientConfig clientConfig, bool value = true);
+    public bool SetForcePathStyle(ClientConfig clientConfig, bool value = true);
 
     /// <summary>Changes the region of a client after it was created.</summary>
     /// <remarks>
@@ -18,5 +18,5 @@ public interface ISessionReflection
     /// <c>RegionEndpoint</c> is left as it was. Any other client gets the new <c>RegionEndpoint</c>, which a proxy-mode client
     /// reaches through its proxy. Assigning <c>Config.RegionEndpoint</c> directly instead clears a <c>ServiceURL</c>.
     /// </remarks>
-    void SetClientRegion(AmazonServiceClient amazonServiceClient, string systemName);
+    public void SetClientRegion(AmazonServiceClient amazonServiceClient, string systemName);
 }

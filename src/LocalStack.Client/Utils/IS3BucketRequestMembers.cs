@@ -11,14 +11,14 @@ internal interface IS3BucketRequestMembers
     /// Reads <c>PutBucketRequest.UseClientRegion</c> and <c>BucketRegionName</c>, and whether the request already chose a
     /// region through <c>BucketRegion</c>, <c>BucketRegionName</c>, or <c>PutBucketConfiguration.Location</c> or <c>LocationConstraint</c>.
     /// </summary>
-    bool TryGetPutBucket(object request, out bool useClientRegion, out string? bucketRegionName, out bool regionChosen);
+    public bool TryGetPutBucket(object request, out bool useClientRegion, out string? bucketRegionName, out bool regionChosen);
 
     /// <summary>Writes <c>PutBucketRequest.BucketRegionName</c>.</summary>
-    bool TrySetPutBucketRegionName(object request, string? value);
+    public bool TrySetPutBucketRegionName(object request, string? value);
 
     /// <summary>Reads <c>DeleteBucketRequest.UseClientRegion</c>, and whether the request already chose a region through <c>BucketRegion</c>.</summary>
-    bool TryGetDeleteBucket(object request, out bool useClientRegion, out bool regionChosen);
+    public bool TryGetDeleteBucket(object request, out bool useClientRegion, out bool regionChosen);
 
     /// <summary>Writes <c>DeleteBucketRequest.UseClientRegion</c>.</summary>
-    bool TrySetDeleteBucketUseClientRegion(object request, bool value);
+    public bool TrySetDeleteBucketUseClientRegion(object request, bool value);
 }

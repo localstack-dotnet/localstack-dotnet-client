@@ -14,14 +14,14 @@ namespace LocalStack.Client.Contracts;
 public interface ISession
 {
     /// <summary>Creates a client of the given implementation type.</summary>
-    TClient CreateClientByImplementation<TClient>() where TClient : AmazonServiceClient;
+    public TClient CreateClientByImplementation<TClient>() where TClient : AmazonServiceClient;
 
     /// <summary>Creates a client of the given implementation type.</summary>
     /// <param name="implType">The AWS SDK service client type.</param>
-    AmazonServiceClient CreateClientByImplementation(Type implType);
+    public AmazonServiceClient CreateClientByImplementation(Type implType);
 
     /// <summary>Creates the client that implements the given AWS service interface.</summary>
-    AmazonServiceClient CreateClientByInterface<TClient>() where TClient : IAmazonService;
+    public AmazonServiceClient CreateClientByInterface<TClient>() where TClient : IAmazonService;
 
     /// <summary>
     /// Exists only for LocalStack.Client.Extensions 3.0.x binaries and will be removed in 4.0.0.
@@ -35,9 +35,9 @@ public interface ISession
                      Justification = "Binary-compatibility shim for LocalStack.Client.Extensions 3.0.x; removal is scheduled for 4.0.0 on the roadmap.")]
     [Obsolete("Kept only so LocalStack.Client.Extensions 3.0.x binaries keep working; removed in 4.0.0. Use LocalStack:Config:UseServiceUrl instead.")]
     [EditorBrowsable(EditorBrowsableState.Never)]
-    AmazonServiceClient CreateClientByInterface<TClient>(bool useServiceUrl = false) where TClient : IAmazonService;
+    public AmazonServiceClient CreateClientByInterface<TClient>(bool useServiceUrl = false) where TClient : IAmazonService;
 
     /// <summary>Creates the client that implements the given AWS service interface.</summary>
     /// <param name="serviceInterfaceType">The AWS SDK service interface type.</param>
-    AmazonServiceClient CreateClientByInterface(Type serviceInterfaceType);
+    public AmazonServiceClient CreateClientByInterface(Type serviceInterfaceType);
 }

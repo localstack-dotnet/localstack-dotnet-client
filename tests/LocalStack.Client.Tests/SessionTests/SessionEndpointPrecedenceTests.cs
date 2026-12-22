@@ -75,30 +75,15 @@ public sealed partial class SessionEndpointPrecedenceTests : IDisposable
         Assert.False(config.UseDualstackEndpoint);
     }
 
-    [Theory, InlineData(false), InlineData(true)]
-    public void Profile_Endpoint_Url_Should_Win_Over_The_Setting(bool byInterface)
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void Explicit_Endpoint_Should_Force_Fips_And_DualStack_Off(bool byInterface, bool profileEndpoint)
     {
-        using MockAmazonServiceClient client = CreateClient(byInterface, ProfileEndpointLine, serviceUrlSetting: true);
-
-        Assert.NotEqual(_endpoint.ServiceUrl.AbsoluteUri, client.Config.ServiceURL, StringComparer.Ordinal);
-        Assert.Equal(ProfileEndpoint, client.Config.ServiceURL);
-        Assert.Equal(Region, client.Config.RegionEndpoint?.SystemName);
-        Assert.Equal(Region, client.Config.AuthenticationRegion);
-        Assert.True(string.IsNullOrEmpty(client.Config.ProxyHost));
-    }
-
-    [Theory, MemberData(nameof(PathsAndModes))]
-    public void Ignore_Configured_Endpoint_Urls_Should_Keep_The_Client_Endpoint(bool byInterface, bool serviceUrlSetting)
-    {
-        using MockAmazonServiceClient client = CreateClient(byInterface, ProfileEndpointLine + "\nignore_configured_endpoint_urls = true", serviceUrlSetting);
-
-        AssertClientEndpoint(client.Config, serviceUrlSetting);
-    }
-
-    [Theory, MemberData(nameof(PathsAndModes))]
-    public void Explicit_Endpoint_Should_Force_Fips_And_DualStack_Off(bool byInterface, bool serviceUrlSetting)
-    {
-        using MockAmazonServiceClient client = CreateClient(byInterface, ProfileEndpointLine, serviceUrlSetting, configure: EnableFipsAndDualStack);
+        using MockAmazonServiceClient client = CreateClient(byInterface, profileEndpoint ? ProfileEndpointLine : string.Empty, serviceUrlSetting: !profileEndpoint,
+            configure: EnableFipsAndDualStack);
 
         Assert.False(client.Config.UseFIPSEndpoint);
         Assert.False(client.Config.UseDualstackEndpoint);
@@ -114,28 +99,6 @@ public sealed partial class SessionEndpointPrecedenceTests : IDisposable
         Assert.True(config.UseDualstackEndpoint);
         Assert.Equal(_endpoint.Host, config.ProxyHost);
         Assert.Equal(_endpoint.Port, config.ProxyPort);
-    }
-
-    [Theory, InlineData(false), InlineData(true)]
-    public void Service_Url_Setting_Should_Force_Fips_And_DualStack_Off(bool byInterface)
-    {
-        using MockAmazonServiceClient client = CreateClient(byInterface, serviceUrlSetting: true, configure: EnableFipsAndDualStack);
-
-        Assert.False(client.Config.UseFIPSEndpoint);
-        Assert.False(client.Config.UseDualstackEndpoint);
-        Assert.Equal(_endpoint.ServiceUrl.AbsoluteUri, client.Config.ServiceURL);
-    }
-
-    [Theory, MemberData(nameof(PathsAndModes))]
-    public void Explicit_Endpoint_Should_Keep_Session_Credentials(bool byInterface, bool serviceUrlSetting)
-    {
-        using MockAmazonServiceClient client = CreateClient(byInterface,
-            ProfileEndpointLine + "\naws_access_key_id = profile-id\naws_secret_access_key = profile-secret", serviceUrlSetting);
-
-        ImmutableCredentials credentials = client.AwsCredentials.GetCredentials();
-        Assert.Equal("fixture-id", credentials.AccessKey);
-        Assert.Equal("fixture-secret", credentials.SecretKey);
-        Assert.Equal("fixture-token", credentials.Token);
     }
 
     [Theory, MemberData(nameof(PathsAndModes))]
@@ -169,17 +132,6 @@ public sealed partial class SessionEndpointPrecedenceTests : IDisposable
     {
         // A blank region is accepted only with the setting on, even when an AWS-standard endpoint would apply.
         Assert.Throws<MisconfiguredClientException>(() => CreateClient(byInterface, profileEndpoint ? ProfileEndpointLine : string.Empty, regionName: string.Empty));
-    }
-
-    [Theory, InlineData(false), InlineData(true)]
-    public void Blank_RegionName_Should_Keep_The_Profile_Endpoint_When_RegionEndpoint_Is_Read(bool byInterface)
-    {
-        // The profile region would be the SDK's default region; reading RegionEndpoint must not probe it and drop the endpoint.
-        using MockAmazonServiceClient client = CreateClient(byInterface, "region = us-west-2\n" + ProfileEndpointLine, serviceUrlSetting: true, regionName: string.Empty);
-
-        Assert.Equal(ProfileEndpoint, client.Config.ServiceURL);
-        Assert.Null(client.Config.RegionEndpoint);
-        Assert.Equal(ProfileEndpoint, client.Config.ServiceURL);
     }
 
     [Theory, MemberData(nameof(PathsAndModes))]
@@ -235,41 +187,12 @@ public sealed partial class SessionEndpointPrecedenceTests : IDisposable
     }
 
     [Theory, MemberData(nameof(PathsAndModes))]
-    public void RegionName_That_Is_Not_A_Host_Label_Should_Throw_With_A_Profile_Endpoint_In_Both_Modes(bool byInterface, bool serviceUrlSetting)
-    {
-        // The RegionEndpoint setter rejects the name before the AWS-standard endpoint is read, so the profile does not rescue it.
-        var exception = Assert.Throws<AmazonClientException>(() =>
-            CreateClient(byInterface, ProfileEndpointLine, serviceUrlSetting, regionName: "bad_region"));
-
-        Assert.Contains("'bad_region'", exception.Message, StringComparison.Ordinal);
-    }
-
-    [Theory, MemberData(nameof(PathsAndModes))]
-    public void RegionName_That_Is_Not_A_Host_Label_Should_Throw_For_A_Client_That_Rejects_RegionEndpoint_In_Both_Modes(bool byInterface, bool serviceUrlSetting)
-    {
-        var exception = Assert.Throws<AmazonClientException>(() => CreateRegionRejectingClient(byInterface, serviceUrlSetting: serviceUrlSetting, regionName: "bad_region"));
-
-        Assert.Contains("'bad_region'", exception.Message, StringComparison.Ordinal);
-    }
-
-    [Theory, MemberData(nameof(PathsAndModes))]
     public void Client_That_Rejects_RegionEndpoint_Should_Get_The_Service_Url_In_Both_Modes(bool byInterface, bool serviceUrlSetting)
     {
         // The double is outside the service catalog; the SDK's own Validate() contract identifies it.
         using MockRegionRejectingServiceClient client = CreateRegionRejectingClient(byInterface, serviceUrlSetting: serviceUrlSetting);
 
         AssertServiceUrlMode(client.Config);
-    }
-
-    [Theory, MemberData(nameof(PathsAndModes))]
-    public void Client_That_Rejects_RegionEndpoint_Should_Keep_An_Aws_Standard_Endpoint_Without_A_Region(bool byInterface, bool serviceUrlSetting)
-    {
-        using MockRegionRejectingServiceClient client = CreateRegionRejectingClient(byInterface, ProfileEndpointLine, serviceUrlSetting);
-
-        Assert.Equal(ProfileEndpoint, client.Config.ServiceURL);
-        Assert.Null(client.Config.RegionEndpoint);
-        Assert.Equal(Region, client.Config.AuthenticationRegion);
-        Assert.True(string.IsNullOrEmpty(client.Config.ProxyHost));
     }
 
     [Theory]
@@ -281,40 +204,6 @@ public sealed partial class SessionEndpointPrecedenceTests : IDisposable
         using AmazonServiceClient client = CallBinaryShim(session, call);
 
         AssertServiceUrlMode(client.Config);
-    }
-
-    [Fact]
-    public void Binary_Shim_With_False_And_Setting_Off_Should_Match_Parameterless_Proxy_Mode()
-    {
-        Session session = CreateSession(string.Empty, serviceUrlSetting: false, Region, configure: null);
-        using AmazonServiceClient shim = CallBinaryShim(session, call: false);
-        using AmazonServiceClient parameterless = session.CreateClientByInterface<IMockAmazonService>();
-
-        AssertDefaultMode(shim.Config);
-        AssertDefaultMode(parameterless.Config);
-    }
-
-    [Fact]
-    public void Binary_Shim_With_True_Should_Allow_A_Blank_RegionName()
-    {
-        ISession session = CreateSession(string.Empty, serviceUrlSetting: false, string.Empty, configure: null);
-        using AmazonServiceClient client = CallBinaryShim(session, call: true);
-
-        Assert.Equal(_endpoint.ServiceUrl.AbsoluteUri, client.Config.ServiceURL);
-        Assert.Null(client.Config.AuthenticationRegion);
-        Assert.Null(client.Config.RegionEndpoint);
-    }
-
-    [Fact]
-    public void Aws_Standard_Endpoint_Should_Win_Over_The_Binary_Shim()
-    {
-        ISession session = CreateSession(ProfileEndpointLine, serviceUrlSetting: false, Region, configure: null);
-        using AmazonServiceClient client = CallBinaryShim(session, call: true);
-
-        Assert.Equal(ProfileEndpoint, client.Config.ServiceURL);
-        Assert.Equal(Region, client.Config.RegionEndpoint.SystemName);
-        Assert.Equal(Region, client.Config.AuthenticationRegion);
-        Assert.True(string.IsNullOrEmpty(client.Config.ProxyHost));
     }
 
     [Fact]

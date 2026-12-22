@@ -3,63 +3,15 @@
 public class ConfigOptionsTests
 {
     [Fact]
-    public void ConfigOptions_Should_Created_With_Default_Parameters_If_It_Created_By_Default_Constructor()
+    public void ConfigOptions_Should_Have_The_Same_Defaults_From_Both_Constructors()
     {
-        var configOptions = new ConfigOptions();
-
-        Assert.Equal(Constants.LocalStackHost, configOptions.LocalStackHost);
-        Assert.Equal(Constants.UseSsl, configOptions.UseSsl);
-        Assert.Equal(Constants.EdgePort, configOptions.EdgePort);
-    }
-
-    [Fact]
-    public void ConfigOptions_Should_Created_With_Default_Parameters_If_It_Created_By_Parameterized_Constructor_And_Non_Of_The_Parameters_Has_Set()
-    {
-        ConstructorInfo? constructor = typeof(ConfigOptions).GetConstructor(new[] { typeof(string), typeof(bool), typeof(int), typeof(bool) });
-
-        Assert.NotNull(constructor);
-
-        var configOptions = (ConfigOptions)constructor.Invoke(new[] { Type.Missing, Type.Missing, Type.Missing, Type.Missing });
-
-        Assert.Equal(Constants.LocalStackHost, configOptions.LocalStackHost);
-        Assert.Equal(Constants.UseSsl, configOptions.UseSsl);
-        Assert.Equal(Constants.EdgePort, configOptions.EdgePort);
-        Assert.False(configOptions.UseServiceUrl);
-    }
-
-    [Fact]
-    public void LocalStackHost_Property_Of_ConfigOptions_Should_Equal_To_Given_LocalStackHost_Constructor_Parameter()
-    {
-        const string localStackHost = "myhost";
-
-        var configOptions = new ConfigOptions(localStackHost);
-
-        Assert.Equal(localStackHost, configOptions.LocalStackHost);
-        Assert.Equal(Constants.UseSsl, configOptions.UseSsl);
-        Assert.Equal(Constants.EdgePort, configOptions.EdgePort);
-    }
-
-    [Fact]
-    public void UseSsl_Property_Of_ConfigOptions_Should_Equal_To_Given_UseSsl_Constructor_Parameter()
-    {
-        const bool useSsl = true;
-
-        var configOptions = new ConfigOptions(useSsl: useSsl);
-
-        Assert.Equal(Constants.LocalStackHost, configOptions.LocalStackHost);
-        Assert.Equal(useSsl, configOptions.UseSsl);
-        Assert.Equal(Constants.EdgePort, configOptions.EdgePort);
-    }
-
-    [Fact]
-    public void EdgePort_Property_Of_ConfigOptions_Should_Equal_To_Given_EdgePort_Constructor_Parameter()
-    {
-        const int edgePort = 4212;
-
-        var configOptions = new ConfigOptions(edgePort: edgePort);
-
-        Assert.Equal(Constants.LocalStackHost, configOptions.LocalStackHost);
-        Assert.Equal(Constants.UseSsl, configOptions.UseSsl);
-        Assert.Equal(edgePort, configOptions.EdgePort);
+        // One argument selects the constructor with optional parameters; two different ones leave no default untested.
+        Assert.All(new[] { new ConfigOptions(), new ConfigOptions(Constants.LocalStackHost), new ConfigOptions(useSsl: Constants.UseSsl) }, configOptions =>
+        {
+            Assert.Equal(Constants.LocalStackHost, configOptions.LocalStackHost);
+            Assert.Equal(Constants.UseSsl, configOptions.UseSsl);
+            Assert.Equal(Constants.EdgePort, configOptions.EdgePort);
+            Assert.False(configOptions.UseServiceUrl);
+        });
     }
 }

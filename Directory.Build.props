@@ -11,8 +11,11 @@
         <SymbolPackageFormat>snupkg</SymbolPackageFormat>
         <LangVersion>15.0</LangVersion>
         <TargetLatestRuntimePatch>true</TargetLatestRuntimePatch>
-        <AnalysisLevel>latest</AnalysisLevel>
+        <!-- A number, so that a new major SDK and its new analyzer rules arrive as two separate changes. -->
+        <AnalysisLevel>11.0</AnalysisLevel>
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <!-- TreatWarningsAsErrors covers the compiler and NuGet; this one covers warnings from MSBuild and its targets. -->
+        <MSBuildTreatWarningsAsErrors>true</MSBuildTreatWarningsAsErrors>
         <!-- Audit transitive dependencies consistently across all frameworks and build tools. -->
         <NuGetAuditMode Condition="'$(NuGetAuditMode)' == ''">all</NuGetAuditMode>
         <RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>

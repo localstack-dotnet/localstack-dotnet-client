@@ -131,7 +131,7 @@ We love new ideas! Here's how to suggest features:
 
 2. **Make your changes**
    - Follow existing code style and conventions
-   - Add tests for new functionality
+   - Add a test when it catches a defect that nothing else catches ([testing style](../docs/engineering/testing-style.md#a-test-protects-the-product))
    - Update documentation as needed
    - Ensure all analyzers pass without warnings
 
@@ -162,7 +162,7 @@ We love new ideas! Here's how to suggest features:
 ### Code Quality Standards
 
 - ✅ **Follow existing patterns** and architectural decisions
-- ✅ **Write comprehensive tests** (unit, integration, functional where applicable)
+- ✅ **Prove your change**, and keep only the tests that protect the product
 - ✅ **Add XML documentation** for public APIs
 - ✅ **No analyzer warnings** - we treat warnings as errors
 - ✅ **Maintain backward compatibility** (unless it's a breaking change PR)
@@ -180,8 +180,8 @@ When adding tests:
 
 - Place them in the appropriate test project
 - Follow existing naming conventions
-- Test both success and error scenarios
-- Include tests for edge cases
+- Name the defect each new test catches
+- Extend an existing test before writing a new one
 
 ## 📚 Documentation
 

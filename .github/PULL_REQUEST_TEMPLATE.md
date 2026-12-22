@@ -32,16 +32,20 @@ Provide a clear and concise description of the changes.
 
 **How has this been tested?**
 
-- [ ] Unit tests added/updated
-- [ ] Integration tests added/updated  
-- [ ] Functional tests added/updated
-- [ ] Manual testing performed
-- [ ] Tested with LocalStack container
-- [ ] Tested across multiple .NET versions
+Say what you ran and what you did not run.
+
+**New tests:**
+Name each new test and the defect that only it catches, or write "none" and how the change was proven.
+See [testing style](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/docs/engineering/testing-style.md#a-test-protects-the-product).
+
+**Removed tests:**
+Name each removed test, the defect it caught, and what catches that defect now.
+
+**What else can be deleted?**
 
 **Test Environment:**
 
-- LocalStack Version:
+- Emulator and version (LocalStack or Floci):
 - .NET Versions Tested:
 - Operating Systems:
 

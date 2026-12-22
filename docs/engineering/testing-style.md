@@ -1,5 +1,24 @@
 # Testing style
 
+## A test protects the product
+
+A test protects product behavior or a failure that happened. If nobody can name the defect that would go unnoticed without it, do not write it, and delete it where it exists.
+
+Prove every change, but do not keep every proof as a test. A new test stays only when it catches a real defect that nothing else catches: not the compiler, an analyzer, package validation, the differential compatibility test, or another test. "No new test" is a valid result when the pull request says how the change was proven. When a test is needed, extend an existing one before writing a new one, and test a behavior at one layer, the cheapest one that shows the defect.
+
+The last check for one of these always stays:
+
+- the public API and the package contents;
+- the endpoint, region, credentials and signing scope of a client, on each creation path and target framework;
+- compatibility with the previous release;
+- that a test run cannot reach real AWS;
+- an SDK change that would break this library, which the scheduled canary watches;
+- a refusal with a message for the user.
+
+Cover many services with one test over the catalog, not with one test per service. Do not test the AWS SDK or an emulator for their own sake. Test a test helper only if it could silently give a wrong result.
+
+## Choose the test
+
 Choose the test by what could go wrong:
 
 | Risk | Evidence |
@@ -13,7 +32,7 @@ Use the repository's xUnit v3 projects and collection fixtures. The SDK contract
 
 Fixtures own resources, readiness, allocated ports and cleanup. Set test credentials explicitly. Isolate ambient AWS settings when testing precedence; a test runner with real credentials must never be able to send a service request to AWS. Derive expected results independently of the client under test. Assert an observable outcome rather than a fixed delay or a non-empty response.
 
-For a regression, run the named test before the fix and confirm it fails on the contract assertion. Run it again with the fix. A failure during restore, discovery or container startup is not the red half of that proof.
+For a regression, run the named test before the fix and confirm it fails on the contract assertion. The proof belongs in the pull request; only a test that the first section justifies stays. Run it again with the fix. A failure during restore, discovery or container startup is not the red half of that proof.
 
 ## Intended 3.0 to 3.1 differences
 

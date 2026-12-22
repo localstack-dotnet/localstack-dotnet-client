@@ -85,6 +85,10 @@ jobs:
         if: runner.os == 'Linux'
         run: ${{ matrix.script }} --target check-source
 
+      - name: "Check format"
+        if: runner.os == 'Linux'
+        run: ${{ matrix.script }} --target check-format
+
       - name: "Test the functional egress check"
         if: runner.os == 'Linux'
         timeout-minutes: 1

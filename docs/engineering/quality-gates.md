@@ -1,24 +1,118 @@
 # Quality gates and safe commands
 
-Date: 2026-12-19
+Date: 2026-12-23
 
-The test projects use xUnit v3 on Microsoft.Testing.Platform (MTP), and Cake Frosting build tasks run them. [`global.json`](../../global.json) selects the MTP runner for `dotnet test`, so `dotnet test` takes a project through `--project`, and a run that selects no test fails with exit code 8 instead of passing ([ADR 0007](../adr/0007-xunit-v3-on-microsoft-testing-platform.md)). A command's success is evidence only for the projects, target frameworks, and dependencies it actually exercised. The [workflow YAML](../../.github/workflows/) owns CI triggers; [project files](../../tests/) and [Cake tasks](../../build/LocalStack.Build/CakeTasks/) own the runner mechanics.
+A command's success is evidence only for the projects, target frameworks and dependencies it ran. The [workflow YAML](../../.github/workflows/) owns the CI triggers. The [project files](../../tests/) and [Cake tasks](../../build/LocalStack.Build/CakeTasks/) own the runner mechanics.
 
-| Test layer | What it checks | Infrastructure |
+## Completion gate
+
+A change is complete when every step below passes for its revision and the full diff was [reviewed](slop-review.md). Run the steps from the repository root, in this order. On Windows use `./build.ps1`:
+
+```sh
+./build.sh --target check-source
+./build.sh --target check-format
+./build.sh --target build
+./build.sh --target tests --exclusive
+```
+
+| Step | What it checks |
+| --- | --- |
+| `check-source` | Slopwatch: skipped tests, new suppressions, empty catches and similar |
+| `check-format` | Encoding, line endings, whitespace, import order and code style |
+| `build` | The analyzers on every target framework, with 0 warnings |
+| `tests` | The tests that need no container |
+
+To fix what `check-format` reports, run its two passes yourself, then review the diff:
+
+```sh
+dotnet format whitespace LocalStack.slnx
+dotnet format style LocalStack.slnx --severity warn
+```
+
+Then run what the diff needs in addition:
+
+- **Client creation, endpoints, signing or emulator behavior:** the [functional tests](#functional-tests).
+- **Source generator, trimming or packaging:** the [Native AOT tests and the package consumer](#native-aot-tests-and-package-consumer), in CI.
+- **Registration overloads:** the [call-site checks](#checks-for-a-kind-of-change).
+
+A documentation-only change needs none of the commands. Render the changed pages, check links and anchors, and run any command that the change adds or edits.
+
+Report the revision, the commands, the target frameworks, the results, and every test that did not run.
+
+## Analyzer policy
+
+- [`Directory.Build.props`](../../Directory.Build.props) turns on every .NET analyzer rule and nullable analysis. Warnings from the compiler, the analyzers, NuGet and MSBuild break the build. This includes the Cake project.
+- `AnalysisLevel` is a number, so a new major SDK does not bring its new rules along. Raise it in its own change.
+- [`Directory.Packages.props`](../../Directory.Packages.props) owns the analyzer versions.
+- [`.editorconfig`](../../.editorconfig) owns style, rule severity and every rule that is off, each with its reason. A new entry of that kind is a [suppression](slop-review.md#suppression-policy).
+- `CA2007`, `MA0004` and `VSTHRD111` require `ConfigureAwait(false)` in `src/` and `build/`.
+- The build writes the XML documentation file so that the compiler checks references in comments and unused usings. The packages do not contain that file.
+- The [package consumer](../../tests/LocalStack.Client.PackageConsumer.Tests/) is outside all of this, because it builds as a user's project does.
+
+The [`NuGetAuditMode`](../../Directory.Build.props) setting is `all`, so restore audits transitive packages in every project and target framework, and a finding fails the restore. `dotnet list package --vulnerable --include-transitive` can report vulnerable packages and still exit with code 0. Read its report instead of its exit code.
+
+## Test layers
+
+The test projects use xUnit v3 on Microsoft.Testing.Platform (MTP), and Cake Frosting build tasks run them ([ADR 0007](../adr/0007-xunit-v3-on-microsoft-testing-platform.md)).
+
+| Test layer | What it checks | Needs a container |
 | --- | --- | --- |
-| Core and Extensions unit tests | Configuration, session and DI behavior | No LocalStack container |
-| Integration tests | AWS SDK client construction and configuration across many services | No LocalStack API calls in the broad client-creation checks |
-| AWS SDK endpoint contract (in Integration tests) | The AWS SDK alone, without `Session`: how a plain `AmazonS3Config` or `AmazonIotDataConfig` resolves `ServiceURL` from `AWS_ENDPOINT_URL_<SERVICE>`, `AWS_ENDPOINT_URL`, profile endpoints and the ignore switches, including an empty value, which the [endpoint precedence](../adr/0005-endpoint-precedence-and-signing-region.md) relies on. `EndpointReadOrderContractTests` adds the read order: a plain configuration keeps an AWS-standard endpoint unless its `ServiceURL` is read before the constructor with no explicit region (row B), and every library creation path keeps it through the constructor, checked on the endpoint the client resolves. A failing row B means the SDK changed how it preserves a lazily resolved endpoint, so recheck the read order in `Session.ApplyEndpoint`; a failing library row means a creation path can drop the endpoint and send requests to AWS. The scheduled AWS SDK canary runs them against the newest SDK | No container. The assembly fixture pins SDK profile defaults to temporary files and disables ambient endpoint settings for ordinary client creation tests. Endpoint contract cases clear that SDK switch and isolate endpoint settings in a non-parallel collection, then restore the process variables. |
-| S3 bucket-region contract (in Integration tests) | Every AWS SDK internal the S3 bucket-region handler ([ADR 0005](../adr/0005-endpoint-precedence-and-signing-region.md)) relies on: each `AWSSDK.S3` request member by type, name and signature, the S3 client type name, the shipped accessors, the pipeline order ahead of `AmazonS3PreMarshallHandler`, the SDK rules the handler leans on, and its removal condition. Each failure names the internal that moved. The scheduled AWS SDK canary runs them | No container; requests stopped after signing; process environment variables, changed only inside a collection that never runs in parallel and restored afterwards |
-| Shared functional scenarios | Selected S3, SQS, SNS, DynamoDB, SNS-to-SQS, and CloudFormation operations; see the matrix below. Each family also runs as a `*ServiceUrlScenario*` class with `LocalStack:Config:UseServiceUrl` on, the explicit-endpoint lane | Testcontainers using the two LocalStack images and the Floci image pinned in [`TestConstants`](../../tests/LocalStack.Client.Functional.Tests/TestConstants.cs) ([image policy](maintenance-playbook.md#3-select-the-image-and-authentication-matrix)) |
-| Identical dual configuration (required by Aspire Hosting 17.0) | DI and `SessionStandalone` clients plus a parameterless AWS SDK client read a separately seeded S3 bucket; both the selected factory and a parameterless SNS client must create a topic whose ARN identifies `eu-central-1` | The same three emulator collection fixtures |
-| Endpoint precedence | Twelve cases (P1 to P12) for DI and `SessionStandalone` clients: AWS-standard endpoint settings, the `UseServiceUrl` setting, empty and ignored settings, FIPS and dual-stack, with an ambient `AWS_REGION` that must not sign. Each probe container runs its case with the setting off and on; P8 takes the setting from its environment. Each case checks the client configuration, which emulator received the S3 and SNS requests, the SNS topic ARN's region, and for P1, P8 and P9 the presigned URL's host and credential scope | The same three emulator collection fixtures as emulator A, plus a token-free LocalStack 4.14.0 class fixture as emulator B on the same probe network |
-| 3.0 to 3.1 differential compatibility | Every everyday 3.0 usage, run against the published `LocalStack.Client` and `LocalStack.Client.Extensions` 3.0.0 packages and against this source, differs only as the [endpoint behavior table](../reference/endpoint-behavior.md) says. [`LocalStack.Client.Compatibility.Tests`](../../tests/LocalStack.Client.Compatibility.Tests/) runs two console harnesses under [`tests/compat`](../../tests/compat/), one per library version, over the same [scenario file](../../tests/compat/scenarios.json): every 3.0.0 catalog service on every creation path (`Session` by interface and by implementation, `SessionStandalone`, `AddLocalStack` with `UseLocalStack` true and false) in proxy and service-URL mode, plus region, `UseSsl`, `SetClientRegion`, a direct `RegionEndpoint` assignment, S3 presign, path-style and bucket cases and the three data-plane clients. Each harness records the client configuration and the resolved endpoint, and, for S3, SNS, SQS, DynamoDB, Lambda, RDS and the three data-plane clients, the signed request with its target, credential scope and S3 location constraint. The catalog-wide scenarios compare configuration and endpoint only, not signing: signing follows from `AuthenticationRegion` and `RegionEndpoint`, which they compare, and the signed request is compared for the representative services only; [`expected-differences.json`](../../tests/LocalStack.Client.Compatibility.Tests/expected-differences.json) lists the intended field deltas per behavior-table row | No container and no network: each harness stops every request before the SDK's HTTP handler, with an egress guard behind the capture that stops anything the capture missed. Both harnesses resolve the same AWS SDK packages; the 3.0 one restores the 3.0.0 packages from nuget.org during the normal restore |
-| Native AOT tests | Original eight service registration overloads, Core generic/`Type` paths, `SessionStandalone`, configurable session and proxy protection. Record live-only skips separately. | [xUnit v3 AOT executable](../../tests/LocalStack.Client.NativeAot.Tests/), `net10.0`/`net11.0`; live S3/SQS via `LOCALSTACK_NATIVE_AOT_HOST` |
+| Core and Extensions unit tests | Configuration, session and DI behavior | No |
+| Integration tests | Construction and configuration of clients for many services | No |
+| [AWS SDK endpoint contract](#aws-sdk-endpoint-contract) | How the AWS SDK alone resolves an endpoint | No |
+| [S3 bucket-region contract](#s3-bucket-region-contract) | The AWS SDK internals that the S3 region handler uses | No |
+| [3.0 to 3.1 comparison](#30-to-31-comparison) | Every everyday 3.0 usage against both versions | No |
+| [Shared functional scenarios](#shared-functional-scenario-matrix) | Selected operations on each emulator | Yes |
+| [Identical dual configuration](#identical-dual-configuration) | The AWS-standard endpoint and the Client's setting together | Yes |
+| [Endpoint precedence](#endpoint-precedence) | Which endpoint wins, in twelve cases | Yes |
+| [Native AOT tests](#native-aot-tests-and-package-consumer) | Registration and creation without runtime reflection | Live cases only |
+
+### AWS SDK endpoint contract
+
+Part of the Integration tests. It checks the AWS SDK without `Session`. The [endpoint precedence](../adr/0005-endpoint-precedence-and-signing-region.md) relies on it.
+
+- It covers how a plain `AmazonS3Config` or `AmazonIotDataConfig` resolves `ServiceURL` from `AWS_ENDPOINT_URL_<SERVICE>`, `AWS_ENDPOINT_URL`, profile endpoints and the ignore switches, including an empty value.
+- `EndpointReadOrderContractTests` adds the read order. A plain configuration keeps an AWS-standard endpoint, unless its `ServiceURL` is read before the constructor with no explicit region (row B). Every library creation path keeps it through the constructor, checked on the endpoint that the client resolves.
+- A failing row B means that the SDK changed how it preserves a lazily resolved endpoint. Recheck the read order in `Session.ApplyEndpoint`.
+- A failing library row means that a creation path can drop the endpoint and send requests to AWS.
+
+The assembly fixture pins the SDK profile defaults to temporary files and disables ambient endpoint settings for ordinary client creation tests. The endpoint contract cases clear that SDK switch, isolate the endpoint settings in a collection that never runs in parallel, and restore the process variables. The scheduled AWS SDK canary runs these tests against the newest SDK.
+
+### S3 bucket-region contract
+
+Part of the Integration tests. It covers every AWS SDK internal that the S3 bucket-region handler ([ADR 0005](../adr/0005-endpoint-precedence-and-signing-region.md)) relies on:
+
+- each `AWSSDK.S3` request member by type, name and signature
+- the S3 client type name and the shipped accessors
+- the pipeline order ahead of `AmazonS3PreMarshallHandler`
+- the SDK rules that the handler leans on, and its removal condition
+
+Each failure names the internal that moved. Requests stop after signing. Process variables change only inside a collection that never runs in parallel, and are restored. The scheduled AWS SDK canary runs these tests.
+
+### 3.0 to 3.1 comparison
+
+[`LocalStack.Client.Compatibility.Tests`](../../tests/LocalStack.Client.Compatibility.Tests/) compares the published `LocalStack.Client` and `LocalStack.Client.Extensions` 3.0.0 packages with this source. They may differ only as the [endpoint behavior table](../reference/endpoint-behavior.md) says. [`expected-differences.json`](../../tests/LocalStack.Client.Compatibility.Tests/expected-differences.json) lists the intended differences for each row of that table.
+
+Two console harnesses under [`tests/compat`](../../tests/compat/), one per library version, run the same [scenario file](../../tests/compat/scenarios.json):
+
+- **Creation:** every 3.0.0 catalog service on every creation path, in proxy and service-URL mode. The paths are `Session` by interface and by implementation, `SessionStandalone`, and `AddLocalStack` with `UseLocalStack` true and false.
+- **Special cases:** region, `UseSsl`, `SetClientRegion`, a direct `RegionEndpoint` assignment, S3 presign, path-style and bucket cases, and the three data-plane clients.
+
+Each harness records the client configuration and the resolved endpoint. For S3, SNS, SQS, DynamoDB, Lambda, RDS and the three data-plane clients it also records the signed request with its target, credential scope and S3 location constraint. The catalog-wide scenarios do not compare signing. They compare `AuthenticationRegion` and `RegionEndpoint`, which decide it.
+
+**Isolation.** Each harness stops every request before the SDK's HTTP handler. An egress guard behind the capture stops anything the capture missed. The harness then fails with exit code 4 and names the affected scenarios, so a capture failure that both versions share cannot compare equal. A client-side SDK exception before the request is built, such as B29's, stays an ordinary observation. Each harness starts without inherited `AWS_*` variables, with empty `AWS_CONFIG_FILE` and `AWS_SHARED_CREDENTIALS_FILE` files that are deleted afterwards, with `AWS_EC2_METADATA_DISABLED=true`, and with both telemetry opt-outs. Both harnesses resolve the same AWS SDK packages. The 3.0 one restores the 3.0.0 packages from nuget.org during the normal restore.
+
+**Out of scope.** Rows whose input is an ambient AWS setting: B1 to B3, B5 to B9, B13, B15 to B17 and B26a, the user's own standard endpoint. 3.0 can express a standard endpoint only through those settings. The Integration and functional tests own these rows.
+
+**A failure** names the scenario, its row and the field. Either 3.1 now differs from 3.0.0 in a way the row does not list, or a listed difference no longer happens. Fix the code or `expected-differences.json`, never the comparison ([testing style](testing-style.md#intended-30-to-31-differences)).
+
+**A pass** certifies the 3.1 column of the behavior table, except for pending rows. A row with a `pendingTask` or `pendingResearch` marker pins today's behavior until its task lands. The run lists the pending rows in the test output, in the TRX file and in `differential-<framework>/summary.md`, which it writes next to the TRX file with the observations of both harnesses.
+
+Cake's `tests` target runs the comparison on `net10.0` everywhere and on `net472` on Windows. On the canary track (`--aws-setup-track latest`) a failure is a warning, because there a difference comes from the floating AWS SDK. The result-file check still applies.
 
 ### Shared functional scenario matrix
 
-Each row uses the same scenario bodies and assertions for the legacy LocalStack, current LocalStack, and Floci collection fixtures. This table describes test definitions, not successful runs or general emulator support.
+Each row uses the same scenario bodies and assertions for the legacy LocalStack, current LocalStack, and Floci collection fixtures. Each family also runs as a `*ServiceUrlScenario*` class with `LocalStack:Config:UseServiceUrl` on, so its clients use an explicit endpoint instead of the proxy. This table describes test definitions, not successful runs or general emulator support.
 
 | Scenario family | Shared scope |
 | --- | --- |
@@ -31,21 +125,78 @@ Each row uses the same scenario bodies and assertions for the legacy LocalStack,
 
 The identical dual-configuration cases also run for each fixture; Floci shares its collection and container with the common scenarios. Backend-only cases belong outside the shared bodies. Report failures individually rather than skipping or relaxing a shared assertion.
 
-## Before running a task
+### Identical dual configuration
 
-- The Cake default target depends on `tests`, and `BuildContext.SkipFunctionalTest` defaults to `true`. The usual build/test scripts therefore **do not run the functional suite** unless explicitly opted in; do not label an unqualified run “all tests.”
-- The Cake `tests` target depends on `build` and runs `dotnet test --no-build` unless `--force-build true` is given. `--exclusive` skips the `build` dependency, so use it only after an explicit `--target build` in the same checkout, as the main CI workflow does. Each run writes xUnit's TRX report to the project's `TestResults` directory, with the framework's dots turned into dashes: for example `TestResults/net10-0_results.trx`. The task fails and names the project and target framework when `dotnet test` fails or a run leaves no result file, because a zero exit code alone does not show that tests ran: under VSTest, a tree that was never built exited 0 without testing anything. Cake no longer passes `--blame`; MTP crash and hang dumps need extensions that the test projects do not reference.
-- With the .NET 11 SDK, `net472` tests run on Windows only; [Cake](../../build/LocalStack.Build/CakeTasks/TestTask.cs) warns and skips them elsewhere. CI no longer installs macOS Mono. Their run under MTP was verified locally on Windows at the change that moved the tests to MTP; the CI `windows-latest` leg runs them for each pull request the [main CI workflow](../../.github/workflows/ci-cd.yml) builds, which excludes Markdown-only changes through its `paths-ignore`.
-- Cake skips test projects that set `LocalStackTestRunsAsPublishedExecutable` (the Native AOT lane and the package consumer); `dotnet test` does not run them. Use CI's `dotnet publish` (`PublishAot`), then execute the published binary. Cake reads target frameworks through MSBuild, so the shared properties in `Directory.Build.props` apply to it too.
-- Functional scenarios start emulator containers through Testcontainers, so they need a reachable Docker engine. [`TestContainers`](../../tests/LocalStack.Client.Functional.Tests/TestContainers.cs) and [`FlociFixture`](../../tests/LocalStack.Client.Functional.Tests/Fixtures/FlociFixture.cs) give each container a unique name and enable Testcontainers cleanup, so its resource reaper removes the containers a run started. Neither the Cake path nor a direct test run removes other containers. The shared scenarios use the fixture's mapped host endpoint and explicit test credentials, and reject a client routed elsewhere before any service request; the isolated dual-configuration probes exercise their own configuration contract. Every AWS SDK client in the functional test process and in both probe executables (the endpoint-precedence and the dual-configuration probe) also goes through an egress guard ([`EmulatorEgressGuard`](../../tests/LocalStack.Client.Functional.Tests/Fixtures/EmulatorEgressGuard.cs), installed through the SDK's `RuntimePipelineCustomizerRegistry`). Just before the SDK's HTTP handler, it rejects any request whose target is neither a loopback host nor a registered fixture emulator, unless the SDK transport's own proxy (`GetWebProxy()`, with no custom `HttpClientFactory`) is a registered fixture emulator. It also turns off the transport's automatic redirects, so a redirect cannot be followed below the guard. SDK requests from these processes therefore cannot reach AWS; the guard sees only SDK requests, not other HTTP code. The endpoint-precedence probe also checks the host of its own presigned HTTP requests before it sends them.
-- The differential compatibility test starts each harness with every inherited `AWS_*` variable removed by name, empty `AWS_CONFIG_FILE` and `AWS_SHARED_CREDENTIALS_FILE` files (deleted when the harness exits), `AWS_EC2_METADATA_DISABLED=true` and both telemetry opt-outs, so ambient AWS settings never reach either version. Rows whose input is such a setting (B1 to B3, B5 to B9, B13, B15 to B17 and B26a, the user's own standard endpoint) are therefore out of its scope: 3.0 can express a standard endpoint only through those settings. The Integration and functional tests own them. A failure names the scenario, its behavior-table row and the field: either 3.1 now differs from 3.0.0 in a way the row does not list (an unintended behavior change, or an intended one whose pull request did not record it), or a listed delta no longer happens (the table and the code have drifted). Both are fixed in code or in `expected-differences.json`, never by loosening the comparison; see [testing style](testing-style.md#intended-30-to-31-differences). A harness also fails, with exit code 4 and the affected scenarios, when a request gets past its capture handler, so a capture failure both versions share cannot compare equal; a client-side SDK exception before the request is built, such as B29's, stays an ordinary observation. A pass certifies the behavior table's 3.1 column for every row except the pending rows: a row with a `pendingTask` or `pendingResearch` marker pins today's behavior until its task lands. The run lists the pending rows in the test's output, in the TRX, and in `differential-<framework>/summary.md`, one line per row, which it writes next to the TRX file with both harnesses' observations. Cake's `tests` target runs it on `net10.0` everywhere and on `net472` on Windows. On the canary track (`--aws-setup-track latest`) a failure is a warning, because there a difference comes from the floating AWS SDK, not from the library; the result-file check still applies.
-- The current-image scenario classes carry the xUnit trait `LocalStackAuth=Required`. Their collection fixture reads `LOCALSTACK_AUTH_TOKEN` from the environment and passes it to the container. When the variable is missing or blank, the fixture throws a message that names the variable, so those tests fail; they never pass without a token. To run without a token, exclude them: `--filter "LocalStackAuth!=Required"` on `dotnet test`, or `--skipAuthenticatedFunctionalTest true` on the Cake `tests` target, which applies the same filter and prints a warning. Report excluded tests as not run.
-- Set the token only in the environment of the run. Never put it in a tracked file, a command-line argument, or a log.
-- The identical dual configuration scenarios launch a fresh .NET runtime container for each case on an internal Docker network shared with only its emulator. The emulator may retain its normal network for activation; the probe receives only fake AWS credentials, not the platform token. Docker must be able to pull `mcr.microsoft.com/dotnet/runtime:<major>.0` for each tested framework and the pinned Floci image. The regression covers identical endpoint and region settings, with `AWS_ENDPOINT_URL_S3` absent or equal to `AWS_ENDPOINT_URL`; it does not establish behavior for conflicting inputs or general Floci service support.
-- To run just this regression on a framework, use `dotnet test --project tests/LocalStack.Client.Functional.Tests/LocalStack.Client.Functional.Tests.csproj -c Release -f net10.0 --filter "FullyQualifiedName~IdenticalDualConfiguration"`. Set `LOCALSTACK_AUTH_TOKEN` in the environment for the current image, or append `&LocalStackAuth!=Required` inside the filter to run only legacy and Floci. Repeat with `-f net11.0` for that framework. The filter leaves the current LocalStack image untested, even when legacy LocalStack and Floci both ran.
-- The endpoint precedence scenarios run [`LocalStack.Client.EndpointPrecedenceProbe`](../../tests/LocalStack.Client.EndpointPrecedenceProbe/) the same way, joined by emulator B. The probe seeds both emulators with separately configured clients and checks that its environment holds exactly the case's inputs. Its presigned requests go only to an emulator: the default-mode case composes an AWS-host URL and never sends it. Run them with `--filter "FullyQualifiedName~EndpointPrecedence"`, adding `&LocalStackAuth!=Required` to skip the current image.
-- To run the Floci shared scenarios and its identical-configuration cases on one framework, use `dotnet test --project tests/LocalStack.Client.Functional.Tests/LocalStack.Client.Functional.Tests.csproj -c Release -f net10.0 --filter "FullyQualifiedName~Floci"`; repeat with `-f net11.0`. This filter does not run either LocalStack control.
-- `nuget-prepare-extensions` removes the Extensions project reference and adds a Core package reference to the tracked `.csproj`. Do not run it as a packaging dry run. An isolated `nuget-pack` task does not invoke that preparation automatically. The library projects' `PreBuild` targets also copy the root README and LICENSE into their package folders.
+Aspire Hosting 17.0 requires it. DI and `SessionStandalone` clients and a parameterless AWS SDK client read an S3 bucket that was seeded separately. The selected factory and a parameterless SNS client must each create a topic whose ARN names `eu-central-1`.
+
+Each case starts a fresh .NET runtime container on an internal Docker network that it shares only with its emulator. The emulator may keep its normal network for activation. The probe receives only fake AWS credentials, not the platform token. Docker must be able to pull `mcr.microsoft.com/dotnet/runtime:<major>.0` for each tested framework and the pinned Floci image.
+
+The cases cover identical endpoint and region settings, with `AWS_ENDPOINT_URL_S3` absent or equal to `AWS_ENDPOINT_URL`. They say nothing about conflicting inputs or general Floci service support.
+
+### Endpoint precedence
+
+Twelve cases (P1 to P12) for DI and `SessionStandalone` clients: AWS-standard endpoint settings, the `UseServiceUrl` setting, empty and ignored settings, FIPS and dual-stack, with an ambient `AWS_REGION` that must not sign.
+
+- [`LocalStack.Client.EndpointPrecedenceProbe`](../../tests/LocalStack.Client.EndpointPrecedenceProbe/) runs in a container in the same way as the dual-configuration probe. Each container runs its case with the setting off and on. P8 takes the setting from its environment.
+- Each case checks the client configuration, which emulator received the S3 and SNS requests, and the region in the SNS topic ARN. P1, P8 and P9 also check the host and credential scope of a presigned URL.
+- Emulator A is one of the three shared fixtures. Emulator B is a token-free LocalStack 4.14.0 class fixture on the same probe network.
+- The probe seeds both emulators with separately configured clients and checks that its environment holds exactly the inputs of the case. It sends its presigned requests only to an emulator. The default-mode case composes a URL with an AWS host and never sends it.
+
+### Native AOT tests and package consumer
+
+[`LocalStack.Client.NativeAot.Tests`](../../tests/LocalStack.Client.NativeAot.Tests/) is an xUnit v3 AOT executable for `net10.0` and `net11.0`. It covers the original eight service registration overloads, the Core generic and `Type` paths, `SessionStandalone`, the configurable session and proxy protection. Live S3 and SQS cases need `LOCALSTACK_NATIVE_AOT_HOST` and skip without it. Record those skips separately.
+
+[`LocalStack.Client.PackageConsumer.Tests`](../../tests/LocalStack.Client.PackageConsumer.Tests/) builds from the packed libraries, outside the solution and without the repository's build settings. It proves that the generator reaches a user through the package's `buildTransitive` target.
+
+`dotnet test` and Cake do not run these two projects; they set `LocalStackTestRunsAsPublishedExecutable`. Publish them with `dotnet publish` (`PublishAot`) as CI does, then run the published binary.
+
+## Run tests
+
+- [`global.json`](../../global.json) selects the MTP runner, so `dotnet test` takes a project through `--project`. A run that selects no test fails with exit code 8.
+- The Cake default target depends on `tests`, and `BuildContext.SkipFunctionalTest` defaults to `true`. The usual build and test scripts therefore **do not run the functional tests**. Do not call an unqualified run “all tests”.
+- The Cake `tests` target depends on `build` and runs `dotnet test --no-build` unless `--force-build true` is given. `--exclusive` skips the `build` dependency, so use it only after an explicit `--target build` in the same checkout.
+- Each run writes xUnit's TRX report to the project's `TestResults` directory, with the dots of the framework turned into dashes, for example `TestResults/net10-0_results.trx`. The task fails and names the project and framework when `dotnet test` fails or writes no result file, because a zero exit code alone does not show that tests ran.
+- Cake passes no crash or hang dump options. MTP needs extensions for them that the test projects do not reference.
+- Cake reads target frameworks through MSBuild, so the shared properties in `Directory.Build.props` apply to it too.
+- With the .NET 11 SDK, `net472` tests run on Windows only. [Cake](../../build/LocalStack.Build/CakeTasks/TestTask.cs) warns and skips them elsewhere.
+
+> [!WARNING]
+> `nuget-prepare-extensions` edits a tracked file: it removes the Extensions project reference and adds a Core package reference. Do not run it as a packaging dry run. An isolated `nuget-pack` task does not call it. The `PreBuild` targets of the library projects also copy the root README and LICENSE into their package folders.
+
+### Functional tests
+
+They need a reachable Docker engine. Testcontainers starts the two LocalStack images and the Floci image that [`TestConstants`](../../tests/LocalStack.Client.Functional.Tests/TestConstants.cs) pins ([image policy](maintenance-playbook.md#3-select-the-image-and-authentication-matrix)).
+
+- **Containers.** [`TestContainers`](../../tests/LocalStack.Client.Functional.Tests/TestContainers.cs) and [`FlociFixture`](../../tests/LocalStack.Client.Functional.Tests/Fixtures/FlociFixture.cs) give each container a unique name. The Testcontainers reaper removes the containers that a run started. Nothing removes other containers.
+- **Token.** The scenario classes for the current image carry the xUnit trait `LocalStackAuth=Required`. Their fixture reads `LOCALSTACK_AUTH_TOKEN` from the environment and passes it to the container. When it is missing or blank, those tests fail with a message that names the variable. Set the token only in the environment of the run, never in a tracked file, a command-line argument or a log.
+- **Without a token,** exclude those tests with `--filter "LocalStackAuth!=Required"` on `dotnet test`, or `--skipAuthenticatedFunctionalTest true` on the Cake `tests` target, which prints a warning. Report them as not run.
+
+To run one part on one framework, set the filter and repeat with `-f net11.0`:
+
+```sh
+dotnet test --project tests/LocalStack.Client.Functional.Tests/LocalStack.Client.Functional.Tests.csproj \
+  -c Release -f net10.0 --filter "FullyQualifiedName~IdenticalDualConfiguration"
+```
+
+| Filter | Runs |
+| --- | --- |
+| `FullyQualifiedName~IdenticalDualConfiguration` | The identical dual configuration cases |
+| `FullyQualifiedName~EndpointPrecedence` | The endpoint precedence cases |
+| `FullyQualifiedName~Floci` | The shared scenarios and the identical configuration cases on Floci, without either LocalStack control |
+
+Append `&LocalStackAuth!=Required` inside the filter to leave out the current image. That image is then untested, even when legacy LocalStack and Floci both ran.
+
+### Requests stay on the emulator
+
+The shared scenarios use the fixture's mapped host endpoint and explicit test credentials. They reject a client that is routed elsewhere before any request. The isolated probes exercise their own configuration contract.
+
+Every AWS SDK client in the functional test process and in both probe executables also goes through [`EmulatorEgressGuard`](../../tests/LocalStack.Client.Functional.Tests/Fixtures/EmulatorEgressGuard.cs), which the SDK's `RuntimePipelineCustomizerRegistry` installs:
+
+- Just before the SDK's HTTP handler, it rejects a request whose target is neither a loopback host nor a registered fixture emulator.
+- It lets such a request pass only when the SDK transport's own proxy (`GetWebProxy()`, with no custom `HttpClientFactory`) is a registered fixture emulator.
+- It turns off automatic redirects of the transport, so a redirect cannot be followed below the guard.
+
+SDK requests from these processes therefore cannot reach AWS. The guard sees only SDK requests, not other HTTP code. The endpoint precedence probe also checks the host of its own presigned HTTP requests before it sends them.
 
 ## Egress checks for the functional tests
 
@@ -57,24 +208,26 @@ After building, run `./build.sh --target tests --skipFunctionalTest false --func
 
 To test the check itself on Linux, run `./build.sh --target build`, then `sh build/scripts/test-functional-egress.sh`. The script exercises Cake with a fake `strace` and needs no network, Docker, or credentials. The main Linux CI job runs it after the build and source check.
 
-## Evidence and CI
+## Checks for a kind of change
 
-Run `./build.sh --target check-source` (or `./build.ps1 --target check-source` on Windows) for code, project and test changes. This Cake task restores Slopwatch from the repository manifest and fails on new warnings as well as errors. Linux CI invokes the same task. Review each retained finding against the [slop review rubric](slop-review.md); a clean scan does not establish that the tests ran.
+Select the assertion by the [risk of the change](testing-style.md). For code and build changes, report the actual target frameworks, runtime profiles, package inputs and omissions with the revision. A clean `check-source` run does not show that the tests ran.
 
-Select the assertion by the [risk of the change](testing-style.md). For a documentation-only diff, render the affected documents, validate links and anchors, and exercise any changed executable instruction. For code and build changes, report the actual target frameworks, runtime profiles, package inputs and omissions alongside the revision. Apply [diff review](slop-review.md) after checking those results.
+**Registration.** Compare public signatures, descriptors and behavior with Setup. Then compile representative application calls against the packed assets. Include positional null and default arguments, named options, typed callbacks and the existing aliases. Check C# 12 separately from C# 13 and the contributor compiler, because a reflection comparison cannot detect ambiguous source calls. See [registering clients](../../README.md#registering-clients).
 
-The repository-wide [`NuGetAuditMode`](../../Directory.Build.props) setting is `all`, so restore audits transitive packages in every project and target framework. `TreatWarningsAsErrors` in that file means audit findings can fail restore. `dotnet list package --vulnerable --include-transitive` can report vulnerable packages and still exit with code 0; read the report instead of treating that exit code as a clean audit.
+**`AWSSDK.S3`.** It stays pinned on the canary track. For each proposed package change, confirm the version that was resolved and run `S3BucketRegionContractTests` against it. The [removal condition](../adr/0005-endpoint-precedence-and-signing-region.md) needs evidence from the Client's SDK tests; a catalog change alone cannot give it.
 
-The [main CI workflow](../../.github/workflows/ci-cd.yml) ignores Markdown-only changes on its push (`master` and `release/**`) and eligible pull-request (`master`, `release/**` and `feature/*`) triggers. The [dependency-review workflow](../../.github/workflows/dependency-review.yml) still triggers for eligible pull requests, so “all CI skips Markdown” is false. Documentation changes need local link, source-claim, and copy-consistency checks even when the main build workflow does not run.
+## What CI runs
 
-In the main CI workflow only the Linux leg runs functional tests. It installs `strace` and enables the functional egress check. Its test step receives the Actions secret `LOCALSTACK_AUTH_TOKEN`, an organization secret shared with this repository. A pull-request run that cannot read that secret (a fork, a Dependabot run without its own copy, or any run before the secret exists) excludes the token-gated tests through the Cake flag and writes a workflow warning. A push run without the secret still runs them, so it fails at the fixture instead of passing. LocalStack expects a workspace CI Auth Token in CI, not a developer's personal token.
+The [main CI workflow](../../.github/workflows/ci-cd.yml) runs on pushes to `master` and `release/**` and on pull requests to `master`, `release/**` and `feature/*`. It ignores Markdown-only changes. The [dependency review](../../.github/workflows/dependency-review.yml) still runs for them, so “all CI skips Markdown” is false. Check the links, source claims and copies of a documentation change yourself.
 
-CI's separate `native-aot-tests` job publishes/runs both targets on `windows-latest` (`win-x64`) and `ubuntu-22.04` (`linux-x64`). Linux waits for LocalStack 4.14.0 health and sets `LOCALSTACK_NATIVE_AOT_HOST`; live cases otherwise skip. The [project](../../tests/LocalStack.Client.NativeAot.Tests/LocalStack.Client.NativeAot.Tests.csproj) and pinned xUnit v3 AOT package define the runner; this lane qualifies the [Native AOT boundary](../architecture/platform-and-packaging.md#native-aot-and-trimming), not every service/deployment. The same job then packs both libraries into `artifacts/packages` and publishes [`LocalStack.Client.PackageConsumer.Tests`](../../tests/LocalStack.Client.PackageConsumer.Tests/) from those packages for every modern target framework with a fresh NuGet cache; that project is outside the solution and isolated from the repository's build props, so it proves the generator reaches a consumer through the package's `buildTransitive` target on both operating systems.
+- **Build & Test** builds and tests on Windows, Linux and macOS. Only the Windows job runs `net472`.
+- **The Linux job** also runs `check-source` and `check-format`, and it alone runs the functional tests, with `strace` and the functional egress check.
+- **Native AOT Tests** publishes and runs the AOT tests for both frameworks on `windows-latest` (`win-x64`) and `ubuntu-22.04` (`linux-x64`). Linux waits until LocalStack 4.14.0 is healthy and sets `LOCALSTACK_NATIVE_AOT_HOST`. The job then packs both libraries into `artifacts/packages` and publishes the package consumer from them for every modern framework, with a fresh NuGet cache. It qualifies the [Native AOT boundary](../architecture/platform-and-packaging.md#native-aot-and-trimming), not every service or deployment.
 
-The scheduled [AWS SDK canary](../../.github/workflows/aws-sdk-canary.yml) runs `./build.sh --target tests --skipFunctionalTest true --aws-setup-track latest` on Linux, so Cake's `build` dependency restores and builds the whole solution with Core and Setup floated to the newest 4.x and none of Extensions' floor overrides applied before the Client, Extensions, Integration and generator tests run for the modern targets, and the Cake result-file check fails the job when any of those runs writes no result file; it does not run the functional, Native AOT, package-consumer or `net472` lanes, and it publishes nothing.
+**The token in CI.** The Linux test step receives `LOCALSTACK_AUTH_TOKEN`, an organization secret that is shared with this repository. LocalStack expects a workspace CI Auth Token there, not a developer's personal token. A pull request that cannot read the secret excludes the token-gated tests and writes a workflow warning. This is the case for a fork, for a Dependabot run without its own copy, and before the secret exists. A push run without the secret still runs those tests, so it fails at the fixture instead of passing.
 
-`AWSSDK.S3` stays pinned on that track. For each proposed S3 package change, confirm the version actually resolved and run `S3BucketRegionContractTests` against that version. The [removal condition](../adr/0005-endpoint-precedence-and-signing-region.md) requires evidence from the Client's SDK tests; a catalog change alone cannot establish it.
+**The AWS SDK canary.** The scheduled [canary workflow](../../.github/workflows/aws-sdk-canary.yml) runs `./build.sh --target tests --skipFunctionalTest true --aws-setup-track latest` on Linux. It restores and builds the whole solution with Core and Setup at the newest 4.x and without Extensions' floor overrides. Then it runs the Client, Extensions, Integration and generator tests on the modern frameworks. A run that writes no result file fails the job. It does not run the functional, Native AOT, package-consumer or `net472` tests, and it publishes nothing.
 
-For registration changes, compare public signatures, descriptors and behavior with Setup, then compile representative application calls against the packed assets. Include positional null and default arguments, named options, typed callbacks and the existing aliases. Check C# 12 separately from C# 13 and the contributor compiler; a reflection comparison cannot detect ambiguous source calls. See [registering clients](../../README.md#registering-clients).
+**Badges.** On pushes to the default branch (`master`, not `release/**`), each Build & Test job posts its counts to [BadgeSmith](https://github.com/localstack-dotnet/badge-smith) (`api.localstackfor.net`), signed with the organization's `TESTDATASECRET`. The step is `continue-on-error`, so a rejected post does not fail CI.
 
-On pushes to the default branch (`master`; not `release/**`), each `build-and-test` leg posts its counts to [BadgeSmith](https://github.com/localstack-dotnet/badge-smith) (`api.localstackfor.net`), signed with the organization's `TESTDATASECRET`; the step is `continue-on-error`, so a rejected post does not fail CI. Neither a badge nor a fixed test count in prose proves that the current revision passed. Report the actual command, target frameworks, result, and any tests deliberately not run. Do not infer NuGet publication, Native AOT support, or full LocalStack service behavior from a successful build or client-construction test.
+A green run, a badge or a fixed test count in prose does not prove that the current revision passed. Do not infer NuGet publication, Native AOT support or full LocalStack service behavior from a successful build or client-construction test.

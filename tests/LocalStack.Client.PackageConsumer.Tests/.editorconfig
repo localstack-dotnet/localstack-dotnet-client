@@ -1,0 +1,2 @@
+# Stops the repository's .editorconfig from applying: this project must build like an external consumer.
+root = true

@@ -6,4 +6,6 @@ Review changes to `Session` across the generic factory, generated registry and J
 
 Treat parameter names, defaults, overload resolution, option precedence and DI lifetimes as consumer contracts. Adding an optional parameter changes an existing binary signature. Exercise affected existing call sites, including `Type` and generic overloads, before describing a change as compatible. Preserve the Core/Extensions friend-assembly contract and the [package minimums](../architecture/platform-and-packaging.md).
 
+[`.editorconfig`](../../.editorconfig) owns formatting, style and analyzer rules, and `check-format` and the build enforce them ([analyzer policy](quality-gates.md#analyzer-policy)). Fix the cause of a finding. A rule that is wrong for a file follows the [suppression policy](slop-review.md#suppression-policy).
+
 Use language features that compile against every affected reference assembly. Keep runtime-specific APIs behind the existing target boundary; avoid a polyfill, reflection or generated code merely for newer notation. Prefer the upstream public SDK contract. For an unavoidable upstream workaround, record the upstream issue or proposed report, a contract test that signals upstream drift, the removal condition and its documentation owner.

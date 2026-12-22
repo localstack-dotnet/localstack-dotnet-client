@@ -81,6 +81,10 @@ New work targets the current `release/*` integration branch (`release/3.1`); `ma
 
    Functional tests are opt-in and start LocalStack and Floci containers through Testcontainers, so they need a running Docker engine. The tests against the current LocalStack image also need a `LOCALSTACK_AUTH_TOKEN` environment variable; without one, exclude them as [quality gates](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/docs/engineering/quality-gates.md) describes.
 
+4. **Check the Change**
+
+   Before you open a pull request, run the [completion gate](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/docs/engineering/quality-gates.md#completion-gate). It lists the commands in order.
+
 ### Sandbox Applications
 
 The LocalStack .NET repository includes several sandbox console applications in [tests/sandboxes](https://github.com/localstack-dotnet/localstack-dotnet-client/tree/master/tests/sandboxes). These applications serve as testing tools and examples.

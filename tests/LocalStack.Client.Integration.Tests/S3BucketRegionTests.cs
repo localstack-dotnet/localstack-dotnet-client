@@ -88,7 +88,8 @@ public sealed class S3BucketRegionTests : IDisposable
         CapturedRequest optedOut = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket, UseClientRegion = false }, cancellationToken));
         CapturedRequest configured = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest
         {
-            BucketName = Bucket, PutBucketConfiguration = new PutBucketConfiguration { LocationConstraint = Amazon.S3.BucketLocationConstraint.FindValue("sa-east-1") },
+            BucketName = Bucket,
+            PutBucketConfiguration = new PutBucketConfiguration { LocationConstraint = Amazon.S3.BucketLocationConstraint.FindValue("sa-east-1") },
         }, cancellationToken));
         CapturedRequest region = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket, BucketRegion = Amazon.S3.S3Region.USWest1 },
             cancellationToken));
@@ -187,7 +188,10 @@ public sealed class S3BucketRegionTests : IDisposable
         using AmazonS3Client library = CreateLibraryClient(Mode.ServiceUrlSetting, Region);
         using var plain = new AmazonS3Client(new BasicAWSCredentials("plain-id", "plain-secret"), new AmazonS3Config
         {
-            ServiceURL = Emulator, AuthenticationRegion = Region, ForcePathStyle = true, Profile = _environment.EmptyProfile(),
+            ServiceURL = Emulator,
+            AuthenticationRegion = Region,
+            ForcePathStyle = true,
+            Profile = _environment.EmptyProfile(),
         });
 
         CapturedRequest put = await capture.CaptureAsync(() => plain.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, TestContext.Current.CancellationToken));
@@ -207,7 +211,10 @@ public sealed class S3BucketRegionTests : IDisposable
         using AmazonS3Client library = CreateLibraryClient(Mode.ServiceUrlSetting, Region);
         using var plain = new AmazonS3Client(new BasicAWSCredentials("plain-id", "plain-secret"), new AmazonS3Config
         {
-            ServiceURL = Emulator, AuthenticationRegion = Region, ForcePathStyle = true, Profile = _environment.EmptyProfile(),
+            ServiceURL = Emulator,
+            AuthenticationRegion = Region,
+            ForcePathStyle = true,
+            Profile = _environment.EmptyProfile(),
         });
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
 
@@ -422,7 +429,8 @@ public sealed class S3BucketRegionTests : IDisposable
         },
         _ => new PutBucketRequest
         {
-            BucketName = Bucket, PutBucketConfiguration = new PutBucketConfiguration { LocationConstraint = Amazon.S3.BucketLocationConstraint.FindValue("sa-east-1") },
+            BucketName = Bucket,
+            PutBucketConfiguration = new PutBucketConfiguration { LocationConstraint = Amazon.S3.BucketLocationConstraint.FindValue("sa-east-1") },
         },
     };
 

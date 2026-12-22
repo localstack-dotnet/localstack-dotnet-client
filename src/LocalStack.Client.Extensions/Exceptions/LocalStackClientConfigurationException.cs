@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Extensions.Exceptions;
+namespace LocalStack.Client.Extensions.Exceptions;
 
 [Serializable]
 public class LocalStackClientConfigurationException : Exception

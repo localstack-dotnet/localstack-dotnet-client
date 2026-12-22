@@ -1,4 +1,4 @@
-﻿/*
+/*
  * ==== Default Values ====
  * AwsAccessKeyId: accessKey (It doesn't matter to LocalStack)
  * AwsAccessKey: secretKey (It doesn't matter to LocalStack)

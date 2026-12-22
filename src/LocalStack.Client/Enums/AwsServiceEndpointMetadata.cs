@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Enums;
+namespace LocalStack.Client.Enums;
 
 public class AwsServiceEndpointMetadata
 {
@@ -23,7 +23,7 @@ public class AwsServiceEndpointMetadata
     public static readonly AwsServiceEndpointMetadata Sesv2 = new("SESv2", "sesv2", AwsService.Sesv2);
     public static readonly AwsServiceEndpointMetadata Route53 = new("Route 53", "route53", AwsService.Route53);
     public static readonly AwsServiceEndpointMetadata Route53Resolver = new("Route53Resolver", "route53resolver", AwsService.Route53Resolver);
-    public static readonly AwsServiceEndpointMetadata Route53Domains  = new("Route 53 Domains", "route53domains", AwsService.Route53Domains);
+    public static readonly AwsServiceEndpointMetadata Route53Domains = new("Route 53 Domains", "route53domains", AwsService.Route53Domains);
     public static readonly AwsServiceEndpointMetadata CloudFormation = new("CloudFormation", "cloudformation", AwsService.CloudFormation);
     public static readonly AwsServiceEndpointMetadata CloudWatch = new("CloudWatch", "cloudwatch", AwsService.CloudWatch);
     public static readonly AwsServiceEndpointMetadata Ssm = new("SSM", "ssm", AwsService.Ssm);

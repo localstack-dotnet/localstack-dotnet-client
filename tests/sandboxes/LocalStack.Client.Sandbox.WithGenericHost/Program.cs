@@ -1,4 +1,4 @@
-﻿Console.WriteLine("Press any key to start Sandbox application");
+Console.WriteLine("Press any key to start Sandbox application");
 Console.ReadLine();
 
 Console.WriteLine(Environment.OSVersion.VersionString);

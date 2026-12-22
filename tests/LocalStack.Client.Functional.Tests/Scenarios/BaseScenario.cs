@@ -40,8 +40,6 @@ public abstract class BaseScenario : IAsyncLifetime
                          .AddAwsService<IAmazonSimpleNotificationService>()
                          .AddAwsService<IAmazonCloudFormation>();
 
-        serviceCollection.AddLogging();
-
         ServiceProvider = serviceCollection.BuildServiceProvider();
         _hostEndpoint = emulatorFixture.HostEndpoint;
     }

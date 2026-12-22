@@ -17,7 +17,7 @@ The last check for one of these always stays:
 - an SDK change that would break this library, which the scheduled canary watches;
 - a refusal with a message for the user.
 
-In new tests, cover many services with one test over the catalog. The scenarios against a real emulator show that the library works in practice; they stay. Test a test helper only if it could silently give a wrong result.
+In new tests, cover many services with one test over the catalog. The scenarios against a real emulator show that the library works in practice: keep at least one per service family and backend. Test a test helper only if it could silently give a wrong result.
 
 ## Choose the test
 
@@ -32,9 +32,9 @@ Choose the test by what could go wrong:
 
 Use the repository's xUnit v3 projects and collection fixtures. The SDK contract tests pin the culture to invariant themselves, for their own duration. Pass `TestContext.Current.CancellationToken` to each call that accepts a token, as analyzer `xUnit1051` requires, so a cancelled test also stops its AWS SDK calls and waits; a failure-diagnostic log read stays bounded at 10 seconds instead. The analyzer inspects test methods, not the helpers they call, so give a helper a `CancellationToken` parameter and pass it to every call inside. Teardown that must still remove resources after a cancellation, and emulator containers that a collection fixture shares, do not take the test token. Keep scenario bodies shared across runtime profiles for a common operation. Keep a backend-specific capability in its own test; do not relax a common assertion for a backend. Name the backend, framework and scenario in the run evidence.
 
-Fixtures own resources, readiness, allocated ports and cleanup. Set test credentials explicitly. Isolate ambient AWS settings when testing precedence; a test runner with real credentials must never be able to send a service request to AWS. Derive expected results independently of the client under test. Assert an observable outcome, not a non-empty response. The event decides the result, never the clock: every other upper bound is a hang guard that only a hang reaches. Never retry, skip, or widen a bound to make a flaky test pass; find the cause.
+Fixtures own resources, readiness, allocated ports and cleanup. Set test credentials explicitly. Isolate ambient AWS settings when testing precedence; a test runner with real credentials must never be able to send a service request to AWS. Derive expected results independently of the client under test. Assert an observable outcome, not a non-empty response. The event decides the result, never the clock. Give each wait a hang guard that only a hang reaches. Never retry, skip, or widen a bound to make a flaky test pass; find the cause.
 
-For a regression, run the named test before the fix and confirm it fails on the contract assertion. The proof belongs in the pull request; only a test that the first section justifies stays. Run it again with the fix. A failure during restore, discovery or container startup is not the red half of that proof.
+For a regression, run the named test before the fix and confirm it fails on the contract assertion. Run it again with the fix. A failure during restore, discovery or container startup is not the red half of that proof. The proof belongs in the pull request; only a test that the first section justifies stays.
 
 ## Intended 3.0 to 3.1 differences
 

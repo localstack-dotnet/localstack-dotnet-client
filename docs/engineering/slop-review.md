@@ -128,7 +128,7 @@ Slop grows back from the instruction that asks for it. After each wave of work, 
 
 Tests are pruned under these rules:
 
-- **Published tests stay.** A test that is in the latest published release tag is outside this pass, and so is the infrastructure it uses. That another test catches the same defect is no reason to remove it. Only the maintainer decides about one.
+- **Published tests stay.** A test that is in the latest stable release tag is outside this pass, and so is the infrastructure it uses; previews do not count as a release. A published test that was moved, renamed, split, or merged since then is still published: trace it with Git history, and treat it as published when unsure. That another test catches the same defect is no reason to remove it. Only the maintainer decides about one.
 - **Newer tests are pruned without asking.** One goes when it protects nothing that [testing style](testing-style.md#a-test-protects-the-product) names. The pull request names it, the defect it caught, and what catches that defect now.
 - **In bulk, two readers judge each test,** agents from two different model families. Only a test that both would remove is a candidate. Then break the behavior it covers with all proposed removals applied: when no other check fails, the test stays. Without a second model family there is no bulk removal.
 
@@ -139,7 +139,8 @@ Fix the code first. When rules conflict or a tool is wrong, use the narrowest su
 - It names the rule and its reason, and the reason is true for the code beside it. A baseline is not a reason.
 - It uses one mechanism per rule and file, and is never widened to cover a new failure.
 - It names the condition that removes it, and goes when that condition holds.
-- The pull request lists each new one, with the exact diagnostic and the affected scope.
+- The maintainer approves each new one. The pull request lists it, with the exact diagnostic and the
+  affected scope.
 
 ## Apply the rubric to the diff
 

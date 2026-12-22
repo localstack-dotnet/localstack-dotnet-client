@@ -208,14 +208,7 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
         INamedTypeSymbol configBase, HashSet<INamedTypeSymbol> configs, string suffix)
     {
         var constructors = client.InstanceConstructors.Where(ctor => ctor.DeclaredAccessibility == Accessibility.Public).ToArray();
-        if (constructors.Any(ctor => ctor.Parameters.Any(parameter => parameter.IsParams) ||
-            (ctor.Parameters.Length > 2 && ctor.Parameters.Skip(2).All(parameter => parameter.IsOptional)) ||
-            (ctor.Parameters.Length == 2 &&
-                ((!Same(ctor.Parameters[0].Type, credentials) &&
-                    (compilation.ClassifyCommonConversion(credentials, ctor.Parameters[0].Type).IsImplicit ||
-                     (ctor.Parameters[0].Type is INamedTypeSymbol first && DerivesFrom(first, credentials)))) ||
-                 (ctor.Parameters[1].Type is INamedTypeSymbol other && !DerivesFrom(other, configBase) &&
-                    (other.TypeKind == TypeKind.Interface || compilation.ClassifyCommonConversion(configBase, other).IsImplicit))))))
+        if (constructors.Any(ctor => CanCompete(compilation, ctor, credentials, configBase)))
         {
             return null;
         }
@@ -223,9 +216,7 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
         var candidates = constructors.Where(ctor => ctor.Parameters.Length == 2 && Same(ctor.Parameters[0].Type, credentials) &&
             ctor.Parameters[1].Type is INamedTypeSymbol config && DerivesFrom(config, configBase)).ToArray();
         if (candidates.Any(ctor => ctor.Parameters.Any(parameter => parameter.RefKind != RefKind.None) || !CanConstruct(client, ctor) ||
-                !CanUseConfig(compilation, (INamedTypeSymbol)ctor.Parameters[1].Type)) ||
-            candidates.Any(first => candidates.Any(second => !DerivesFrom((INamedTypeSymbol)first.Parameters[1].Type, (INamedTypeSymbol)second.Parameters[1].Type) &&
-                !DerivesFrom((INamedTypeSymbol)second.Parameters[1].Type, (INamedTypeSymbol)first.Parameters[1].Type))))
+                !CanUseConfig(compilation, (INamedTypeSymbol)ctor.Parameters[1].Type)) || HaveUnrelatedConfigs(candidates))
         {
             return null;
         }
@@ -262,6 +253,31 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
         }
 
         return text.AppendLine("return null; }").ToString();
+    }
+
+    /// <summary>Whether overload resolution or reflection could pick this constructor for credentials and a configuration.</summary>
+    private static bool CanCompete(Compilation compilation, IMethodSymbol constructor, INamedTypeSymbol credentials, INamedTypeSymbol configBase)
+    {
+        var parameters = constructor.Parameters;
+        if (parameters.Any(parameter => parameter.IsParams) || (parameters.Length > 2 && parameters.Skip(2).All(parameter => parameter.IsOptional)))
+        {
+            return true;
+        }
+
+        return parameters.Length == 2 &&
+            ((!Same(parameters[0].Type, credentials) &&
+                (compilation.ClassifyCommonConversion(credentials, parameters[0].Type).IsImplicit ||
+                 (parameters[0].Type is INamedTypeSymbol first && DerivesFrom(first, credentials)))) ||
+             (parameters[1].Type is INamedTypeSymbol other && !DerivesFrom(other, configBase) &&
+                (other.TypeKind == TypeKind.Interface || compilation.ClassifyCommonConversion(configBase, other).IsImplicit)));
+    }
+
+    /// <summary>Whether two constructors take configurations of which neither derives from the other, so no order of tests is right.</summary>
+    private static bool HaveUnrelatedConfigs(IMethodSymbol[] constructors)
+    {
+        var configs = constructors.Select(constructor => (INamedTypeSymbol)constructor.Parameters[1].Type).ToArray();
+
+        return configs.Any(first => configs.Any(second => !DerivesFrom(first, second) && !DerivesFrom(second, first)));
     }
 
     private static string ConfigOperation(IMethodSymbol[] candidates, INamedTypeSymbol configBase, HashSet<INamedTypeSymbol> configs, string suffix)

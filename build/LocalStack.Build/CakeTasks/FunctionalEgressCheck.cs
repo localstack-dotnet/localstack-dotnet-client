@@ -115,7 +115,7 @@ internal static partial class FunctionalEgressCheck
         if (unexpected.Count > 0)
         {
             var listed = string.Join(Environment.NewLine, unexpected.Take(MaxReportedConnections).Select(entry => $"  {entry}"));
-            var more = unexpected.Count > MaxReportedConnections ? $"{Environment.NewLine}  ... and {unexpected.Count - MaxReportedConnections} more" : string.Empty;
+            var more = unexpected.Count > MaxReportedConnections ? $"{Environment.NewLine}  ... and {(unexpected.Count - MaxReportedConnections).ToString(CultureInfo.InvariantCulture)} more" : string.Empty;
 
             throw new InvalidOperationException(
                 $"Egress check failed for {runName}: the test process tree made {unexpected.Count.ToString(CultureInfo.InvariantCulture)} connect() call(s) outside loopback. " +
@@ -165,7 +165,8 @@ internal static partial class FunctionalEgressCheck
                 return ConnectKind.Loopback;
             }
 
-            description = $"pid {connect.Groups["pid"].Value}: {effective} port {address.Groups["port"].Value} ({family}){connect.Groups["result"].Value}";
+            var host = effective.ToString();
+            description = $"pid {connect.Groups["pid"].Value}: {host} port {address.Groups["port"].Value} ({family}){connect.Groups["result"].Value}";
             return ConnectKind.Unexpected;
         }
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using LocalStack.Client.Integration.Tests.SdkContract;
@@ -75,8 +76,8 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
             }
         }
 
-        Assert.True(checkedClients > 100, $"Only {checkedClients} catalog clients were found.");
-        Assert.True(failures.Count == 0, $"{failures.Count} of {checkedClients} clients broke the precedence:\n" + string.Join("\n", failures));
+        Assert.True(checkedClients > 100, $"Only {checkedClients.ToString(CultureInfo.InvariantCulture)} catalog clients were found.");
+        Assert.True(failures.Count == 0, $"{failures.Count.ToString(CultureInfo.InvariantCulture)} of {checkedClients.ToString(CultureInfo.InvariantCulture)} clients broke the precedence:\n" + string.Join("\n", failures));
     }
 
     private static string? Check(Session session, Config config, Type clientType, string serviceId, bool serviceUrlSetting, bool standardEndpoint)

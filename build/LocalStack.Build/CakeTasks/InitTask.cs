@@ -1,4 +1,4 @@
-namespace LocalStack.Build;
+namespace LocalStack.Build.CakeTasks;
 
 [TaskName("init")]
 public sealed class InitTask : FrostingTask<BuildContext>

@@ -1,6 +1,6 @@
 using Cake.Common.Tools.DotNet.Format;
 
-namespace LocalStack.Build;
+namespace LocalStack.Build.CakeTasks;
 
 [TaskName("check-format")]
 public sealed class CheckFormatTask : FrostingTask<BuildContext>
@@ -8,7 +8,7 @@ public sealed class CheckFormatTask : FrostingTask<BuildContext>
     public override void Run(BuildContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        string solution = context.SlnFilePath;
+        var solution = context.SlnFilePath;
         context.DotNetRestore(solution);
 
         var settings = new DotNetFormatSettings { NoRestore = true, VerifyNoChanges = true };

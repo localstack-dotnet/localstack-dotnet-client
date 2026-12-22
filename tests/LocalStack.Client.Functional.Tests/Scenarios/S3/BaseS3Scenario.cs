@@ -70,7 +70,7 @@ public abstract class BaseS3Scenario : BaseScenario
 
         for (var i = 0; i < uploadCount; i++)
         {
-            var fileName = $"SampleData{i}.txt";
+            var fileName = $"SampleData{i.ToString(CultureInfo.InvariantCulture)}.txt";
 
             await UploadTestFileAsync(fileName, bucketName, TestContext.Current.CancellationToken);
             fileNames[i] = fileName;

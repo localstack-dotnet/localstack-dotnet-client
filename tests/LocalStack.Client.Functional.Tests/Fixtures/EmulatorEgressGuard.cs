@@ -61,7 +61,7 @@ internal static class EmulatorEgressGuard
         }
 
         throw new EgressBlockedException(
-            $"Egress guard: the {config.ServiceId} client's {requestContext.RequestName} request targets {target.Host}:{target.Port}, " +
+            $"Egress guard: the {config.ServiceId} client's {requestContext.RequestName} request targets {target.Host}:{target.Port.ToString(CultureInfo.InvariantCulture)}, " +
             "which is not a test emulator. It was stopped before any network I/O.");
     }
 

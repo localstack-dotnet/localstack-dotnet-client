@@ -1,6 +1,7 @@
 #if NET10_0_OR_GREATER
 using System.IO;
 using System.Linq;
+using System.Reflection.Emit;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
@@ -9,6 +10,9 @@ namespace LocalStack.Client.Extensions.Tests;
 
 public class ReflectionFreeAssemblyTests
 {
+    private static readonly Dictionary<int, OperandType> OperandTypes = typeof(OpCodes).GetFields().Select(field => (OpCode)field.GetValue(null)!)
+        .ToDictionary(opcode => (int)(ushort)opcode.Value, opcode => opcode.OperandType);
+
     [Fact]
     public void Libraries_Should_Call_Runtime_Reflection_Only_From_RequiresUnreferencedCode_Methods()
     {
@@ -57,27 +61,31 @@ public class ReflectionFreeAssemblyTests
         }
     }
 
-    private static int OperandSize(ILOpCode opcode, ref BlobReader il) => opcode switch
+    private static int OperandSize(ILOpCode opcode, ref BlobReader il)
     {
-        ILOpCode.Switch => 4 * il.ReadInt32(),
-        ILOpCode.Ldc_i8 or ILOpCode.Ldc_r8 => 8,
-        ILOpCode.Ldarg or ILOpCode.Ldarga or ILOpCode.Starg or ILOpCode.Ldloc or ILOpCode.Ldloca or ILOpCode.Stloc => 2,
-        ILOpCode.Ldarg_s or ILOpCode.Ldarga_s or ILOpCode.Starg_s or ILOpCode.Ldloc_s or ILOpCode.Ldloca_s or ILOpCode.Stloc_s or
-        ILOpCode.Ldc_i4_s or ILOpCode.Unaligned or
-        ILOpCode.Br_s or ILOpCode.Brfalse_s or ILOpCode.Brtrue_s or ILOpCode.Beq_s or ILOpCode.Bge_s or ILOpCode.Bgt_s or
-        ILOpCode.Ble_s or ILOpCode.Blt_s or ILOpCode.Bne_un_s or ILOpCode.Bge_un_s or ILOpCode.Bgt_un_s or
-        ILOpCode.Ble_un_s or ILOpCode.Blt_un_s or ILOpCode.Leave_s => 1,
-        ILOpCode.Ldc_i4 or ILOpCode.Ldc_r4 or ILOpCode.Jmp or ILOpCode.Calli or
-        ILOpCode.Br or ILOpCode.Brfalse or ILOpCode.Brtrue or ILOpCode.Beq or ILOpCode.Bge or ILOpCode.Bgt or
-        ILOpCode.Ble or ILOpCode.Blt or ILOpCode.Bne_un or ILOpCode.Bge_un or ILOpCode.Bgt_un or
-        ILOpCode.Ble_un or ILOpCode.Blt_un or ILOpCode.Leave or
-        ILOpCode.Cpobj or ILOpCode.Ldobj or ILOpCode.Ldstr or ILOpCode.Castclass or ILOpCode.Isinst or ILOpCode.Unbox or
-        ILOpCode.Ldfld or ILOpCode.Ldflda or ILOpCode.Stfld or ILOpCode.Ldsfld or ILOpCode.Ldsflda or ILOpCode.Stsfld or
-        ILOpCode.Stobj or ILOpCode.Box or ILOpCode.Newarr or ILOpCode.Ldelema or ILOpCode.Ldelem or ILOpCode.Stelem or
-        ILOpCode.Unbox_any or ILOpCode.Refanyval or ILOpCode.Mkrefany or ILOpCode.Ldtoken or ILOpCode.Initobj or
-        ILOpCode.Constrained or ILOpCode.Sizeof => 4,
-        _ => 0,
-    };
+        var operand = OperandTypes[(int)opcode];
+        if (operand == OperandType.InlineSwitch)
+        {
+            return 4 * il.ReadInt32();
+        }
+
+        if (operand is OperandType.InlineI8 or OperandType.InlineR)
+        {
+            return 8;
+        }
+
+        if (operand is OperandType.ShortInlineBrTarget or OperandType.ShortInlineI or OperandType.ShortInlineVar)
+        {
+            return 1;
+        }
+
+        if (operand == OperandType.InlineVar)
+        {
+            return 2;
+        }
+
+        return operand == OperandType.InlineNone ? 0 : 4;
+    }
 
     private static (string Type, string Name, BlobHandle Signature) Member(MetadataReader metadata, EntityHandle handle)
     {

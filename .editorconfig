@@ -246,7 +246,10 @@ dotnet_diagnostic.IDE0120.severity = error
 # -----------------------------------------------------------------------------
 # 5.2 Unused Code Rules
 # -----------------------------------------------------------------------------
+# The build reports IDE0005 only when it also writes XML documentation, which would add a file to the packages. check-format
+# reports it without that, so the reminder to turn the documentation on is off.
 dotnet_diagnostic.IDE0005.severity = error
+dotnet_diagnostic.EnableGenerateDocumentationFile.severity = none
 dotnet_diagnostic.IDE0051.severity = error
 dotnet_diagnostic.IDE0052.severity = error
 dotnet_diagnostic.IDE0059.severity = error
@@ -620,6 +623,21 @@ dotnet_diagnostic.MA0042.severity = none
 # ConditionalWeakTable accepts a collection expression only on .NET 10 and later. Goes with the older targets.
 [{src/LocalStack.Client/Session.cs,src/LocalStack.Client/Utils/RegionEndpointRejection.cs,src/LocalStack.Client/Utils/S3BucketRegion.cs}]
 dotnet_diagnostic.IDE0028.severity = none
+
+# Cake builds the context and the package tasks synchronously, and these tests write small files from constructors or in the
+# synchronous half of the AWS SDK's pipeline. Most of them also run on .NET Framework, which has no asynchronous file API.
+[{build/LocalStack.Build/BuildContext.cs,build/LocalStack.Build/CakeTasks/Nuget/Services/PackageOperations.cs}]
+dotnet_diagnostic.MA0045.severity = none
+[tests/LocalStack.Client.Extensions.Tests/ReflectionFreeAssemblyTests.cs]
+dotnet_diagnostic.MA0045.severity = none
+[tests/LocalStack.Client.Compatibility.Tests/{ExpectedDifferences,HarnessProcess,HarnessRun}.cs]
+dotnet_diagnostic.MA0045.severity = none
+[tests/LocalStack.Client.Integration.Tests/{CatalogEndpointPrecedenceTests,RegionTestEnvironment,RequestCapture}.cs]
+dotnet_diagnostic.MA0045.severity = none
+[tests/LocalStack.Client.Integration.Tests/SdkContract/{ProcessEnvironmentScope,TemporaryProfiles}.cs]
+dotnet_diagnostic.MA0045.severity = none
+[{tests/LocalStack.Client.Tests/SessionTests/SessionEndpointPrecedenceTests.cs,tests/compat/Shared/Observation.cs,tests/compat/Shared/RequestCapture.cs}]
+dotnet_diagnostic.MA0045.severity = none
 
 # The compiler finds these types by their full name. Goes with the older targets.
 [{src/LocalStack.Client/IsExternalInit.cs,src/LocalStack.Client.Extensions/OverloadResolutionPriorityAttribute.cs}]

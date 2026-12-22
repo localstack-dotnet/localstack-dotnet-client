@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using LocalStack.Client.Integration.Tests.SdkContract;
@@ -66,8 +67,8 @@ public sealed class EverySdkClientCreationTests : IDisposable
             }
         }
 
-        Assert.True(clientTypes.Count > 100, $"Only {clientTypes.Count} SDK clients were found.");
-        Assert.True(failures.Count == 0, $"{failures.Count} of {clientTypes.Count} clients broke the precedence:\n" + string.Join("\n", failures));
+        Assert.True(clientTypes.Count > 100, $"Only {clientTypes.Count.ToString(CultureInfo.InvariantCulture)} SDK clients were found.");
+        Assert.True(failures.Count == 0, $"{failures.Count.ToString(CultureInfo.InvariantCulture)} of {clientTypes.Count.ToString(CultureInfo.InvariantCulture)} clients broke the precedence:\n" + string.Join("\n", failures));
     }
 
     private static string? Check(Session session, string path, Type clientType, bool serviceUrlSetting, bool standardEndpoint, bool useSsl)
@@ -81,9 +82,7 @@ public sealed class EverySdkClientCreationTests : IDisposable
 
         using var client = created;
         var clientConfig = (ClientConfig)client.Config;
-        var observed = $"{client.GetType().Name} with ServiceURL={clientConfig.ServiceURL ?? "<null>"}, UseHttp={clientConfig.UseHttp}, " +
-                          $"Proxy={clientConfig.ProxyHost ?? "<null>"}:{clientConfig.ProxyPort}, RegionEndpoint={clientConfig.RegionEndpoint?.SystemName ?? "<null>"}, " +
-                          $"AuthenticationRegion={clientConfig.AuthenticationRegion ?? "<null>"}";
+        var observed = Describe(client, clientConfig);
         var pathStyle = clientConfig.GetType().GetProperty("ForcePathStyle")?.GetValue(clientConfig) is null or true;
         if (client.GetType() != clientType || clientConfig.UseHttp == useSsl || !pathStyle)
         {
@@ -93,11 +92,7 @@ public sealed class EverySdkClientCreationTests : IDisposable
         var rejecting = RegionRejectingServiceIds.Contains(clientConfig.ServiceId);
         if (!standardEndpoint && !serviceUrlSetting && !useSsl && !rejecting)
         {
-            return clientConfig.ServiceURL is null && string.Equals(clientConfig.ProxyHost, Constants.LocalStackHost, StringComparison.Ordinal) &&
-                   clientConfig.ProxyPort == Constants.EdgePort &&
-                   string.Equals(clientConfig.RegionEndpoint?.SystemName, AssertAmazonClient.TestAwsRegion, StringComparison.Ordinal)
-                ? null
-                : "expected the proxy and RegionEndpoint; observed " + observed;
+            return UsesProxyDefault(clientConfig) ? null : "expected the proxy and RegionEndpoint; observed " + observed;
         }
 
         var scheme = useSsl ? "https" : "http";
@@ -110,6 +105,15 @@ public sealed class EverySdkClientCreationTests : IDisposable
 
         return matches ? null : $"expected ServiceURL {expectedUrl}, no proxy, RegionEndpoint {expectedRegionEndpoint ?? "<null>"}; observed {observed}";
     }
+
+    private static bool UsesProxyDefault(ClientConfig config) =>
+        config.ServiceURL is null && string.Equals(config.ProxyHost, Constants.LocalStackHost, StringComparison.Ordinal) && config.ProxyPort == Constants.EdgePort &&
+        string.Equals(config.RegionEndpoint?.SystemName, AssertAmazonClient.TestAwsRegion, StringComparison.Ordinal);
+
+    private static string Describe(AmazonServiceClient client, ClientConfig config) =>
+        $"{client.GetType().Name} with ServiceURL={config.ServiceURL ?? "<null>"}, UseHttp={config.UseHttp}, " +
+        $"Proxy={config.ProxyHost ?? "<null>"}:{config.ProxyPort.ToString(CultureInfo.InvariantCulture)}, RegionEndpoint={config.RegionEndpoint?.SystemName ?? "<null>"}, " +
+        $"AuthenticationRegion={config.AuthenticationRegion ?? "<null>"}";
 
     private static AmazonServiceClient Create(Session session, string path, Type clientType)
     {

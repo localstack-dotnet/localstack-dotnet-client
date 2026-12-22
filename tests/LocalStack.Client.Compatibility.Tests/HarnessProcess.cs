@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -68,14 +69,14 @@ internal static class HarnessProcess
         if (!process.WaitForExit((int)Timeout.TotalMilliseconds))
         {
             process.Kill();
-            throw new TimeoutException($"{harnessName} did not finish within {Timeout.TotalMinutes} minutes.");
+            throw new TimeoutException($"{harnessName} did not finish within {Timeout.TotalMinutes.ToString(CultureInfo.InvariantCulture)} minutes.");
         }
 
         // The parameterless overload also waits for the redirected error stream to drain.
         process.WaitForExit();
         if (process.ExitCode != 0)
         {
-            throw new InvalidOperationException($"{harnessName} exited with code {process.ExitCode}: {Bounded(error.ToString())}");
+            throw new InvalidOperationException($"{harnessName} exited with code {process.ExitCode.ToString(CultureInfo.InvariantCulture)}: {Bounded(error.ToString())}");
         }
 
         return HarnessRun.Read(outputFile);

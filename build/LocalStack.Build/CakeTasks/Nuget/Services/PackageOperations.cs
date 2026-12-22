@@ -5,7 +5,7 @@ namespace LocalStack.Build.CakeTasks.Nuget.Services;
 /// Provides high-level package operations shared across NuGet tasks.
 /// Two simple methods that handle all the complexity internally.
 /// </summary>
-internal static class PackageOperations
+internal static partial class PackageOperations
 {
     /// <summary>
     /// Complete pack operation for a single package - handles everything from validation to success message.
@@ -147,9 +147,12 @@ internal static class PackageOperations
         }
     }
 
+    [GeneratedRegex(@"^(\d+)\.(\d+)\.(\d+)([\.\-].*)*$", RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 5000)]
+    private static partial Regex PackageVersionPattern();
+
     private static void ValidatePackageVersion(BuildContext context, string packageId, string version)
     {
-        var match = Regex.Match(version, @"^(\d+)\.(\d+)\.(\d+)([\.\-].*)*$", RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(5));
+        var match = PackageVersionPattern().Match(version);
 
         if (!match.Success)
         {

@@ -1,6 +1,6 @@
 namespace LocalStack.Client.Enums;
 
-public class AwsServiceEndpointMetadata
+public sealed class AwsServiceEndpointMetadata
 {
     private const string CommonEndpointPattern = "{0}://{1}:{2}";
 

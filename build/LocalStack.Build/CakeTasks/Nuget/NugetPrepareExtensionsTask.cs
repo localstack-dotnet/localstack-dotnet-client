@@ -1,4 +1,4 @@
-namespace LocalStack.Build;
+namespace LocalStack.Build.CakeTasks.Nuget;
 
 [TaskName("nuget-prepare-extensions")]
 public sealed class NugetPrepareExtensionsTask : FrostingTask<BuildContext>

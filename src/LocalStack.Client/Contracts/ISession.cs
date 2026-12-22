@@ -27,11 +27,9 @@ public interface ISession
     /// Exists only for LocalStack.Client.Extensions 3.0.x binaries and will be removed in 4.0.0.
     /// Use <c>LocalStack:Config:UseServiceUrl</c> instead.
     /// </summary>
-    // slopwatch-ignore: SW002 Exact 3.0 signature kept so LocalStack.Client.Extensions 3.0.x binaries bind; the parameterless overload still wins for 3.1 callers. Removed in 4.0.0.
-    [SuppressMessage("Usage", "S3427: Method overloads with default parameter values should not overlap",
+    [SuppressMessage("Usage", "S3427: Method overloads with default parameter values should not overlap", // slopwatch-ignore: SW002 Exact 3.0 signature kept so LocalStack.Client.Extensions 3.0.x binaries bind; the parameterless overload still wins for 3.1 callers. Removed in 4.0.0.
                      Justification = "Exact 3.0 signature kept so LocalStack.Client.Extensions 3.0.x binaries bind; the parameterless overload still wins for 3.1 callers. Removed in 4.0.0.")]
-    // slopwatch-ignore: SW002 Binary-compatibility shim for LocalStack.Client.Extensions 3.0.x; removal is scheduled for 4.0.0 on the roadmap.
-    [SuppressMessage("Major Code Smell", "S1133: Deprecated code should be removed",
+    [SuppressMessage("Major Code Smell", "S1133: Deprecated code should be removed", // slopwatch-ignore: SW002 Binary-compatibility shim for LocalStack.Client.Extensions 3.0.x; removal is scheduled for 4.0.0 on the roadmap.
                      Justification = "Binary-compatibility shim for LocalStack.Client.Extensions 3.0.x; removal is scheduled for 4.0.0 on the roadmap.")]
     [Obsolete("Kept only so LocalStack.Client.Extensions 3.0.x binaries keep working; removed in 4.0.0. Use LocalStack:Config:UseServiceUrl instead.")]
     [EditorBrowsable(EditorBrowsableState.Never)]

@@ -159,7 +159,7 @@ internal static class Program
 
     private static void CheckLogical(List<string> failures, string service, ClientConfig config, Route expected, Emulator a)
     {
-        var observed = $"ServiceURL={config.ServiceURL ?? "<null>"}, ProxyHost={config.ProxyHost ?? "<null>"}, ProxyPort={config.ProxyPort}";
+        var observed = $"ServiceURL={config.ServiceURL ?? "<null>"}, ProxyHost={config.ProxyHost ?? "<null>"}, ProxyPort={config.ProxyPort.ToString(CultureInfo.InvariantCulture)}";
         var matches = expected.ByProxy
             ? string.IsNullOrEmpty(config.ServiceURL) && string.Equals(config.ProxyHost, a.Endpoint.Host, StringComparison.OrdinalIgnoreCase) &&
               config.ProxyPort == a.Endpoint.Port
@@ -177,7 +177,7 @@ internal static class Program
         {
             var response = await s3.ListBucketsAsync(cancellationToken).ConfigureAwait(false);
             HashSet<string> names = new((response.Buckets ?? []).Select(bucket => bucket.BucketName), StringComparer.Ordinal);
-            var seen = string.Join(",", new[] { a, b }.Where(emulator => names.Contains(emulator.Bucket)).Select(emulator => emulator.Name));
+            var seen = string.Join(',', new[] { a, b }.Where(emulator => names.Contains(emulator.Bucket)).Select(emulator => emulator.Name));
             if (!string.Equals(seen, expected.Name, StringComparison.Ordinal))
             {
                 failures.Add($"physical: S3 expected only {expected.Name}'s marker bucket; observed markers of [{seen}]");
@@ -220,7 +220,7 @@ internal static class Program
             }
         }
 
-        var seen = string.Join(",", landed);
+        var seen = string.Join(',', landed);
         if (!string.Equals(seen, expected.Name, StringComparison.Ordinal))
         {
             failures.Add($"physical: SNS topic expected only in {expected.Name}; observed in [{seen}]");
@@ -290,7 +290,7 @@ internal static class Program
         foreach ((var verb, var url) in new[] { ("GET", getUrl), ("PUT", putUrl) })
         {
             var uri = new Uri(url);
-            var authority = uri.IsDefaultPort ? uri.Host : $"{uri.Host}:{uri.Port}";
+            var authority = uri.IsDefaultPort ? uri.Host : $"{uri.Host}:{uri.Port.ToString(CultureInfo.InvariantCulture)}";
             if (!string.Equals(authority, presign.Authority, StringComparison.OrdinalIgnoreCase))
             {
                 hostsMatch = false;
@@ -433,7 +433,7 @@ internal static class Program
 
         public Uri Endpoint { get; }
 
-        public string Authority => $"{Endpoint.Host}:{Endpoint.Port}";
+        public string Authority => $"{Endpoint.Host}:{Endpoint.Port.ToString(CultureInfo.InvariantCulture)}";
 
         public string Bucket { get; }
 

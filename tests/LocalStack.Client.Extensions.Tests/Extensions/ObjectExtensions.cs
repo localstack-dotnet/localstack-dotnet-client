@@ -1,5 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-
 namespace LocalStack.Client.Extensions.Tests.Extensions;
 
 public static class ObjectExtensions

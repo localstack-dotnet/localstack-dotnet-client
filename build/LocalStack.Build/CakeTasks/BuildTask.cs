@@ -1,4 +1,4 @@
-namespace LocalStack.Build;
+namespace LocalStack.Build.CakeTasks;
 
 [TaskName("build"), IsDependentOn(typeof(InitTask))]
 public sealed class BuildTask : FrostingTask<BuildContext>

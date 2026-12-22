@@ -144,7 +144,7 @@ internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation 
                 Parameters = templateParameters,
 
                 // Change set name needs to be unique. Since the changeset isn't be created directly by the user the name isn't really important.
-                ChangeSetName = "LocalStack-AppHost-" + DateTime.UtcNow.Ticks,
+                ChangeSetName = "LocalStack-AppHost-" + DateTime.UtcNow.Ticks.ToString(CultureInfo.InvariantCulture),
                 ChangeSetType = changeSetType,
                 Capabilities = capabilities,
                 RoleARN = cloudFormationResource.RoleArn,
@@ -263,7 +263,7 @@ internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation 
         // All other states means the Stack is in an inconsistent state.
         else
         {
-            throw new AwsProvisioningException($"The stack's current state of {stack.StackStatus} is invalid for updating");
+            throw new AwsProvisioningException($"The stack's current state of {stack.StackStatus.Value} is invalid for updating");
         }
 
         return changeSetType;
@@ -480,15 +480,15 @@ internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation 
 
     private static string FormatStackEvent(StackEvent stackEvent)
     {
-        const int TIMESTAMP_WIDTH = 20;
-        const int LOGICAL_RESOURCE_WIDTH = 40;
-        const int RESOURCE_STATUS = 40;
+        const int timestampWidth = 20;
+        const int logicalResourceWidth = 40;
+        const int resourceStatusWidth = 40;
         var line = new StringBuilder();
-        line.Append(stackEvent.Timestamp?.ToString("g", CultureInfo.InvariantCulture).PadRight(TIMESTAMP_WIDTH));
+        line.Append(stackEvent.Timestamp?.ToString("g", CultureInfo.InvariantCulture).PadRight(timestampWidth));
         line.Append(' ');
-        line.Append(stackEvent.LogicalResourceId.PadRight(LOGICAL_RESOURCE_WIDTH));
+        line.Append(stackEvent.LogicalResourceId.PadRight(logicalResourceWidth));
         line.Append(' ');
-        line.Append(stackEvent.ResourceStatus.ToString(CultureInfo.InvariantCulture).PadRight(RESOURCE_STATUS));
+        line.Append(stackEvent.ResourceStatus.ToString(CultureInfo.InvariantCulture).PadRight(resourceStatusWidth));
 
         if (!stackEvent.ResourceStatus.ToString(CultureInfo.InvariantCulture).EndsWith(IN_PROGRESS_SUFFIX, StringComparison.Ordinal) &&
             !string.IsNullOrEmpty(stackEvent.ResourceStatusReason))

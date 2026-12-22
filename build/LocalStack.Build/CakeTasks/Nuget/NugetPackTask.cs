@@ -1,6 +1,6 @@
 using LocalStack.Build.CakeTasks.Nuget.Services;
 
-namespace LocalStack.Build;
+namespace LocalStack.Build.CakeTasks.Nuget;
 
 [TaskName("nuget-pack")]
 public sealed class NugetPackTask : FrostingTask<BuildContext>

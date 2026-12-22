@@ -1,6 +1,6 @@
 using Cake.Common.Tools.DotNet.Tool;
 
-namespace LocalStack.Build;
+namespace LocalStack.Build.CakeTasks;
 
 [TaskName("check-source")]
 public sealed class CheckSourceTask : FrostingTask<BuildContext>

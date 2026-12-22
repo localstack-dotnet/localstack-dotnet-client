@@ -1,6 +1,6 @@
 using LocalStack.Build.CakeTasks.Nuget.Services;
 
-namespace LocalStack.Build;
+namespace LocalStack.Build.CakeTasks.Nuget;
 
 [TaskName("nuget-pack-and-publish")]
 public sealed class NugetPackAndPublishTask : FrostingTask<BuildContext>

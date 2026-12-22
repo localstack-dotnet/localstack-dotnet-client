@@ -88,7 +88,7 @@ public sealed class EmulatorEgressGuardTests
         using var stub = new LoopbackServer((path, self) => string.Equals(path, "/redirected", StringComparison.Ordinal)
             ? (200, null)
             : (307, $"http://{RedirectHost}:{self.Port.ToString(CultureInfo.InvariantCulture)}/redirected"));
-        Assert.Throws<EgressBlockedException>(() => Decide(new AmazonSimpleNotificationServiceConfig(), new Uri($"http://{RedirectHost}:{stub.Endpoint.Port}/")));
+        Assert.Throws<EgressBlockedException>(() => Decide(new AmazonSimpleNotificationServiceConfig(), new Uri($"http://{RedirectHost}:{stub.Endpoint.Port.ToString(CultureInfo.InvariantCulture)}/")));
         using var client = CreateSnsClient(useServiceUrl: true, port: stub.Endpoint.Port);
         var sns = (IAmazonSimpleNotificationService)client;
 

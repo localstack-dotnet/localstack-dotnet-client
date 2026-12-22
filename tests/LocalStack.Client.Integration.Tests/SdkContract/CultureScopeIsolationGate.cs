@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -17,7 +18,7 @@ internal static class CultureScopeIsolationGate
     {
         if (!await partner.WaitAsync(Timeout, cancellationToken).ConfigureAwait(true))
         {
-            Assert.Fail($"The partner test did not {what} within {Timeout.TotalSeconds:0} s, so the two tests did not run in parallel.");
+            Assert.Fail($"The partner test did not {what} within {Timeout.TotalSeconds.ToString("0", CultureInfo.InvariantCulture)} s, so the two tests did not run in parallel.");
         }
     }
 }

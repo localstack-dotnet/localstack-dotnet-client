@@ -117,10 +117,10 @@ internal static class RequestCapture
         {
             var target = requestContext.Request.Endpoint;
             var config = requestContext.ClientConfig;
-            var proxy = string.IsNullOrEmpty(config.ProxyHost) ? string.Empty : $" through the proxy {config.ProxyHost}:{config.ProxyPort}";
+            var proxy = string.IsNullOrEmpty(config.ProxyHost) ? string.Empty : $" through the proxy {config.ProxyHost}:{config.ProxyPort.ToString(CultureInfo.InvariantCulture)}";
 
             return new EgressBlockedException(
-                $"Egress guard: the {config.ServiceId} {requestContext.RequestName} request to {target.Host}:{target.Port}{proxy} was not captured. It was stopped before any network I/O.");
+                $"Egress guard: the {config.ServiceId} {requestContext.RequestName} request to {target.Host}:{target.Port.ToString(CultureInfo.InvariantCulture)}{proxy} was not captured. It was stopped before any network I/O.");
         }
     }
 }

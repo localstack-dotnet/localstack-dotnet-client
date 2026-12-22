@@ -1,6 +1,6 @@
 namespace LocalStack.Client;
 
-public class SessionStandalone : ISessionStandalone
+public sealed class SessionStandalone : ISessionStandalone
 {
     private ISessionOptions? _sessionOptions;
     private IConfigOptions? _configOptions;

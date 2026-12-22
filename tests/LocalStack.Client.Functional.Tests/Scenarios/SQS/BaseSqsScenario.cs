@@ -147,8 +147,7 @@ public abstract class BaseSqsScenario : BaseScenario
         return createQueueResponse;
     }
 
-    // slopwatch-ignore: SW002 The SQS SDK returns and accepts queue URLs as strings; remove if its contract changes.
-    [SuppressMessage("Design", "CA1054:URI-like parameters should not be strings", Justification = "The SQS SDK returns and accepts queue URLs as strings.")]
+    [SuppressMessage("Design", "CA1054:URI-like parameters should not be strings", Justification = "The SQS SDK returns and accepts queue URLs as strings.")] // slopwatch-ignore: SW002 The SQS SDK returns and accepts queue URLs as strings; remove if its contract changes.
     protected async Task<DeleteQueueResponse> DeleteQueueAsync(string queueUrl, CancellationToken cancellationToken = default)
     {
         var deleteQueueRequest = new DeleteQueueRequest(queueUrl);

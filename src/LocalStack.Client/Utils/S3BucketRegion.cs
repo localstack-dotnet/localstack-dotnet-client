@@ -165,8 +165,7 @@ internal static class S3BucketRegion
             return null;
         }
 
-        // slopwatch-ignore: SW002 EP-9a.2 requires a catch-all for this best-effort trace write.
-        [SuppressMessage("Design", "CA1031:Do not catch general exception types",
+        [SuppressMessage("Design", "CA1031:Do not catch general exception types", // slopwatch-ignore: SW002 EP-9a.2 requires a catch-all for this best-effort trace write.
                          Justification = "EP-9a.2: the failsafe's one-time signal must never fail the request; trace listeners may throw any exception type.")]
         private static void WarnMissingMember(string member)
         {

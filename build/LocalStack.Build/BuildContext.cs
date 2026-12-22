@@ -1,3 +1,4 @@
+using System.Globalization;
 
 namespace LocalStack.Build;
 
@@ -327,7 +328,7 @@ public sealed class BuildContext : FrostingContext
         }
 
         // Generate build metadata
-        var buildDate = DateTime.UtcNow.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture);
+        var buildDate = DateTime.UtcNow.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
         var commitSha = GetGitCommitSha();
 
         // Release integration branches: 3.1.0-preview.20261130.sha
@@ -367,8 +368,7 @@ public sealed class BuildContext : FrostingContext
     /// Gets the short git commit SHA for version metadata
     /// </summary>
     /// <returns>Short commit SHA or timestamp fallback</returns>
-    // slopwatch-ignore: SW002 Developer and CI Git installations have different paths; the build uses the git executable selected by the runner.
-    [SuppressMessage("Security", "S4036:Use an absolute path for this command",
+    [SuppressMessage("Security", "S4036:Use an absolute path for this command", // slopwatch-ignore: SW002 Developer and CI Git installations have different paths; the build uses the git executable selected by the runner.
                      Justification = "Build tooling deliberately resolves git from PATH; the absolute location differs per developer machine and CI image.")]
     private string GetGitCommitSha()
     {
@@ -397,7 +397,7 @@ public sealed class BuildContext : FrostingContext
                     return ToPreReleaseIdentifier(commitSha);
                 }
 
-                this.Warning($"'git rev-parse --short HEAD' exited with code {process.ExitCode} and no usable output; " +
+                this.Warning($"'git rev-parse --short HEAD' exited with code {process.ExitCode.ToString(CultureInfo.InvariantCulture)} and no usable output; " +
                              "the package version will carry a timestamp instead of the commit SHA.");
             }
         }
@@ -407,7 +407,7 @@ public sealed class BuildContext : FrostingContext
         }
 
         // Fallback to timestamp-based identifier
-        return ToPreReleaseIdentifier(DateTime.UtcNow.ToString("HHmmss", System.Globalization.CultureInfo.InvariantCulture));
+        return ToPreReleaseIdentifier(DateTime.UtcNow.ToString("HHmmss", CultureInfo.InvariantCulture));
     }
 
     /// <summary>
@@ -479,7 +479,7 @@ public sealed class BuildContext : FrostingContext
 
         if (process.ExitCode != 0)
         {
-            throw new InvalidOperationException($"'dotnet msbuild {csprojPath}' exited with code {process.ExitCode}: {output}{error}");
+            throw new InvalidOperationException($"'dotnet msbuild {csprojPath}' exited with code {process.ExitCode.ToString(CultureInfo.InvariantCulture)}: {output}{error}");
         }
 
         // With one property MSBuild prints the bare value; with several it prints JSON.

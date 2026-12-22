@@ -3,9 +3,7 @@ using Cake.Common.Tools.DotNet.Format;
 namespace LocalStack.Build;
 
 [TaskName("check-format")]
-#pragma warning disable CA1515 // Cake Frosting discovers tasks using Assembly.GetExportedTypes().
 public sealed class CheckFormatTask : FrostingTask<BuildContext>
-#pragma warning restore CA1515
 {
     public override void Run(BuildContext context)
     {

@@ -1,8 +1,6 @@
 namespace LocalStack.Client.Functional.Tests.Scenarios.IdenticalDualConfiguration;
 
 /// <summary>Verifies the identical Client and AWS SDK configuration contract used by Aspire Hosting 17.0.</summary>
-// slopwatch-ignore: SW002 Public xUnit scenarios inherit this shared test.
-[SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "Public xUnit scenarios inherit this test.")]
 public abstract class BaseIdenticalDualConfigurationScenario
 {
     private readonly Func<Task<ProbeNetwork>> _getNetwork;

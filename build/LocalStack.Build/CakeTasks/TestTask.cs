@@ -1,9 +1,7 @@
 namespace LocalStack.Build;
 
 [TaskName("tests"), IsDependentOn(typeof(BuildTask))]
-#pragma warning disable CA1515 // Cake Frosting discovers tasks using Assembly.GetExportedTypes().
 public sealed class TestTask : FrostingTask<BuildContext>
-#pragma warning restore CA1515
 {
     private const string FunctionalTestsAssemblyName = "LocalStack.Client.Functional.Tests";
 

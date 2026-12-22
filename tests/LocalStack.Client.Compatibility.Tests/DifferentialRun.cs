@@ -10,8 +10,6 @@ namespace LocalStack.Client.Compatibility.Tests;
 /// The observations and the summary go to <c>differential-&lt;framework&gt;</c> under the test results directory, so a failing
 /// run leaves its evidence next to the TRX file. The empty AWS profile files are deleted when each harness exits.
 /// </remarks>
-// slopwatch-ignore: SW002 xUnit injects class fixtures into public test classes, so the fixture is public too.
-[SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "The fixture of a public xUnit test class.")]
 public sealed class DifferentialRun
 {
     public const string V30 = "LocalStack.Client.Compat.Harness.V30";

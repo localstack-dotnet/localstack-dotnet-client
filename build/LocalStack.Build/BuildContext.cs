@@ -1,9 +1,7 @@
 
 namespace LocalStack.Build;
 
-#pragma warning disable CA1515 // The exported Cake tasks expose this context in their base type and Run signature.
 public sealed class BuildContext : FrostingContext
-#pragma warning restore CA1515
 {
     public const string LocalStackClientProjName = "LocalStack.Client";
     public const string LocalStackClientExtensionsProjName = "LocalStack.Client.Extensions";

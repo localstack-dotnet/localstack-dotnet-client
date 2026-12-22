@@ -1,7 +1,5 @@
 namespace LocalStack.Client.Functional.Tests.Fixtures;
 
-// slopwatch-ignore: SW002 xUnit discovers only public test classes.
-[SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "xUnit requires public test classes for discovery.")]
 [Collection(nameof(FixtureEnvironmentCollectionDefinition))]
 public sealed class FixtureConfigurationTests
 {

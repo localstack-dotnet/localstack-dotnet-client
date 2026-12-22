@@ -22,8 +22,8 @@ internal static class HarnessProcess
 
     public static HarnessRun Run(string harnessName, string scenarioFile, string workDirectory)
     {
-        string configFile = Path.Combine(workDirectory, "empty-aws-config");
-        string credentialsFile = Path.Combine(workDirectory, "empty-aws-credentials");
+        var configFile = Path.Combine(workDirectory, "empty-aws-config");
+        var credentialsFile = Path.Combine(workDirectory, "empty-aws-credentials");
         File.Create(configFile).Dispose();
         File.Create(credentialsFile).Dispose();
         try
@@ -39,7 +39,7 @@ internal static class HarnessProcess
 
     private static HarnessRun Start(string harnessName, string scenarioFile, string workDirectory, string configFile, string credentialsFile)
     {
-        string outputFile = Path.Combine(workDirectory, harnessName + ".json");
+        var outputFile = Path.Combine(workDirectory, harnessName + ".json");
 
         var startInfo = new ProcessStartInfo(Executable(HarnessPath(harnessName)))
         {
@@ -49,7 +49,7 @@ internal static class HarnessProcess
             CreateNoWindow = true,
             WorkingDirectory = workDirectory,
         };
-        foreach (string name in startInfo.Environment.Keys.Where(IsAwsVariable).ToList())
+        foreach (var name in startInfo.Environment.Keys.Where(IsAwsVariable).ToList())
         {
             startInfo.Environment.Remove(name);
         }
@@ -91,8 +91,8 @@ internal static class HarnessProcess
     /// <summary>The results directory Microsoft.Testing.Platform was given, else the project's <c>TestResults</c> folder.</summary>
     public static string ResultsDirectory()
     {
-        string[] arguments = Environment.GetCommandLineArgs();
-        int index = Array.IndexOf(arguments, "--results-directory");
+        var arguments = Environment.GetCommandLineArgs();
+        var index = Array.IndexOf(arguments, "--results-directory");
 
         return index >= 0 && index + 1 < arguments.Length ? arguments[index + 1] : Metadata("DefaultResultsDirectory");
     }

@@ -4,7 +4,7 @@ public class SessionReflection : ISessionReflection
 {
     public IServiceMetadata ExtractServiceMetadata<TClient>() where TClient : AmazonServiceClient
     {
-        Type clientType = typeof(TClient);
+        var clientType = typeof(TClient);
 
         return ExtractServiceMetadata(clientType);
     }
@@ -17,7 +17,7 @@ public class SessionReflection : ISessionReflection
         }
 
 #if NET10_0_OR_GREATER
-        if (GeneratedClientRegistry.TryGetClient(clientType, out GeneratedClientRegistry.ClientEntry? entry))
+        if (GeneratedClientRegistry.TryGetClient(clientType, out var entry))
         {
             return entry.Metadata();
         }
@@ -41,7 +41,7 @@ public class SessionReflection : ISessionReflection
     private static IServiceMetadata ExtractLegacyServiceMetadata(Type clientType)
     {
 #pragma warning disable S3011 // The legacy fallback requires the SDK client's private serviceMetadata field.
-        FieldInfo serviceMetadataField = clientType.GetField("serviceMetadata", BindingFlags.Static | BindingFlags.NonPublic) ??
+        var serviceMetadataField = clientType.GetField("serviceMetadata", BindingFlags.Static | BindingFlags.NonPublic) ??
                                          throw new InvalidOperationException($"Invalid service type {clientType}");
 #pragma warning restore S3011
 
@@ -51,7 +51,7 @@ public class SessionReflection : ISessionReflection
 
     public ClientConfig CreateClientConfig<TClient>() where TClient : AmazonServiceClient
     {
-        Type clientType = typeof(TClient);
+        var clientType = typeof(TClient);
 
         return CreateClientConfig(clientType);
     }
@@ -64,7 +64,7 @@ public class SessionReflection : ISessionReflection
         }
 
 #if NET10_0_OR_GREATER
-        if (GeneratedClientRegistry.TryGetClient(clientType, out GeneratedClientRegistry.ClientEntry? entry))
+        if (GeneratedClientRegistry.TryGetClient(clientType, out var entry))
         {
             return entry.CreateConfig();
         }
@@ -87,8 +87,8 @@ public class SessionReflection : ISessionReflection
 #endif
     private static ClientConfig CreateLegacyClientConfig(Type clientType)
     {
-        ConstructorInfo clientConstructorInfo = FindConstructorWithCredentialsAndClientConfig(clientType);
-        ParameterInfo clientConfigParam = clientConstructorInfo.GetParameters()[1];
+        var clientConstructorInfo = FindConstructorWithCredentialsAndClientConfig(clientType);
+        var clientConfigParam = clientConstructorInfo.GetParameters()[1];
 
         return (ClientConfig)(Activator.CreateInstance(clientConfigParam.ParameterType) ??
                               throw new InvalidOperationException($"Cannot create client configuration type {clientConfigParam.ParameterType}"));
@@ -117,7 +117,7 @@ public class SessionReflection : ISessionReflection
 
 #if NET10_0_OR_GREATER
         if (amazonServiceClient.Config is ClientConfig clientConfig &&
-            GeneratedClientRegistry.TryGetConfig(clientConfig.GetType(), out GeneratedClientRegistry.ConfigEntry? entry) && entry.PlainRegion)
+            GeneratedClientRegistry.TryGetConfig(clientConfig.GetType(), out var entry) && entry.PlainRegion)
         {
             SetPlainClientRegion(clientConfig, systemName);
             return;
@@ -142,14 +142,14 @@ public class SessionReflection : ISessionReflection
     // lets it through unwrapped, as the net472 and netstandard2.0 assets do. The explicit-endpoint branch throws the same
     // shape for the same configuration type and fallback setting.
     private static bool WrapsRegionErrors(ClientConfig config) =>
-        (GeneratedClientRegistry.TryGetConfig(config.GetType(), out GeneratedClientRegistry.ConfigEntry? entry) && entry.PlainRegion) || !ReflectionFallback.IsSupported;
+        (GeneratedClientRegistry.TryGetConfig(config.GetType(), out var entry) && entry.PlainRegion) || !ReflectionFallback.IsSupported;
 
 #endif
 
     private static string SigningRegion(ClientConfig liveConfig, string systemName, bool wrapErrors, Func<ClientConfig?> createFresh)
     {
-        RegionEndpoint region = GetSigningRegionEndpoint(systemName, wrapErrors);
-        ClientConfig? probe = RegionEndpointRejection.TryCreateFresh(liveConfig, createFresh);
+        var region = GetSigningRegionEndpoint(systemName, wrapErrors);
+        var probe = RegionEndpointRejection.TryCreateFresh(liveConfig, createFresh);
         if (probe is not null)
         {
             try
@@ -169,7 +169,7 @@ public class SessionReflection : ISessionReflection
         const string fipsPrefix = "fips-";
         const string fipsSuffix = "-fips";
 
-        string name = region.SystemName;
+        var name = region.SystemName;
         if (name.StartsWith(fipsPrefix, StringComparison.Ordinal))
         {
             name = name.Substring(fipsPrefix.Length);
@@ -212,7 +212,7 @@ public class SessionReflection : ISessionReflection
 #endif
     private static void SetLegacyClientRegion(AmazonServiceClient amazonServiceClient, string systemName)
     {
-        PropertyInfo? regionEndpointProperty = amazonServiceClient.Config.GetType()
+        var regionEndpointProperty = amazonServiceClient.Config.GetType()
                                                                   .GetProperty(nameof(amazonServiceClient.Config.RegionEndpoint),
                                                                                BindingFlags.Public | BindingFlags.Instance);
         regionEndpointProperty?.SetValue(amazonServiceClient.Config, RegionEndpoint.GetBySystemName(systemName));
@@ -232,7 +232,7 @@ public class SessionReflection : ISessionReflection
         }
 #endif
 #if NET10_0_OR_GREATER
-        if (GeneratedClientRegistry.TryGetConfig(clientConfig.GetType(), out GeneratedClientRegistry.ConfigEntry? entry) && entry.Style != null)
+        if (GeneratedClientRegistry.TryGetConfig(clientConfig.GetType(), out var entry) && entry.Style != null)
         {
             return entry.Style(clientConfig, value);
         }
@@ -253,7 +253,7 @@ public class SessionReflection : ISessionReflection
 #endif
     private static bool SetLegacyForcePathStyle(ClientConfig clientConfig, bool value)
     {
-        PropertyInfo? forcePathStyleProperty = clientConfig.GetType().GetProperty("ForcePathStyle", BindingFlags.Public | BindingFlags.Instance);
+        var forcePathStyleProperty = clientConfig.GetType().GetProperty("ForcePathStyle", BindingFlags.Public | BindingFlags.Instance);
 
         if (forcePathStyleProperty == null)
         {
@@ -273,15 +273,15 @@ public class SessionReflection : ISessionReflection
         return clientType.GetConstructors(BindingFlags.Instance | BindingFlags.Public)
                          .Single(info =>
                          {
-                             ParameterInfo[] parameterInfos = info.GetParameters();
+                             var parameterInfos = info.GetParameters();
 
                              if (parameterInfos.Length != 2)
                              {
                                  return false;
                              }
 
-                             ParameterInfo credentialsParameter = parameterInfos[0];
-                             ParameterInfo clientConfigParameter = parameterInfos[1];
+                             var credentialsParameter = parameterInfos[0];
+                             var clientConfigParameter = parameterInfos[1];
 
                              return string.Equals(credentialsParameter.Name, "credentials", StringComparison.Ordinal) &&
                                     credentialsParameter.ParameterType == typeof(AWSCredentials) &&

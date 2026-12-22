@@ -32,14 +32,14 @@ collection.Configure<ConfigOptions>(options => configuration.GetSection("LocalSt
 
 collection.AddTransient<IConfig, Config>(provider =>
           {
-              ConfigOptions options = provider.GetRequiredService<IOptions<ConfigOptions>>().Value;
+              var options = provider.GetRequiredService<IOptions<ConfigOptions>>().Value;
 
               return new Config(options);
           })
           .AddSingleton<ISessionReflection, SessionReflection>()
           .AddSingleton<ISession, Session>(provider =>
           {
-              SessionOptions sessionOptions = provider.GetRequiredService<IOptions<SessionOptions>>().Value;
+              var sessionOptions = provider.GetRequiredService<IOptions<SessionOptions>>().Value;
               var config = provider.GetRequiredService<IConfig>();
               var sessionReflection = provider.GetRequiredService<ISessionReflection>();
 
@@ -52,7 +52,7 @@ collection.AddTransient<IConfig, Config>(provider =>
               return (IAmazonS3)session.CreateClientByInterface<IAmazonS3>();
           });
 
-ServiceProvider serviceProvider = collection.BuildServiceProvider();
+var serviceProvider = collection.BuildServiceProvider();
 
 var amazonS3Client = serviceProvider.GetRequiredService<IAmazonS3>();
 
@@ -75,7 +75,7 @@ static async Task CreateBucketAndUploadFileAsync(IAmazonS3 s3Client, string buck
         Console.WriteLine("The bucket {0} created", bucketName);
 
         // Retrieve the bucket location.
-        string bucketLocation = await FindBucketLocationAsync(s3Client, bucketName).ConfigureAwait(false);
+        var bucketLocation = await FindBucketLocationAsync(s3Client, bucketName).ConfigureAwait(false);
         Console.WriteLine("The bucket's location: {0}", bucketLocation);
 
         using var fileTransferUtility = new TransferUtility(s3Client);
@@ -97,7 +97,7 @@ static async Task CreateBucketAndUploadFileAsync(IAmazonS3 s3Client, string buck
 static async Task<string> FindBucketLocationAsync(IAmazonS3 client, string bucketName)
 {
     var request = new GetBucketLocationRequest() { BucketName = bucketName };
-    GetBucketLocationResponse response = await client.GetBucketLocationAsync(request).ConfigureAwait(false);
+    var response = await client.GetBucketLocationAsync(request).ConfigureAwait(false);
     var bucketLocation = response.Location.Value;
 
     return bucketLocation;

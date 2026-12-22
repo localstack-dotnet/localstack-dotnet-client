@@ -26,14 +26,14 @@ internal static class Program
     {
         // Every SDK client this probe builds, including the parameterless ones, may reach only the emulator.
         EmulatorEgressGuard.Install();
-        string mode = args[0];
-        string bucket = args[1];
-        string topic = args[2];
-        bool serviceEndpoint = bool.Parse(args[3]);
+        var mode = args[0];
+        var bucket = args[1];
+        var topic = args[2];
+        var serviceEndpoint = bool.Parse(args[3]);
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(2));
-        CancellationToken cancellationToken = timeout.Token;
+        var cancellationToken = timeout.Token;
         using var configuration = (ConfigurationRoot)new ConfigurationBuilder().AddEnvironmentVariables().Build();
-        string endpoint = Required(configuration, "AWS_ENDPOINT_URL");
+        var endpoint = Required(configuration, "AWS_ENDPOINT_URL");
         AllowEmulator(configuration, endpoint);
         ValidateInputs(configuration, endpoint, mode, serviceEndpoint);
 
@@ -50,7 +50,7 @@ internal static class Program
             AuthenticationRegion = Region,
         });
 
-        bool bucketCreated = false;
+        var bucketCreated = false;
         string? topicArn = null;
         try
         {
@@ -95,7 +95,7 @@ internal static class Program
     private static async Task CheckOrdinarySnsRegionAsync(string topic, CancellationToken cancellationToken)
     {
         using var ordinary = new AmazonSimpleNotificationServiceClient();
-        CreateTopicResponse result = await ordinary.CreateTopicAsync(topic, cancellationToken).ConfigureAwait(false);
+        var result = await ordinary.CreateTopicAsync(topic, cancellationToken).ConfigureAwait(false);
         try
         {
             RequireRegionalTopicArn(result.TopicArn);
@@ -109,7 +109,7 @@ internal static class Program
 
     private static void ValidateInputs(ConfigurationRoot configuration, string endpoint, string mode, bool serviceEndpoint)
     {
-        string? s3Endpoint = configuration["AWS_ENDPOINT_URL_S3"];
+        var s3Endpoint = configuration["AWS_ENDPOINT_URL_S3"];
         if (serviceEndpoint ? !string.Equals(endpoint, s3Endpoint, StringComparison.Ordinal) : s3Endpoint is not null)
         {
             throw new InvalidOperationException("The S3-specific endpoint must be absent or identical to the global endpoint.");
@@ -123,7 +123,7 @@ internal static class Program
 
     private static void RequireRegionalTopicArn(string topicArn)
     {
-        string[] parts = topicArn.Split(':');
+        var parts = topicArn.Split(':');
         if (parts.Length < 6 || !string.Equals(parts[0], "arn", StringComparison.Ordinal) ||
             !string.Equals(parts[2], "sns", StringComparison.Ordinal) ||
             !string.Equals(parts[3], Region, StringComparison.Ordinal))
@@ -138,8 +138,8 @@ internal static class Program
         services.AddLocalStack(configuration);
         services.AddAwsService<IAmazonS3>();
         services.AddAwsService<IAmazonSimpleNotificationService>();
-        using ServiceProvider provider = services.BuildServiceProvider();
-        ISession session = SessionStandalone.Init()
+        using var provider = services.BuildServiceProvider();
+        var session = SessionStandalone.Init()
             .WithSessionOptions(new SessionOptions(
                 Required(configuration, "LocalStack:Session:AwsAccessKeyId"),
                 Required(configuration, "LocalStack:Session:AwsAccessKey"),
@@ -151,11 +151,11 @@ internal static class Program
                 edgePort: int.Parse(Required(configuration, "LocalStack:Config:EdgePort"), CultureInfo.InvariantCulture)))
             .Create();
 
-        bool useDi = string.Equals(mode, "di", StringComparison.Ordinal);
-        using IAmazonS3 local = useDi
+        var useDi = string.Equals(mode, "di", StringComparison.Ordinal);
+        using var local = useDi
             ? provider.GetRequiredService<IAmazonS3>()
             : (IAmazonS3)session.CreateClientByInterface<IAmazonS3>();
-        using IAmazonSimpleNotificationService sns = useDi
+        using var sns = useDi
             ? provider.GetRequiredService<IAmazonSimpleNotificationService>()
             : (IAmazonSimpleNotificationService)session.CreateClientByInterface<IAmazonSimpleNotificationService>();
         using var ordinary = new AmazonS3Client();
@@ -163,13 +163,13 @@ internal static class Program
         await RequireBucketAsync(local, bucket, "LocalStack client", cancellationToken).ConfigureAwait(false);
         await RequireBucketAsync(ordinary, bucket, "parameterless AWS client", cancellationToken).ConfigureAwait(false);
 
-        CreateTopicResponse result = await sns.CreateTopicAsync(topic, cancellationToken).ConfigureAwait(false);
+        var result = await sns.CreateTopicAsync(topic, cancellationToken).ConfigureAwait(false);
         return result.TopicArn;
     }
 
     private static async Task RequireBucketAsync(IAmazonS3 client, string expected, string name, CancellationToken cancellationToken)
     {
-        ListBucketsResponse response = await client.ListBucketsAsync(cancellationToken).ConfigureAwait(false);
+        var response = await client.ListBucketsAsync(cancellationToken).ConfigureAwait(false);
         if (response.Buckets is null || !response.Buckets.Any(bucket => string.Equals(bucket.BucketName, expected, StringComparison.Ordinal)))
         {
             throw new InvalidOperationException($"{name} did not return the independently seeded bucket {expected}.");

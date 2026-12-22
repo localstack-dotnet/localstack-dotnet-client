@@ -20,7 +20,7 @@ public sealed class AwsSetupParityTests
             return false;
         }
 
-        ParameterInfo[] parameters = method.GetParameters();
+        var parameters = method.GetParameters();
         return parameters.Length is 1 or 2 && parameters[0].ParameterType == typeof(IConfiguration)
             && (parameters.Length == 1 || parameters[1].ParameterType == typeof(string));
     }
@@ -50,9 +50,9 @@ public sealed class AwsSetupParityTests
     {
         var callbacks = Local.Where(m => m.GetParameters().Any(p => p.Name is "configAction")).ToArray();
         Assert.Equal(8, callbacks.Length);
-        foreach (MethodInfo method in Local)
+        foreach (var method in Local)
         {
-            int? priority = method.GetCustomAttribute<OverloadResolutionPriorityAttribute>()?.Priority;
+            var priority = method.GetCustomAttribute<OverloadResolutionPriorityAttribute>()?.Priority;
             Assert.Equal(callbacks.Contains(method) ? -1 : (int?)null, priority);
         }
     }
@@ -61,10 +61,10 @@ public sealed class AwsSetupParityTests
     public void Every_Registration_Should_Produce_The_Same_Descriptor_As_Setup()
     {
         var mirrors = Local.Where(m => !LocalOnly(m)).ToDictionary(Signature, StringComparer.Ordinal);
-        foreach (MethodInfo method in Aws.Where(m => !Reader(m)))
+        foreach (var method in Aws.Where(m => !Reader(m)))
         {
-            ServiceDescriptor expected = Describe(method);
-            ServiceDescriptor actual = Describe(mirrors[Signature(method)]);
+            var expected = Describe(method);
+            var actual = Describe(mirrors[Signature(method)]);
             Assert.Equal(expected.ServiceType, actual.ServiceType);
             Assert.Equal(expected.ServiceKey, actual.ServiceKey);
             Assert.Equal(expected.IsKeyedService, actual.IsKeyedService);
@@ -78,7 +78,7 @@ public sealed class AwsSetupParityTests
         var options = new AWSOptions();
         Func<IServiceProvider, AWSOptions> factory = _ => options;
         Action<ClientConfig, IServiceProvider> callback = (config, _) => config.MaxErrorRetry = 2;
-        object[] arguments = registration.GetParameters().Select<ParameterInfo, object>(parameter => parameter.Name switch
+        var arguments = registration.GetParameters().Select<ParameterInfo, object>(parameter => parameter.Name switch
         {
             "collection" => services,
             "serviceKey" => "key",
@@ -88,14 +88,14 @@ public sealed class AwsSetupParityTests
             "configAction" => callback,
             _ => throw new InvalidOperationException(parameter.Name),
         }).ToArray();
-        MethodInfo method = registration.IsGenericMethod ? registration.MakeGenericMethod(typeof(IAmazonS3)) : registration;
+        var method = registration.IsGenericMethod ? registration.MakeGenericMethod(typeof(IAmazonS3)) : registration;
         Assert.Same(services, method.Invoke(null, arguments));
         return Assert.Single(services);
     }
 
     private static string Signature(MethodInfo method)
     {
-        string name = method.Name.Replace("AWS", "Aws", StringComparison.Ordinal);
+        var name = method.Name.Replace("AWS", "Aws", StringComparison.Ordinal);
         var constraints = method.GetGenericArguments().Select(t =>
             $"{t.GenericParameterAttributes}:{string.Join(",", t.GetGenericParameterConstraints().Select(TypeKey).Order(StringComparer.Ordinal))}");
         var parameters = method.GetParameters().Select(p =>

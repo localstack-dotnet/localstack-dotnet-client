@@ -1,10 +1,10 @@
-using Type = System.Type;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Amazon.Runtime.Internal;
 using LocalStack.Client.Integration.Tests.SdkContract;
+using Type = System.Type;
 
 namespace LocalStack.Client.Integration.Tests;
 
@@ -64,7 +64,7 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
     public void Presigned_Operations_Should_Be_The_Ones_Known_Limit_KL6_Lists()
     {
         var operations = new List<string>();
-        foreach ((string service, Type marker) in new[]
+        foreach ((var service, var marker) in new[]
                  {
                      ("RDS", typeof(Amazon.RDS.Internal.IPreSignedUrlRequest)), ("Neptune", typeof(Amazon.Neptune.Internal.IPreSignedUrlRequest)),
                      ("DocDB", typeof(Amazon.DocDB.Internal.IPreSignedUrlRequest)),
@@ -85,10 +85,10 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
         using var capture = new RequestCapture();
         var config = new Config(new ConfigOptions(EmulatorHost, useSsl: false, edgePort: EmulatorPort, useServiceUrl: true));
         PresignCase presign = PresignCase.Create(service, CreateSession(config));
-        using AmazonServiceClient client = presign.Client;
+        using var client = presign.Client;
 
         Assert.Null(client.Config.RegionEndpoint);
-        NullReferenceException failure = await Assert.ThrowsAsync<NullReferenceException>(() => capture.RunAsync(presign.Call));
+        var failure = await Assert.ThrowsAsync<NullReferenceException>(() => capture.RunAsync(presign.Call));
 
         Assert.Contains($"Amazon.{service}.Internal.PreSignedUrlRequestHandler", failure.StackTrace, StringComparison.Ordinal);
         Assert.Null(presign.PreSignedUrl());
@@ -99,15 +99,15 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
     public async Task Aws_Standard_Endpoint_Should_Presign_For_The_Emulator_Async(string service)
     {
         using var culture = new CultureScope();
-        string variable = service switch { "RDS" => "AWS_ENDPOINT_URL_RDS", "Neptune" => "AWS_ENDPOINT_URL_NEPTUNE", _ => "AWS_ENDPOINT_URL_DOCDB" };
+        var variable = service switch { "RDS" => "AWS_ENDPOINT_URL_RDS", "Neptune" => "AWS_ENDPOINT_URL_NEPTUNE", _ => "AWS_ENDPOINT_URL_DOCDB" };
         Environment.SetEnvironmentVariable(variable, $"http://{EmulatorHost}:{EmulatorPort}");
         FallbackInternalConfigurationFactory.Reset();
         using var capture = new RequestCapture();
         var config = new Config(new ConfigOptions("library-endpoint", useSsl: false, edgePort: EmulatorPort));
         PresignCase presign = PresignCase.Create(service, CreateSession(config));
-        using AmazonServiceClient client = presign.Client;
+        using var client = presign.Client;
 
-        CapturedRequest reached = await capture.CaptureAsync(presign.Call);
+        var reached = await capture.CaptureAsync(presign.Call);
 
         Assert.Equal(1, capture.Requests);
         Assert.Equal(EmulatorHost, new Uri(reached.Url).Host);
@@ -126,7 +126,7 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
     {
         public static PresignCase Create(string service, Session session)
         {
-            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            var cancellationToken = TestContext.Current.CancellationToken;
             PresignCase presign;
             switch (service)
             {

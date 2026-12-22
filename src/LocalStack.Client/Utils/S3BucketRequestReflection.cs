@@ -17,22 +17,22 @@ internal sealed class S3BucketRequestReflection : IS3BucketRequestMembers
         (useClientRegion, bucketRegionName, regionChosen) = (false, null, false);
         try
         {
-            Type type = request.GetType();
-            PropertyInfo? use = Find(type, "UseClientRegion", "System.Boolean", write: false);
-            PropertyInfo? region = Find(type, "BucketRegion", "Amazon.S3.S3Region", write: false);
-            PropertyInfo? regionName = Find(type, "BucketRegionName", "System.String", write: true);
-            PropertyInfo? configurationProperty = Find(type, "PutBucketConfiguration", "Amazon.S3.Model.PutBucketConfiguration", write: false);
+            var type = request.GetType();
+            var use = Find(type, "UseClientRegion", "System.Boolean", write: false);
+            var region = Find(type, "BucketRegion", "Amazon.S3.S3Region", write: false);
+            var regionName = Find(type, "BucketRegionName", "System.String", write: true);
+            var configurationProperty = Find(type, "PutBucketConfiguration", "Amazon.S3.Model.PutBucketConfiguration", write: false);
             if (use is null || region is null || regionName is null || configurationProperty is null)
             {
                 return false;
             }
 
-            object? configuration = configurationProperty.GetValue(request);
-            bool configured = false;
+            var configuration = configurationProperty.GetValue(request);
+            var configured = false;
             if (configuration is not null)
             {
-                PropertyInfo? location = Find(configuration.GetType(), "Location", "Amazon.S3.Model.LocationInfo", write: false);
-                PropertyInfo? constraint = Find(configuration.GetType(), "LocationConstraint", "Amazon.S3.BucketLocationConstraint", write: false);
+                var location = Find(configuration.GetType(), "Location", "Amazon.S3.Model.LocationInfo", write: false);
+                var constraint = Find(configuration.GetType(), "LocationConstraint", "Amazon.S3.BucketLocationConstraint", write: false);
                 if (location is null || constraint is null)
                 {
                     return false;
@@ -41,9 +41,9 @@ internal sealed class S3BucketRequestReflection : IS3BucketRequestMembers
                 configured = location.GetValue(configuration) is not null || constraint.GetValue(configuration) is not null;
             }
 
-            bool useClientRegionValue = (bool)use.GetValue(request)!;
-            string? regionNameValue = (string?)regionName.GetValue(request);
-            bool chosen = region.GetValue(request) is not null || !string.IsNullOrEmpty(regionNameValue) || configured;
+            var useClientRegionValue = (bool)use.GetValue(request)!;
+            var regionNameValue = (string?)regionName.GetValue(request);
+            var chosen = region.GetValue(request) is not null || !string.IsNullOrEmpty(regionNameValue) || configured;
             (useClientRegion, bucketRegionName, regionChosen) = (useClientRegionValue, regionNameValue, chosen);
             return true;
         }
@@ -60,15 +60,15 @@ internal sealed class S3BucketRequestReflection : IS3BucketRequestMembers
         (useClientRegion, regionChosen) = (false, false);
         try
         {
-            PropertyInfo? use = Find(request.GetType(), "UseClientRegion", "System.Boolean", write: true);
-            PropertyInfo? region = Find(request.GetType(), "BucketRegion", "Amazon.S3.S3Region", write: false);
+            var use = Find(request.GetType(), "UseClientRegion", "System.Boolean", write: true);
+            var region = Find(request.GetType(), "BucketRegion", "Amazon.S3.S3Region", write: false);
             if (use is null || region is null)
             {
                 return false;
             }
 
-            bool useValue = (bool)use.GetValue(request)!;
-            bool chosen = region.GetValue(request) is not null;
+            var useValue = (bool)use.GetValue(request)!;
+            var chosen = region.GetValue(request) is not null;
             (useClientRegion, regionChosen) = (useValue, chosen);
             return true;
         }
@@ -88,7 +88,7 @@ internal sealed class S3BucketRequestReflection : IS3BucketRequestMembers
     {
         try
         {
-            PropertyInfo? property = Find(request.GetType(), name, propertyType, write: true);
+            var property = Find(request.GetType(), name, propertyType, write: true);
             property?.SetValue(request, value);
             return property is not null;
         }
@@ -105,7 +105,7 @@ internal sealed class S3BucketRequestReflection : IS3BucketRequestMembers
 
     private static PropertyInfo? Lookup(Type type, string name, string propertyType, bool write)
     {
-        PropertyInfo? property = type.GetProperty(name, BindingFlags.Public | BindingFlags.Instance);
+        var property = type.GetProperty(name, BindingFlags.Public | BindingFlags.Instance);
         return property is not null && string.Equals(property.PropertyType.FullName, propertyType, StringComparison.Ordinal) && property.CanRead &&
                (!write || property.CanWrite)
             ? property

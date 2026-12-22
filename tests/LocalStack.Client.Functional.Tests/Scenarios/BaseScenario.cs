@@ -29,10 +29,10 @@ public abstract class BaseScenario : IAsyncLifetime
     {
         ArgumentNullException.ThrowIfNull(emulatorFixture);
 
-        ConfigurationBuilder configurationBuilder = TestFixture.CreateConfigureAppConfiguration(configFile, emulatorFixture.HostEndpoint, useServiceUrl);
+        var configurationBuilder = TestFixture.CreateConfigureAppConfiguration(configFile, emulatorFixture.HostEndpoint, useServiceUrl);
         Configuration = configurationBuilder.Build();
 
-        IServiceCollection serviceCollection = TestFixture.CreateServiceCollection(Configuration);
+        var serviceCollection = TestFixture.CreateServiceCollection(Configuration);
 
         serviceCollection.AddAwsService<IAmazonS3>()
                          .AddAwsService<IAmazonDynamoDB>()
@@ -52,7 +52,7 @@ public abstract class BaseScenario : IAsyncLifetime
 
     protected TClient GetScenarioClient<TClient>() where TClient : class, IAmazonService
     {
-        TClient client = ServiceProvider.GetRequiredService<TClient>();
+        var client = ServiceProvider.GetRequiredService<TClient>();
         AssertRoutedToEmulator(client);
 
         return client;
@@ -99,9 +99,9 @@ public abstract class BaseScenario : IAsyncLifetime
     {
         List<Exception>? failures = null;
 
-        for (int index = _cleanups.Count - 1; index >= 0; index--)
+        for (var index = _cleanups.Count - 1; index >= 0; index--)
         {
-            CleanupRegistration registration = _cleanups[index];
+            var registration = _cleanups[index];
 
             try
             {

@@ -23,7 +23,7 @@ internal sealed class S3BucketRequestAccessors : IS3BucketRequestMembers
         {
             useClientRegion = PutUseClientRegion(request);
             bucketRegionName = PutBucketRegionName(request);
-            object? configuration = PutConfiguration(request);
+            var configuration = PutConfiguration(request);
             regionChosen = PutBucketRegion(request) is not null || !string.IsNullOrEmpty(bucketRegionName) ||
                            (configuration is not null && (ConfigurationLocation(configuration) is not null || ConfigurationLocationConstraint(configuration) is not null));
             return true;

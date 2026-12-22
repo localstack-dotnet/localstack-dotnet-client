@@ -107,7 +107,7 @@ internal static class LibraryAdapter
         services.AddAwsService<TService>();
 #endif
         // The provider is not disposed: that would dispose the singleton client the scenario still observes.
-        ServiceProvider provider = services.BuildServiceProvider();
+        var provider = services.BuildServiceProvider();
 
         return (AmazonServiceClient)(object)provider.GetRequiredService<TService>();
     }
@@ -124,7 +124,7 @@ internal static class LibraryAdapter
 
     private static SessionClients StandaloneClientsFor(Scenario scenario)
     {
-        ISession session = SessionStandalone.Init().WithSessionOptions(CreateSessionOptions(scenario)).WithConfigurationOptions(CreateConfigOptions(scenario)).Create();
+        var session = SessionStandalone.Init().WithSessionOptions(CreateSessionOptions(scenario)).WithConfigurationOptions(CreateConfigOptions(scenario)).Create();
 #if LOCALSTACK_CLIENT_V30
         return new SessionClients(session, scenario.UseServiceUrl);
 #else

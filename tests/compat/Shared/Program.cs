@@ -31,9 +31,9 @@ internal static class Program
             return 2;
         }
 
-        using FileStream scenarioStream = File.OpenRead(args[0]);
-        using JsonDocument file = await JsonDocument.ParseAsync(scenarioStream).ConfigureAwait(false);
-        string? catalogMismatch = CatalogMismatch(file.RootElement);
+        using var scenarioStream = File.OpenRead(args[0]);
+        using var file = await JsonDocument.ParseAsync(scenarioStream).ConfigureAwait(false);
+        var catalogMismatch = CatalogMismatch(file.RootElement);
         if (catalogMismatch is not null)
         {
             await Console.Error.WriteLineAsync(catalogMismatch).ConfigureAwait(false);
@@ -41,15 +41,15 @@ internal static class Program
         }
 
         RequestCapture.Install();
-        IReadOnlyDictionary<string, ClientTypes> clients = ClientCatalog.Discover();
-        IReadOnlyList<Scenario> scenarios = Scenario.Expand(file.RootElement);
+        var clients = ClientCatalog.Discover();
+        var scenarios = Scenario.Expand(file.RootElement);
 
         using var output = new FileStream(args[1], FileMode.Create, FileAccess.Write);
         using var writer = new Utf8JsonWriter(output, new JsonWriterOptions { Indented = true });
         writer.WriteStartObject();
         WriteVersions(writer);
         writer.WriteStartArray("scenarios");
-        List<string> faults = await WriteScenariosAsync(writer, scenarios, clients).ConfigureAwait(false);
+        var faults = await WriteScenariosAsync(writer, scenarios, clients).ConfigureAwait(false);
         writer.WriteEndArray();
         writer.WriteEndObject();
         if (faults.Count == 0)
@@ -58,7 +58,7 @@ internal static class Program
         }
 
         await Console.Error.WriteLineAsync($"{faults.Count} scenario(s) hit a harness fault:").ConfigureAwait(false);
-        foreach (string fault in faults.Take(20))
+        foreach (var fault in faults.Take(20))
         {
             await Console.Error.WriteLineAsync(fault).ConfigureAwait(false);
         }
@@ -70,10 +70,10 @@ internal static class Program
     private static async Task<List<string>> WriteScenariosAsync(Utf8JsonWriter writer, IReadOnlyList<Scenario> scenarios, IReadOnlyDictionary<string, ClientTypes> clients)
     {
         var faults = new List<string>();
-        foreach (Scenario scenario in scenarios)
+        foreach (var scenario in scenarios)
         {
             var observations = new SortedDictionary<string, string>(StringComparer.Ordinal);
-            string? fault = await RunAsync(scenario, clients, observations, CancellationToken.None).ConfigureAwait(false);
+            var fault = await RunAsync(scenario, clients, observations, CancellationToken.None).ConfigureAwait(false);
             if (fault is not null)
             {
                 faults.Add(scenario.Id + ": " + fault);
@@ -84,7 +84,7 @@ internal static class Program
             writer.WriteString("id", scenario.Id);
             writer.WriteString("row", scenario.Row);
             writer.WriteStartObject("observations");
-            foreach (KeyValuePair<string, string> observation in observations)
+            foreach (var observation in observations)
             {
                 writer.WriteString(observation.Key, observation.Value);
             }
@@ -106,13 +106,13 @@ internal static class Program
             return null;
         }
 
-        if (!clients.TryGetValue(scenario.ServiceId, out ClientTypes? types))
+        if (!clients.TryGetValue(scenario.ServiceId, out var types))
         {
             observations["creation"] = "no AWS SDK client has this service ID";
             return null;
         }
 
-        using AmazonServiceClient? client = TryCreate(scenario, types, observations);
+        using var client = TryCreate(scenario, types, observations);
         if (client is not null)
         {
             if (string.Equals(scenario.Action, ScenarioActions.SetClientRegion, StringComparison.Ordinal) ||
@@ -123,7 +123,7 @@ internal static class Program
 
             if (string.Equals(scenario.Observe, "request", StringComparison.Ordinal))
             {
-                string? fault = await Operations.CaptureAsync(observations, client, scenario.Action, cancellationToken).ConfigureAwait(false);
+                var fault = await Operations.CaptureAsync(observations, client, scenario.Action, cancellationToken).ConfigureAwait(false);
                 if (fault is not null)
                 {
                     return fault;
@@ -149,7 +149,7 @@ internal static class Program
     {
         try
         {
-            AmazonServiceClient client = LibraryAdapter.CreateClient(scenario, types);
+            var client = LibraryAdapter.CreateClient(scenario, types);
             observations["creation"] = "ok";
             return client;
         }
@@ -185,7 +185,7 @@ internal static class Program
     private static string? CatalogMismatch(JsonElement file)
     {
 #if LOCALSTACK_CLIENT_V30
-        string[] listed = Scenario.Strings(file.GetProperty("catalog"));
+        var listed = Scenario.Strings(file.GetProperty("catalog"));
         string[] missing = [.. LibraryAdapter.CatalogServiceIds.Except(listed, StringComparer.Ordinal)];
         string[] extra = [.. listed.Except(LibraryAdapter.CatalogServiceIds, StringComparer.Ordinal)];
 

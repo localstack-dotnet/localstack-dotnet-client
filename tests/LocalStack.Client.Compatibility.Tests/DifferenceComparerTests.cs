@@ -17,10 +17,10 @@ public sealed class DifferenceComparerTests
     [Theory, InlineData(false), InlineData(true)]
     public void Delta_For_Another_Framework_Should_Be_Neither_Required_Nor_Accepted(bool attemptMatch)
     {
-        string other = IsNetFramework ? ModernBooleanFailure : FrameworkBooleanFailure;
+        var other = IsNetFramework ? ModernBooleanFailure : FrameworkBooleanFailure;
         var expected = Expect(BooleanCreationDelta(other));
 
-        string[] failures = Failures(Observe(("creation", attemptMatch ? other : "ok")), Observe(("creation", "ok")), expected);
+        var failures = Failures(Observe(("creation", attemptMatch ? other : "ok")), Observe(("creation", "ok")), expected);
         Assert.Equal(
             attemptMatch ? [$"Scenario g/Interface/S3 (row B4): field creation differs, 3.0 '{other}', 3.1 'ok', and expected-differences.json lists no delta for it."] : [],
             failures, StringComparer.Ordinal);
@@ -29,8 +29,8 @@ public sealed class DifferenceComparerTests
     [Fact]
     public void Delta_For_The_Current_Framework_Should_Be_Required()
     {
-        string current = IsNetFramework ? FrameworkBooleanFailure : ModernBooleanFailure;
-        string other = IsNetFramework ? ModernBooleanFailure : FrameworkBooleanFailure;
+        var current = IsNetFramework ? FrameworkBooleanFailure : ModernBooleanFailure;
+        var other = IsNetFramework ? ModernBooleanFailure : FrameworkBooleanFailure;
         var expected = Expect(BooleanCreationDelta(current), BooleanCreationDelta(other));
 
         Assert.Equal(
@@ -43,9 +43,9 @@ public sealed class DifferenceComparerTests
     [Fact]
     public void Unscoped_Delta_Should_Keep_Exact_Values_And_Be_Required_Alongside_Scoped_Deltas()
     {
-        string other = IsNetFramework ? ModernBooleanFailure : FrameworkBooleanFailure;
+        var other = IsNetFramework ? ModernBooleanFailure : FrameworkBooleanFailure;
         var expected = Expect(BooleanCreationDelta(other), new ExpectedDelta("config.proxy", "A", "none"));
-        HarnessRun v30 = Observe(("creation", "ok"), ("config.proxy", "A"));
+        var v30 = Observe(("creation", "ok"), ("config.proxy", "A"));
 
         Assert.Equal<string>([], Failures(v30, Observe(("creation", "ok"), ("config.proxy", "none")), expected));
         Assert.Equal(
@@ -62,16 +62,16 @@ public sealed class DifferenceComparerTests
     [Fact]
     public void Unlisted_Difference_Should_Fail_Naming_Scenario_Row_And_Field()
     {
-        string[] failures = Failures(Observe(("config.proxy", "A")), Observe(("config.proxy", "none")), Expect());
+        var failures = Failures(Observe(("config.proxy", "A")), Observe(("config.proxy", "none")), Expect());
 
-        string failure = Assert.Single(failures);
+        var failure = Assert.Single(failures);
         Assert.Contains("Scenario g/Interface/S3 (row B4): field config.proxy differs, 3.0 'A', 3.1 'none'", failure, StringComparison.Ordinal);
     }
 
     [Fact]
     public void Listed_Delta_That_Does_Not_Happen_Should_Fail()
     {
-        string failures = string.Join("\n", Failures(Observe(("config.proxy", "A")), Observe(("config.proxy", "A")), Expect(new ExpectedDelta("config.proxy", "A", "none"))));
+        var failures = string.Join("\n", Failures(Observe(("config.proxy", "A")), Observe(("config.proxy", "A")), Expect(new ExpectedDelta("config.proxy", "A", "none"))));
 
         Assert.Contains("field config.proxy is 3.0 'A', 3.1 'A', which none of the row's listed deltas", failures, StringComparison.Ordinal);
         Assert.Contains("Row B4: the listed delta config.proxy: 'A' -> 'none' happened in no scenario.", failures, StringComparison.Ordinal);
@@ -98,7 +98,7 @@ public sealed class DifferenceComparerTests
     [Fact]
     public void Row_Without_An_Expected_Entry_Should_Fail()
     {
-        string[] failures = Failures(Observe(), Observe(), new Dictionary<string, ExpectedRow>(StringComparer.Ordinal));
+        var failures = Failures(Observe(), Observe(), new Dictionary<string, ExpectedRow>(StringComparer.Ordinal));
 
         Assert.Contains(failures, failure => failure.StartsWith("Row B4: no entry in expected-differences.json", StringComparison.Ordinal));
     }

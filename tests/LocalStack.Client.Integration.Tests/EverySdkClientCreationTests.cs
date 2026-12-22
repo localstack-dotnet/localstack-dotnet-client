@@ -1,8 +1,8 @@
-using Type = System.Type;
 using System.Collections.Generic;
 using System.IO;
-using LocalStack.Client.Integration.Tests.SdkContract;
 using System.Linq;
+using LocalStack.Client.Integration.Tests.SdkContract;
+using Type = System.Type;
 
 namespace LocalStack.Client.Integration.Tests;
 
@@ -29,7 +29,7 @@ public sealed class EverySdkClientCreationTests : IDisposable
         get
         {
             var scenarios = new TheoryData<string, bool, bool, bool>();
-            foreach (string path in new[] { CreationPath.Interface, CreationPath.InterfaceType, CreationPath.ImplementationType })
+            foreach (var path in new[] { CreationPath.Interface, CreationPath.InterfaceType, CreationPath.ImplementationType })
             {
                 scenarios.Add(path, false, false, false);
                 scenarios.Add(path, false, false, true);
@@ -54,12 +54,12 @@ public sealed class EverySdkClientCreationTests : IDisposable
 
         var session = new Session(new SessionOptions("fixture-id", "fixture-secret", "fixture-token", AssertAmazonClient.TestAwsRegion),
             new Config(new ConfigOptions(Constants.LocalStackHost, useSsl, Constants.EdgePort, serviceUrlSetting)), new Utils.SessionReflection());
-        List<Type> clientTypes = SdkClientTypes();
+        var clientTypes = SdkClientTypes();
         var failures = new List<string>();
 
-        foreach (Type clientType in clientTypes)
+        foreach (var clientType in clientTypes)
         {
-            string? failure = Check(session, path, clientType, serviceUrlSetting, standardEndpoint, useSsl);
+            var failure = Check(session, path, clientType, serviceUrlSetting, standardEndpoint, useSsl);
             if (failure is not null)
             {
                 failures.Add($"{clientType.Name}: {failure}");
@@ -73,24 +73,24 @@ public sealed class EverySdkClientCreationTests : IDisposable
     private static string? Check(Session session, string path, Type clientType, bool serviceUrlSetting, bool standardEndpoint, bool useSsl)
     {
         AmazonServiceClient? created = null;
-        Exception? failure = Record.Exception(() => created = Create(session, path, clientType));
+        var failure = Record.Exception(() => created = Create(session, path, clientType));
         if (created is null)
         {
             return $"creation failed: {failure?.GetBaseException().Message}";
         }
 
-        using AmazonServiceClient client = created;
+        using var client = created;
         var clientConfig = (ClientConfig)client.Config;
-        string observed = $"{client.GetType().Name} with ServiceURL={clientConfig.ServiceURL ?? "<null>"}, UseHttp={clientConfig.UseHttp}, " +
+        var observed = $"{client.GetType().Name} with ServiceURL={clientConfig.ServiceURL ?? "<null>"}, UseHttp={clientConfig.UseHttp}, " +
                           $"Proxy={clientConfig.ProxyHost ?? "<null>"}:{clientConfig.ProxyPort}, RegionEndpoint={clientConfig.RegionEndpoint?.SystemName ?? "<null>"}, " +
                           $"AuthenticationRegion={clientConfig.AuthenticationRegion ?? "<null>"}";
-        bool pathStyle = clientConfig.GetType().GetProperty("ForcePathStyle")?.GetValue(clientConfig) is null or true;
+        var pathStyle = clientConfig.GetType().GetProperty("ForcePathStyle")?.GetValue(clientConfig) is null or true;
         if (client.GetType() != clientType || clientConfig.UseHttp == useSsl || !pathStyle)
         {
             return $"expected {clientType.Name}, UseHttp={!useSsl} and path style where the client has it; observed {observed}, path style {pathStyle}";
         }
 
-        bool rejecting = RegionRejectingServiceIds.Contains(clientConfig.ServiceId);
+        var rejecting = RegionRejectingServiceIds.Contains(clientConfig.ServiceId);
         if (!standardEndpoint && !serviceUrlSetting && !useSsl && !rejecting)
         {
             return clientConfig.ServiceURL is null && string.Equals(clientConfig.ProxyHost, Constants.LocalStackHost, StringComparison.Ordinal) &&
@@ -100,11 +100,11 @@ public sealed class EverySdkClientCreationTests : IDisposable
                 : "expected the proxy and RegionEndpoint; observed " + observed;
         }
 
-        string scheme = useSsl ? "https" : "http";
-        string expectedUrl = standardEndpoint ? StandardEndpoint : $"{scheme}://{Constants.LocalStackHost}:{Constants.EdgePort}/";
+        var scheme = useSsl ? "https" : "http";
+        var expectedUrl = standardEndpoint ? StandardEndpoint : $"{scheme}://{Constants.LocalStackHost}:{Constants.EdgePort}/";
         // An AWS-standard endpoint keeps RegionEndpoint on clients that accept it. Assigning a service URL clears it.
-        string? expectedRegionEndpoint = standardEndpoint && !rejecting ? AssertAmazonClient.TestAwsRegion : null;
-        bool matches = string.Equals(clientConfig.ServiceURL, expectedUrl, StringComparison.Ordinal) && string.IsNullOrEmpty(clientConfig.ProxyHost) &&
+        var expectedRegionEndpoint = standardEndpoint && !rejecting ? AssertAmazonClient.TestAwsRegion : null;
+        var matches = string.Equals(clientConfig.ServiceURL, expectedUrl, StringComparison.Ordinal) && string.IsNullOrEmpty(clientConfig.ProxyHost) &&
                        string.Equals(clientConfig.AuthenticationRegion, AssertAmazonClient.TestAwsRegion, StringComparison.Ordinal) &&
                        string.Equals(clientConfig.RegionEndpoint?.SystemName, expectedRegionEndpoint, StringComparison.Ordinal);
 
@@ -118,13 +118,13 @@ public sealed class EverySdkClientCreationTests : IDisposable
             return session.CreateClientByImplementation(clientType);
         }
 
-        Type serviceInterface = clientType.GetInterfaces().Single(type => type != typeof(IAmazonService) && typeof(IAmazonService).IsAssignableFrom(type));
+        var serviceInterface = clientType.GetInterfaces().Single(type => type != typeof(IAmazonService) && typeof(IAmazonService).IsAssignableFrom(type));
         if (string.Equals(path, CreationPath.InterfaceType, StringComparison.Ordinal))
         {
             return session.CreateClientByInterface(serviceInterface);
         }
 
-        MethodInfo generic = typeof(Session).GetMethods().Single(method => method is { Name: nameof(Session.CreateClientByInterface), IsGenericMethodDefinition: true } &&
+        var generic = typeof(Session).GetMethods().Single(method => method is { Name: nameof(Session.CreateClientByInterface), IsGenericMethodDefinition: true } &&
                                                                             method.GetParameters().Length == 0);
         return (AmazonServiceClient)generic.MakeGenericMethod(serviceInterface).Invoke(session, null)!;
     }

@@ -23,14 +23,14 @@ internal sealed class SigningScope
     public static SigningScope? FromAuthorization(string? authorization)
     {
         const string marker = "Credential=";
-        int start = authorization?.IndexOf(marker, StringComparison.Ordinal) ?? -1;
+        var start = authorization?.IndexOf(marker, StringComparison.Ordinal) ?? -1;
         if (authorization is null || start < 0)
         {
             return null;
         }
 
         start += marker.Length;
-        int end = authorization.IndexOf(',', start);
+        var end = authorization.IndexOf(',', start);
 
         return FromCredential(end < 0 ? authorization.Substring(start) : authorization.Substring(start, end - start));
     }
@@ -38,7 +38,7 @@ internal sealed class SigningScope
     /// <summary>Reads the scope from a credential value: <c>AKID/date/region/service/aws4_request</c>.</summary>
     public static SigningScope? FromCredential(string? credential)
     {
-        string[] parts = credential?.Split('/') ?? [];
+        var parts = credential?.Split('/') ?? [];
 
         return parts.Length == 5 ? new SigningScope(parts[0], parts[2], parts[3]) : null;
     }

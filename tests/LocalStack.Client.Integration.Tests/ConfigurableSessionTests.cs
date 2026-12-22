@@ -9,7 +9,7 @@ public sealed class ConfigurableSessionTests
     [InlineData(false)]
     public void Callback_Should_Keep_User_Settings_And_Reapply_Path_Style(bool byInterface)
     {
-        IConfigurableSession session = Assert.IsAssignableFrom<IConfigurableSession>(SessionStandalone.Init().Create());
+        var session = Assert.IsAssignableFrom<IConfigurableSession>(SessionStandalone.Init().Create());
         static void Configure(ClientConfig config)
         {
             var s3 = Assert.IsType<AmazonS3Config>(config);
@@ -19,7 +19,7 @@ public sealed class ConfigurableSessionTests
             s3.Timeout = TimeSpan.FromSeconds(23);
         }
 
-        using AmazonServiceClient client = byInterface
+        using var client = byInterface
             ? session.CreateClientByInterface<IAmazonS3>(Configure)
             : session.CreateClientByImplementation<AmazonS3Client>(Configure);
         var actual = Assert.IsType<AmazonS3Config>(client.Config);

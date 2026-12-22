@@ -16,7 +16,7 @@ internal sealed class HarnessRun(IReadOnlyDictionary<string, string> versions, I
     public static HarnessRun Read(string path)
     {
         using JsonDocument document = JsonDocument.Parse(File.ReadAllText(path));
-        JsonElement root = document.RootElement;
+        var root = document.RootElement;
 
         return new HarnessRun(Strings(root.GetProperty("versions")),
                               [.. root.GetProperty("scenarios").EnumerateArray().Select(scenario => new ScenarioObservation(

@@ -18,15 +18,15 @@ internal static class ClientCatalog
     {
         var clients = new SortedDictionary<string, ClientTypes>(StringComparer.Ordinal);
         IEnumerable<string> assemblyFiles = Directory.GetFiles(AppContext.BaseDirectory, "AWSSDK.*.dll").OrderBy(path => path, StringComparer.Ordinal);
-        foreach (string assemblyFile in assemblyFiles)
+        foreach (var assemblyFile in assemblyFiles)
         {
             Assembly assembly = Assembly.Load(AssemblyName.GetAssemblyName(assemblyFile));
-            foreach (Type implementation in assembly.GetExportedTypes().Where(IsServiceClient))
+            foreach (var implementation in assembly.GetExportedTypes().Where(IsServiceClient))
             {
-                Type configType = ConfigType(implementation);
+                var configType = ConfigType(implementation);
                 var config = (ClientConfig)Activator.CreateInstance(configType)!;
-                string interfaceName = "I" + implementation.Name.Remove(implementation.Name.Length - "Client".Length);
-                Type? serviceInterface = implementation.GetInterface(interfaceName);
+                var interfaceName = "I" + implementation.Name.Remove(implementation.Name.Length - "Client".Length);
+                var serviceInterface = implementation.GetInterface(interfaceName);
                 if (serviceInterface is not null)
                 {
                     clients[config.ServiceId] = new ClientTypes(serviceInterface, implementation);
@@ -46,7 +46,7 @@ internal static class ClientCatalog
 
     private static bool IsCredentialsAndConfigConstructor(ConstructorInfo constructor)
     {
-        ParameterInfo[] parameters = constructor.GetParameters();
+        var parameters = constructor.GetParameters();
 
         return parameters.Length == 2 && parameters[0].ParameterType == typeof(AWSCredentials) &&
                typeof(ClientConfig).IsAssignableFrom(parameters[1].ParameterType);

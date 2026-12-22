@@ -12,7 +12,7 @@ public sealed class RowKeyComparerTests
     [Fact]
     public void Row_Keys_Should_Sort_Numerically_With_Variants_After_Their_Row()
     {
-        string[] sorted = Unsorted.OrderBy(key => key, RowKeyComparer.Instance).ToArray();
+        var sorted = Unsorted.OrderBy(key => key, RowKeyComparer.Instance).ToArray();
 
         Assert.Equal(["B4", "B4/blank-region", "B10", "B26"], sorted);
     }

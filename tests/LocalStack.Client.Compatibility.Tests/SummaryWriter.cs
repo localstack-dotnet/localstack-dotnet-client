@@ -25,10 +25,10 @@ internal static class SummaryWriter
             .AppendLine()
             .AppendLine("| Row | Scenarios | Result | What the scenarios show | Intended difference (3.0 → 3.1) | Pending |")
             .AppendLine("| --- | ---: | --- | --- | --- | --- |");
-        foreach (RowResult row in rows)
+        foreach (var row in rows)
         {
-            string result = row.Failures.Count == 0 ? "pass" : string.Format(CultureInfo.InvariantCulture, "**FAIL** ({0})", row.Failures.Count);
-            string pending = string.Join("<br>", new[] { row.Expected?.PendingTask, row.Expected?.PendingResearch }.Where(note => note is not null));
+            var result = row.Failures.Count == 0 ? "pass" : string.Format(CultureInfo.InvariantCulture, "**FAIL** ({0})", row.Failures.Count);
+            var pending = string.Join("<br>", new[] { row.Expected?.PendingTask, row.Expected?.PendingResearch }.Where(note => note is not null));
             text.AppendLine(Line("| {0} | {1} | {2} | {3} | {4} | {5} |",
                                  row.Row, row.ScenarioCount, result, Cell(row.Expected?.Summary ?? string.Empty), Cell(Deltas(row.Expected)), Cell(pending)));
         }
@@ -52,7 +52,7 @@ internal static class SummaryWriter
 
         text.AppendLine("| Row | Marker | Task and reason |")
             .AppendLine("| --- | --- | --- |");
-        foreach (RowResult row in pending)
+        foreach (var row in pending)
         {
             if (row.Expected!.PendingTask is { } task)
             {
@@ -79,10 +79,10 @@ internal static class SummaryWriter
         }
 
         // Fields that only one version observes (its client creation failed in the other) are listed by name only.
-        IEnumerable<string> changed = expected.Deltas.Where(delta => !IsAbsent(delta.From) && !IsAbsent(delta.To))
+        var changed = expected.Deltas.Where(delta => !IsAbsent(delta.From) && !IsAbsent(delta.To))
                                               .Select(delta => $"`{delta.Field}`: {Value(delta.From)} → {Value(delta.To)}")
                                               .Distinct(StringComparer.Ordinal);
-        IEnumerable<string> oneSided = new[] { ("3.0", expected.Deltas.Where(delta => IsAbsent(delta.To))), ("3.1", expected.Deltas.Where(delta => IsAbsent(delta.From))) }
+        var oneSided = new[] { ("3.0", expected.Deltas.Where(delta => IsAbsent(delta.To))), ("3.1", expected.Deltas.Where(delta => IsAbsent(delta.From))) }
             .Where(side => side.Item2.Any())
             .Select(side => $"observed only by {side.Item1}: {string.Join(", ", side.Item2.Select(delta => delta.Field).Distinct(StringComparer.Ordinal))}");
 

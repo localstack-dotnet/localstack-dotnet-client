@@ -35,15 +35,15 @@ public class CreateClientByInterfaceTests
     [InlineData(false, false)]
     public void CreateClientByInterface_Should_Use_Generated_Operations_For_Sdk_Interface_Types(bool s3, bool useServiceUrl)
     {
-        System.Type implementation = s3 ? typeof(AmazonS3Client) : typeof(AmazonSQSClient);
+        var implementation = s3 ? typeof(AmazonS3Client) : typeof(AmazonSQSClient);
 #if NET10_0_OR_GREATER
-        Assert.True(Utils.GeneratedClientRegistry.TryGetClient(implementation, out Utils.GeneratedClientRegistry.ClientEntry? entry));
+        Assert.True(Utils.GeneratedClientRegistry.TryGetClient(implementation, out var entry));
         Assert.Equal(s3 ? "S3" : "SQS", entry.Metadata().ServiceId);
-        Assert.True(Utils.GeneratedClientRegistry.TryGetConfig(s3 ? typeof(AmazonS3Config) : typeof(AmazonSQSConfig), out Utils.GeneratedClientRegistry.ConfigEntry? configEntry));
+        Assert.True(Utils.GeneratedClientRegistry.TryGetConfig(s3 ? typeof(AmazonS3Config) : typeof(AmazonSQSConfig), out var configEntry));
         Assert.True(configEntry.PlainRegion);
         Assert.NotNull(configEntry.Style);
 #endif
-        using AmazonServiceClient client = (useServiceUrl ? ServiceUrlSettingSession : Session).CreateClientByInterface(s3 ? typeof(IAmazonS3) : typeof(IAmazonSQS));
+        using var client = (useServiceUrl ? ServiceUrlSettingSession : Session).CreateClientByInterface(s3 ? typeof(IAmazonS3) : typeof(IAmazonSQS));
         Assert.Equal(implementation, client.GetType());
         AssertAmazonClient.AssertClientConfiguration(client);
         Assert.Equal(useServiceUrl, client.Config.ServiceURL != null);
@@ -56,7 +56,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonAPIGatewayClient()
     {
-        AmazonServiceClient amazonApiGatewayClient = Session.CreateClientByInterface<IAmazonAPIGateway>();
+        var amazonApiGatewayClient = Session.CreateClientByInterface<IAmazonAPIGateway>();
 
         Assert.NotNull(amazonApiGatewayClient);
         AssertAmazonClient.AssertClientConfiguration(amazonApiGatewayClient);
@@ -65,7 +65,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonApiGatewayV2Client()
     {
-        AmazonServiceClient amazonApiGatewayV2Client = Session.CreateClientByInterface<IAmazonApiGatewayV2>();
+        var amazonApiGatewayV2Client = Session.CreateClientByInterface<IAmazonApiGatewayV2>();
 
         Assert.NotNull(amazonApiGatewayV2Client);
         AssertAmazonClient.AssertClientConfiguration(amazonApiGatewayV2Client);
@@ -74,7 +74,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonS3Client()
     {
-        AmazonServiceClient amazonS3Client = Session.CreateClientByInterface<IAmazonS3>();
+        var amazonS3Client = Session.CreateClientByInterface<IAmazonS3>();
 
         Assert.NotNull(amazonS3Client);
         AssertAmazonClient.AssertClientConfiguration(amazonS3Client);
@@ -83,7 +83,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonDynamoDBClient()
     {
-        AmazonServiceClient amazonDynamoDbClient = Session.CreateClientByInterface<IAmazonDynamoDB>();
+        var amazonDynamoDbClient = Session.CreateClientByInterface<IAmazonDynamoDB>();
 
         Assert.NotNull(amazonDynamoDbClient);
         AssertAmazonClient.AssertClientConfiguration(amazonDynamoDbClient);
@@ -92,7 +92,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonElasticsearchClient()
     {
-        AmazonServiceClient amazonElasticsearchClient = Session.CreateClientByInterface<IAmazonElasticsearch>();
+        var amazonElasticsearchClient = Session.CreateClientByInterface<IAmazonElasticsearch>();
 
         Assert.NotNull(amazonElasticsearchClient);
         AssertAmazonClient.AssertClientConfiguration(amazonElasticsearchClient);
@@ -101,7 +101,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonOpenSearchServiceClient()
     {
-        AmazonServiceClient amazonOpenSearchServiceClient = Session.CreateClientByInterface<IAmazonOpenSearchService>();
+        var amazonOpenSearchServiceClient = Session.CreateClientByInterface<IAmazonOpenSearchService>();
 
         Assert.NotNull(amazonOpenSearchServiceClient);
         AssertAmazonClient.AssertClientConfiguration(amazonOpenSearchServiceClient);
@@ -110,7 +110,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonEventBridgeClient()
     {
-        AmazonServiceClient amazonEventBridgeClient = Session.CreateClientByInterface<IAmazonEventBridge>();
+        var amazonEventBridgeClient = Session.CreateClientByInterface<IAmazonEventBridge>();
 
         Assert.NotNull(amazonEventBridgeClient);
         AssertAmazonClient.AssertClientConfiguration(amazonEventBridgeClient);
@@ -119,7 +119,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonKinesisFirehoseClient()
     {
-        AmazonServiceClient amazonKinesisFirehoseClient = Session.CreateClientByInterface<IAmazonKinesisFirehose>();
+        var amazonKinesisFirehoseClient = Session.CreateClientByInterface<IAmazonKinesisFirehose>();
 
         Assert.NotNull(amazonKinesisFirehoseClient);
         AssertAmazonClient.AssertClientConfiguration(amazonKinesisFirehoseClient);
@@ -128,7 +128,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonLambdaClient()
     {
-        AmazonServiceClient amazonLambdaClient = Session.CreateClientByInterface<IAmazonLambda>();
+        var amazonLambdaClient = Session.CreateClientByInterface<IAmazonLambda>();
 
         Assert.NotNull(amazonLambdaClient);
         AssertAmazonClient.AssertClientConfiguration(amazonLambdaClient);
@@ -137,7 +137,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonSimpleNotificationServiceClient()
     {
-        AmazonServiceClient amazonSimpleNotificationServiceClient = Session.CreateClientByInterface<IAmazonSimpleNotificationService>();
+        var amazonSimpleNotificationServiceClient = Session.CreateClientByInterface<IAmazonSimpleNotificationService>();
 
         Assert.NotNull(amazonSimpleNotificationServiceClient);
         AssertAmazonClient.AssertClientConfiguration(amazonSimpleNotificationServiceClient);
@@ -146,7 +146,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonSQSClient()
     {
-        AmazonServiceClient amazonSqsClient = Session.CreateClientByInterface<IAmazonSQS>();
+        var amazonSqsClient = Session.CreateClientByInterface<IAmazonSQS>();
 
         Assert.NotNull(amazonSqsClient);
         AssertAmazonClient.AssertClientConfiguration(amazonSqsClient);
@@ -155,7 +155,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonRedshiftClient()
     {
-        AmazonServiceClient amazonRedshiftClient = Session.CreateClientByInterface<IAmazonRedshift>();
+        var amazonRedshiftClient = Session.CreateClientByInterface<IAmazonRedshift>();
 
         Assert.NotNull(amazonRedshiftClient);
         AssertAmazonClient.AssertClientConfiguration(amazonRedshiftClient);
@@ -164,7 +164,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonSimpleEmailServiceClient()
     {
-        AmazonServiceClient amazonSimpleEmailServiceClient = Session.CreateClientByInterface<IAmazonSimpleEmailService>();
+        var amazonSimpleEmailServiceClient = Session.CreateClientByInterface<IAmazonSimpleEmailService>();
 
         Assert.NotNull(amazonSimpleEmailServiceClient);
         AssertAmazonClient.AssertClientConfiguration(amazonSimpleEmailServiceClient);
@@ -173,7 +173,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonSimpleEmailServiceV2Client()
     {
-        AmazonServiceClient simpleEmailServiceV2Client = Session.CreateClientByInterface<IAmazonSimpleEmailServiceV2>();
+        var simpleEmailServiceV2Client = Session.CreateClientByInterface<IAmazonSimpleEmailServiceV2>();
 
         Assert.NotNull(simpleEmailServiceV2Client);
         AssertAmazonClient.AssertClientConfiguration(simpleEmailServiceV2Client);
@@ -182,7 +182,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonRoute53Client()
     {
-        AmazonServiceClient amazonRoute53Client = Session.CreateClientByInterface<IAmazonRoute53>();
+        var amazonRoute53Client = Session.CreateClientByInterface<IAmazonRoute53>();
 
         Assert.NotNull(amazonRoute53Client);
         AssertAmazonClient.AssertClientConfiguration(amazonRoute53Client);
@@ -191,7 +191,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonRoute53ResolverClient()
     {
-        AmazonServiceClient amazonRoute53ResolverClient = Session.CreateClientByInterface<IAmazonRoute53Resolver>();
+        var amazonRoute53ResolverClient = Session.CreateClientByInterface<IAmazonRoute53Resolver>();
 
         Assert.NotNull(amazonRoute53ResolverClient);
         AssertAmazonClient.AssertClientConfiguration(amazonRoute53ResolverClient);
@@ -200,7 +200,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonCloudFormationClient()
     {
-        AmazonServiceClient amazonCloudFormationClient = Session.CreateClientByInterface<IAmazonCloudFormation>();
+        var amazonCloudFormationClient = Session.CreateClientByInterface<IAmazonCloudFormation>();
 
         Assert.NotNull(amazonCloudFormationClient);
         AssertAmazonClient.AssertClientConfiguration(amazonCloudFormationClient);
@@ -209,7 +209,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonCloudWatchClient()
     {
-        AmazonServiceClient amazonCloudWatchClient = Session.CreateClientByInterface<IAmazonCloudWatch>();
+        var amazonCloudWatchClient = Session.CreateClientByInterface<IAmazonCloudWatch>();
 
         Assert.NotNull(amazonCloudWatchClient);
         AssertAmazonClient.AssertClientConfiguration(amazonCloudWatchClient);
@@ -218,7 +218,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonSimpleSystemsManagementClient()
     {
-        AmazonServiceClient amazonSimpleSystemsManagementClient = Session.CreateClientByInterface<IAmazonSimpleSystemsManagement>();
+        var amazonSimpleSystemsManagementClient = Session.CreateClientByInterface<IAmazonSimpleSystemsManagement>();
 
         Assert.NotNull(amazonSimpleSystemsManagementClient);
         AssertAmazonClient.AssertClientConfiguration(amazonSimpleSystemsManagementClient);
@@ -227,7 +227,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonSecretsManagerClient()
     {
-        AmazonServiceClient amazonSecretsManagerClient = Session.CreateClientByInterface<IAmazonSecretsManager>();
+        var amazonSecretsManagerClient = Session.CreateClientByInterface<IAmazonSecretsManager>();
 
         Assert.NotNull(amazonSecretsManagerClient);
         AssertAmazonClient.AssertClientConfiguration(amazonSecretsManagerClient);
@@ -236,7 +236,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonStepFunctionsClient()
     {
-        AmazonServiceClient amazonSecretsManagerClient = Session.CreateClientByInterface<IAmazonStepFunctions>();
+        var amazonSecretsManagerClient = Session.CreateClientByInterface<IAmazonStepFunctions>();
 
         Assert.NotNull(amazonSecretsManagerClient);
         AssertAmazonClient.AssertClientConfiguration(amazonSecretsManagerClient);
@@ -245,7 +245,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonCloudWatchLogsClient()
     {
-        AmazonServiceClient amazonCloudWatchLogsClient = Session.CreateClientByInterface<IAmazonCloudWatchLogs>();
+        var amazonCloudWatchLogsClient = Session.CreateClientByInterface<IAmazonCloudWatchLogs>();
 
         Assert.NotNull(amazonCloudWatchLogsClient);
         AssertAmazonClient.AssertClientConfiguration(amazonCloudWatchLogsClient);
@@ -254,7 +254,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonCloudWatchEventsClient()
     {
-        AmazonServiceClient amazonCloudWatchEventsClient = Session.CreateClientByInterface<IAmazonCloudWatchEvents>();
+        var amazonCloudWatchEventsClient = Session.CreateClientByInterface<IAmazonCloudWatchEvents>();
 
         Assert.NotNull(amazonCloudWatchEventsClient);
         AssertAmazonClient.AssertClientConfiguration(amazonCloudWatchEventsClient);
@@ -263,7 +263,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonElasticLoadBalancingClient()
     {
-        AmazonServiceClient amazonElasticLoadBalancingClient = Session.CreateClientByInterface<IAmazonElasticLoadBalancing>();
+        var amazonElasticLoadBalancingClient = Session.CreateClientByInterface<IAmazonElasticLoadBalancing>();
 
         Assert.NotNull(amazonElasticLoadBalancingClient);
         AssertAmazonClient.AssertClientConfiguration(amazonElasticLoadBalancingClient);
@@ -272,7 +272,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonIoTClient()
     {
-        AmazonServiceClient amazonIoTClient = Session.CreateClientByInterface<IAmazonIoT>();
+        var amazonIoTClient = Session.CreateClientByInterface<IAmazonIoT>();
 
         Assert.NotNull(amazonIoTClient);
         AssertAmazonClient.AssertClientConfiguration(amazonIoTClient);
@@ -281,7 +281,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonIoTAnalyticsClient()
     {
-        AmazonServiceClient amazonIoTAnalyticsClient = Session.CreateClientByInterface<IAmazonIoTAnalytics>();
+        var amazonIoTAnalyticsClient = Session.CreateClientByInterface<IAmazonIoTAnalytics>();
 
         Assert.NotNull(amazonIoTAnalyticsClient);
         AssertAmazonClient.AssertClientConfiguration(amazonIoTAnalyticsClient);
@@ -290,7 +290,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonIoTEventsClient()
     {
-        AmazonServiceClient amazonIoTEventsClient = Session.CreateClientByInterface<IAmazonIoTEvents>();
+        var amazonIoTEventsClient = Session.CreateClientByInterface<IAmazonIoTEvents>();
 
         Assert.NotNull(amazonIoTEventsClient);
         AssertAmazonClient.AssertClientConfiguration(amazonIoTEventsClient);
@@ -299,7 +299,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonIoTEventsDataClient()
     {
-        AmazonServiceClient amazonIoTEventsDataClient = Session.CreateClientByInterface<IAmazonIoTEventsData>();
+        var amazonIoTEventsDataClient = Session.CreateClientByInterface<IAmazonIoTEventsData>();
 
         Assert.NotNull(amazonIoTEventsDataClient);
         AssertAmazonClient.AssertClientConfiguration(amazonIoTEventsDataClient);
@@ -308,7 +308,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonIoTWirelessClient()
     {
-        AmazonServiceClient amazonIoTWirelessClient = Session.CreateClientByInterface<IAmazonIoTWireless>();
+        var amazonIoTWirelessClient = Session.CreateClientByInterface<IAmazonIoTWireless>();
 
         Assert.NotNull(amazonIoTWirelessClient);
         AssertAmazonClient.AssertClientConfiguration(amazonIoTWirelessClient);
@@ -317,7 +317,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonIoTDataClient_With_An_Automatic_ServiceUrl()
     {
-        AmazonServiceClient amazonIoTDataClient = AssertAmazonClient.Create(() => Session.CreateClientByInterface<IAmazonIotData>());
+        var amazonIoTDataClient = AssertAmazonClient.Create(() => Session.CreateClientByInterface<IAmazonIotData>());
 
         Assert.NotNull(amazonIoTDataClient);
         Assert.NotNull(amazonIoTDataClient.Config.ServiceURL);
@@ -328,7 +328,7 @@ public class CreateClientByInterfaceTests
     public void Should_Get_The_ServiceUrl_When_Creating_AmazonIoTDataClient_With_The_UseServiceUrl_Setting()
     {
         // A client whose configuration rejects RegionEndpoint gets its service URL; with the setting on, every client does.
-        AmazonServiceClient client = AssertAmazonClient.Create(() => ServiceUrlSettingSession.CreateClientByInterface<IAmazonIotData>());
+        var client = AssertAmazonClient.Create(() => ServiceUrlSettingSession.CreateClientByInterface<IAmazonIotData>());
 
         Assert.NotNull(client.Config.ServiceURL);
         AssertAmazonClient.AssertClientConfiguration(client);
@@ -337,7 +337,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonIoTJobsDataPlaneClient_With_An_Automatic_ServiceUrl()
     {
-        AmazonServiceClient amazonIoTJobsDataPlaneClient = AssertAmazonClient.Create(() => Session.CreateClientByInterface<IAmazonIoTJobsDataPlane>());
+        var amazonIoTJobsDataPlaneClient = AssertAmazonClient.Create(() => Session.CreateClientByInterface<IAmazonIoTJobsDataPlane>());
 
         Assert.NotNull(amazonIoTJobsDataPlaneClient);
         Assert.NotNull(amazonIoTJobsDataPlaneClient.Config.ServiceURL);
@@ -348,7 +348,7 @@ public class CreateClientByInterfaceTests
     public void Should_Get_The_ServiceUrl_When_Creating_AmazonIoTJobsDataPlaneClient_With_The_UseServiceUrl_Setting()
     {
         // A client whose configuration rejects RegionEndpoint gets its service URL; with the setting on, every client does.
-        AmazonServiceClient client = AssertAmazonClient.Create(() => ServiceUrlSettingSession.CreateClientByInterface<IAmazonIoTJobsDataPlane>());
+        var client = AssertAmazonClient.Create(() => ServiceUrlSettingSession.CreateClientByInterface<IAmazonIoTJobsDataPlane>());
 
         Assert.NotNull(client.Config.ServiceURL);
         AssertAmazonClient.AssertClientConfiguration(client);
@@ -357,7 +357,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonCognitoIdentityProviderClient()
     {
-        AmazonServiceClient amazonCognitoIdentityProviderClient = Session.CreateClientByInterface<IAmazonCognitoIdentityProvider>();
+        var amazonCognitoIdentityProviderClient = Session.CreateClientByInterface<IAmazonCognitoIdentityProvider>();
 
         Assert.NotNull(amazonCognitoIdentityProviderClient);
         AssertAmazonClient.AssertClientConfiguration(amazonCognitoIdentityProviderClient);
@@ -366,7 +366,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonCognitoIdentityClient()
     {
-        AmazonServiceClient amazonCognitoIdentityClient = Session.CreateClientByInterface<IAmazonCognitoIdentity>();
+        var amazonCognitoIdentityClient = Session.CreateClientByInterface<IAmazonCognitoIdentity>();
 
         Assert.NotNull(amazonCognitoIdentityClient);
         AssertAmazonClient.AssertClientConfiguration(amazonCognitoIdentityClient);
@@ -375,7 +375,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonSecurityTokenServiceClient()
     {
-        AmazonServiceClient amazonSecurityTokenServiceClient = Session.CreateClientByInterface<IAmazonSecurityTokenService>();
+        var amazonSecurityTokenServiceClient = Session.CreateClientByInterface<IAmazonSecurityTokenService>();
 
         Assert.NotNull(amazonSecurityTokenServiceClient);
         AssertAmazonClient.AssertClientConfiguration(amazonSecurityTokenServiceClient);
@@ -384,7 +384,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonIdentityManagementServiceClient()
     {
-        AmazonServiceClient amazonIdentityManagementServiceClient = Session.CreateClientByInterface<IAmazonIdentityManagementService>();
+        var amazonIdentityManagementServiceClient = Session.CreateClientByInterface<IAmazonIdentityManagementService>();
 
         Assert.NotNull(amazonIdentityManagementServiceClient);
         AssertAmazonClient.AssertClientConfiguration(amazonIdentityManagementServiceClient);
@@ -393,7 +393,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonRDSClient()
     {
-        AmazonServiceClient amazonRdsClient = Session.CreateClientByInterface<IAmazonRDS>();
+        var amazonRdsClient = Session.CreateClientByInterface<IAmazonRDS>();
 
         Assert.NotNull(amazonRdsClient);
         AssertAmazonClient.AssertClientConfiguration(amazonRdsClient);
@@ -402,7 +402,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonRDSDataServiceClient()
     {
-        AmazonServiceClient amazonRdsDataServiceClient = Session.CreateClientByInterface<IAmazonRDSDataService>();
+        var amazonRdsDataServiceClient = Session.CreateClientByInterface<IAmazonRDSDataService>();
 
         Assert.NotNull(amazonRdsDataServiceClient);
         AssertAmazonClient.AssertClientConfiguration(amazonRdsDataServiceClient);
@@ -411,7 +411,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonCloudSearchClient()
     {
-        AmazonServiceClient amazonCloudSearchClient = Session.CreateClientByInterface<IAmazonCloudSearch>();
+        var amazonCloudSearchClient = Session.CreateClientByInterface<IAmazonCloudSearch>();
 
         Assert.NotNull(amazonCloudSearchClient);
         AssertAmazonClient.AssertClientConfiguration(amazonCloudSearchClient);
@@ -420,7 +420,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonSimpleWorkflowClient()
     {
-        AmazonServiceClient amazonSimpleWorkflowClient = Session.CreateClientByInterface<IAmazonSimpleWorkflow>();
+        var amazonSimpleWorkflowClient = Session.CreateClientByInterface<IAmazonSimpleWorkflow>();
 
         Assert.NotNull(amazonSimpleWorkflowClient);
         AssertAmazonClient.AssertClientConfiguration(amazonSimpleWorkflowClient);
@@ -429,7 +429,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonEC2Client()
     {
-        AmazonServiceClient amazonEc2Client = Session.CreateClientByInterface<IAmazonEC2>();
+        var amazonEc2Client = Session.CreateClientByInterface<IAmazonEC2>();
 
         Assert.NotNull(amazonEc2Client);
         AssertAmazonClient.AssertClientConfiguration(amazonEc2Client);
@@ -438,7 +438,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonElastiCacheClient()
     {
-        AmazonServiceClient amazonElastiCacheClient = Session.CreateClientByInterface<IAmazonElastiCache>();
+        var amazonElastiCacheClient = Session.CreateClientByInterface<IAmazonElastiCache>();
 
         Assert.NotNull(amazonElastiCacheClient);
         AssertAmazonClient.AssertClientConfiguration(amazonElastiCacheClient);
@@ -447,7 +447,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonKeyManagementServiceClient()
     {
-        AmazonServiceClient amazonKeyManagementServiceClient = Session.CreateClientByInterface<IAmazonKeyManagementService>();
+        var amazonKeyManagementServiceClient = Session.CreateClientByInterface<IAmazonKeyManagementService>();
 
         Assert.NotNull(amazonKeyManagementServiceClient);
         AssertAmazonClient.AssertClientConfiguration(amazonKeyManagementServiceClient);
@@ -456,7 +456,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonElasticMapReduceClient()
     {
-        AmazonServiceClient amazonElasticMapReduceClient = Session.CreateClientByInterface<IAmazonElasticMapReduce>();
+        var amazonElasticMapReduceClient = Session.CreateClientByInterface<IAmazonElasticMapReduce>();
 
         Assert.NotNull(amazonElasticMapReduceClient);
         AssertAmazonClient.AssertClientConfiguration(amazonElasticMapReduceClient);
@@ -465,7 +465,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonECSClient()
     {
-        AmazonServiceClient amazonEcsClient = Session.CreateClientByInterface<IAmazonECS>();
+        var amazonEcsClient = Session.CreateClientByInterface<IAmazonECS>();
 
         Assert.NotNull(amazonEcsClient);
         AssertAmazonClient.AssertClientConfiguration(amazonEcsClient);
@@ -474,7 +474,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonEKSClient()
     {
-        AmazonServiceClient amazonEksClient = Session.CreateClientByInterface<IAmazonEKS>();
+        var amazonEksClient = Session.CreateClientByInterface<IAmazonEKS>();
 
         Assert.NotNull(amazonEksClient);
         AssertAmazonClient.AssertClientConfiguration(amazonEksClient);
@@ -483,7 +483,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonXRayClient()
     {
-        AmazonServiceClient amazonXRayClient = Session.CreateClientByInterface<IAmazonXRay>();
+        var amazonXRayClient = Session.CreateClientByInterface<IAmazonXRay>();
 
         Assert.NotNull(amazonXRayClient);
         AssertAmazonClient.AssertClientConfiguration(amazonXRayClient);
@@ -492,7 +492,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonElasticBeanstalkClient()
     {
-        AmazonServiceClient amazonElasticBeanstalkClient = Session.CreateClientByInterface<IAmazonElasticBeanstalk>();
+        var amazonElasticBeanstalkClient = Session.CreateClientByInterface<IAmazonElasticBeanstalk>();
 
         Assert.NotNull(amazonElasticBeanstalkClient);
         AssertAmazonClient.AssertClientConfiguration(amazonElasticBeanstalkClient);
@@ -501,7 +501,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonAppSyncClient()
     {
-        AmazonServiceClient amazonAppSyncClient = Session.CreateClientByInterface<IAmazonAppSync>();
+        var amazonAppSyncClient = Session.CreateClientByInterface<IAmazonAppSync>();
 
         Assert.NotNull(amazonAppSyncClient);
         AssertAmazonClient.AssertClientConfiguration(amazonAppSyncClient);
@@ -510,7 +510,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonCloudFrontClient()
     {
-        AmazonServiceClient amazonCloudFrontClient = Session.CreateClientByInterface<IAmazonCloudFront>();
+        var amazonCloudFrontClient = Session.CreateClientByInterface<IAmazonCloudFront>();
 
         Assert.NotNull(amazonCloudFrontClient);
         AssertAmazonClient.AssertClientConfiguration(amazonCloudFrontClient);
@@ -519,7 +519,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonAthenaClient()
     {
-        AmazonServiceClient amazonAthenaClient = Session.CreateClientByInterface<IAmazonAthena>();
+        var amazonAthenaClient = Session.CreateClientByInterface<IAmazonAthena>();
 
         Assert.NotNull(amazonAthenaClient);
         AssertAmazonClient.AssertClientConfiguration(amazonAthenaClient);
@@ -528,7 +528,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonGlueClient()
     {
-        AmazonServiceClient amazonGlueClient = Session.CreateClientByInterface<IAmazonGlue>();
+        var amazonGlueClient = Session.CreateClientByInterface<IAmazonGlue>();
 
         Assert.NotNull(amazonGlueClient);
         AssertAmazonClient.AssertClientConfiguration(amazonGlueClient);
@@ -537,7 +537,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonSageMakerClient()
     {
-        AmazonServiceClient amazonSageMakerClient = Session.CreateClientByInterface<IAmazonSageMaker>();
+        var amazonSageMakerClient = Session.CreateClientByInterface<IAmazonSageMaker>();
 
         Assert.NotNull(amazonSageMakerClient);
         AssertAmazonClient.AssertClientConfiguration(amazonSageMakerClient);
@@ -546,7 +546,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonSageMakerRuntimeClient()
     {
-        AmazonServiceClient amazonSageMakerRuntimeClient = Session.CreateClientByInterface<IAmazonSageMakerRuntime>();
+        var amazonSageMakerRuntimeClient = Session.CreateClientByInterface<IAmazonSageMakerRuntime>();
 
         Assert.NotNull(amazonSageMakerRuntimeClient);
         AssertAmazonClient.AssertClientConfiguration(amazonSageMakerRuntimeClient);
@@ -555,7 +555,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonECRClient()
     {
-        AmazonServiceClient amazonEcrClient = Session.CreateClientByInterface<IAmazonECR>();
+        var amazonEcrClient = Session.CreateClientByInterface<IAmazonECR>();
 
         Assert.NotNull(amazonEcrClient);
         AssertAmazonClient.AssertClientConfiguration(amazonEcrClient);
@@ -564,7 +564,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonQLDBClient()
     {
-        AmazonServiceClient amazonQldbClient = Session.CreateClientByInterface<IAmazonQLDB>();
+        var amazonQldbClient = Session.CreateClientByInterface<IAmazonQLDB>();
 
         Assert.NotNull(amazonQldbClient);
         AssertAmazonClient.AssertClientConfiguration(amazonQldbClient);
@@ -573,7 +573,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonQLDBSessionClient()
     {
-        AmazonServiceClient amazonQldbSessionClient = Session.CreateClientByInterface<IAmazonQLDBSession>();
+        var amazonQldbSessionClient = Session.CreateClientByInterface<IAmazonQLDBSession>();
 
         Assert.NotNull(amazonQldbSessionClient);
         AssertAmazonClient.AssertClientConfiguration(amazonQldbSessionClient);
@@ -582,7 +582,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonCloudTrailClient()
     {
-        AmazonServiceClient amazonCloudTrailClient = Session.CreateClientByInterface<IAmazonCloudTrail>();
+        var amazonCloudTrailClient = Session.CreateClientByInterface<IAmazonCloudTrail>();
 
         Assert.NotNull(amazonCloudTrailClient);
         AssertAmazonClient.AssertClientConfiguration(amazonCloudTrailClient);
@@ -591,7 +591,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonBatchClientClient()
     {
-        AmazonServiceClient amazonBatchClient = Session.CreateClientByInterface<IAmazonBatch>();
+        var amazonBatchClient = Session.CreateClientByInterface<IAmazonBatch>();
 
         Assert.NotNull(amazonBatchClient);
         AssertAmazonClient.AssertClientConfiguration(amazonBatchClient);
@@ -600,7 +600,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonOrganizationsClient()
     {
-        AmazonServiceClient amazonOrganizationsClient = Session.CreateClientByInterface<IAmazonOrganizations>();
+        var amazonOrganizationsClient = Session.CreateClientByInterface<IAmazonOrganizations>();
 
         Assert.NotNull(amazonOrganizationsClient);
         AssertAmazonClient.AssertClientConfiguration(amazonOrganizationsClient);
@@ -609,7 +609,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonAutoScalingClient()
     {
-        AmazonServiceClient amazonAutoScalingClient = Session.CreateClientByInterface<IAmazonAutoScaling>();
+        var amazonAutoScalingClient = Session.CreateClientByInterface<IAmazonAutoScaling>();
 
         Assert.NotNull(amazonAutoScalingClient);
         AssertAmazonClient.AssertClientConfiguration(amazonAutoScalingClient);
@@ -618,7 +618,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonMediaStoreClient()
     {
-        AmazonServiceClient amazonMediaStoreClient = Session.CreateClientByInterface<IAmazonMediaStore>();
+        var amazonMediaStoreClient = Session.CreateClientByInterface<IAmazonMediaStore>();
 
         Assert.NotNull(amazonMediaStoreClient);
         AssertAmazonClient.AssertClientConfiguration(amazonMediaStoreClient);
@@ -627,7 +627,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonMediaStoreDataClient_With_An_Automatic_ServiceUrl()
     {
-        AmazonServiceClient amazonMediaStoreDataClient = AssertAmazonClient.Create(() => Session.CreateClientByInterface<IAmazonMediaStoreData>());
+        var amazonMediaStoreDataClient = AssertAmazonClient.Create(() => Session.CreateClientByInterface<IAmazonMediaStoreData>());
 
         Assert.NotNull(amazonMediaStoreDataClient);
         Assert.NotNull(amazonMediaStoreDataClient.Config.ServiceURL);
@@ -638,7 +638,7 @@ public class CreateClientByInterfaceTests
     public void Should_Get_The_ServiceUrl_When_Creating_AmazonMediaStoreDataClient_With_The_UseServiceUrl_Setting()
     {
         // A client whose configuration rejects RegionEndpoint gets its service URL; with the setting on, every client does.
-        AmazonServiceClient client = AssertAmazonClient.Create(() => ServiceUrlSettingSession.CreateClientByInterface<IAmazonMediaStoreData>());
+        var client = AssertAmazonClient.Create(() => ServiceUrlSettingSession.CreateClientByInterface<IAmazonMediaStoreData>());
 
         Assert.NotNull(client.Config.ServiceURL);
         AssertAmazonClient.AssertClientConfiguration(client);
@@ -647,7 +647,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonTransferClient()
     {
-        AmazonServiceClient amazonTransferClient = Session.CreateClientByInterface<IAmazonTransfer>();
+        var amazonTransferClient = Session.CreateClientByInterface<IAmazonTransfer>();
 
         Assert.NotNull(amazonTransferClient);
         AssertAmazonClient.AssertClientConfiguration(amazonTransferClient);
@@ -656,7 +656,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonCertificateManagerClient()
     {
-        AmazonServiceClient amazonCertificateManagerClient = Session.CreateClientByInterface<IAmazonCertificateManager>();
+        var amazonCertificateManagerClient = Session.CreateClientByInterface<IAmazonCertificateManager>();
 
         Assert.NotNull(amazonCertificateManagerClient);
         AssertAmazonClient.AssertClientConfiguration(amazonCertificateManagerClient);
@@ -665,7 +665,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonCodeCommitClient()
     {
-        AmazonServiceClient amazonCodeCommitClient = Session.CreateClientByInterface<IAmazonCodeCommit>();
+        var amazonCodeCommitClient = Session.CreateClientByInterface<IAmazonCodeCommit>();
 
         Assert.NotNull(amazonCodeCommitClient);
         AssertAmazonClient.AssertClientConfiguration(amazonCodeCommitClient);
@@ -674,7 +674,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonKinesisAnalyticsClient()
     {
-        AmazonServiceClient amazonKinesisAnalyticsClient = Session.CreateClientByInterface<IAmazonKinesisAnalytics>();
+        var amazonKinesisAnalyticsClient = Session.CreateClientByInterface<IAmazonKinesisAnalytics>();
 
         Assert.NotNull(amazonKinesisAnalyticsClient);
         AssertAmazonClient.AssertClientConfiguration(amazonKinesisAnalyticsClient);
@@ -683,7 +683,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonKinesisAnalyticsV2Client()
     {
-        AmazonServiceClient kinesisAnalyticsV2Client = Session.CreateClientByInterface<IAmazonKinesisAnalyticsV2>();
+        var kinesisAnalyticsV2Client = Session.CreateClientByInterface<IAmazonKinesisAnalyticsV2>();
 
         Assert.NotNull(kinesisAnalyticsV2Client);
         AssertAmazonClient.AssertClientConfiguration(kinesisAnalyticsV2Client);
@@ -692,7 +692,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonAmplifyClient()
     {
-        AmazonServiceClient amazonAmplifyClient = Session.CreateClientByInterface<IAmazonAmplify>();
+        var amazonAmplifyClient = Session.CreateClientByInterface<IAmazonAmplify>();
 
         Assert.NotNull(amazonAmplifyClient);
         AssertAmazonClient.AssertClientConfiguration(amazonAmplifyClient);
@@ -701,7 +701,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonKafkaClient()
     {
-        AmazonServiceClient amazonKafkaClient = Session.CreateClientByInterface<IAmazonKafka>();
+        var amazonKafkaClient = Session.CreateClientByInterface<IAmazonKafka>();
 
         Assert.NotNull(amazonKafkaClient);
         AssertAmazonClient.AssertClientConfiguration(amazonKafkaClient);
@@ -710,7 +710,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonRedshiftDataAPIServiceClient()
     {
-        AmazonServiceClient amazonRedshiftDataApiServiceClient = Session.CreateClientByInterface<IAmazonRedshiftDataAPIService>();
+        var amazonRedshiftDataApiServiceClient = Session.CreateClientByInterface<IAmazonRedshiftDataAPIService>();
 
         Assert.NotNull(amazonRedshiftDataApiServiceClient);
         AssertAmazonClient.AssertClientConfiguration(amazonRedshiftDataApiServiceClient);
@@ -719,7 +719,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonApiGatewayManagementApiClient()
     {
-        AmazonServiceClient amazonApiGatewayManagementApiClient = Session.CreateClientByInterface<IAmazonApiGatewayManagementApi>();
+        var amazonApiGatewayManagementApiClient = Session.CreateClientByInterface<IAmazonApiGatewayManagementApi>();
 
         Assert.NotNull(amazonApiGatewayManagementApiClient);
         AssertAmazonClient.AssertClientConfiguration(amazonApiGatewayManagementApiClient);
@@ -728,7 +728,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonTimestreamQueryClient()
     {
-        AmazonServiceClient amazonTimestreamQueryClient = Session.CreateClientByInterface<IAmazonTimestreamQuery>();
+        var amazonTimestreamQueryClient = Session.CreateClientByInterface<IAmazonTimestreamQuery>();
 
         Assert.NotNull(amazonTimestreamQueryClient);
         AssertAmazonClient.AssertClientConfiguration(amazonTimestreamQueryClient);
@@ -737,7 +737,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonTimestreamWriteClient()
     {
-        AmazonServiceClient amazonTimestreamWriteClient = Session.CreateClientByInterface<IAmazonTimestreamWrite>();
+        var amazonTimestreamWriteClient = Session.CreateClientByInterface<IAmazonTimestreamWrite>();
 
         Assert.NotNull(amazonTimestreamWriteClient);
         AssertAmazonClient.AssertClientConfiguration(amazonTimestreamWriteClient);
@@ -746,7 +746,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonS3ControlClient()
     {
-        AmazonServiceClient amazonS3ControlClient = Session.CreateClientByInterface<IAmazonS3Control>();
+        var amazonS3ControlClient = Session.CreateClientByInterface<IAmazonS3Control>();
 
         Assert.NotNull(amazonS3ControlClient);
         AssertAmazonClient.AssertClientConfiguration(amazonS3ControlClient);
@@ -755,7 +755,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonElasticLoadBalancingV2Client()
     {
-        AmazonServiceClient amazonElasticLoadBalancingV2Client = Session.CreateClientByInterface<IAmazonElasticLoadBalancingV2>();
+        var amazonElasticLoadBalancingV2Client = Session.CreateClientByInterface<IAmazonElasticLoadBalancingV2>();
 
         Assert.NotNull(amazonElasticLoadBalancingV2Client);
         AssertAmazonClient.AssertClientConfiguration(amazonElasticLoadBalancingV2Client);
@@ -764,7 +764,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonSupportClient()
     {
-        AmazonServiceClient amazonSupportClient = Session.CreateClientByInterface<IAmazonAWSSupport>();
+        var amazonSupportClient = Session.CreateClientByInterface<IAmazonAWSSupport>();
 
         Assert.NotNull(amazonSupportClient);
         AssertAmazonClient.AssertClientConfiguration(amazonSupportClient);
@@ -773,7 +773,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonNeptuneClient()
     {
-        AmazonServiceClient amazonNeptuneClient = Session.CreateClientByInterface<IAmazonNeptune>();
+        var amazonNeptuneClient = Session.CreateClientByInterface<IAmazonNeptune>();
 
         Assert.NotNull(amazonNeptuneClient);
         AssertAmazonClient.AssertClientConfiguration(amazonNeptuneClient);
@@ -782,7 +782,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonDocDBClient()
     {
-        AmazonServiceClient amazonDocDbClient = Session.CreateClientByInterface<IAmazonDocDB>();
+        var amazonDocDbClient = Session.CreateClientByInterface<IAmazonDocDB>();
 
         Assert.NotNull(amazonDocDbClient);
         AssertAmazonClient.AssertClientConfiguration(amazonDocDbClient);
@@ -791,7 +791,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonServiceDiscoveryClient()
     {
-        AmazonServiceClient amazonServiceDiscoveryClient = Session.CreateClientByInterface<IAmazonServiceDiscovery>();
+        var amazonServiceDiscoveryClient = Session.CreateClientByInterface<IAmazonServiceDiscovery>();
 
         Assert.NotNull(amazonServiceDiscoveryClient);
         AssertAmazonClient.AssertClientConfiguration(amazonServiceDiscoveryClient);
@@ -800,7 +800,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonServerlessApplicationRepositoryClient()
     {
-        AmazonServiceClient amazonServiceServerlessApplicationRepositoryClient = Session.CreateClientByInterface<IAmazonServerlessApplicationRepository>();
+        var amazonServiceServerlessApplicationRepositoryClient = Session.CreateClientByInterface<IAmazonServerlessApplicationRepository>();
 
         Assert.NotNull(amazonServiceServerlessApplicationRepositoryClient);
         AssertAmazonClient.AssertClientConfiguration(amazonServiceServerlessApplicationRepositoryClient);
@@ -809,7 +809,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonAppConfigClient()
     {
-        AmazonServiceClient amazonAppConfigClient = Session.CreateClientByInterface<IAmazonAppConfig>();
+        var amazonAppConfigClient = Session.CreateClientByInterface<IAmazonAppConfig>();
 
         Assert.NotNull(amazonAppConfigClient);
         AssertAmazonClient.AssertClientConfiguration(amazonAppConfigClient);
@@ -818,7 +818,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonCostExplorerClient()
     {
-        AmazonServiceClient amazonCostExplorerClient = Session.CreateClientByInterface<IAmazonCostExplorer>();
+        var amazonCostExplorerClient = Session.CreateClientByInterface<IAmazonCostExplorer>();
 
         Assert.NotNull(amazonCostExplorerClient);
         AssertAmazonClient.AssertClientConfiguration(amazonCostExplorerClient);
@@ -827,7 +827,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonMediaConvertClient()
     {
-        AmazonServiceClient amazonMediaConvertClient = Session.CreateClientByInterface<IAmazonMediaConvert>();
+        var amazonMediaConvertClient = Session.CreateClientByInterface<IAmazonMediaConvert>();
 
         Assert.NotNull(amazonMediaConvertClient);
         AssertAmazonClient.AssertClientConfiguration(amazonMediaConvertClient);
@@ -836,7 +836,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonResourceGroupsTaggingAPIClient()
     {
-        AmazonServiceClient amazonResourceGroupsTaggingApiClient = Session.CreateClientByInterface<IAmazonResourceGroupsTaggingAPI>();
+        var amazonResourceGroupsTaggingApiClient = Session.CreateClientByInterface<IAmazonResourceGroupsTaggingAPI>();
 
         Assert.NotNull(amazonResourceGroupsTaggingApiClient);
         AssertAmazonClient.AssertClientConfiguration(amazonResourceGroupsTaggingApiClient);
@@ -845,7 +845,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonResourceGroupsClient()
     {
-        AmazonServiceClient amazonResourceGroupsClient = Session.CreateClientByInterface<IAmazonResourceGroups>();
+        var amazonResourceGroupsClient = Session.CreateClientByInterface<IAmazonResourceGroups>();
 
         Assert.NotNull(amazonResourceGroupsClient);
         AssertAmazonClient.AssertClientConfiguration(amazonResourceGroupsClient);
@@ -854,7 +854,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonElasticFileSystemClient()
     {
-        AmazonServiceClient amazonElasticFileSystemClient = Session.CreateClientByInterface<IAmazonElasticFileSystem>();
+        var amazonElasticFileSystemClient = Session.CreateClientByInterface<IAmazonElasticFileSystem>();
 
         Assert.NotNull(amazonElasticFileSystemClient);
         AssertAmazonClient.AssertClientConfiguration(amazonElasticFileSystemClient);
@@ -863,7 +863,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonBackupClient()
     {
-        AmazonServiceClient amazonBackupClient = Session.CreateClientByInterface<IAmazonBackup>();
+        var amazonBackupClient = Session.CreateClientByInterface<IAmazonBackup>();
 
         Assert.NotNull(amazonBackupClient);
         AssertAmazonClient.AssertClientConfiguration(amazonBackupClient);
@@ -872,7 +872,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonLakeFormationClient()
     {
-        AmazonServiceClient amazonLakeFormationClient = Session.CreateClientByInterface<IAmazonLakeFormation>();
+        var amazonLakeFormationClient = Session.CreateClientByInterface<IAmazonLakeFormation>();
 
         Assert.NotNull(amazonLakeFormationClient);
         AssertAmazonClient.AssertClientConfiguration(amazonLakeFormationClient);
@@ -881,7 +881,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonWAFClient()
     {
-        AmazonServiceClient amazonWafClient = Session.CreateClientByInterface<IAmazonWAF>();
+        var amazonWafClient = Session.CreateClientByInterface<IAmazonWAF>();
 
         Assert.NotNull(amazonWafClient);
         AssertAmazonClient.AssertClientConfiguration(amazonWafClient);
@@ -890,7 +890,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonWAFV2Client()
     {
-        AmazonServiceClient amazonWafV2Client = Session.CreateClientByInterface<IAmazonWAFV2>();
+        var amazonWafV2Client = Session.CreateClientByInterface<IAmazonWAFV2>();
 
         Assert.NotNull(amazonWafV2Client);
         AssertAmazonClient.AssertClientConfiguration(amazonWafV2Client);
@@ -899,7 +899,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonConfigServiceClient()
     {
-        AmazonServiceClient amazonConfigServiceClient = Session.CreateClientByInterface<IAmazonConfigService>();
+        var amazonConfigServiceClient = Session.CreateClientByInterface<IAmazonConfigService>();
 
         Assert.NotNull(amazonConfigServiceClient);
         AssertAmazonClient.AssertClientConfiguration(amazonConfigServiceClient);
@@ -908,7 +908,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonMWAAClient()
     {
-        AmazonServiceClient amazonMwaaClient = Session.CreateClientByInterface<IAmazonMWAA>();
+        var amazonMwaaClient = Session.CreateClientByInterface<IAmazonMWAA>();
 
         Assert.NotNull(amazonMwaaClient);
         AssertAmazonClient.AssertClientConfiguration(amazonMwaaClient);
@@ -917,7 +917,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonFISClient()
     {
-        AmazonServiceClient amazonFisClient = Session.CreateClientByInterface<IAmazonFIS>();
+        var amazonFisClient = Session.CreateClientByInterface<IAmazonFIS>();
 
         Assert.NotNull(amazonFisClient);
         AssertAmazonClient.AssertClientConfiguration(amazonFisClient);
@@ -926,7 +926,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonAWSMarketplaceMeteringClient()
     {
-        AmazonServiceClient awsMarketplaceMeteringClient = Session.CreateClientByInterface<IAmazonAWSMarketplaceMetering>();
+        var awsMarketplaceMeteringClient = Session.CreateClientByInterface<IAmazonAWSMarketplaceMetering>();
 
         Assert.NotNull(awsMarketplaceMeteringClient);
         AssertAmazonClient.AssertClientConfiguration(awsMarketplaceMeteringClient);
@@ -935,7 +935,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonTranscribeServiceClient()
     {
-        AmazonServiceClient amazonTranscribeServiceClient = Session.CreateClientByInterface<IAmazonTranscribeService>();
+        var amazonTranscribeServiceClient = Session.CreateClientByInterface<IAmazonTranscribeService>();
 
         Assert.NotNull(amazonTranscribeServiceClient);
         AssertAmazonClient.AssertClientConfiguration(amazonTranscribeServiceClient);
@@ -944,7 +944,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonMQClient()
     {
-        AmazonServiceClient amazonMqClient = Session.CreateClientByInterface<IAmazonMQ>();
+        var amazonMqClient = Session.CreateClientByInterface<IAmazonMQ>();
 
         Assert.NotNull(amazonMqClient);
         AssertAmazonClient.AssertClientConfiguration(amazonMqClient);
@@ -953,7 +953,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonEMRServerlessClient()
     {
-        AmazonServiceClient amazonEmrServerlessClient = Session.CreateClientByInterface<IAmazonEMRServerless>();
+        var amazonEmrServerlessClient = Session.CreateClientByInterface<IAmazonEMRServerless>();
 
         Assert.NotNull(amazonEmrServerlessClient);
         AssertAmazonClient.AssertClientConfiguration(amazonEmrServerlessClient);
@@ -962,7 +962,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonAppflowClient()
     {
-        AmazonServiceClient amazonAppflowClient = Session.CreateClientByInterface<IAmazonAppflow>();
+        var amazonAppflowClient = Session.CreateClientByInterface<IAmazonAppflow>();
 
         Assert.NotNull(amazonAppflowClient);
         AssertAmazonClient.AssertClientConfiguration(amazonAppflowClient);
@@ -971,7 +971,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonRoute53DomainsClient()
     {
-        AmazonServiceClient amazonRoute53DomainsClient = Session.CreateClientByInterface<IAmazonRoute53Domains>();
+        var amazonRoute53DomainsClient = Session.CreateClientByInterface<IAmazonRoute53Domains>();
 
         Assert.NotNull(amazonRoute53DomainsClient);
         AssertAmazonClient.AssertClientConfiguration(amazonRoute53DomainsClient);
@@ -980,7 +980,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonKeyspacesClient()
     {
-        AmazonServiceClient amazonKeyspacesClient = Session.CreateClientByInterface<IAmazonKeyspaces>();
+        var amazonKeyspacesClient = Session.CreateClientByInterface<IAmazonKeyspaces>();
 
         Assert.NotNull(amazonKeyspacesClient);
         AssertAmazonClient.AssertClientConfiguration(amazonKeyspacesClient);
@@ -989,7 +989,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonSchedulerClient()
     {
-        AmazonServiceClient amazonSchedulerClient = Session.CreateClientByInterface<IAmazonScheduler>();
+        var amazonSchedulerClient = Session.CreateClientByInterface<IAmazonScheduler>();
 
         Assert.NotNull(amazonSchedulerClient);
         AssertAmazonClient.AssertClientConfiguration(amazonSchedulerClient);
@@ -998,7 +998,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonRAM()
     {
-        AmazonServiceClient amazonRamClient = Session.CreateClientByInterface<IAmazonRAM>();
+        var amazonRamClient = Session.CreateClientByInterface<IAmazonRAM>();
 
         Assert.NotNull(amazonRamClient);
         AssertAmazonClient.AssertClientConfiguration(amazonRamClient);
@@ -1007,7 +1007,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonAppConfigData()
     {
-        AmazonServiceClient amazonAppConfigData = Session.CreateClientByInterface<IAmazonAppConfigData>();
+        var amazonAppConfigData = Session.CreateClientByInterface<IAmazonAppConfigData>();
 
         Assert.NotNull(amazonAppConfigData);
         AssertAmazonClient.AssertClientConfiguration(amazonAppConfigData);
@@ -1016,7 +1016,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonPinpoint()
     {
-        AmazonServiceClient amazonPinpoint = Session.CreateClientByInterface<IAmazonPinpoint>();
+        var amazonPinpoint = Session.CreateClientByInterface<IAmazonPinpoint>();
 
         Assert.NotNull(amazonPinpoint);
         AssertAmazonClient.AssertClientConfiguration(amazonPinpoint);
@@ -1025,7 +1025,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonPipes()
     {
-        AmazonServiceClient amazonPipes = Session.CreateClientByInterface<IAmazonPipes>();
+        var amazonPipes = Session.CreateClientByInterface<IAmazonPipes>();
 
         Assert.NotNull(amazonPipes);
         AssertAmazonClient.AssertClientConfiguration(amazonPipes);
@@ -1034,7 +1034,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonAccount()
     {
-        AmazonServiceClient amazonAccount = Session.CreateClientByInterface<IAmazonAccount>();
+        var amazonAccount = Session.CreateClientByInterface<IAmazonAccount>();
 
         Assert.NotNull(amazonAccount);
         AssertAmazonClient.AssertClientConfiguration(amazonAccount);
@@ -1043,7 +1043,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonACMPCA()
     {
-        AmazonServiceClient amazonAcmpca = Session.CreateClientByInterface<IAmazonACMPCA>();
+        var amazonAcmpca = Session.CreateClientByInterface<IAmazonACMPCA>();
 
         Assert.NotNull(amazonAcmpca);
         AssertAmazonClient.AssertClientConfiguration(amazonAcmpca);
@@ -1052,7 +1052,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonBedrock()
     {
-        AmazonServiceClient amazonBedrock = Session.CreateClientByInterface<IAmazonBedrock>();
+        var amazonBedrock = Session.CreateClientByInterface<IAmazonBedrock>();
 
         Assert.NotNull(amazonBedrock);
         AssertAmazonClient.AssertClientConfiguration(amazonBedrock);
@@ -1061,7 +1061,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonCloudControlApi()
     {
-        AmazonServiceClient amazonCloudControlApi = Session.CreateClientByInterface<IAmazonCloudControlApi>();
+        var amazonCloudControlApi = Session.CreateClientByInterface<IAmazonCloudControlApi>();
 
         Assert.NotNull(amazonCloudControlApi);
         AssertAmazonClient.AssertClientConfiguration(amazonCloudControlApi);
@@ -1070,7 +1070,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonCodeConnections()
     {
-        AmazonServiceClient amazonCodeConnections = Session.CreateClientByInterface<IAmazonCodeConnections>();
+        var amazonCodeConnections = Session.CreateClientByInterface<IAmazonCodeConnections>();
 
         Assert.NotNull(amazonCodeConnections);
         AssertAmazonClient.AssertClientConfiguration(amazonCodeConnections);
@@ -1079,7 +1079,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonCodeDeploy()
     {
-        AmazonServiceClient amazonCodeDeploy = Session.CreateClientByInterface<IAmazonCodeDeploy>();
+        var amazonCodeDeploy = Session.CreateClientByInterface<IAmazonCodeDeploy>();
 
         Assert.NotNull(amazonCodeDeploy);
         AssertAmazonClient.AssertClientConfiguration(amazonCodeDeploy);
@@ -1088,7 +1088,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonCodePipeline()
     {
-        AmazonServiceClient amazonCodePipeline = Session.CreateClientByInterface<IAmazonCodePipeline>();
+        var amazonCodePipeline = Session.CreateClientByInterface<IAmazonCodePipeline>();
 
         Assert.NotNull(amazonCodePipeline);
         AssertAmazonClient.AssertClientConfiguration(amazonCodePipeline);
@@ -1097,7 +1097,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonElasticTranscoder()
     {
-        AmazonServiceClient amazonElasticTranscoder = Session.CreateClientByInterface<IAmazonElasticTranscoder>();
+        var amazonElasticTranscoder = Session.CreateClientByInterface<IAmazonElasticTranscoder>();
 
         Assert.NotNull(amazonElasticTranscoder);
         AssertAmazonClient.AssertClientConfiguration(amazonElasticTranscoder);
@@ -1106,7 +1106,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonMemoryDB()
     {
-        AmazonServiceClient amazonMemoryDb = Session.CreateClientByInterface<IAmazonMemoryDB>();
+        var amazonMemoryDb = Session.CreateClientByInterface<IAmazonMemoryDB>();
 
         Assert.NotNull(amazonMemoryDb);
         AssertAmazonClient.AssertClientConfiguration(amazonMemoryDb);
@@ -1115,7 +1115,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonShield()
     {
-        AmazonServiceClient amazonShield = Session.CreateClientByInterface<IAmazonShield>();
+        var amazonShield = Session.CreateClientByInterface<IAmazonShield>();
 
         Assert.NotNull(amazonShield);
         AssertAmazonClient.AssertClientConfiguration(amazonShield);
@@ -1124,7 +1124,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonVerifiedPermissions()
     {
-        AmazonServiceClient amazonVerifiedPermissions = Session.CreateClientByInterface<IAmazonVerifiedPermissions>();
+        var amazonVerifiedPermissions = Session.CreateClientByInterface<IAmazonVerifiedPermissions>();
 
         Assert.NotNull(amazonVerifiedPermissions);
         AssertAmazonClient.AssertClientConfiguration(amazonVerifiedPermissions);
@@ -1133,7 +1133,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonDSQL()
     {
-        AmazonServiceClient amazonDSQL = Session.CreateClientByInterface<IAmazonDSQL>();
+        var amazonDSQL = Session.CreateClientByInterface<IAmazonDSQL>();
 
         Assert.NotNull(amazonDSQL);
         AssertAmazonClient.AssertClientConfiguration(amazonDSQL);
@@ -1142,7 +1142,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonS3Tables()
     {
-        AmazonServiceClient amazonS3Tables = Session.CreateClientByInterface<IAmazonS3Tables>();
+        var amazonS3Tables = Session.CreateClientByInterface<IAmazonS3Tables>();
 
         Assert.NotNull(amazonS3Tables);
         AssertAmazonClient.AssertClientConfiguration(amazonS3Tables);
@@ -1151,7 +1151,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonBedrockRuntime()
     {
-        AmazonServiceClient amazonBedrockRuntime = Session.CreateClientByInterface<IAmazonBedrockRuntime>();
+        var amazonBedrockRuntime = Session.CreateClientByInterface<IAmazonBedrockRuntime>();
 
         Assert.NotNull(amazonBedrockRuntime);
         AssertAmazonClient.AssertClientConfiguration(amazonBedrockRuntime);
@@ -1160,7 +1160,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonCodeArtifact()
     {
-        AmazonServiceClient amazonCodeArtifact = Session.CreateClientByInterface<IAmazonCodeArtifact>();
+        var amazonCodeArtifact = Session.CreateClientByInterface<IAmazonCodeArtifact>();
 
         Assert.NotNull(amazonCodeArtifact);
         AssertAmazonClient.AssertClientConfiguration(amazonCodeArtifact);
@@ -1169,7 +1169,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonDatabaseMigrationService()
     {
-        AmazonServiceClient amazonDatabaseMigrationService = Session.CreateClientByInterface<IAmazonDatabaseMigrationService>();
+        var amazonDatabaseMigrationService = Session.CreateClientByInterface<IAmazonDatabaseMigrationService>();
 
         Assert.NotNull(amazonDatabaseMigrationService);
         AssertAmazonClient.AssertClientConfiguration(amazonDatabaseMigrationService);
@@ -1178,7 +1178,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonIdentityStore()
     {
-        AmazonServiceClient amazonIdentityStore = Session.CreateClientByInterface<IAmazonIdentityStore>();
+        var amazonIdentityStore = Session.CreateClientByInterface<IAmazonIdentityStore>();
 
         Assert.NotNull(amazonIdentityStore);
         AssertAmazonClient.AssertClientConfiguration(amazonIdentityStore);
@@ -1187,7 +1187,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonManagedBlockchain()
     {
-        AmazonServiceClient amazonManagedBlockchain = Session.CreateClientByInterface<IAmazonManagedBlockchain>();
+        var amazonManagedBlockchain = Session.CreateClientByInterface<IAmazonManagedBlockchain>();
 
         Assert.NotNull(amazonManagedBlockchain);
         AssertAmazonClient.AssertClientConfiguration(amazonManagedBlockchain);
@@ -1196,7 +1196,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonSSOAdmin()
     {
-        AmazonServiceClient amazonSSOAdmin = Session.CreateClientByInterface<IAmazonSSOAdmin>();
+        var amazonSSOAdmin = Session.CreateClientByInterface<IAmazonSSOAdmin>();
 
         Assert.NotNull(amazonSSOAdmin);
         AssertAmazonClient.AssertClientConfiguration(amazonSSOAdmin);
@@ -1205,7 +1205,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonTextract()
     {
-        AmazonServiceClient amazonTextract = Session.CreateClientByInterface<IAmazonTextract>();
+        var amazonTextract = Session.CreateClientByInterface<IAmazonTextract>();
 
         Assert.NotNull(amazonTextract);
         AssertAmazonClient.AssertClientConfiguration(amazonTextract);
@@ -1214,7 +1214,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonLambdaWeb()
     {
-        AmazonServiceClient amazonLambdaWeb = Session.CreateClientByInterface<IAmazonLambdaWeb>();
+        var amazonLambdaWeb = Session.CreateClientByInterface<IAmazonLambdaWeb>();
 
         Assert.NotNull(amazonLambdaWeb);
         AssertAmazonClient.AssertClientConfiguration(amazonLambdaWeb);
@@ -1223,7 +1223,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonS3Files()
     {
-        AmazonServiceClient amazonS3Files = Session.CreateClientByInterface<IAmazonS3Files>();
+        var amazonS3Files = Session.CreateClientByInterface<IAmazonS3Files>();
 
         Assert.NotNull(amazonS3Files);
         AssertAmazonClient.AssertClientConfiguration(amazonS3Files);
@@ -1232,7 +1232,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonCodeBuild()
     {
-        AmazonServiceClient amazonCodeBuild = Session.CreateClientByInterface<IAmazonCodeBuild>();
+        var amazonCodeBuild = Session.CreateClientByInterface<IAmazonCodeBuild>();
 
         Assert.NotNull(amazonCodeBuild);
         AssertAmazonClient.AssertClientConfiguration(amazonCodeBuild);
@@ -1241,7 +1241,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonDynamoDBStreams()
     {
-        AmazonServiceClient amazonDynamoDBStreams = Session.CreateClientByInterface<IAmazonDynamoDBStreams>();
+        var amazonDynamoDBStreams = Session.CreateClientByInterface<IAmazonDynamoDBStreams>();
 
         Assert.NotNull(amazonDynamoDBStreams);
         AssertAmazonClient.AssertClientConfiguration(amazonDynamoDBStreams);
@@ -1250,7 +1250,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonGlacier()
     {
-        AmazonServiceClient amazonGlacier = Session.CreateClientByInterface<IAmazonGlacier>();
+        var amazonGlacier = Session.CreateClientByInterface<IAmazonGlacier>();
 
         Assert.NotNull(amazonGlacier);
         AssertAmazonClient.AssertClientConfiguration(amazonGlacier);
@@ -1259,7 +1259,7 @@ public class CreateClientByInterfaceTests
     [Fact]
     public void Should_Able_To_Create_AmazonApplicationAutoScaling()
     {
-        AmazonServiceClient amazonApplicationAutoScaling = Session.CreateClientByInterface<IAmazonApplicationAutoScaling>();
+        var amazonApplicationAutoScaling = Session.CreateClientByInterface<IAmazonApplicationAutoScaling>();
 
         Assert.NotNull(amazonApplicationAutoScaling);
         AssertAmazonClient.AssertClientConfiguration(amazonApplicationAutoScaling);

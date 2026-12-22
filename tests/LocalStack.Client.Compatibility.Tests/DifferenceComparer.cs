@@ -17,11 +17,11 @@ internal static class DifferenceComparer
         Dictionary<string, ScenarioObservation> byId31 = v31.Scenarios.ToDictionary(scenario => scenario.Id, StringComparer.Ordinal);
         var matchedDeltas = new HashSet<ExpectedDelta>();
 
-        foreach (ScenarioObservation scenario30 in v30.Scenarios)
+        foreach (var scenario30 in v30.Scenarios)
         {
-            RowResult row = RowFor(rows, scenario30.Row, expected);
+            var row = RowFor(rows, scenario30.Row, expected);
             row.ScenarioCount++;
-            if (!byId31.TryGetValue(scenario30.Id, out ScenarioObservation? scenario31))
+            if (!byId31.TryGetValue(scenario30.Id, out var scenario31))
             {
                 row.Failures.Add($"Scenario {scenario30.Id} (row {row.Row}): only the 3.0 harness ran it.");
                 continue;
@@ -40,20 +40,20 @@ internal static class DifferenceComparer
         }
 
         HashSet<string> ids30 = new(v30.Scenarios.Select(scenario => scenario.Id), StringComparer.Ordinal);
-        foreach (ScenarioObservation scenario31 in v31.Scenarios.Where(scenario => !ids30.Contains(scenario.Id)))
+        foreach (var scenario31 in v31.Scenarios.Where(scenario => !ids30.Contains(scenario.Id)))
         {
             RowFor(rows, scenario31.Row, expected).Failures.Add($"Scenario {scenario31.Id} (row {scenario31.Row}): only the 3.1 harness ran it.");
         }
 
-        foreach (RowResult row in rows.Values.Where(row => row.Expected is not null))
+        foreach (var row in rows.Values.Where(row => row.Expected is not null))
         {
             row.Failures.AddRange(row.Expected!.Deltas.Where(delta => !matchedDeltas.Contains(delta))
                                      .Select(delta => $"Row {row.Row}: the listed delta {delta} happened in no scenario."));
         }
 
-        foreach (ExpectedRow unused in expected.Values.Where(entry => !rows.ContainsKey(entry.Key)))
+        foreach (var unused in expected.Values.Where(entry => !rows.ContainsKey(entry.Key)))
         {
-            RowResult row = RowFor(rows, unused.Key, expected);
+            var row = RowFor(rows, unused.Key, expected);
             row.Failures.Add($"Row {row.Row}: expected-differences.json lists it, but no scenario exercises it.");
         }
 
@@ -62,9 +62,9 @@ internal static class DifferenceComparer
 
     private static RowResult RowFor(SortedDictionary<string, RowResult> rows, string key, IReadOnlyDictionary<string, ExpectedRow> expected)
     {
-        if (!rows.TryGetValue(key, out RowResult? row))
+        if (!rows.TryGetValue(key, out var row))
         {
-            expected.TryGetValue(key, out ExpectedRow? entry);
+            expected.TryGetValue(key, out var entry);
             row = new RowResult(key, entry?.ForFramework(HarnessProcess.TargetFramework));
             if (entry is null)
             {
@@ -80,12 +80,12 @@ internal static class DifferenceComparer
     private static void CompareScenario(ScenarioObservation scenario30, ScenarioObservation scenario31, RowResult row, HashSet<ExpectedDelta> matchedDeltas)
     {
         IEnumerable<string> fields = scenario30.Observations.Keys.Union(scenario31.Observations.Keys, StringComparer.Ordinal).OrderBy(field => field, StringComparer.Ordinal);
-        foreach (string field in fields)
+        foreach (var field in fields)
         {
-            string v30 = Value(scenario30, field);
-            string v31 = Value(scenario31, field);
+            var v30 = Value(scenario30, field);
+            var v31 = Value(scenario31, field);
             List<ExpectedDelta> listed = [.. row.Expected!.Deltas.Where(delta => string.Equals(delta.Field, field, StringComparison.Ordinal))];
-            ExpectedDelta? match = listed.Find(delta => delta.Matches(v30, v31));
+            var match = listed.Find(delta => delta.Matches(v30, v31));
             if (match is not null)
             {
                 matchedDeltas.Add(match);
@@ -106,5 +106,5 @@ internal static class DifferenceComparer
     }
 
     private static string Value(ScenarioObservation scenario, string field) =>
-        scenario.Observations.TryGetValue(field, out string? value) ? value : ExpectedDelta.Absent;
+        scenario.Observations.TryGetValue(field, out var value) ? value : ExpectedDelta.Absent;
 }

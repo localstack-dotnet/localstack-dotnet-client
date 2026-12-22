@@ -51,11 +51,11 @@ internal static class Program
     {
         // Every SDK client this probe builds, including the seed clients, may reach only the two emulators.
         EmulatorEgressGuard.Install();
-        string caseName = args[0];
-        string factory = args[1];
-        string suffix = args[2];
+        var caseName = args[0];
+        var factory = args[1];
+        var suffix = args[2];
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(2));
-        CancellationToken cancellationToken = timeout.Token;
+        var cancellationToken = timeout.Token;
         using var configuration = (ConfigurationRoot)new ConfigurationBuilder().AddEnvironmentVariables().Build();
 
         if (factory is not ("di" or "standalone"))
@@ -63,7 +63,7 @@ internal static class Program
             throw new ArgumentException("Unknown client factory.", nameof(args));
         }
 
-        int edgePort = int.Parse(Required(configuration, "LocalStack:Config:EdgePort"), CultureInfo.InvariantCulture);
+        var edgePort = int.Parse(Required(configuration, "LocalStack:Config:EdgePort"), CultureInfo.InvariantCulture);
         var a = new Emulator("A", "a", new UriBuilder(Uri.UriSchemeHttp, Required(configuration, "LocalStack:Config:LocalStackHost"), edgePort).Uri, suffix);
         var b = new Emulator("B", "b", new Uri(Required(configuration, "PROBE_ENDPOINT_B")), suffix);
         EmulatorEgressGuard.Allow(a.Endpoint);
@@ -84,7 +84,7 @@ internal static class Program
         {
             // A cleanup failure is reported with the oracle failures instead of replacing them.
             using var cleanupDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-            foreach (Emulator emulator in new[] { a, b })
+            foreach (var emulator in new[] { a, b })
             {
                 try
                 {
@@ -92,7 +92,7 @@ internal static class Program
                 }
                 catch (Exception exception) when (exception is AmazonClientException or OperationCanceledException)
                 {
-                    string failure = $"cleanup: {emulator.Name} failed: {exception.GetType().Name}: {exception.Message}";
+                    var failure = $"cleanup: {emulator.Name} failed: {exception.GetType().Name}: {exception.Message}";
                     run.Failures.Add(failure);
                     await Console.Error.WriteLineAsync(failure).ConfigureAwait(false);
                 }
@@ -113,10 +113,10 @@ internal static class Program
     private static async Task RunModesAsync(ProbeRun run, IConfiguration configuration, ProbeCase probeCase, string factory, Emulator a, Emulator b, string suffix,
                                             CancellationToken cancellationToken)
     {
-        foreach (bool setting in probeCase.Modes)
+        foreach (var setting in probeCase.Modes)
         {
-            string mode = setting ? "setting-on" : "setting-off";
-            IConfiguration modeConfiguration = setting && !probeCase.SettingInput
+            var mode = setting ? "setting-on" : "setting-off";
+            var modeConfiguration = setting && !probeCase.SettingInput
                 ? new ConfigurationBuilder().AddConfiguration(configuration)
                                             .AddInMemoryCollection(new Dictionary<string, string?>(StringComparer.Ordinal) { ["LocalStack:Config:UseServiceUrl"] = "true" })
                                             .Build()
@@ -135,8 +135,8 @@ internal static class Program
         services.AddLocalStack(configuration);
         services.AddAwsService<IAmazonS3>();
         services.AddAwsService<IAmazonSimpleNotificationService>();
-        using ServiceProvider provider = services.BuildServiceProvider();
-        ISession session = SessionStandalone.Init()
+        using var provider = services.BuildServiceProvider();
+        var session = SessionStandalone.Init()
             .WithSessionOptions(new SessionOptions(regionName: Required(configuration, "LocalStack:Session:RegionName")))
             .WithConfigurationOptions(new ConfigOptions(
                 Required(configuration, "LocalStack:Config:LocalStackHost"),
@@ -145,11 +145,11 @@ internal static class Program
                 bool.Parse(configuration["LocalStack:Config:UseServiceUrl"] ?? "false")))
             .Create();
 
-        bool useDi = string.Equals(factory, "di", StringComparison.Ordinal);
-        using IAmazonS3 s3 = useDi
+        var useDi = string.Equals(factory, "di", StringComparison.Ordinal);
+        using var s3 = useDi
             ? provider.GetRequiredService<IAmazonS3>()
             : (IAmazonS3)session.CreateClientByInterface<IAmazonS3>();
-        using IAmazonSimpleNotificationService sns = useDi
+        using var sns = useDi
             ? provider.GetRequiredService<IAmazonSimpleNotificationService>()
             : (IAmazonSimpleNotificationService)session.CreateClientByInterface<IAmazonSimpleNotificationService>();
 
@@ -165,14 +165,14 @@ internal static class Program
 
     private static void CheckLogical(List<string> failures, string service, ClientConfig config, Route expected, Emulator a)
     {
-        string observed = $"ServiceURL={config.ServiceURL ?? "<null>"}, ProxyHost={config.ProxyHost ?? "<null>"}, ProxyPort={config.ProxyPort}";
-        bool matches = expected.ByProxy
+        var observed = $"ServiceURL={config.ServiceURL ?? "<null>"}, ProxyHost={config.ProxyHost ?? "<null>"}, ProxyPort={config.ProxyPort}";
+        var matches = expected.ByProxy
             ? string.IsNullOrEmpty(config.ServiceURL) && string.Equals(config.ProxyHost, a.Endpoint.Host, StringComparison.OrdinalIgnoreCase) &&
               config.ProxyPort == a.Endpoint.Port
             : string.Equals(config.ServiceURL, expected.Recipient.Endpoint.AbsoluteUri, StringComparison.OrdinalIgnoreCase) && string.IsNullOrEmpty(config.ProxyHost);
         if (!matches)
         {
-            string wanted = expected.ByProxy ? $"the proxy to {a.Name} and no ServiceURL" : $"ServiceURL {expected.Recipient.Endpoint.AbsoluteUri} and no proxy";
+            var wanted = expected.ByProxy ? $"the proxy to {a.Name} and no ServiceURL" : $"ServiceURL {expected.Recipient.Endpoint.AbsoluteUri} and no proxy";
             failures.Add($"logical: {service} expected {wanted}; observed {observed}");
         }
     }
@@ -181,9 +181,9 @@ internal static class Program
     {
         try
         {
-            ListBucketsResponse response = await s3.ListBucketsAsync(cancellationToken).ConfigureAwait(false);
+            var response = await s3.ListBucketsAsync(cancellationToken).ConfigureAwait(false);
             HashSet<string> names = new((response.Buckets ?? []).Select(bucket => bucket.BucketName), StringComparer.Ordinal);
-            string seen = string.Join(",", new[] { a, b }.Where(emulator => names.Contains(emulator.Bucket)).Select(emulator => emulator.Name));
+            var seen = string.Join(",", new[] { a, b }.Where(emulator => names.Contains(emulator.Bucket)).Select(emulator => emulator.Name));
             if (!string.Equals(seen, expected.Name, StringComparison.Ordinal))
             {
                 failures.Add($"physical: S3 expected only {expected.Name}'s marker bucket; observed markers of [{seen}]");
@@ -210,7 +210,7 @@ internal static class Program
         }
 
         run.TopicArns.Add(arn);
-        string? region = ArnRegion(arn);
+        var region = ArnRegion(arn);
         if (!string.Equals(region, Region, StringComparison.Ordinal))
         {
             failures.Add($"signing: SNS topic ARN region expected {Region}; observed '{region ?? "<unparsed>"}' ({arn})");
@@ -218,7 +218,7 @@ internal static class Program
 
         // An emulator files the topic under the region the request was signed for, so look it up there.
         var landed = new List<string>();
-        foreach (Emulator emulator in new[] { a, b })
+        foreach (var emulator in new[] { a, b })
         {
             if (await emulator.HasTopicAsync(arn, cancellationToken).ConfigureAwait(false))
             {
@@ -226,7 +226,7 @@ internal static class Program
             }
         }
 
-        string seen = string.Join(",", landed);
+        var seen = string.Join(",", landed);
         if (!string.Equals(seen, expected.Name, StringComparison.Ordinal))
         {
             failures.Add($"physical: SNS topic expected only in {expected.Name}; observed in [{seen}]");
@@ -236,7 +236,7 @@ internal static class Program
     /// <summary>The ARN's region field as returned, or null when the ARN has no such field.</summary>
     private static string? ArnRegion(string arn)
     {
-        string[] parts = arn.Split(':');
+        var parts = arn.Split(':');
         return parts.Length > 3 ? parts[3] : null;
     }
 
@@ -255,7 +255,7 @@ internal static class Program
             return;
         }
 
-        bool hostsMatch = CheckPresignedUrls(failures, presign, getUrl, putUrl);
+        var hostsMatch = CheckPresignedUrls(failures, presign, getUrl, putUrl);
 
         // Send only to the expected emulator: a URL that names another host, such as the AWS host, is never requested.
         if (!presign.Send || !hostsMatch)
@@ -267,17 +267,17 @@ internal static class Program
         using var http = new HttpClient();
         try
         {
-            string body = await http.GetStringAsync(new Uri(getUrl), cancellationToken).ConfigureAwait(false);
+            var body = await http.GetStringAsync(new Uri(getUrl), cancellationToken).ConfigureAwait(false);
             if (!string.Equals(body, expected.MarkerContent, StringComparison.Ordinal))
             {
                 failures.Add($"presign: GET expected {expected.Name}'s marker; observed '{body}'");
             }
 
-            string content = $"presigned-put-{expected.Name}";
+            var content = $"presigned-put-{expected.Name}";
             using var putContent = new ByteArrayContent(Encoding.UTF8.GetBytes(content));
-            using HttpResponseMessage put = await http.PutAsync(new Uri(putUrl), putContent, cancellationToken).ConfigureAwait(false);
+            using var put = await http.PutAsync(new Uri(putUrl), putContent, cancellationToken).ConfigureAwait(false);
             put.EnsureSuccessStatusCode();
-            string stored = await expected.ReadObjectAsync(putKey, cancellationToken).ConfigureAwait(false);
+            var stored = await expected.ReadObjectAsync(putKey, cancellationToken).ConfigureAwait(false);
             if (!string.Equals(stored, content, StringComparison.Ordinal))
             {
                 failures.Add($"presign: PUT expected to land in {expected.Name}; {expected.Name} returned '{stored}'");
@@ -292,21 +292,21 @@ internal static class Program
     /// <summary>Checks the host and credential scope of both presigned URLs; returns whether both name the expected host.</summary>
     private static bool CheckPresignedUrls(List<string> failures, Presign presign, string getUrl, string putUrl)
     {
-        bool hostsMatch = true;
-        foreach ((string verb, string url) in new[] { ("GET", getUrl), ("PUT", putUrl) })
+        var hostsMatch = true;
+        foreach ((var verb, var url) in new[] { ("GET", getUrl), ("PUT", putUrl) })
         {
             var uri = new Uri(url);
-            string authority = uri.IsDefaultPort ? uri.Host : $"{uri.Host}:{uri.Port}";
+            var authority = uri.IsDefaultPort ? uri.Host : $"{uri.Host}:{uri.Port}";
             if (!string.Equals(authority, presign.Authority, StringComparison.OrdinalIgnoreCase))
             {
                 hostsMatch = false;
                 failures.Add($"presign: {verb} host expected {presign.Authority}; observed {authority}");
             }
 
-            string credential = Uri.UnescapeDataString(uri.Query);
+            var credential = Uri.UnescapeDataString(uri.Query);
             if (!credential.Contains($"/{Region}/s3/", StringComparison.Ordinal))
             {
-                string scope = credential.Split('&').FirstOrDefault(part => part.Contains("X-Amz-Credential", StringComparison.Ordinal)) ?? "<missing>";
+                var scope = credential.Split('&').FirstOrDefault(part => part.Contains("X-Amz-Credential", StringComparison.Ordinal)) ?? "<missing>";
                 failures.Add($"presign: {verb} credential scope expected /{Region}/s3/; observed {scope}");
             }
         }
@@ -357,14 +357,14 @@ internal static class Program
             }
 
             Route Explicit(Route route) => route.ByProxy ? new Route(a, ByProxy: false) : route;
-            Presign? presign = S3.ByProxy && Presign is not null ? new Presign(a.Authority, Send: true) : Presign;
+            var presign = S3.ByProxy && Presign is not null ? new Presign(a.Authority, Send: true) : Presign;
             return this with { S3 = Explicit(S3), Sns = Explicit(Sns), Presign = presign };
         }
 
         public static ProbeCase Create(string name, Emulator a, Emulator b)
         {
-            string endpointA = a.Endpoint.AbsoluteUri.TrimEnd('/');
-            string endpointB = b.Endpoint.AbsoluteUri.TrimEnd('/');
+            var endpointA = a.Endpoint.AbsoluteUri.TrimEnd('/');
+            var endpointB = b.Endpoint.AbsoluteUri.TrimEnd('/');
             var proxyA = new Route(a, ByProxy: true);
             var urlA = new Route(a, ByProxy: false);
             var urlB = new Route(b, ByProxy: false);
@@ -391,9 +391,9 @@ internal static class Program
         /// <summary>Fails when the scenario did not set exactly this case's inputs, so a mis-wired case cannot pass.</summary>
         public void ValidateInputs()
         {
-            foreach (string variable in InputVariables)
+            foreach (var variable in InputVariables)
             {
-                Inputs.TryGetValue(variable, out string? expected);
+                Inputs.TryGetValue(variable, out var expected);
                 if (!string.Equals(Environment.GetEnvironmentVariable(variable), expected, StringComparison.OrdinalIgnoreCase))
                 {
                     throw new InvalidOperationException($"Case {Name}: the input {variable} does not match the case definition.");
@@ -456,13 +456,13 @@ internal static class Program
 
         public async Task<bool> HasTopicAsync(string topicArn, CancellationToken cancellationToken)
         {
-            using AmazonSimpleNotificationServiceClient sns = CreateSns(LookupRegion(topicArn));
+            using var sns = CreateSns(LookupRegion(topicArn));
             return await ContainsTopicAsync(sns, topicArn, cancellationToken).ConfigureAwait(false);
         }
 
         public async Task<string> ReadObjectAsync(string key, CancellationToken cancellationToken)
         {
-            using GetObjectResponse response = await _s3.GetObjectAsync(Bucket, key, cancellationToken).ConfigureAwait(false);
+            using var response = await _s3.GetObjectAsync(Bucket, key, cancellationToken).ConfigureAwait(false);
             using var reader = new StreamReader(response.ResponseStream);
             return await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
         }
@@ -470,9 +470,9 @@ internal static class Program
         /// <summary>Deletes the case's topics (each can land on either emulator, so both check) and the seeded bucket.</summary>
         public async Task CleanUpAsync(IEnumerable<string> topicArns, CancellationToken cancellationToken)
         {
-            foreach (string topicArn in topicArns)
+            foreach (var topicArn in topicArns)
             {
-                using AmazonSimpleNotificationServiceClient sns = CreateSns(LookupRegion(topicArn));
+                using var sns = CreateSns(LookupRegion(topicArn));
                 if (await ContainsTopicAsync(sns, topicArn, cancellationToken).ConfigureAwait(false))
                 {
                     await sns.DeleteTopicAsync(topicArn, cancellationToken).ConfigureAwait(false);
@@ -484,8 +484,8 @@ internal static class Program
                 return;
             }
 
-            ListObjectsV2Response objects = await _s3.ListObjectsV2Async(new ListObjectsV2Request { BucketName = Bucket }, cancellationToken).ConfigureAwait(false);
-            foreach (S3Object item in objects.S3Objects ?? [])
+            var objects = await _s3.ListObjectsV2Async(new ListObjectsV2Request { BucketName = Bucket }, cancellationToken).ConfigureAwait(false);
+            foreach (var item in objects.S3Objects ?? [])
             {
                 await _s3.DeleteObjectAsync(Bucket, item.Key, cancellationToken).ConfigureAwait(false);
             }
@@ -500,7 +500,7 @@ internal static class Program
             string? nextToken = null;
             do
             {
-                ListTopicsResponse page = await sns.ListTopicsAsync(nextToken, cancellationToken).ConfigureAwait(false);
+                var page = await sns.ListTopicsAsync(nextToken, cancellationToken).ConfigureAwait(false);
                 if ((page.Topics ?? []).Exists(item => string.Equals(item.TopicArn, topicArn, StringComparison.Ordinal)))
                 {
                     return true;

@@ -19,10 +19,10 @@ public sealed class DifferentialRun
 
     public DifferentialRun()
     {
-        string framework = HarnessProcess.TargetFramework;
+        var framework = HarnessProcess.TargetFramework;
         WorkDirectory = Path.Combine(HarnessProcess.ResultsDirectory(), "differential-" + framework.Replace('.', '-'));
         Directory.CreateDirectory(WorkDirectory);
-        string scenarioFile = Path.Combine(AppContext.BaseDirectory, "scenarios.json");
+        var scenarioFile = Path.Combine(AppContext.BaseDirectory, "scenarios.json");
 
         Version30 = HarnessProcess.Run(V30, scenarioFile, WorkDirectory);
         Version31 = HarnessProcess.Run(V31, scenarioFile, WorkDirectory);

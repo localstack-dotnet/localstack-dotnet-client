@@ -50,9 +50,9 @@ public sealed class EndpointReadOrderContractTests : IDisposable
         get
         {
             var rows = new TheoryData<string, string, bool, bool>();
-            foreach (string path in new[] { Path.StaticFactory, Path.InterfaceType, Path.ImplementationGeneric, Path.ImplementationType, Path.DependencyInjection })
+            foreach (var path in new[] { Path.StaticFactory, Path.InterfaceType, Path.ImplementationGeneric, Path.ImplementationType, Path.DependencyInjection })
             {
-                foreach (string source in new[] { Source.Variable, Source.Profile })
+                foreach (var source in new[] { Source.Variable, Source.Profile })
                 {
                     rows.Add(path, source, false, false);
                     rows.Add(path, source, true, false);
@@ -71,7 +71,7 @@ public sealed class EndpointReadOrderContractTests : IDisposable
         get
         {
             var rows = new TheoryData<string, bool, bool, bool>();
-            foreach (string path in new[] { Path.StaticFactory, Path.InterfaceType, Path.ImplementationGeneric, Path.ImplementationType, Path.DependencyInjection, Path.ReflectionFallback })
+            foreach (var path in new[] { Path.StaticFactory, Path.InterfaceType, Path.ImplementationGeneric, Path.ImplementationType, Path.DependencyInjection, Path.ReflectionFallback })
             {
                 rows.Add(path, false, false, false);
                 rows.Add(path, true, false, false);
@@ -95,8 +95,8 @@ public sealed class EndpointReadOrderContractTests : IDisposable
             UseStandardEndpoint(Source.Variable, ambientRegion: false);
         }
 
-        string? region = blankRegion ? null : "eu-central-1";
-        using AmazonServiceClient client = CreateS3(path, serviceUrlSetting, region ?? string.Empty, useSsl: true);
+        var region = blankRegion ? null : "eu-central-1";
+        using var client = CreateS3(path, serviceUrlSetting, region ?? string.Empty, useSsl: true);
         var expected = new Uri(standardEndpoint ? StandardEndpoint : LibraryHttpsEndpoint);
         var resolved = new Uri(client.Config.DetermineServiceOperationEndpoint(new ServiceOperationEndpointParameters(new PutBucketRequest { BucketName = Bucket })).URL);
 
@@ -132,7 +132,7 @@ public sealed class EndpointReadOrderContractTests : IDisposable
             UseStandardEndpoint(Source.Variable, ambientRegion: true);
         }
 
-        ISession session = CreateSession(serviceUrlSetting: false, string.Empty, useSsl: true);
+        var session = CreateSession(serviceUrlSetting: false, string.Empty, useSsl: true);
 
         var exception = Assert.Throws<MisconfiguredClientException>(() => session.CreateClientByInterface<IAmazonS3>());
         Assert.Equal("RegionName must be set unless ConfigOptions.UseServiceUrl is true.", exception.Message);
@@ -147,12 +147,12 @@ public sealed class EndpointReadOrderContractTests : IDisposable
         }
 
         var expected = new Uri(standardEndpoint ? StandardEndpoint : LibraryHttpsEndpoint);
-        ISession session = CreateSession(serviceUrlSetting: false, "eu-central-1", useSsl: true);
+        var session = CreateSession(serviceUrlSetting: false, "eu-central-1", useSsl: true);
 
-        using AmazonServiceClient generic = session.CreateClientByInterface<IAmazonIotData>();
-        using AmazonServiceClient byType = session.CreateClientByInterface(IotDataInterface);
+        using var generic = session.CreateClientByInterface<IAmazonIotData>();
+        using var byType = session.CreateClientByInterface(IotDataInterface);
 
-        foreach (AmazonServiceClient client in new[] { generic, byType })
+        foreach (var client in new[] { generic, byType })
         {
             var resolved = new Uri(client.Config.DetermineServiceOperationEndpoint(new ServiceOperationEndpointParameters(new PublishRequest { Topic = "read-order" })).URL);
             Assert.Equal(expected.Scheme, resolved.Scheme);
@@ -249,7 +249,7 @@ public sealed class EndpointReadOrderContractTests : IDisposable
     {
         UseStandardEndpoint(source, ambientRegion: true);
 
-        using AmazonServiceClient client = CreateS3(path, serviceUrlSetting, blankRegion ? string.Empty : "eu-central-1");
+        using var client = CreateS3(path, serviceUrlSetting, blankRegion ? string.Empty : "eu-central-1");
 
         Assert.Equal(StandardHost, ResolvedS3Host(client));
     }
@@ -268,9 +268,9 @@ public sealed class EndpointReadOrderContractTests : IDisposable
         Assert.False(Utils.GeneratedClientRegistry.TryGetClient(FallbackClientType, out _));
 #endif
         UseStandardEndpoint(source, ambientRegion: true);
-        ISession session = CreateSession(serviceUrlSetting, blankRegion ? string.Empty : "eu-central-1");
+        var session = CreateSession(serviceUrlSetting, blankRegion ? string.Empty : "eu-central-1");
 
-        using AmazonServiceClient client = session.CreateClientByImplementation(FallbackClientType);
+        using var client = session.CreateClientByImplementation(FallbackClientType);
         // The control: the same types built directly, as the plain SDK would, keep the endpoint too (row A).
         using var direct = new FallbackClient(Credentials(), new AmazonS3Config { ForcePathStyle = true });
 
@@ -288,10 +288,10 @@ public sealed class EndpointReadOrderContractTests : IDisposable
     {
         // The region-rejection check asks a fresh configuration; the live one keeps the endpoint it resolved.
         UseStandardEndpoint(source, ambientRegion: true);
-        ISession session = CreateSession(serviceUrlSetting, "eu-central-1");
+        var session = CreateSession(serviceUrlSetting, "eu-central-1");
 
-        using AmazonServiceClient generic = session.CreateClientByInterface<IAmazonIotData>();
-        using AmazonServiceClient byType = session.CreateClientByInterface(IotDataInterface);
+        using var generic = session.CreateClientByInterface<IAmazonIotData>();
+        using var byType = session.CreateClientByInterface(IotDataInterface);
 
         Assert.Equal(StandardHost, ResolvedIotDataHost(generic));
         Assert.Equal(StandardHost, ResolvedIotDataHost(byType));
@@ -327,11 +327,11 @@ public sealed class EndpointReadOrderContractTests : IDisposable
             services.AddLocalStack(configuration);
             services.AddAwsService<IAmazonS3>();
             // The provider would dispose the client with it; this test disposes the client itself.
-            ServiceProvider provider = services.BuildServiceProvider();
+            var provider = services.BuildServiceProvider();
             return (AmazonServiceClient)provider.GetRequiredService<IAmazonS3>();
         }
 
-        ISession session = CreateSession(serviceUrlSetting, regionName, useSsl);
+        var session = CreateSession(serviceUrlSetting, regionName, useSsl);
         return path switch
         {
             Path.StaticFactory => session.CreateClientByInterface<IAmazonS3>(),

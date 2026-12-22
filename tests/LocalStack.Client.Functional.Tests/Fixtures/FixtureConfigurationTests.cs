@@ -24,7 +24,7 @@ public sealed class FixtureConfigurationTests
 
         try
         {
-            foreach (KeyValuePair<string, string> item in overrides)
+            foreach (var item in overrides)
             {
                 Environment.SetEnvironmentVariable(item.Key, item.Value);
             }
@@ -43,7 +43,7 @@ public sealed class FixtureConfigurationTests
         }
         finally
         {
-            foreach (KeyValuePair<string, string?> item in previous)
+            foreach (var item in previous)
             {
                 Environment.SetEnvironmentVariable(item.Key, item.Value);
             }

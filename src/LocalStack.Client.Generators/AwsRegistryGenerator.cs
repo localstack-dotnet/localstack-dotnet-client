@@ -20,7 +20,7 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        IncrementalValuesProvider<string> declarations = context.SyntaxProvider.CreateSyntaxProvider(
+        var declarations = context.SyntaxProvider.CreateSyntaxProvider(
             static (node, _) => node is ClassDeclarationSyntax { BaseList: not null },
             static (syntax, token) => syntax.SemanticModel.GetDeclaredSymbol((ClassDeclarationSyntax)syntax.Node, token) is INamedTypeSymbol type
                 ? MetadataName(type) : "");
@@ -30,11 +30,11 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
             .WithTrackingName("ReferenceContext");
         var references = context.MetadataReferencesProvider.Combine(referenceContext).SelectMany(static (input, _) =>
         {
-            if (References.TryGetValue(input.Left, out Dictionary<string, ReferenceModel>? cache))
+            if (References.TryGetValue(input.Left, out var cache))
             {
                 lock (cache)
                 {
-                    if (cache.TryGetValue(input.Right.CoreIdentity, out ReferenceModel? model) &&
+                    if (cache.TryGetValue(input.Right.CoreIdentity, out var model) &&
                         input.Right.Assemblies.IndexOf("\n" + model.AssemblyIdentity + "\n", StringComparison.Ordinal) >= 0)
                     {
                         return ImmutableArray.Create(model);
@@ -44,7 +44,7 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
 
             return ImmutableArray<ReferenceModel>.Empty;
         }).WithTrackingName("ReferenceDiscovery");
-        IncrementalValueProvider<string> source = declarations.Collect().Combine(references.Collect()).Combine(context.CompilationProvider)
+        var source = declarations.Collect().Combine(references.Collect()).Combine(context.CompilationProvider)
             .Select(static (input, token) => Generate(input.Right, input.Left.Left, input.Left.Right, token))
             .WithComparer(StringComparer.Ordinal).WithTrackingName("RegistryPlan");
         context.RegisterSourceOutput(source, static (output, text) =>
@@ -61,9 +61,9 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
         // Private SDK fields are omitted by the consumer's default metadata import policy.
         // Rebind symbols with full metadata; the emitted code still uses exact accessors.
         compilation = compilation.WithOptions(compilation.Options.WithMetadataImportOptions(MetadataImportOptions.All));
-        INamedTypeSymbol? clientBase = compilation.GetTypeByMetadataName("Amazon.Runtime.AmazonServiceClient");
-        INamedTypeSymbol? configBase = compilation.GetTypeByMetadataName("Amazon.Runtime.ClientConfig");
-        INamedTypeSymbol? credentials = compilation.GetTypeByMetadataName("Amazon.Runtime.AWSCredentials");
+        var clientBase = compilation.GetTypeByMetadataName("Amazon.Runtime.AmazonServiceClient");
+        var configBase = compilation.GetTypeByMetadataName("Amazon.Runtime.ClientConfig");
+        var credentials = compilation.GetTypeByMetadataName("Amazon.Runtime.AWSCredentials");
         if (clientBase == null || configBase == null || credentials == null ||
             compilation.GetTypeByMetadataName("LocalStack.Client.Session") == null ||
             compilation.GetTypeByMetadataName("System.Runtime.CompilerServices.UnsafeAccessorTypeAttribute") == null ||
@@ -92,7 +92,7 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
             }
         }
 
-        foreach (string name in declarations.Distinct(StringComparer.Ordinal))
+        foreach (var name in declarations.Distinct(StringComparer.Ordinal))
         {
             Discover(compilation.Assembly.GetTypeByMetadataName(name), own: true);
         }
@@ -100,11 +100,11 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
         Dictionary<string, IAssemblySymbol> assemblies = compilation.References.Select(compilation.GetAssemblyOrModuleSymbol).OfType<IAssemblySymbol>()
             .GroupBy(assembly => assembly.Identity.GetDisplayName(), StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
-        foreach (ReferenceModel reference in references)
+        foreach (var reference in references)
         {
-            if (assemblies.TryGetValue(reference.AssemblyIdentity, out IAssemblySymbol? assembly))
+            if (assemblies.TryGetValue(reference.AssemblyIdentity, out var assembly))
             {
-                foreach (string name in reference.Identities)
+                foreach (var name in reference.Identities)
                 {
                     Discover(assembly.GetTypeByMetadataName(name), own: false);
                 }
@@ -115,20 +115,20 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
 
     private static (string CoreIdentity, string Assemblies) PrepareReferences(Compilation compilation, CancellationToken token)
     {
-        INamedTypeSymbol? clientBase = compilation.GetTypeByMetadataName("Amazon.Runtime.AmazonServiceClient");
-        INamedTypeSymbol? configBase = compilation.GetTypeByMetadataName("Amazon.Runtime.ClientConfig");
+        var clientBase = compilation.GetTypeByMetadataName("Amazon.Runtime.AmazonServiceClient");
+        var configBase = compilation.GetTypeByMetadataName("Amazon.Runtime.ClientConfig");
         if (clientBase == null || configBase == null)
         {
             return ("", "");
         }
 
-        IAssemblySymbol[] assemblies = compilation.References.Select(compilation.GetAssemblyOrModuleSymbol).OfType<IAssemblySymbol>().ToArray();
+        var assemblies = compilation.References.Select(compilation.GetAssemblyOrModuleSymbol).OfType<IAssemblySymbol>().ToArray();
         var eligible = new HashSet<string>(StringComparer.Ordinal) { clientBase.ContainingAssembly.Name };
         bool changed;
         do
         {
             changed = false;
-            foreach (IAssemblySymbol assembly in assemblies.Where(assembly =>
+            foreach (var assembly in assemblies.Where(assembly =>
                 assembly.Modules.Any(module => module.ReferencedAssemblies.Any(dependency => eligible.Contains(dependency.Name)))))
             {
                 changed |= eligible.Add(assembly.Name);
@@ -136,16 +136,16 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
         }
         while (changed);
 
-        string coreIdentity = clientBase.ContainingAssembly.Identity.GetDisplayName();
+        var coreIdentity = clientBase.ContainingAssembly.Identity.GetDisplayName();
         var identities = new StringBuilder("\n");
-        foreach (MetadataReference reference in compilation.References)
+        foreach (var reference in compilation.References)
         {
             if (compilation.GetAssemblyOrModuleSymbol(reference) is not IAssemblySymbol assembly || !eligible.Contains(assembly.Name))
             {
                 continue;
             }
 
-            Dictionary<string, ReferenceModel> cache = References.GetValue(reference, _ => new Dictionary<string, ReferenceModel>(StringComparer.Ordinal));
+            var cache = References.GetValue(reference, _ => new Dictionary<string, ReferenceModel>(StringComparer.Ordinal));
             lock (cache)
             {
                 if (!cache.ContainsKey(coreIdentity))
@@ -165,10 +165,10 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
     {
         var operations = new List<string>();
         var registrations = new List<string>();
-        foreach (INamedTypeSymbol client in clients.OrderBy(Identity, StringComparer.Ordinal))
+        foreach (var client in clients.OrderBy(Identity, StringComparer.Ordinal))
         {
-            string suffix = operations.Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            string? operation = ClientOperation(compilation, client, credentials, configBase, configs, suffix);
+            var suffix = operations.Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var operation = ClientOperation(compilation, client, credentials, configBase, configs, suffix);
             if (operation != null)
             {
                 operations.Add(operation);
@@ -176,27 +176,27 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
             }
         }
 
-        foreach (INamedTypeSymbol config in configs.OrderBy(Identity, StringComparer.Ordinal))
+        foreach (var config in configs.OrderBy(Identity, StringComparer.Ordinal))
         {
-            string? style = StyleOperation(compilation, config, configBase);
-            bool plainRegion = !Hierarchy(config, configBase).Any(type => type.GetMembers("RegionEndpoint").Length != 0);
+            var style = StyleOperation(compilation, config, configBase);
+            var plainRegion = !Hierarchy(config, configBase).Any(type => type.GetMembers("RegionEndpoint").Length != 0);
             registrations.Add("RegisterConfig(null!, typeof(" + Name(config) + "), " + (style ?? "null") + ", " + (plainRegion ? "true" : "false") + ");");
         }
 
         var source = new StringBuilder(Header);
         source.AppendLine("[global::System.Runtime.CompilerServices.ModuleInitializerAttribute] internal static void Initialize() {");
-        for (int index = 0; index < registrations.Count; index++)
+        for (var index = 0; index < registrations.Count; index++)
         {
             source.Append("try { Register").Append(index).AppendLine("(); } catch (global::System.MissingMethodException) { } catch (global::System.IO.FileNotFoundException) { } catch (global::System.IO.FileLoadException) { } catch (global::System.TypeLoadException) { } catch (global::System.BadImageFormatException) { }");
         }
 
         source.AppendLine("}");
-        for (int index = 0; index < registrations.Count; index++)
+        for (var index = 0; index < registrations.Count; index++)
         {
             source.AppendLine("[global::System.Runtime.CompilerServices.MethodImplAttribute(global::System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]");
             source.Append("private static void Register").Append(index).Append("() { ").Append(registrations[index]).AppendLine(" }");
         }
-        foreach (string operation in operations)
+        foreach (var operation in operations)
         {
             source.AppendLine(operation);
         }
@@ -207,7 +207,7 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
     private static string? ClientOperation(Compilation compilation, INamedTypeSymbol client, INamedTypeSymbol credentials,
         INamedTypeSymbol configBase, HashSet<INamedTypeSymbol> configs, string suffix)
     {
-        IMethodSymbol[] constructors = client.InstanceConstructors.Where(ctor => ctor.DeclaredAccessibility == Accessibility.Public).ToArray();
+        var constructors = client.InstanceConstructors.Where(ctor => ctor.DeclaredAccessibility == Accessibility.Public).ToArray();
         if (constructors.Any(ctor => ctor.Parameters.Any(parameter => parameter.IsParams) ||
             (ctor.Parameters.Length > 2 && ctor.Parameters.Skip(2).All(parameter => parameter.IsOptional)) ||
             (ctor.Parameters.Length == 2 &&
@@ -220,7 +220,7 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
             return null;
         }
 
-        IMethodSymbol[] candidates = constructors.Where(ctor => ctor.Parameters.Length == 2 && Same(ctor.Parameters[0].Type, credentials) &&
+        var candidates = constructors.Where(ctor => ctor.Parameters.Length == 2 && Same(ctor.Parameters[0].Type, credentials) &&
             ctor.Parameters[1].Type is INamedTypeSymbol config && DerivesFrom(config, configBase)).ToArray();
         if (candidates.Any(ctor => ctor.Parameters.Any(parameter => parameter.RefKind != RefKind.None) || !CanConstruct(client, ctor) ||
                 !CanUseConfig(compilation, (INamedTypeSymbol)ctor.Parameters[1].Type)) ||
@@ -230,14 +230,14 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
             return null;
         }
 
-        IFieldSymbol? field = client.GetMembers("serviceMetadata").OfType<IFieldSymbol>()
+        var field = client.GetMembers("serviceMetadata").OfType<IFieldSymbol>()
             .FirstOrDefault(member => member.IsStatic && member.DeclaredAccessibility != Accessibility.Public);
         if (field != null && (!compilation.IsSymbolAccessibleWithin(field.Type, compilation.Assembly) || HasDiagnosticAttribute(field.Type)))
         {
             return null;
         }
 
-        string clientName = Name(client);
+        var clientName = Name(client);
         var text = new StringBuilder();
         if (field != null)
         {
@@ -252,10 +252,10 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
         text.Append(ConfigOperation(candidates, configBase, configs, suffix));
         text.Append("private static ").Append(Runtime).Append("AmazonServiceClient? Create").Append(suffix).Append('(').Append(Runtime)
             .Append("AWSCredentials credentials, ").Append(Runtime).AppendLine("ClientConfig config) {");
-        int arm = 0;
-        foreach (IMethodSymbol constructor in candidates.OrderByDescending(ctor => Hierarchy((INamedTypeSymbol)ctor.Parameters[1].Type, configBase).Count()))
+        var arm = 0;
+        foreach (var constructor in candidates.OrderByDescending(ctor => Hierarchy((INamedTypeSymbol)ctor.Parameters[1].Type, configBase).Count()))
         {
-            string variable = "config" + arm.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var variable = "config" + arm.ToString(System.Globalization.CultureInfo.InvariantCulture);
             text.Append("if (config is ").Append(Name(constructor.Parameters[1].Type)).Append(' ').Append(variable).Append(") return new ")
                 .Append(clientName).Append("(credentials, ").Append(variable).AppendLine(");");
             arm++;
@@ -266,7 +266,7 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
 
     private static string ConfigOperation(IMethodSymbol[] candidates, INamedTypeSymbol configBase, HashSet<INamedTypeSymbol> configs, string suffix)
     {
-        IMethodSymbol[] selected = candidates.Where(ctor => string.Equals(ctor.Parameters[0].Name, "credentials", StringComparison.Ordinal) &&
+        var selected = candidates.Where(ctor => string.Equals(ctor.Parameters[0].Name, "credentials", StringComparison.Ordinal) &&
             string.Equals(ctor.Parameters[1].Name, "clientConfig", StringComparison.Ordinal) && !Same(ctor.Parameters[1].Type, configBase)).ToArray();
         var text = new StringBuilder();
         text.Append("private static ").Append(Runtime).Append("ClientConfig Config").Append(suffix).Append("() { ");
@@ -294,7 +294,7 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
 
     private static string? StyleOperation(Compilation compilation, INamedTypeSymbol config, INamedTypeSymbol configBase)
     {
-        ISymbol[] members = Hierarchy(config, configBase).SelectMany(type => type.GetMembers("ForcePathStyle").Concat(
+        var members = Hierarchy(config, configBase).SelectMany(type => type.GetMembers("ForcePathStyle").Concat(
             type.GetMembers("this[]").Where(member => string.Equals(member.MetadataName, "ForcePathStyle", StringComparison.Ordinal)))).ToArray();
         if (members.Length == 0)
         {
@@ -327,7 +327,7 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
             {
                 names.Add(MetadataName(type));
             }
-            foreach (INamedTypeSymbol nested in type.GetTypeMembers())
+            foreach (var nested in type.GetTypeMembers())
             {
                 VisitType(nested);
             }
@@ -335,12 +335,12 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
 
         void VisitNamespace(INamespaceSymbol space)
         {
-            foreach (INamespaceSymbol child in space.GetNamespaceMembers())
+            foreach (var child in space.GetNamespaceMembers())
             {
                 VisitNamespace(child);
             }
 
-            foreach (INamedTypeSymbol type in space.GetTypeMembers())
+            foreach (var type in space.GetTypeMembers())
             {
                 VisitType(type);
             }
@@ -352,7 +352,7 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
 
     private static bool CanUseConfig(Compilation compilation, INamedTypeSymbol config)
     {
-        IMethodSymbol? constructor = config.InstanceConstructors.FirstOrDefault(ctor => ctor.DeclaredAccessibility == Accessibility.Public && ctor.Parameters.Length == 0);
+        var constructor = config.InstanceConstructors.FirstOrDefault(ctor => ctor.DeclaredAccessibility == Accessibility.Public && ctor.Parameters.Length == 0);
         return CanName(compilation, config) && (constructor == null || CanConstruct(config, constructor));
     }
 
@@ -364,7 +364,7 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
 
     private static bool HasDiagnosticAttribute(ISymbol symbol)
     {
-        for (ISymbol? current = symbol; current != null; current = current.ContainingType)
+        for (var current = symbol; current != null; current = current.ContainingType)
         {
             if (current.GetAttributes().Any(attribute => attribute.AttributeClass?.ToDisplayString() is
                 "System.ObsoleteAttribute" or "System.Diagnostics.CodeAnalysis.ExperimentalAttribute"))
@@ -383,7 +383,7 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
             return false;
         }
 
-        for (INamedTypeSymbol? current = type; current != null; current = current.ContainingType)
+        for (var current = type; current != null; current = current.ContainingType)
         {
             if (current.IsGenericType || current.IsFileLocal || current.DeclaredAccessibility is not (Accessibility.Public or Accessibility.Internal))
             {
@@ -391,7 +391,7 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
             }
         }
 
-        MetadataReference? reference = compilation.GetMetadataReference(type.ContainingAssembly);
+        var reference = compilation.GetMetadataReference(type.ContainingAssembly);
         return compilation.IsSymbolAccessibleWithin(type, compilation.Assembly) &&
             (Same(type.ContainingAssembly, compilation.Assembly) || reference != null &&
                 (reference.Properties.Aliases.IsDefaultOrEmpty || reference.Properties.Aliases.Contains("global", StringComparer.Ordinal))) &&
@@ -406,15 +406,15 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
         }
 
         var names = new Stack<string>();
-        for (INamespaceSymbol space = type.ContainingNamespace; !space.IsGlobalNamespace; space = space.ContainingNamespace)
+        for (var space = type.ContainingNamespace; !space.IsGlobalNamespace; space = space.ContainingNamespace)
         {
             names.Push(space.Name);
         }
 
-        INamespaceSymbol current = compilation.GlobalNamespace;
+        var current = compilation.GlobalNamespace;
         while (names.Count != 0)
         {
-            INamespaceOrTypeSymbol[] members = current.GetMembers(names.Pop()).ToArray();
+            var members = current.GetMembers(names.Pop()).ToArray();
             if (members.Length != 1 || members[0] is not INamespaceSymbol next)
             {
                 return false;
@@ -423,13 +423,13 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
             current = next;
         }
 
-        ImmutableArray<INamedTypeSymbol> types = current.GetTypeMembers(type.Name, type.Arity);
+        var types = current.GetTypeMembers(type.Name, type.Arity);
         return types.Length == 1 && Same(types[0], type);
     }
 
     private static IEnumerable<INamedTypeSymbol> Hierarchy(INamedTypeSymbol type, INamedTypeSymbol? stop)
     {
-        for (INamedTypeSymbol? current = type; current != null && !Same(current, stop); current = current.BaseType)
+        for (var current = type; current != null && !Same(current, stop); current = current.BaseType)
         {
             yield return current;
         }
@@ -446,7 +446,7 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
 
     private static string MetadataName(INamedTypeSymbol type)
     {
-        string prefix = type.ContainingNamespace.IsGlobalNamespace ? "" : type.ContainingNamespace.ToDisplayString() + ".";
+        var prefix = type.ContainingNamespace.IsGlobalNamespace ? "" : type.ContainingNamespace.ToDisplayString() + ".";
         return type.ContainingType != null ? MetadataName(type.ContainingType) + "+" + type.MetadataName : prefix + type.MetadataName;
     }
 

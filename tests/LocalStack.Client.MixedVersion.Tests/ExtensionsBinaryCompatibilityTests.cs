@@ -24,8 +24,8 @@ public sealed class ExtensionsBinaryCompatibilityTests : IDisposable
     public ExtensionsBinaryCompatibilityTests()
     {
         // This dedicated test process never reads or restores the caller's environment values.
-        string credentials = Path.Combine(_profiles.FullName, "credentials");
-        string config = Path.Combine(_profiles.FullName, "config");
+        var credentials = Path.Combine(_profiles.FullName, "credentials");
+        var config = Path.Combine(_profiles.FullName, "config");
         File.WriteAllText(credentials, string.Empty);
         File.WriteAllText(config, string.Empty);
         Environment.SetEnvironmentVariable("AWS_CONFIG_FILE", config);
@@ -42,26 +42,26 @@ public sealed class ExtensionsBinaryCompatibilityTests : IDisposable
     [Fact]
     public void Published_Registration_Default_Should_Resolve_Through_The_LocalStack_Proxy()
     {
-        ServiceCollection services = CreateServices(useLocalStack: true);
+        var services = CreateServices(useLocalStack: true);
         services.AddAwsService<IAmazonS3>();
-        using ServiceProvider provider = services.BuildServiceProvider();
+        using var provider = services.BuildServiceProvider();
 
         AssertProxyConfiguration(provider.GetRequiredService<IAmazonS3>().Config);
 
         // Warnings are errors: this direct ISession call must not bind to the obsolete overload.
-        ISession session = provider.GetRequiredService<ISession>();
-        using AmazonServiceClient parameterless = session.CreateClientByInterface<IAmazonS3>();
+        var session = provider.GetRequiredService<ISession>();
+        using var parameterless = session.CreateClientByInterface<IAmazonS3>();
         AssertProxyConfiguration(parameterless.Config);
     }
 
     [Fact]
     public void Published_Registration_With_True_Should_Resolve_With_A_LocalStack_ServiceUrl_And_No_Proxy()
     {
-        ServiceCollection services = CreateServices(useLocalStack: true);
+        var services = CreateServices(useLocalStack: true);
         services.AddAwsService<IAmazonS3>(useServiceUrl: true);
-        using ServiceProvider provider = services.BuildServiceProvider();
+        using var provider = services.BuildServiceProvider();
 
-        IClientConfig config = provider.GetRequiredService<IAmazonS3>().Config;
+        var config = provider.GetRequiredService<IAmazonS3>().Config;
         Assert.Equal("http://127.0.0.1:4516/", config.ServiceURL);
         Assert.True(string.IsNullOrEmpty(config.ProxyHost));
         Assert.Equal(0, config.ProxyPort);
@@ -72,11 +72,11 @@ public sealed class ExtensionsBinaryCompatibilityTests : IDisposable
     [Fact]
     public void Published_Registration_With_True_Should_Accept_A_Blank_RegionName_With_The_Setting_Off()
     {
-        ServiceCollection services = CreateServices(useLocalStack: true, regionName: string.Empty);
+        var services = CreateServices(useLocalStack: true, regionName: string.Empty);
         services.AddAwsService<IAmazonS3>(useServiceUrl: true);
-        using ServiceProvider provider = services.BuildServiceProvider();
+        using var provider = services.BuildServiceProvider();
 
-        IClientConfig config = provider.GetRequiredService<IAmazonS3>().Config;
+        var config = provider.GetRequiredService<IAmazonS3>().Config;
         Assert.Equal("http://127.0.0.1:4516/", config.ServiceURL);
         Assert.True(string.IsNullOrEmpty(config.ProxyHost));
         Assert.Equal(0, config.ProxyPort);
@@ -87,15 +87,15 @@ public sealed class ExtensionsBinaryCompatibilityTests : IDisposable
     [Fact]
     public void Published_Registration_In_Aws_Mode_Should_Use_The_Aws_Factory_Options()
     {
-        ServiceCollection services = CreateServices(useLocalStack: false);
+        var services = CreateServices(useLocalStack: false);
         services.AddAwsService<IAmazonS3>(new AWSOptions
         {
             Credentials = new BasicAWSCredentials("fixture-id", "fixture-secret"),
             Region = RegionEndpoint.APSoutheast2,
         });
-        using ServiceProvider provider = services.BuildServiceProvider();
+        using var provider = services.BuildServiceProvider();
 
-        IClientConfig config = provider.GetRequiredService<IAmazonS3>().Config;
+        var config = provider.GetRequiredService<IAmazonS3>().Config;
         Assert.Equal("ap-southeast-2", config.RegionEndpoint.SystemName);
         Assert.Null(config.ServiceURL);
         Assert.True(string.IsNullOrEmpty(config.ProxyHost));

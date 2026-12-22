@@ -35,8 +35,8 @@ internal sealed class ProcessEnvironmentScope : IDisposable
         Directory.CreateDirectory(_defaultProfileDirectory);
         try
         {
-            string config = Path.Combine(_defaultProfileDirectory, "config");
-            string credentials = Path.Combine(_defaultProfileDirectory, "credentials");
+            var config = Path.Combine(_defaultProfileDirectory, "config");
+            var credentials = Path.Combine(_defaultProfileDirectory, "credentials");
             File.WriteAllText(config, string.Empty);
             File.WriteAllText(credentials, string.Empty);
 
@@ -65,7 +65,7 @@ internal sealed class ProcessEnvironmentScope : IDisposable
     {
         try
         {
-            foreach (string variable in variables)
+            foreach (var variable in variables)
             {
                 SaveAndSet(variable, null);
             }
@@ -85,7 +85,7 @@ internal sealed class ProcessEnvironmentScope : IDisposable
 
     private static IEnumerable<string> EndpointTestVariables()
     {
-        foreach (string variable in ScopedVariables)
+        foreach (var variable in ScopedVariables)
         {
             yield return variable;
         }
@@ -107,7 +107,7 @@ internal sealed class ProcessEnvironmentScope : IDisposable
 
     private void RestoreVariables()
     {
-        foreach (KeyValuePair<string, string?> saved in _saved)
+        foreach (var saved in _saved)
         {
             Environment.SetEnvironmentVariable(saved.Key, saved.Value);
         }

@@ -10,8 +10,8 @@ internal static class LocalStackOptionsBinder
     public static void Bind(IConfiguration section, LocalStackOptions options)
     {
         options.ApplyConfiguration(ReadBoolean(section.GetSection(nameof(LocalStackOptions.UseLocalStack))));
-        IConfigurationSection sessionSection = section.GetSection(nameof(LocalStackOptions.Session));
-        SessionOptions? session = options.Session;
+        var sessionSection = section.GetSection(nameof(LocalStackOptions.Session));
+        var session = options.Session;
         if (session == null && sessionSection.GetChildren().Any())
         {
             session = new SessionOptions();
@@ -23,8 +23,8 @@ internal static class LocalStackOptionsBinder
             options.ApplyConfiguration(session: session);
         }
 
-        IConfigurationSection configSection = section.GetSection(nameof(LocalStackOptions.Config));
-        ConfigOptions? config = options.Config;
+        var configSection = section.GetSection(nameof(LocalStackOptions.Config));
+        var config = options.Config;
         if (config == null && configSection.GetChildren().Any())
         {
             config = new ConfigOptions();
@@ -55,7 +55,7 @@ internal static class LocalStackOptionsBinder
 
     private static bool? ReadBoolean(IConfigurationSection section)
     {
-        string? value = section.Value;
+        var value = section.Value;
         if (value == null)
         {
             return null;
@@ -73,7 +73,7 @@ internal static class LocalStackOptionsBinder
 
     private static int? ReadInt32(IConfigurationSection section)
     {
-        string? value = section.Value;
+        var value = section.Value;
         if (value == null)
         {
             return null;

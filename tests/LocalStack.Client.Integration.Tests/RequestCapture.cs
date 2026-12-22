@@ -54,8 +54,8 @@ internal sealed class RequestCapture : IDisposable
     /// <summary>Runs one SDK call, which must reach the capture point, and returns what it would have sent.</summary>
     public async Task<CapturedRequest> CaptureAsync(Func<Task> call)
     {
-        int before = Requests;
-        NotSupportedException stopped = await Assert.ThrowsAsync<NotSupportedException>(() => RunAsync(call)).ConfigureAwait(false);
+        var before = Requests;
+        var stopped = await Assert.ThrowsAsync<NotSupportedException>(() => RunAsync(call)).ConfigureAwait(false);
         Assert.Equal(StoppedMessage, stopped.Message);
         lock (_requests)
         {
@@ -80,9 +80,9 @@ internal sealed class RequestCapture : IDisposable
 
     private void Record(IRequest request)
     {
-        string body = request.Content is { } content ? Encoding.UTF8.GetString(content) : ReadSeekable(request.ContentStream);
-        string authorization = request.Headers.TryGetValue("Authorization", out string? value) ? value : string.Empty;
-        Match scope = CredentialScope.Match(authorization);
+        var body = request.Content is { } content ? Encoding.UTF8.GetString(content) : ReadSeekable(request.ContentStream);
+        var authorization = request.Headers.TryGetValue("Authorization", out var value) ? value : string.Empty;
+        var scope = CredentialScope.Match(authorization);
         var captured = new CapturedRequest(AmazonServiceClient.ComposeUrl(request).AbsoluteUri,
             LocationConstraint.Matches(body).Cast<Match>().Select(match => match.Groups["value"].Value).ToList(), scope.Success ? scope.Groups["region"].Value : null);
         lock (_requests)
@@ -98,9 +98,9 @@ internal sealed class RequestCapture : IDisposable
             return string.Empty;
         }
 
-        long position = stream.Position;
+        var position = stream.Position;
         using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: false, bufferSize: 4096, leaveOpen: true);
-        string text = reader.ReadToEnd();
+        var text = reader.ReadToEnd();
         stream.Position = position;
         return text;
     }

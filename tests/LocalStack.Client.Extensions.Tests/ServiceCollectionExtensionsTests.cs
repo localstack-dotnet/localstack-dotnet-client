@@ -9,9 +9,9 @@ public class ServiceCollectionExtensionsTests
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddLocalStack(configuration);
 
-        ServiceProvider provider = serviceCollection.BuildServiceProvider();
+        var provider = serviceCollection.BuildServiceProvider();
 
-        LocalStackOptions? localStackOptions = provider.GetRequiredService<IOptions<LocalStackOptions>>()?.Value;
+        var localStackOptions = provider.GetRequiredService<IOptions<LocalStackOptions>>()?.Value;
 
         Assert.NotNull(localStackOptions);
         Assert.False(localStackOptions.UseLocalStack);
@@ -28,9 +28,9 @@ public class ServiceCollectionExtensionsTests
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddLocalStack(configuration);
 
-        ServiceProvider provider = serviceCollection.BuildServiceProvider();
+        var provider = serviceCollection.BuildServiceProvider();
 
-        LocalStackOptions? localStackOptions = provider.GetRequiredService<IOptions<LocalStackOptions>>()?.Value;
+        var localStackOptions = provider.GetRequiredService<IOptions<LocalStackOptions>>()?.Value;
 
         Assert.NotNull(localStackOptions);
         Assert.True(localStackOptions.UseLocalStack);
@@ -45,9 +45,9 @@ public class ServiceCollectionExtensionsTests
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddLocalStack(configuration);
 
-        ServiceProvider provider = serviceCollection.BuildServiceProvider();
+        var provider = serviceCollection.BuildServiceProvider();
 
-        SessionOptions? sessionOptions = provider.GetRequiredService<IOptions<SessionOptions>>()?.Value;
+        var sessionOptions = provider.GetRequiredService<IOptions<SessionOptions>>()?.Value;
 
         Assert.NotNull(sessionOptions);
         Assert.True(new SessionOptions().DeepEquals(sessionOptions));
@@ -73,9 +73,9 @@ public class ServiceCollectionExtensionsTests
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddLocalStack(configuration);
 
-        ServiceProvider provider = serviceCollection.BuildServiceProvider();
+        var provider = serviceCollection.BuildServiceProvider();
 
-        SessionOptions? sessionOptions = provider.GetRequiredService<IOptions<SessionOptions>>()?.Value;
+        var sessionOptions = provider.GetRequiredService<IOptions<SessionOptions>>()?.Value;
 
         Assert.NotNull(sessionOptions);
         Assert.Equal(awsAccessKeyId, sessionOptions.AwsAccessKeyId);
@@ -91,9 +91,9 @@ public class ServiceCollectionExtensionsTests
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddLocalStack(configuration);
 
-        ServiceProvider provider = serviceCollection.BuildServiceProvider();
+        var provider = serviceCollection.BuildServiceProvider();
 
-        ConfigOptions? configOptions = provider.GetRequiredService<IOptions<ConfigOptions>>()?.Value;
+        var configOptions = provider.GetRequiredService<IOptions<ConfigOptions>>()?.Value;
 
         Assert.NotNull(configOptions);
         Assert.True(new ConfigOptions().DeepEquals(configOptions));
@@ -117,9 +117,9 @@ public class ServiceCollectionExtensionsTests
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddLocalStack(configuration);
 
-        ServiceProvider provider = serviceCollection.BuildServiceProvider();
+        var provider = serviceCollection.BuildServiceProvider();
 
-        ConfigOptions? configOptions = provider.GetRequiredService<IOptions<ConfigOptions>>()?.Value;
+        var configOptions = provider.GetRequiredService<IOptions<ConfigOptions>>()?.Value;
 
         Assert.NotNull(configOptions);
         Assert.Equal(localStackHost, configOptions.LocalStackHost);
@@ -137,10 +137,10 @@ public class ServiceCollectionExtensionsTests
             ["LocalStack:Config:EdgePort"] = edgePort.ToString(CultureInfo.InvariantCulture),
         };
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
-        using ServiceProvider provider = new ServiceCollection().AddLocalStack(configuration).BuildServiceProvider();
+        using var provider = new ServiceCollection().AddLocalStack(configuration).BuildServiceProvider();
 
         var config = provider.GetRequiredService<IConfig>();
-        AwsServiceEndpoint? endpoint = config.GetAwsServiceEndpoint("S3");
+        var endpoint = config.GetAwsServiceEndpoint("S3");
 
         Assert.NotNull(endpoint);
         Assert.Equal(edgePort, endpoint.Port);
@@ -153,7 +153,7 @@ public class ServiceCollectionExtensionsTests
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddLocalStack(configuration);
 
-        ServiceProvider provider = serviceCollection.BuildServiceProvider();
+        var provider = serviceCollection.BuildServiceProvider();
 
         var config = provider.GetRequiredService<IConfig>();
 
@@ -168,7 +168,7 @@ public class ServiceCollectionExtensionsTests
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddLocalStack(configuration);
 
-        ServiceProvider provider = serviceCollection.BuildServiceProvider();
+        var provider = serviceCollection.BuildServiceProvider();
 
         var session = provider.GetRequiredService<ISession>();
 
@@ -183,10 +183,10 @@ public class ServiceCollectionExtensionsTests
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddLocalStack(configuration);
 
-        ServiceProvider provider = serviceCollection.BuildServiceProvider();
+        var provider = serviceCollection.BuildServiceProvider();
 
         var awsClientFactoryWrapper = provider.GetRequiredService<IAwsClientFactoryWrapper>();
-        Type? factoryType = typeof(IAwsClientFactoryWrapper).Assembly.GetType("LocalStack.Client.Extensions.AwsClientFactoryWrapper");
+        var factoryType = typeof(IAwsClientFactoryWrapper).Assembly.GetType("LocalStack.Client.Extensions.AwsClientFactoryWrapper");
 
         Assert.NotNull(factoryType);
         Assert.NotNull(awsClientFactoryWrapper);
@@ -200,7 +200,7 @@ public class ServiceCollectionExtensionsTests
         var serviceCollection = new ServiceCollection();
         serviceCollection.AddLocalStack(configuration);
 
-        ServiceProvider provider = serviceCollection.BuildServiceProvider();
+        var provider = serviceCollection.BuildServiceProvider();
 
         var sessionReflection = provider.GetRequiredService<ISessionReflection>();
 
@@ -223,7 +223,7 @@ public class ServiceCollectionExtensionsTests
         var configOptions = new ConfigOptions();
 
         var mockConfig = new Mock<IConfig>(MockBehavior.Strict);
-        IConfig mockConfigObject = mockConfig.Object;
+        var mockConfigObject = mockConfig.Object;
 
         mockConfig.Setup(config => config.GetAwsServiceEndpoint(It.Is<string>(s => s == mockServiceMetadata.ServiceId))).Returns(() => mockAwsServiceEndpoint);
         mockConfig.Setup(config => config.GetConfigOptions()).Returns(() => configOptions);
@@ -240,11 +240,11 @@ public class ServiceCollectionExtensionsTests
             serviceCollection.AddAWSServiceLocalStack<IMockAmazonServiceWithServiceMetadata>();
         }
 
-        ServiceProvider provider = serviceCollection.BuildServiceProvider();
+        var provider = serviceCollection.BuildServiceProvider();
 
         var mockAmazonService = provider.GetRequiredService<IMockAmazonServiceWithServiceMetadata>();
 
-        IClientConfig clientConfig = mockAmazonService.Config;
+        var clientConfig = mockAmazonService.Config;
 
         Assert.Equal(configOptions.UseSsl, !clientConfig.UseHttp);
         Assert.Equal(mockAwsServiceEndpoint.Host, clientConfig.ProxyHost);
@@ -265,7 +265,7 @@ public class ServiceCollectionExtensionsTests
         var configOptions = new ConfigOptions(Constants.LocalStackHost, Constants.UseSsl, Constants.EdgePort, useServiceUrl);
 
         var mockConfig = new Mock<IConfig>(MockBehavior.Strict);
-        IConfig mockConfigObject = mockConfig.Object;
+        var mockConfigObject = mockConfig.Object;
 
         mockConfig.Setup(config => config.GetAwsServiceEndpoint(It.Is<string>(s => s == mockServiceMetadata.ServiceId))).Returns(() => mockAwsServiceEndpoint);
         mockConfig.Setup(config => config.GetConfigOptions()).Returns(() => configOptions);
@@ -282,11 +282,11 @@ public class ServiceCollectionExtensionsTests
             serviceCollection.AddAWSServiceLocalStack<IMockAmazonServiceWithServiceMetadata>();
         }
 
-        ServiceProvider provider = serviceCollection.BuildServiceProvider();
+        var provider = serviceCollection.BuildServiceProvider();
 
         var mockAmazonService = provider.GetRequiredService<IMockAmazonServiceWithServiceMetadata>();
 
-        IClientConfig clientConfig = mockAmazonService.Config;
+        var clientConfig = mockAmazonService.Config;
 
         Assert.Equal(configOptions.UseSsl, !clientConfig.UseHttp);
 
@@ -312,8 +312,8 @@ public class ServiceCollectionExtensionsTests
     public void GetRequiredService_Should_Use_Suitable_ClientFactory_To_Create_AwsService_By_UseLocalStack_Value(
         bool useLocalStack, bool useAlternateNameAddServiceMethod)
     {
-        int sessionInvolved = useLocalStack ? 1 : 0;
-        int awsClientFactoryInvolved = useLocalStack ? 0 : 1;
+        var sessionInvolved = useLocalStack ? 1 : 0;
+        var awsClientFactoryInvolved = useLocalStack ? 0 : 1;
 
         var configurationValue = new Dictionary<string, string?>(StringComparer.Ordinal) { { "LocalStack:UseLocalStack", useLocalStack.ToString() } };
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(configurationValue).Build();
@@ -321,8 +321,8 @@ public class ServiceCollectionExtensionsTests
         var mockSession = new Mock<ISession>(MockBehavior.Strict);
         var mockClientFactory = new Mock<IAwsClientFactoryWrapper>(MockBehavior.Strict);
 
-        ISession mockSessionObject = mockSession.Object;
-        IAwsClientFactoryWrapper mockAwsClientFactoryWrapper = mockClientFactory.Object;
+        var mockSessionObject = mockSession.Object;
+        var mockAwsClientFactoryWrapper = mockClientFactory.Object;
 
         IServiceCollection serviceCollection = new ServiceCollection();
         serviceCollection.AddLocalStack(configuration)
@@ -338,7 +338,7 @@ public class ServiceCollectionExtensionsTests
             serviceCollection.AddAWSServiceLocalStack<IMockAmazonService>();
         }
 
-        ServiceProvider provider = serviceCollection.BuildServiceProvider();
+        var provider = serviceCollection.BuildServiceProvider();
 
         mockSession.Setup(session => session.CreateClientByInterface<IMockAmazonService>())
                    .Returns(() => new MockAmazonServiceClient("tsada", "sadasdas", "sadasda", MockClientConfig.CreateDefaultMockClientConfig()));
@@ -362,11 +362,11 @@ public class ServiceCollectionExtensionsTests
             { "LocalStack:UseLocalStack", "true" }, { "LocalStack:Config:UseServiceUrl", useServiceUrl ? "true" : "false" },
         };
         IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(configurationValue).Build();
-        IServiceCollection serviceCollection = new ServiceCollection().AddLocalStack(configuration).AddAwsService<IAmazonS3>();
-        using ServiceProvider provider = serviceCollection.BuildServiceProvider();
+        var serviceCollection = new ServiceCollection().AddLocalStack(configuration).AddAwsService<IAmazonS3>();
+        using var provider = serviceCollection.BuildServiceProvider();
 
-        IClientConfig clientConfig = provider.GetRequiredService<IAmazonS3>().Config;
-        AwsServiceEndpoint endpoint = provider.GetRequiredService<IConfig>().GetAwsServiceEndpoint(clientConfig.ServiceId)!;
+        var clientConfig = provider.GetRequiredService<IAmazonS3>().Config;
+        var endpoint = provider.GetRequiredService<IConfig>().GetAwsServiceEndpoint(clientConfig.ServiceId)!;
 
         if (useServiceUrl)
         {

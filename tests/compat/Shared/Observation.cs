@@ -43,7 +43,7 @@ internal static class Observation
     /// <summary>Resolves the endpoint for a request type no endpoint rule knows, so no operation-specific input applies.</summary>
     public static void AddEndpoint(IDictionary<string, string> observations, AmazonServiceClient client)
     {
-        MethodInfo? determine = client.GetType().GetMethod("DetermineServiceOperationEndpoint", [typeof(AmazonWebServiceRequest)]);
+        var determine = client.GetType().GetMethod("DetermineServiceOperationEndpoint", [typeof(AmazonWebServiceRequest)]);
         if (determine is null)
         {
             observations["endpoint.url"] = "<no DetermineServiceOperationEndpoint>";
@@ -86,7 +86,7 @@ internal static class Observation
         observations["presign.host"] = presigned.Host;
         observations["presign.port"] = presigned.Port.ToString(CultureInfo.InvariantCulture);
         observations["presign.path"] = presigned.AbsolutePath;
-        string? credential = presigned.Query.TrimStart('?').Split('&')
+        var credential = presigned.Query.TrimStart('?').Split('&')
                                       .Where(pair => pair.StartsWith("X-Amz-Credential=", StringComparison.Ordinal))
                                       .Select(pair => Uri.UnescapeDataString(pair.Remove(0, "X-Amz-Credential=".Length)))
                                       .FirstOrDefault();
@@ -97,7 +97,7 @@ internal static class Observation
     public static string Describe(Exception exception)
     {
         var types = new List<string>();
-        Exception current = exception;
+        var current = exception;
         types.Add(current.GetType().FullName!);
         while (current.InnerException is not null)
         {
@@ -113,7 +113,7 @@ internal static class Observation
     private static string Proxy(ClientConfig config)
     {
         var proxy = config.GetWebProxy();
-        Uri? address = proxy?.GetProxy(ProxyProbe);
+        var address = proxy?.GetProxy(ProxyProbe);
 
         return address is null || address == ProxyProbe ? None : address.AbsoluteUri;
     }

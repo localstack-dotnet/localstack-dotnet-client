@@ -40,14 +40,14 @@ internal static partial class FunctionalEgressCheck
     /// </summary>
     public static void Apply(DotNetTestSettings settings, FilePath strace, FilePath traceFile)
     {
-        string dotnetHost = System.Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ??
+        var dotnetHost = System.Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ??
                             throw new InvalidOperationException("DOTNET_HOST_PATH is not set; run the build through the dotnet CLI.");
 
-        Func<ProcessArgumentBuilder, ProcessArgumentBuilder>? testArguments = settings.ArgumentCustomization;
+        var testArguments = settings.ArgumentCustomization;
         settings.ToolPath = strace;
         settings.ArgumentCustomization = args =>
         {
-            ProcessArgumentBuilder dotnetArguments = testArguments is null ? args : testArguments(args);
+            var dotnetArguments = testArguments is null ? args : testArguments(args);
             var traced = new ProcessArgumentBuilder();
 
             // A process exit shows tracing worked even when the test tree made no connections.
@@ -56,7 +56,7 @@ internal static partial class FunctionalEgressCheck
                   .Append("--")
                   .AppendQuoted(dotnetHost);
 
-            foreach (IProcessArgument argument in dotnetArguments)
+            foreach (var argument in dotnetArguments)
             {
                 traced.Append(argument);
             }
@@ -81,13 +81,13 @@ internal static partial class FunctionalEgressCheck
         }
 
         var unexpected = new List<string>();
-        int unixSocket = 0;
-        int loopback = 0;
-        bool hasTraceEvidence = false;
+        var unixSocket = 0;
+        var loopback = 0;
+        var hasTraceEvidence = false;
 
-        foreach (string line in File.ReadLines(traceFile.FullPath))
+        foreach (var line in File.ReadLines(traceFile.FullPath))
         {
-            switch (Classify(line, out string? description))
+            switch (Classify(line, out var description))
             {
                 case ConnectKind.NotAConnect:
                     hasTraceEvidence = hasTraceEvidence || ProcessExitLine().IsMatch(line);
@@ -114,8 +114,8 @@ internal static partial class FunctionalEgressCheck
 
         if (unexpected.Count > 0)
         {
-            string listed = string.Join(Environment.NewLine, unexpected.Take(MaxReportedConnections).Select(entry => $"  {entry}"));
-            string more = unexpected.Count > MaxReportedConnections ? $"{Environment.NewLine}  ... and {unexpected.Count - MaxReportedConnections} more" : string.Empty;
+            var listed = string.Join(Environment.NewLine, unexpected.Take(MaxReportedConnections).Select(entry => $"  {entry}"));
+            var more = unexpected.Count > MaxReportedConnections ? $"{Environment.NewLine}  ... and {unexpected.Count - MaxReportedConnections} more" : string.Empty;
 
             throw new InvalidOperationException(
                 $"Egress check failed for {runName}: the test process tree made {unexpected.Count.ToString(CultureInfo.InvariantCulture)} connect() call(s) outside loopback. " +
@@ -143,23 +143,23 @@ internal static partial class FunctionalEgressCheck
     internal static ConnectKind Classify(string line, out string? description)
     {
         description = null;
-        Match connect = ConnectLine().Match(line);
+        var connect = ConnectLine().Match(line);
         if (!connect.Success)
         {
             return ConnectKind.NotAConnect;
         }
 
-        string family = connect.Groups["family"].Value;
+        var family = connect.Groups["family"].Value;
         if (!string.Equals(family, "AF_INET", StringComparison.Ordinal) && !string.Equals(family, "AF_INET6", StringComparison.Ordinal))
         {
             // AF_UNIX is the Docker socket and the name service; AF_UNSPEC dissolves a UDP association. None leaves the machine.
             return string.Equals(family, "AF_UNIX", StringComparison.Ordinal) ? ConnectKind.Unix : ConnectKind.Other;
         }
 
-        Match address = IpAddress().Match(line);
-        if (address.Success && IPAddress.TryParse(address.Groups["address"].Value, out IPAddress? ip))
+        var address = IpAddress().Match(line);
+        if (address.Success && IPAddress.TryParse(address.Groups["address"].Value, out var ip))
         {
-            IPAddress effective = ip.IsIPv4MappedToIPv6 ? ip.MapToIPv4() : ip;
+            var effective = ip.IsIPv4MappedToIPv6 ? ip.MapToIPv4() : ip;
             if (IPAddress.IsLoopback(effective))
             {
                 return ConnectKind.Loopback;

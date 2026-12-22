@@ -45,14 +45,14 @@ internal static class EmulatorEgressGuard
 
     internal static void Check(IRequestContext requestContext)
     {
-        IClientConfig config = requestContext.ClientConfig;
+        var config = requestContext.ClientConfig;
         // The SDK reads this when it creates the transport's HttpClient, which happens after this check.
         if (config is ClientConfig { AllowAutoRedirect: true } settable)
         {
             settable.AllowAutoRedirect = false;
         }
 
-        Uri target = requestContext.Request.Endpoint;
+        var target = requestContext.Request.Endpoint;
         if (IsLoopback(target.Host) || IsEmulator(target.Host, target.Port))
         {
             return;
@@ -77,13 +77,13 @@ internal static class EmulatorEgressGuard
             return null;
         }
 
-        IWebProxy? proxy = config.GetWebProxy();
+        var proxy = config.GetWebProxy();
         return proxy is null || proxy.IsBypassed(target) ? null : proxy.GetProxy(target);
     }
 
     private static bool IsLoopback(string host) =>
         string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase) ||
-        (IPAddress.TryParse(host.Trim('[', ']'), out IPAddress? address) && IPAddress.IsLoopback(address));
+        (IPAddress.TryParse(host.Trim('[', ']'), out var address) && IPAddress.IsLoopback(address));
 
     private static bool IsEmulator(string host, int port) => Emulators.ContainsKey(Key(host, port));
 

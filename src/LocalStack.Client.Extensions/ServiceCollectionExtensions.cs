@@ -121,7 +121,7 @@ public static partial class ServiceCollectionExtensions
                                                                 ServiceLifetime lifetime = ServiceLifetime.Singleton)
         where TService : IAmazonService
     {
-        ServiceDescriptor descriptor = GetServiceFactoryDescriptor<TService>(options, lifetime);
+        var descriptor = GetServiceFactoryDescriptor<TService>(options, lifetime);
         collection.TryAdd(descriptor);
 
         return collection;
@@ -162,14 +162,14 @@ public static partial class ServiceCollectionExtensions
     {
         services.AddTransient<IConfig, Config>(provider =>
                 {
-                    ConfigOptions options = provider.GetRequiredService<IOptions<ConfigOptions>>().Value;
+                    var options = provider.GetRequiredService<IOptions<ConfigOptions>>().Value;
 
                     return new Config(options);
                 })
                 .AddSingleton<ISessionReflection, SessionReflection>()
                 .AddSingleton<ISession, Session>(provider =>
                 {
-                    SessionOptions sessionOptions = provider.GetRequiredService<IOptions<SessionOptions>>().Value;
+                    var sessionOptions = provider.GetRequiredService<IOptions<SessionOptions>>().Value;
                     var config = provider.GetRequiredService<IConfig>();
                     var sessionReflection = provider.GetRequiredService<ISessionReflection>();
 

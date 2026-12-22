@@ -108,19 +108,19 @@ internal static class S3BucketRegion
         // Returns how to restore the request after the call, or null when the request is left alone.
         private static Action? Apply(IRequestContext requestContext)
         {
-            IClientConfig config = requestContext.ClientConfig;
-            string? region = config.AuthenticationRegion;
+            var config = requestContext.ClientConfig;
+            var region = config.AuthenticationRegion;
             object request = requestContext.OriginalRequest;
             if (Volatile.Read(ref _disabled) != 0 || string.IsNullOrEmpty(region) || !Tracked.TryGetValue(config, out _))
             {
                 return null;
             }
 
-            IS3BucketRequestMembers members = Members;
-            Type requestType = request.GetType();
+            var members = Members;
+            var requestType = request.GetType();
             if (DerivesFrom(requestType, PutBucketRequestTypeName))
             {
-                if (!members.TryGetPutBucket(request, out bool useClientRegion, out string? original, out bool regionChosen))
+                if (!members.TryGetPutBucket(request, out var useClientRegion, out var original, out var regionChosen))
                 {
                     return Disable("PutBucketRequest.UseClientRegion, BucketRegion, BucketRegionName or PutBucketConfiguration.Location/LocationConstraint");
                 }
@@ -136,7 +136,7 @@ internal static class S3BucketRegion
 
             if (DerivesFrom(requestType, DeleteBucketRequestTypeName))
             {
-                if (!members.TryGetDeleteBucket(request, out bool useClientRegion, out bool regionChosen))
+                if (!members.TryGetDeleteBucket(request, out var useClientRegion, out var regionChosen))
                 {
                     return Disable("DeleteBucketRequest.UseClientRegion or BucketRegion");
                 }
@@ -186,7 +186,7 @@ internal static class S3BucketRegion
 
         public override void InvokeSync(IExecutionContext executionContext)
         {
-            Action? restore = Apply(executionContext.RequestContext);
+            var restore = Apply(executionContext.RequestContext);
             try
             {
                 base.InvokeSync(executionContext);
@@ -199,7 +199,7 @@ internal static class S3BucketRegion
 
         public override async Task<T> InvokeAsync<T>(IExecutionContext executionContext)
         {
-            Action? restore = Apply(executionContext.RequestContext);
+            var restore = Apply(executionContext.RequestContext);
             try
             {
                 return await base.InvokeAsync<T>(executionContext).ConfigureAwait(false);

@@ -1,7 +1,7 @@
+using System.Net.Http;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Moq.Protected;
-using System.Net.Http;
 
 namespace LocalStack.Client.Functional.Tests.CloudFormation;
 
@@ -43,7 +43,7 @@ public sealed class CloudFormationProvisionerTests
             resource.ProvisioningTaskCompletionSource = completion;
         }
 
-        AmazonCloudFormationException thrown = await Assert.ThrowsAsync<AmazonCloudFormationException>(
+        var thrown = await Assert.ThrowsAsync<AmazonCloudFormationException>(
             () => provisioner.ConfigureCloudFormationAsync(resource, TestContext.Current.CancellationToken));
 
         Assert.Equal("AccessDenied", thrown.ErrorCode);
@@ -72,7 +72,7 @@ public sealed class CloudFormationProvisionerTests
               .ThrowsAsync(failure);
         var provisioner = new CloudFormationProvisioner(client.Object, NullLogger.Instance);
 
-        AmazonCloudFormationException thrown = await Assert.ThrowsAsync<AmazonCloudFormationException>(
+        var thrown = await Assert.ThrowsAsync<AmazonCloudFormationException>(
             () => provisioner.ConfigureCloudFormationAsync(new CloudFormationResource("orders", "unused.template"), TestContext.Current.CancellationToken));
 
         Assert.Same(failure, thrown);
@@ -124,7 +124,7 @@ public sealed class CloudFormationProvisionerTests
         await provisioner.ConfigureCloudFormationAsync(resource, TestContext.Current.CancellationToken);
 
         Assert.True(completion.Task.IsCompletedSuccessfully);
-        Output output = Assert.Single(Assert.IsAssignableFrom<IList<Output>>(resource.Outputs));
+        var output = Assert.Single(Assert.IsAssignableFrom<IList<Output>>(resource.Outputs));
         Assert.Equal("QueueUrl", output.OutputKey);
         Assert.Equal("local-queue", output.OutputValue);
     }
@@ -145,7 +145,7 @@ public sealed class CloudFormationProvisionerTests
         }
 
         var provisioner = new CloudFormationProvisioner(client.Object, NullLogger.Instance);
-        FileNotFoundException thrown = await Assert.ThrowsAsync<FileNotFoundException>(
+        var thrown = await Assert.ThrowsAsync<FileNotFoundException>(
             () => provisioner.ConfigureCloudFormationAsync(resource, TestContext.Current.CancellationToken));
 
         if (useCompletionSource)
@@ -179,9 +179,9 @@ public sealed class CloudFormationProvisionerTests
                       : WaitForCancellationAsync<DescribeChangeSetResponse>(token));
 
         var provisioner = new CloudFormationProvisioner(client.Object, NullLogger.Instance);
-        CloudFormationResource resource = CreateResource("./Scenarios/CloudFormation/app-resources.template");
+        var resource = CreateResource("./Scenarios/CloudFormation/app-resources.template");
 
-        TimeoutException exception = await Assert.ThrowsAsync<TimeoutException>(() => provisioner.ConfigureCloudFormationAsync(resource, TestContext.Current.CancellationToken));
+        var exception = await Assert.ThrowsAsync<TimeoutException>(() => provisioner.ConfigureCloudFormationAsync(resource, TestContext.Current.CancellationToken));
 
         AssertTimeout(exception, "change set", "CREATE_IN_PROGRESS");
     }
@@ -209,7 +209,7 @@ public sealed class CloudFormationProvisionerTests
 
         var provisioner = new CloudFormationProvisioner(client.Object, NullLogger.Instance);
 
-        TimeoutException exception = await Assert.ThrowsAsync<TimeoutException>(
+        var exception = await Assert.ThrowsAsync<TimeoutException>(
             () => provisioner.ConfigureCloudFormationAsync(CreateResource("./Scenarios/CloudFormation/app-resources.template"), TestContext.Current.CancellationToken));
 
         AssertTimeout(exception, "stack completion", "CREATE_IN_PROGRESS");
@@ -231,7 +231,7 @@ public sealed class CloudFormationProvisionerTests
                       })
                       : WaitForCancellationAsync<DescribeStacksResponse>(token));
 
-        TimeoutException exception = await Assert.ThrowsAsync<TimeoutException>(
+        var exception = await Assert.ThrowsAsync<TimeoutException>(
             () => Scenarios.CloudFormation.BaseCloudFormationScenario.DeleteStackAndWaitAsync(
                 client.Object, "orders", TimeSpan.Zero, TimeSpan.FromMilliseconds(100), CancellationToken.None));
 
@@ -259,7 +259,7 @@ public sealed class CloudFormationProvisionerTests
         client.Setup(x => x.DeleteStackAsync(It.IsAny<DeleteStackRequest>(), It.IsAny<CancellationToken>()))
               .Returns((DeleteStackRequest _, CancellationToken token) => WaitForCancellationAsync<DeleteStackResponse>(token));
 
-        TimeoutException exception = await Assert.ThrowsAsync<TimeoutException>(
+        var exception = await Assert.ThrowsAsync<TimeoutException>(
             () => Scenarios.CloudFormation.BaseCloudFormationScenario.DeleteStackAndWaitAsync(
                 client.Object, "orders", TimeSpan.Zero, TimeSpan.FromMilliseconds(100), CancellationToken.None));
 
@@ -273,9 +273,9 @@ public sealed class CloudFormationProvisionerTests
         SetupRollbackPolling(client, WaitForCancellationAsync<DescribeStacksResponse>);
 
         var provisioner = new CloudFormationProvisioner(client.Object, NullLogger.Instance);
-        CloudFormationResource resource = CreateResource("unused.template");
+        var resource = CreateResource("unused.template");
 
-        TimeoutException exception = await Assert.ThrowsAsync<TimeoutException>(() => provisioner.ConfigureCloudFormationAsync(resource, TestContext.Current.CancellationToken));
+        var exception = await Assert.ThrowsAsync<TimeoutException>(() => provisioner.ConfigureCloudFormationAsync(resource, TestContext.Current.CancellationToken));
 
         AssertTimeout(exception, "a status not ending in IN_PROGRESS", "ROLLBACK_IN_PROGRESS");
     }
@@ -286,11 +286,11 @@ public sealed class CloudFormationProvisionerTests
         var client = CreateClient();
         SetupRollbackPolling(client, WaitForCancellationAsync<DescribeStacksResponse>);
         var provisioner = new CloudFormationProvisioner(client.Object, NullLogger.Instance);
-        CloudFormationResource resource = CreateResource("unused.template");
+        var resource = CreateResource("unused.template");
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         resource.ProvisioningTaskCompletionSource = completion;
 
-        TimeoutException thrown = await Assert.ThrowsAsync<TimeoutException>(() => provisioner.ConfigureCloudFormationAsync(resource, TestContext.Current.CancellationToken));
+        var thrown = await Assert.ThrowsAsync<TimeoutException>(() => provisioner.ConfigureCloudFormationAsync(resource, TestContext.Current.CancellationToken));
         TimeoutException? recorded = null;
         try
         {
@@ -318,11 +318,11 @@ public sealed class CloudFormationProvisionerTests
         client.Setup(x => x.DescribeChangeSetAsync(It.IsAny<DescribeChangeSetRequest>(), It.IsAny<CancellationToken>()))
               .Returns((DescribeChangeSetRequest _, CancellationToken token) => WaitForCancellationAsync<DescribeChangeSetResponse>(token));
         var provisioner = new CloudFormationProvisioner(client.Object, NullLogger.Instance);
-        CloudFormationResource resource = CreateResource("./Scenarios/CloudFormation/app-resources.template");
+        var resource = CreateResource("./Scenarios/CloudFormation/app-resources.template");
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         resource.ProvisioningTaskCompletionSource = completion;
 
-        TimeoutException thrown = await Assert.ThrowsAsync<TimeoutException>(() => provisioner.ConfigureCloudFormationAsync(resource, TestContext.Current.CancellationToken));
+        var thrown = await Assert.ThrowsAsync<TimeoutException>(() => provisioner.ConfigureCloudFormationAsync(resource, TestContext.Current.CancellationToken));
         Exception? recorded = null;
         try
         {
@@ -352,7 +352,7 @@ public sealed class CloudFormationProvisionerTests
 
         var provisioner = new CloudFormationProvisioner(client.Object, NullLogger.Instance);
 
-        TimeoutException exception = await Assert.ThrowsAsync<TimeoutException>(
+        var exception = await Assert.ThrowsAsync<TimeoutException>(
             () => provisioner.ConfigureCloudFormationAsync(CreateResource("unused.template"), TestContext.Current.CancellationToken));
 
         AssertTimeout(exception, "a status not ending in IN_PROGRESS", "ROLLBACK_COMPLETE");
@@ -365,10 +365,10 @@ public sealed class CloudFormationProvisionerTests
         SetupRollbackPolling(client, _ => Task.FromException<DescribeStacksResponse>(
             new System.InvalidOperationException("The lookup ran after the deadline.")));
         var provisioner = new CloudFormationProvisioner(client.Object, NullLogger.Instance);
-        CloudFormationResource resource = CreateResource("unused.template");
+        var resource = CreateResource("unused.template");
         resource.StackPollingInterval = 3;
 
-        TimeoutException exception = await Assert.ThrowsAsync<TimeoutException>(() => provisioner.ConfigureCloudFormationAsync(resource, TestContext.Current.CancellationToken));
+        var exception = await Assert.ThrowsAsync<TimeoutException>(() => provisioner.ConfigureCloudFormationAsync(resource, TestContext.Current.CancellationToken));
 
         AssertTimeout(exception, "a status not ending in IN_PROGRESS", "ROLLBACK_IN_PROGRESS");
     }
@@ -386,9 +386,9 @@ public sealed class CloudFormationProvisionerTests
 
         using var cancellation = new CancellationTokenSource();
         var provisioner = new CloudFormationProvisioner(client.Object, NullLogger.Instance);
-        CloudFormationResource resource = CreateResource("unused.template");
+        var resource = CreateResource("unused.template");
         resource.StackPollingTimeout = TimeSpan.FromSeconds(10);
-        Task provisioning = provisioner.ConfigureCloudFormationAsync(resource, cancellation.Token);
+        var provisioning = provisioner.ConfigureCloudFormationAsync(resource, cancellation.Token);
 
         await requestStarted.Task.ConfigureAwait(true);
         await cancellation.CancelAsync();
@@ -475,8 +475,8 @@ public sealed class CloudFormationProvisionerTests
 
         var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
         using var safety = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        using CancellationTokenRegistration requestRegistration = token.Register(() => completion.TrySetCanceled(token));
-        using CancellationTokenRegistration safetyRegistration =
+        using var requestRegistration = token.Register(() => completion.TrySetCanceled(token));
+        using var safetyRegistration =
             safety.Token.Register(() => completion.TrySetException(new System.InvalidOperationException("The polling request did not receive cancellation.")));
 
         return await completion.Task.ConfigureAwait(false);

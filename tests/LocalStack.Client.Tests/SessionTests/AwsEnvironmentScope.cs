@@ -22,7 +22,7 @@ internal sealed class AwsEnvironmentScope : IDisposable
 
     public AwsEnvironmentScope()
     {
-        foreach (string variable in Variables)
+        foreach (var variable in Variables)
         {
             _saved[variable] = Environment.GetEnvironmentVariable(variable);
             Environment.SetEnvironmentVariable(variable, null);
@@ -34,7 +34,7 @@ internal sealed class AwsEnvironmentScope : IDisposable
 
     public void Dispose()
     {
-        foreach (KeyValuePair<string, string?> saved in _saved)
+        foreach (var saved in _saved)
         {
             Environment.SetEnvironmentVariable(saved.Key, saved.Value);
         }

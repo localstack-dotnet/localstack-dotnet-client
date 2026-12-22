@@ -192,15 +192,15 @@ public sealed class BuildContext : FrostingContext
 
         var projMetadata = new List<ProjMetadata>();
 
-        foreach (FilePath csProj in csProjFile)
+        foreach (var csProj in csProjFile)
         {
-            string csProjPath = csProj.FullPath;
+            var csProjPath = csProj.FullPath;
 
-            Dictionary<string, string> properties = GetProjectProperties(csProjPath, TargetFrameworksProperty, TargetFrameworkProperty, RunsAsPublishedExecutableProperty);
+            var properties = GetProjectProperties(csProjPath, TargetFrameworksProperty, TargetFrameworkProperty, RunsAsPublishedExecutableProperty);
             IEnumerable<string> targetFrameworks = SplitTargetFrameworks(properties);
-            string directoryPath = csProj.GetDirectory().FullPath;
-            string assemblyName = GetAssemblyName(csProjPath);
-            bool runsAsPublishedExecutable = string.Equals(properties[RunsAsPublishedExecutableProperty], "true", StringComparison.OrdinalIgnoreCase);
+            var directoryPath = csProj.GetDirectory().FullPath;
+            var assemblyName = GetAssemblyName(csProjPath);
+            var runsAsPublishedExecutable = string.Equals(properties[RunsAsPublishedExecutableProperty], "true", StringComparison.OrdinalIgnoreCase);
 
             var testProjMetadata = new ProjMetadata(directoryPath, csProjPath, targetFrameworks, assemblyName, runsAsPublishedExecutable);
             projMetadata.Add(testProjMetadata);
@@ -211,7 +211,7 @@ public sealed class BuildContext : FrostingContext
 
     public void InstallMonoOnLinux()
     {
-        int result = this.StartProcess("mono", new ProcessSettings
+        var result = this.StartProcess("mono", new ProcessSettings
         {
             Arguments = "--version",
             RedirectStandardOutput = true,
@@ -227,7 +227,7 @@ public sealed class BuildContext : FrostingContext
         this.Information("Mono not found. Starting installation on Linux for .NET Framework test platform support...");
 
         // Add Mono repository key
-        int exitCode1 = this.StartProcess("sudo", new ProcessSettings
+        var exitCode1 = this.StartProcess("sudo", new ProcessSettings
         {
             Arguments = "apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys 3FA7E0328081BFF6A14DA29AA6A19B38D3D831EF",
         });
@@ -239,7 +239,7 @@ public sealed class BuildContext : FrostingContext
         }
 
         // Add Mono repository
-        int exitCode2 = this.StartProcess("bash", new ProcessSettings
+        var exitCode2 = this.StartProcess("bash", new ProcessSettings
         {
             Arguments = "-c \"echo 'deb https://download.mono-project.com/repo/ubuntu focal main' | sudo tee /etc/apt/sources.list.d/mono-official-stable.list\"",
         });
@@ -251,7 +251,7 @@ public sealed class BuildContext : FrostingContext
         }
 
         // Update package list
-        int exitCode3 = this.StartProcess("sudo", new ProcessSettings { Arguments = "apt update" });
+        var exitCode3 = this.StartProcess("sudo", new ProcessSettings { Arguments = "apt update" });
 
         if (exitCode3 != 0)
         {
@@ -260,7 +260,7 @@ public sealed class BuildContext : FrostingContext
         }
 
         // Install Mono
-        int exitCode4 = this.StartProcess("sudo", new ProcessSettings { Arguments = "apt install -y mono-complete" });
+        var exitCode4 = this.StartProcess("sudo", new ProcessSettings { Arguments = "apt install -y mono-complete" });
 
         if (exitCode4 != 0)
         {
@@ -279,12 +279,12 @@ public sealed class BuildContext : FrostingContext
     /// <returns>Comma-separated target frameworks</returns>
     public string GetPackageTargetFrameworks(string packageId)
     {
-        if (!PackageIdProjMap.TryGetValue(packageId, out FilePath? projectFile) || projectFile == null)
+        if (!PackageIdProjMap.TryGetValue(packageId, out var projectFile) || projectFile == null)
         {
             throw new ArgumentException($"Unknown package ID: {packageId}", nameof(packageId));
         }
 
-        string[] frameworks = GetProjectTargetFrameworks(projectFile.FullPath);
+        var frameworks = GetProjectTargetFrameworks(projectFile.FullPath);
         return string.Join(", ", frameworks);
     }
 
@@ -308,40 +308,40 @@ public sealed class BuildContext : FrostingContext
 
         // Extract base version from Directory.Build.props
         FilePath propsFile = this.File("../../Directory.Build.props");
-        string content = File.ReadAllText(propsFile.FullPath, Encoding.UTF8);
+        var content = File.ReadAllText(propsFile.FullPath, Encoding.UTF8);
 
-        string startElement = $"<{versionPropertyName}>";
-        string endElement = $"</{versionPropertyName}>";
+        var startElement = $"<{versionPropertyName}>";
+        var endElement = $"</{versionPropertyName}>";
 
-        int startIndex = content.IndexOf(startElement, StringComparison.Ordinal) + startElement.Length;
-        int endIndex = content.IndexOf(endElement, startIndex, StringComparison.Ordinal);
+        var startIndex = content.IndexOf(startElement, StringComparison.Ordinal) + startElement.Length;
+        var endIndex = content.IndexOf(endElement, startIndex, StringComparison.Ordinal);
 
         if (startIndex < startElement.Length || endIndex < 0)
         {
             throw new InvalidOperationException($"Could not find {versionPropertyName} in Directory.Build.props");
         }
 
-        string baseVersion = content[startIndex..endIndex];
+        var baseVersion = content[startIndex..endIndex];
 
-        if (!NuGetVersion.TryParse(baseVersion, out NuGetVersion? _))
+        if (!NuGetVersion.TryParse(baseVersion, out var _))
         {
             throw new InvalidOperationException($"<{versionPropertyName}> in Directory.Build.props is not a valid NuGet version: '{baseVersion}'.");
         }
 
         // Generate build metadata
-        string buildDate = DateTime.UtcNow.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture);
-        string commitSha = GetGitCommitSha();
+        var buildDate = DateTime.UtcNow.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture);
+        var commitSha = GetGitCommitSha();
 
         // Release integration branches: 3.1.0-preview.20261130.sha
         // Default branch nightlies:      3.1.0-nightly.20261130.sha
         // Other branches:                3.1.0-feature-name.20261130.sha
-        string label = GetPreReleaseLabel(BranchName, DefaultBranch);
-        string version = $"{baseVersion}-{label}.{buildDate}.{commitSha}";
+        var label = GetPreReleaseLabel(BranchName, DefaultBranch);
+        var version = $"{baseVersion}-{label}.{buildDate}.{commitSha}";
 
         // Backstop: NuGet is the consumer of this string, so let it be the judge. A version that only
         // fails at `dotnet pack` time - as the leading-zero timestamp did - should fail here instead,
         // with the offending value in the message.
-        if (!NuGetVersion.TryParse(version, out NuGetVersion? _))
+        if (!NuGetVersion.TryParse(version, out var _))
         {
             throw new InvalidOperationException(
                 $"Generated package version '{version}' is not a valid NuGet version " +
@@ -391,7 +391,7 @@ public sealed class BuildContext : FrostingContext
 
             if (process != null)
             {
-                string commitSha = process.StandardOutput.ReadToEnd().Trim();
+                var commitSha = process.StandardOutput.ReadToEnd().Trim();
                 process.WaitForExit();
 
                 if (process.ExitCode == 0 && !string.IsNullOrEmpty(commitSha))
@@ -426,14 +426,14 @@ public sealed class BuildContext : FrostingContext
     {
         var builder = new StringBuilder(identifier.Length);
 
-        foreach (char character in identifier)
+        foreach (var character in identifier)
         {
             builder.Append(char.IsAsciiLetterOrDigit(character) || character == '-' ? character : '-');
         }
 
-        string sanitised = builder.ToString();
+        var sanitised = builder.ToString();
 
-        return NuGetVersion.TryParse($"0.0.0-{sanitised}", out NuGetVersion? _) ? sanitised : $"g{sanitised}";
+        return NuGetVersion.TryParse($"0.0.0-{sanitised}", out var _) ? sanitised : $"g{sanitised}";
     }
 
     // Test projects that set this property are published and run as native executables by CI, not by 'dotnet test'.
@@ -447,7 +447,7 @@ public sealed class BuildContext : FrostingContext
 
     private static string[] SplitTargetFrameworks(Dictionary<string, string> properties)
     {
-        string frameworks = string.IsNullOrWhiteSpace(properties[TargetFrameworksProperty]) ? properties[TargetFrameworkProperty] : properties[TargetFrameworksProperty];
+        var frameworks = string.IsNullOrWhiteSpace(properties[TargetFrameworksProperty]) ? properties[TargetFrameworkProperty] : properties[TargetFrameworksProperty];
 
         return frameworks.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     }
@@ -455,7 +455,7 @@ public sealed class BuildContext : FrostingContext
     // Asks MSBuild for evaluated property values, so values built from Directory.Build.props properties resolve.
     private static Dictionary<string, string> GetProjectProperties(string csprojPath, params string[] propertyNames)
     {
-        string dotnetHost = System.Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ??
+        var dotnetHost = System.Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ??
                             throw new InvalidOperationException("DOTNET_HOST_PATH is not set; run the build through the dotnet CLI.");
 
         var startInfo = new System.Diagnostics.ProcessStartInfo(dotnetHost)
@@ -468,15 +468,15 @@ public sealed class BuildContext : FrostingContext
         startInfo.ArgumentList.Add("msbuild");
         startInfo.ArgumentList.Add(csprojPath);
 
-        foreach (string propertyName in propertyNames)
+        foreach (var propertyName in propertyNames)
         {
             startInfo.ArgumentList.Add($"-getProperty:{propertyName}");
         }
 
-        using System.Diagnostics.Process process = System.Diagnostics.Process.Start(startInfo) ??
+        using var process = System.Diagnostics.Process.Start(startInfo) ??
                                                    throw new InvalidOperationException($"Could not start '{dotnetHost} msbuild'.");
-        string output = process.StandardOutput.ReadToEnd();
-        string error = process.StandardError.ReadToEnd();
+        var output = process.StandardOutput.ReadToEnd();
+        var error = process.StandardError.ReadToEnd();
         process.WaitForExit();
 
         if (process.ExitCode != 0)
@@ -491,7 +491,7 @@ public sealed class BuildContext : FrostingContext
         }
 
         using var document = System.Text.Json.JsonDocument.Parse(output);
-        System.Text.Json.JsonElement properties = document.RootElement.GetProperty("Properties");
+        var properties = document.RootElement.GetProperty("Properties");
 
         return propertyNames.ToDictionary(name => name, name => properties.GetProperty(name).GetString() ?? string.Empty, StringComparer.Ordinal);
     }
@@ -499,23 +499,23 @@ public sealed class BuildContext : FrostingContext
     private string GetAssemblyName(string csprojPath)
     {
         FilePath file = this.File(csprojPath);
-        string project = File.ReadAllText(file.FullPath, Encoding.UTF8);
+        var project = File.ReadAllText(file.FullPath, Encoding.UTF8);
 
-        bool assemblyNameElementExists = project.Contains("<AssemblyName>", StringComparison.Ordinal);
+        var assemblyNameElementExists = project.Contains("<AssemblyName>", StringComparison.Ordinal);
 
         string assemblyName;
 
         if (assemblyNameElementExists)
         {
-            int startIndex = project.IndexOf("<AssemblyName>", StringComparison.Ordinal) + "<AssemblyName>".Length;
-            int endIndex = project.IndexOf("</AssemblyName>", startIndex, StringComparison.Ordinal);
+            var startIndex = project.IndexOf("<AssemblyName>", StringComparison.Ordinal) + "<AssemblyName>".Length;
+            var endIndex = project.IndexOf("</AssemblyName>", startIndex, StringComparison.Ordinal);
 
             assemblyName = project[startIndex..endIndex];
         }
         else
         {
-            int startIndex = csprojPath.LastIndexOf('/') + 1;
-            int endIndex = csprojPath.IndexOf(".csproj", startIndex, StringComparison.Ordinal);
+            var startIndex = csprojPath.LastIndexOf('/') + 1;
+            var endIndex = csprojPath.IndexOf(".csproj", startIndex, StringComparison.Ordinal);
 
             assemblyName = csprojPath[startIndex..endIndex];
         }

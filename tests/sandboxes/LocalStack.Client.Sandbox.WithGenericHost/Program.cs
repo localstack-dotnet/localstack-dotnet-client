@@ -29,10 +29,10 @@ await new HostBuilder().ConfigureHostConfiguration(configHost => configHost.AddE
 
 static string? GetNetCoreVersion()
 {
-    Assembly assembly = typeof(System.Runtime.GCSettings).GetTypeInfo().Assembly;
+    var assembly = typeof(System.Runtime.GCSettings).GetTypeInfo().Assembly;
     var separator = new[] { '/', '\\' };
-    string[] assemblyPath = assembly.Location.Split(separator, StringSplitOptions.RemoveEmptyEntries);
-    int netCoreAppIndex = Array.IndexOf(assemblyPath, "Microsoft.NETCore.App");
+    var assemblyPath = assembly.Location.Split(separator, StringSplitOptions.RemoveEmptyEntries);
+    var netCoreAppIndex = Array.IndexOf(assemblyPath, "Microsoft.NETCore.App");
     if (netCoreAppIndex > 0 && netCoreAppIndex < assemblyPath.Length - 2)
     {
         return assemblyPath[netCoreAppIndex + 1];

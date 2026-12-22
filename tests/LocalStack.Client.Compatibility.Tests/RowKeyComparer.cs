@@ -12,7 +12,7 @@ internal sealed class RowKeyComparer : IComparer<string>
     {
         (string prefix, int number, string suffix) a = Split(x ?? string.Empty);
         (string prefix, int number, string suffix) b = Split(y ?? string.Empty);
-        int result = string.CompareOrdinal(a.prefix, b.prefix);
+        var result = string.CompareOrdinal(a.prefix, b.prefix);
         if (result == 0)
         {
             result = a.number.CompareTo(b.number);
@@ -23,20 +23,20 @@ internal sealed class RowKeyComparer : IComparer<string>
 
     private static (string Prefix, int Number, string Suffix) Split(string key)
     {
-        int digits = 0;
+        var digits = 0;
         while (digits < key.Length && !char.IsDigit(key[digits]))
         {
             digits++;
         }
 
-        int end = digits;
+        var end = digits;
         while (end < key.Length && char.IsDigit(key[end]))
         {
             end++;
         }
 
-        int number = -1;
-        for (int index = digits; index < end; index++)
+        var number = -1;
+        for (var index = digits; index < end; index++)
         {
             number = (Math.Max(number, 0) * 10) + (key[index] - '0');
         }

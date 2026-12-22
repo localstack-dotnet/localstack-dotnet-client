@@ -23,7 +23,7 @@ internal static class AssertAmazonClient
         ArgumentNullException.ThrowIfNull(create);
 #endif
         T client = default!;
-        Exception? failure = Record.Exception(() => client = create());
+        var failure = Record.Exception(() => client = create());
         Assert.True(failure is null, $"Creating the client failed: {failure}");
 
         return client;
@@ -40,11 +40,11 @@ internal static class AssertAmazonClient
         ArgumentNullException.ThrowIfNull(amazonServiceClient);
 #endif
 
-        IClientConfig clientConfig = amazonServiceClient.Config;
+        var clientConfig = amazonServiceClient.Config;
 
         if (clientConfig.ServiceURL != null)
         {
-            string protocol = clientConfig.UseHttp ? "http" : "https";
+            var protocol = clientConfig.UseHttp ? "http" : "https";
             Assert.Equal($"{protocol}://{Constants.LocalStackHost}:{Constants.EdgePort}/", clientConfig.ServiceURL);
         }
         else
@@ -54,11 +54,11 @@ internal static class AssertAmazonClient
 
         Assert.Equal(UseSsl, !clientConfig.UseHttp);
 
-        PropertyInfo? forcePathStyleProperty = clientConfig.GetType().GetProperty("ForcePathStyle", BindingFlags.Public | BindingFlags.Instance);
+        var forcePathStyleProperty = clientConfig.GetType().GetProperty("ForcePathStyle", BindingFlags.Public | BindingFlags.Instance);
 
         if (forcePathStyleProperty != null)
         {
-            bool useForcePathStyle = forcePathStyleProperty.GetValue(clientConfig) is bool && (bool)forcePathStyleProperty.GetValue(clientConfig)!;
+            var useForcePathStyle = forcePathStyleProperty.GetValue(clientConfig) is bool && (bool)forcePathStyleProperty.GetValue(clientConfig)!;
             Assert.True(useForcePathStyle);
         }
 

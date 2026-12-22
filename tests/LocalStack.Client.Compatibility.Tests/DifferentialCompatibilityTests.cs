@@ -28,7 +28,7 @@ public sealed class DifferentialCompatibilityTests(DifferentialRun run) : IClass
         Assert.StartsWith("3.0.0+", run.Version30.Versions["localStackClientExtensions"], StringComparison.Ordinal);
         Assert.StartsWith("3.1.", run.Version31.Versions["localStackClient"], StringComparison.Ordinal);
         Assert.StartsWith("3.1.", run.Version31.Versions["localStackClientExtensions"], StringComparison.Ordinal);
-        foreach (string key in new[] { "awsSdkCore", "awsSdkSetup", "awsSdkServices", "framework", "targetFramework" })
+        foreach (var key in new[] { "awsSdkCore", "awsSdkSetup", "awsSdkServices", "framework", "targetFramework" })
         {
             Assert.Equal(run.Version30.Versions[key], run.Version31.Versions[key]);
         }
@@ -54,7 +54,7 @@ public sealed class DifferentialCompatibilityTests(DifferentialRun run) : IClass
     [Fact]
     public void Every_Pending_Row_Should_Name_Its_Task_And_Every_Row_A_Reason()
     {
-        foreach (ExpectedRow row in ExpectedDifferences.Read(ExpectedDifferences.DefaultPath).Values)
+        foreach (var row in ExpectedDifferences.Read(ExpectedDifferences.DefaultPath).Values)
         {
             Assert.False(string.IsNullOrWhiteSpace(row.Summary), $"Row {row.Key} has no summary.");
             Assert.True(row.PendingTask is null || PendingTask.IsMatch(row.PendingTask),

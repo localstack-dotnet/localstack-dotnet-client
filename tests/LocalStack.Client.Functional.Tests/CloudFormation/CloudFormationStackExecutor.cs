@@ -24,13 +24,13 @@ internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation 
     /// <returns></returns>
     internal async Task<Stack?> ExecuteTemplateAsync(CancellationToken cancellationToken = default)
     {
-        Stack? existingStack = await FindStackAsync(cancellationToken).ConfigureAwait(false);
-        ChangeSetType changeSetType = await DetermineChangeSetTypeAsync(existingStack, cancellationToken).ConfigureAwait(false);
+        var existingStack = await FindStackAsync(cancellationToken).ConfigureAwait(false);
+        var changeSetType = await DetermineChangeSetTypeAsync(existingStack, cancellationToken).ConfigureAwait(false);
 
-        string templateBody = await File.ReadAllTextAsync(cloudFormationResource.TemplatePath, cancellationToken).ConfigureAwait(false);
-        string computedSha256 = ComputeSha256(templateBody, cloudFormationResource.CloudFormationParameters);
+        var templateBody = await File.ReadAllTextAsync(cloudFormationResource.TemplatePath, cancellationToken).ConfigureAwait(false);
+        var computedSha256 = ComputeSha256(templateBody, cloudFormationResource.CloudFormationParameters);
 
-        (List<Tag> tags, string? existingSha256) = SetupTags(existingStack, changeSetType, computedSha256);
+        (var tags, var existingSha256) = SetupTags(existingStack, changeSetType, computedSha256);
 
         // Check to see if the template hasn't change. If it hasn't short circuit out.
         if (!cloudFormationResource.DisableDiffCheck && string.Equals(computedSha256, existingSha256, StringComparison.Ordinal))
@@ -40,16 +40,16 @@ internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation 
             return existingStack;
         }
 
-        List<Parameter> templateParameters = SetupTemplateParameters();
+        var templateParameters = SetupTemplateParameters();
 
-        string? changeSetId = await CreateChangeSetAsync(changeSetType, templateParameters, templateBody, tags, cancellationToken).ConfigureAwait(false);
+        var changeSetId = await CreateChangeSetAsync(changeSetType, templateParameters, templateBody, tags, cancellationToken).ConfigureAwait(false);
 
         if (changeSetId == null)
         {
             return existingStack;
         }
 
-        Stack updatedStack = await ExecuteChangeSetAsync(changeSetId, changeSetType, cancellationToken).ConfigureAwait(false);
+        var updatedStack = await ExecuteChangeSetAsync(changeSetId, changeSetType, cancellationToken).ConfigureAwait(false);
 
         return IsStackInErrorState(updatedStack) ? null : updatedStack;
     }
@@ -72,7 +72,7 @@ internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation 
             tags = existingStack.Tags ?? new List<Tag>();
         }
 
-        Tag? shaTag = tags.Find(x => string.Equals(x.Key, SHA256_TAG, StringComparison.Ordinal));
+        var shaTag = tags.Find(x => string.Equals(x.Key, SHA256_TAG, StringComparison.Ordinal));
 
         if (shaTag != null)
         {
@@ -95,7 +95,7 @@ internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation 
     {
         var templateParameters = new List<Parameter>();
 
-        foreach (KeyValuePair<string, string> kvp in cloudFormationResource.CloudFormationParameters)
+        foreach (var kvp in cloudFormationResource.CloudFormationParameters)
         {
             templateParameters.Add(new Parameter { ParameterKey = kvp.Key, ParameterValue = kvp.Value });
         }
@@ -180,7 +180,7 @@ internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation 
     {
         var executeChangeSetRequest = new ExecuteChangeSetRequest { StackName = cloudFormationResource.Name, ChangeSetName = changeSetId };
 
-        DateTimeOffset timeChangeSetExecuted = DateTimeOffset.UtcNow;
+        var timeChangeSetExecuted = DateTimeOffset.UtcNow;
 
         try
         {
@@ -344,8 +344,8 @@ internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation 
 
     private async Task<Stack?> PollUntilNoLongerInProgressAsync(Stack stack, CloudFormationPollingDeadline deadline, CancellationToken token)
     {
-        long start = DateTime.UtcNow.Ticks;
-        Stack? currentStack = stack;
+        var start = DateTime.UtcNow.Ticks;
+        var currentStack = stack;
 
         do
         {
@@ -453,14 +453,14 @@ internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation 
                 stack = (await FindStackAsync(token).ConfigureAwait(false))!;
                 deadline.LastStatus = stack.StackStatus.ToString(CultureInfo.InvariantCulture);
 
-                List<StackEvent> events = await GetLatestEventsAsync(minTimeStampForEvents, mostRecentEventId, token).ConfigureAwait(false);
+                var events = await GetLatestEventsAsync(minTimeStampForEvents, mostRecentEventId, token).ConfigureAwait(false);
 
                 if (events.Count > 0)
                 {
                     mostRecentEventId = events[0].EventId;
                 }
 
-                for (int i = events.Count - 1; i >= 0; i--)
+                for (var i = events.Count - 1; i >= 0; i--)
                 {
                     if (minTimeStampForEvents < events[i].Timestamp && events[i].Timestamp != null)
                     {
@@ -524,7 +524,7 @@ internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation 
                 throw new AwsProvisioningException($"Error getting events for CloudFormation stack: {e.Message}", e);
             }
 
-            foreach (StackEvent? evnt in response.StackEvents)
+            foreach (var evnt in response.StackEvents)
             {
                 if (string.Equals(evnt.EventId, mostRecentEventId, StringComparison.Ordinal) || evnt.Timestamp < minTimeStampForEvents)
                 {
@@ -542,21 +542,21 @@ internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation 
 
     private static string ComputeSha256(string templateBody, IDictionary<string, string> parameters)
     {
-        string content = templateBody;
+        var content = templateBody;
 
         if (parameters != null)
         {
             content += string.Join(';', parameters.Select(x => x.Key + "=" + x.Value).ToArray());
         }
 
-        byte[] bytes = SHA256.HashData(Encoding.UTF8.GetBytes(content));
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(content));
 
         return Convert.ToHexString(bytes).ToUpperInvariant();
     }
 
     private async Task<Stack?> FindStackAsync(CancellationToken cancellationToken)
     {
-        await foreach (Stack? stack in cloudFormationClient.Paginators.DescribeStacks(new DescribeStacksRequest()).Stacks.WithCancellation(cancellationToken).ConfigureAwait(false))
+        await foreach (var stack in cloudFormationClient.Paginators.DescribeStacks(new DescribeStacksRequest()).Stacks.WithCancellation(cancellationToken).ConfigureAwait(false))
         {
             if (string.Equals(cloudFormationResource.Name, stack.StackName, StringComparison.Ordinal))
             {

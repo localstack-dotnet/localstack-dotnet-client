@@ -65,9 +65,9 @@ public sealed class S3BucketRegionContractTests : IDisposable
     [Theory, MemberData(nameof(Members))]
     public void S3_Member_Should_Keep_The_Signature_The_Handler_Uses(string typeName, string member, string propertyType, bool writable)
     {
-        System.Type? type = typeof(AmazonS3Client).Assembly.GetType(typeName);
-        PropertyInfo? property = type?.GetProperty(member, BindingFlags.Public | BindingFlags.Instance);
-        string expected = $"a public {propertyType} property with a getter{(writable ? " and a setter" : string.Empty)}";
+        var type = typeof(AmazonS3Client).Assembly.GetType(typeName);
+        var property = type?.GetProperty(member, BindingFlags.Public | BindingFlags.Instance);
+        var expected = $"a public {propertyType} property with a getter{(writable ? " and a setter" : string.Empty)}";
 
         Assert.True(property is not null && string.Equals(propertyType, property.PropertyType.FullName, StringComparison.Ordinal) &&
                     property.GetMethod is { IsPublic: true } && (!writable || property.SetMethod is { IsPublic: true }),
@@ -86,9 +86,9 @@ public sealed class S3BucketRegionContractTests : IDisposable
         var put = new PutBucketRequest { BucketName = Bucket, PutBucketConfiguration = new PutBucketConfiguration() };
         var delete = new DeleteBucketRequest { BucketName = Bucket };
 
-        Assert.True(members.TryGetPutBucket(put, out bool putUsesClientRegion, out string? regionName, out bool putChosen), "PutBucketRequest members did not resolve.");
+        Assert.True(members.TryGetPutBucket(put, out var putUsesClientRegion, out var regionName, out var putChosen), "PutBucketRequest members did not resolve.");
         Assert.True(members.TrySetPutBucketRegionName(put, Region), "PutBucketRequest.BucketRegionName did not resolve for writing.");
-        Assert.True(members.TryGetDeleteBucket(delete, out bool deleteUsesClientRegion, out bool deleteChosen), "DeleteBucketRequest members did not resolve.");
+        Assert.True(members.TryGetDeleteBucket(delete, out var deleteUsesClientRegion, out var deleteChosen), "DeleteBucketRequest members did not resolve.");
         Assert.True(members.TrySetDeleteBucketUseClientRegion(delete, value: false), "DeleteBucketRequest.UseClientRegion did not resolve for writing.");
 
         Assert.True(putUsesClientRegion);
@@ -106,7 +106,7 @@ public sealed class S3BucketRegionContractTests : IDisposable
         // With an ambient region, the SDK's pre-marshall handler sets BucketRegion; a handler added with AddHandler must see it unset.
         RegionTestEnvironment.SetAmbientRegion(AmbientRegion);
         using var capture = new RequestCapture();
-        using AmazonS3Client s3 = CreatePlainClient();
+        using var s3 = CreatePlainClient();
         var request = new PutBucketRequest { BucketName = Bucket };
         var probe = new OrderProbe();
         ActiveProbe.Value = probe;
@@ -129,9 +129,9 @@ public sealed class S3BucketRegionContractTests : IDisposable
     {
         RegionTestEnvironment.SetAmbientRegion(AmbientRegion);
         using var capture = new RequestCapture();
-        using AmazonS3Client s3 = CreatePlainClient();
+        using var s3 = CreatePlainClient();
 
-        CapturedRequest put = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket, BucketRegionName = Region },
+        var put = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket, BucketRegionName = Region },
             TestContext.Current.CancellationToken));
 
         Assert.True(put.LocationConstraints.Count == 1 && string.Equals(Region, put.LocationConstraints[0], StringComparison.Ordinal),
@@ -143,9 +143,9 @@ public sealed class S3BucketRegionContractTests : IDisposable
     {
         RegionTestEnvironment.SetAmbientRegion(AmbientRegion);
         using var capture = new RequestCapture();
-        using AmazonS3Client s3 = CreatePlainClient();
+        using var s3 = CreatePlainClient();
 
-        CapturedRequest delete = await capture.CaptureAsync(() => s3.DeleteBucketAsync(new DeleteBucketRequest { BucketName = Bucket, UseClientRegion = false },
+        var delete = await capture.CaptureAsync(() => s3.DeleteBucketAsync(new DeleteBucketRequest { BucketName = Bucket, UseClientRegion = false },
             TestContext.Current.CancellationToken));
 
         Assert.True(string.Equals(Region, delete.ScopeRegion, StringComparison.Ordinal),
@@ -158,9 +158,9 @@ public sealed class S3BucketRegionContractTests : IDisposable
         // Removal condition (ADR 0005): remove the handler when https://github.com/aws/aws-sdk-net/issues/4608 is fixed in
         // the pinned SDK and this contract test fails.
         using var capture = new RequestCapture();
-        using AmazonS3Client s3 = CreatePlainClient();
+        using var s3 = CreatePlainClient();
 
-        CapturedRequest put = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, TestContext.Current.CancellationToken));
+        var put = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, TestContext.Current.CancellationToken));
 
         Assert.True(put.LocationConstraints.Count == 0,
             $"The AWS SDK now sends LocationConstraint [{string.Join(", ", put.LocationConstraints)}] with an explicit endpoint. " +
@@ -174,8 +174,8 @@ public sealed class S3BucketRegionContractTests : IDisposable
             return "no such property";
         }
 
-        string getter = property.GetMethod is { IsPublic: true } ? "public getter" : "no public getter";
-        string setter = property.SetMethod is { IsPublic: true } ? "public setter" : "no public setter";
+        var getter = property.GetMethod is { IsPublic: true } ? "public getter" : "no public getter";
+        var setter = property.SetMethod is { IsPublic: true } ? "public setter" : "no public setter";
         return $"{property.PropertyType.FullName} with {getter} and {setter}";
     }
 

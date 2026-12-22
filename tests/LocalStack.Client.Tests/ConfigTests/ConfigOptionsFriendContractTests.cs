@@ -14,9 +14,9 @@ public sealed class ConfigOptionsFriendContractTests
     [Fact]
     public void ApplyConfiguration_Should_Keep_The_Signature_Extensions_3_0_Binds_To()
     {
-        MethodInfo method = Assert.Single(typeof(ConfigOptions).GetMethods(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public),
+        var method = Assert.Single(typeof(ConfigOptions).GetMethods(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public),
             candidate => string.Equals(candidate.Name, "ApplyConfiguration", StringComparison.Ordinal));
-        ParameterInfo[] parameters = method.GetParameters();
+        var parameters = method.GetParameters();
 
         Assert.True(method.IsAssembly, "ApplyConfiguration must stay internal, reached through InternalsVisibleTo.");
         Assert.Equal(typeof(void), method.ReturnType);

@@ -38,7 +38,7 @@ public sealed class NugetPrepareExtensionsTask : FrostingTask<BuildContext>
         try
         {
             // Use the Extensions project file path directly
-            string extensionsProject = context.LocalStackClientExtProjFile.Path.FullPath;
+            var extensionsProject = context.LocalStackClientExtProjFile.Path.FullPath;
             var clientProjectRef = context.File(context.LocalStackClientProjFile.Path.FullPath);
 
             // Remove project reference

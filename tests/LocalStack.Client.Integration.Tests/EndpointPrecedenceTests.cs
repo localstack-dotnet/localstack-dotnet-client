@@ -25,7 +25,7 @@ public sealed class EndpointPrecedenceTests : IDisposable
     public void Service_Specific_Profile_Endpoint_Should_Move_Only_That_Service(bool serviceUrlSetting)
     {
         // The SDK treats the profile location as a credentials file and reads profile and services sections from the sibling config file.
-        string credentials = Path.Combine(_profileDirectory, "credentials");
+        var credentials = Path.Combine(_profileDirectory, "credentials");
         File.WriteAllText(credentials, string.Empty);
         File.WriteAllText(Path.Combine(_profileDirectory, "config"),
             "[profile p3]\nservices = svc\n[services svc]\ns3 =\n  endpoint_url = http://b-host:4566\n");

@@ -4,10 +4,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using Amazon.DynamoDBv2;
 using Amazon.DynamoDBv2.Model;
-using Amazon.IoTJobsDataPlane;
-using Amazon.IoTJobsDataPlane.Model;
 using Amazon.IotData;
 using Amazon.IotData.Model;
+using Amazon.IoTJobsDataPlane;
+using Amazon.IoTJobsDataPlane.Model;
 using Amazon.Lambda;
 using Amazon.Lambda.Model;
 using Amazon.MediaStoreData;
@@ -43,7 +43,7 @@ internal static class Operations
         catch (RequestCapturedException captured)
         {
             observations["request.outcome"] = "captured";
-            foreach (KeyValuePair<string, string> observation in captured.Observations)
+            foreach (var observation in captured.Observations)
             {
                 observations[observation.Key] = observation.Value;
             }

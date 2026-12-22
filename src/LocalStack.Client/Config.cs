@@ -18,13 +18,13 @@ public class Config : IConfig
             throw new ArgumentNullException(nameof(configOptions));
         }
 
-        string localStackHost = configOptions.LocalStackHost;
-        string protocol = configOptions.UseSsl ? "https" : "http";
-        int edgePort = configOptions.EdgePort;
+        var localStackHost = configOptions.LocalStackHost;
+        var protocol = configOptions.UseSsl ? "https" : "http";
+        var edgePort = configOptions.EdgePort;
 
         _awsServiceEndpoints = _serviceEndpointMetadata.Select(metadata =>
         {
-            Uri serviceUrl = metadata.GetServiceUrl(protocol, localStackHost, edgePort);
+            var serviceUrl = metadata.GetServiceUrl(protocol, localStackHost, edgePort);
 
             return new AwsServiceEndpoint(metadata.ServiceId, metadata.CliName, metadata.Enum, edgePort, localStackHost, serviceUrl);
         });

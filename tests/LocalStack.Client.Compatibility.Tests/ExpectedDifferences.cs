@@ -19,10 +19,10 @@ internal static class ExpectedDifferences
     {
         using JsonDocument document = JsonDocument.Parse(File.ReadAllText(path));
         var rows = new Dictionary<string, ExpectedRow>(StringComparer.Ordinal);
-        foreach (JsonProperty row in document.RootElement.GetProperty("rows").EnumerateObject())
+        foreach (var row in document.RootElement.GetProperty("rows").EnumerateObject())
         {
             // A misspelled marker such as "pendingtask" would otherwise be ignored and the row read as decided.
-            string? unknown = row.Value.EnumerateObject().Select(property => property.Name).FirstOrDefault(name => !RowProperties.Contains(name, StringComparer.Ordinal));
+            var unknown = row.Value.EnumerateObject().Select(property => property.Name).FirstOrDefault(name => !RowProperties.Contains(name, StringComparer.Ordinal));
             if (unknown is not null)
             {
                 throw new InvalidDataException(string.Format(CultureInfo.InvariantCulture, "Row {0} has the unknown property '{1}'.", row.Name, unknown));
@@ -38,5 +38,5 @@ internal static class ExpectedDifferences
         return rows;
     }
 
-    private static string? Optional(JsonElement element, string name) => element.TryGetProperty(name, out JsonElement value) ? value.GetString() : null;
+    private static string? Optional(JsonElement element, string name) => element.TryGetProperty(name, out var value) ? value.GetString() : null;
 }

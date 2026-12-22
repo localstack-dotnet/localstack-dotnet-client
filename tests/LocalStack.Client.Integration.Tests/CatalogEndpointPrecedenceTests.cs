@@ -1,8 +1,8 @@
-using Type = System.Type;
 using System.Collections.Generic;
 using System.IO;
-using LocalStack.Client.Integration.Tests.SdkContract;
 using System.Linq;
+using LocalStack.Client.Integration.Tests.SdkContract;
+using Type = System.Type;
 
 namespace LocalStack.Client.Integration.Tests;
 
@@ -60,16 +60,16 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
     public void Every_Catalog_Client_Should_Follow_The_Endpoint_Precedence(bool serviceUrlSetting, bool standardEndpoint, bool useSsl)
     {
         var config = new Config(new ConfigOptions(Constants.LocalStackHost, useSsl, Constants.EdgePort, serviceUrlSetting));
-        Profile profile = WriteProfile(standardEndpoint ? "endpoint_url = http://b-host:4566" : string.Empty);
+        var profile = WriteProfile(standardEndpoint ? "endpoint_url = http://b-host:4566" : string.Empty);
         var session = new Session(new SessionOptions("fixture-id", "fixture-secret", "fixture-token", AssertAmazonClient.TestAwsRegion), config,
             new ProfileSessionReflection(profile));
         var failures = new List<string>();
-        int checkedClients = 0;
+        var checkedClients = 0;
 
-        foreach ((Type clientType, string serviceId) in CatalogClients())
+        foreach ((var clientType, var serviceId) in CatalogClients())
         {
             checkedClients++;
-            string? failure = Check(session, config, clientType, serviceId, serviceUrlSetting, standardEndpoint);
+            var failure = Check(session, config, clientType, serviceId, serviceUrlSetting, standardEndpoint);
             if (failure is not null)
             {
                 failures.Add($"{clientType.Name} ({serviceId}): {failure}");
@@ -94,11 +94,11 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
 
         using (client)
         {
-            IClientConfig clientConfig = client.Config;
-            bool rejecting = RegionRejectingServiceIds.Contains(serviceId);
-            string expectedUrl = standardEndpoint ? ProfileEndpoint : config.GetAwsServiceEndpoint(serviceId)!.ServiceUrl.AbsoluteUri;
-            bool explicitEndpoint = standardEndpoint || serviceUrlSetting || config.GetConfigOptions().UseSsl || rejecting;
-            string observed = $"ServiceURL={clientConfig.ServiceURL ?? "<null>"}, ProxyHost={clientConfig.ProxyHost ?? "<null>"}, " +
+            var clientConfig = client.Config;
+            var rejecting = RegionRejectingServiceIds.Contains(serviceId);
+            var expectedUrl = standardEndpoint ? ProfileEndpoint : config.GetAwsServiceEndpoint(serviceId)!.ServiceUrl.AbsoluteUri;
+            var explicitEndpoint = standardEndpoint || serviceUrlSetting || config.GetConfigOptions().UseSsl || rejecting;
+            var observed = $"ServiceURL={clientConfig.ServiceURL ?? "<null>"}, ProxyHost={clientConfig.ProxyHost ?? "<null>"}, " +
                               $"RegionEndpoint={clientConfig.RegionEndpoint?.SystemName ?? "<null>"}, AuthenticationRegion={clientConfig.AuthenticationRegion ?? "<null>"}";
 
             if (!explicitEndpoint)
@@ -110,8 +110,8 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
             }
 
             // An AWS-standard endpoint keeps RegionEndpoint on clients that accept it. Assigning a service URL clears it.
-            string? expectedRegionEndpoint = standardEndpoint && !rejecting ? AssertAmazonClient.TestAwsRegion : null;
-            bool matches = string.Equals(clientConfig.ServiceURL, expectedUrl, StringComparison.Ordinal) && string.IsNullOrEmpty(clientConfig.ProxyHost) &&
+            var expectedRegionEndpoint = standardEndpoint && !rejecting ? AssertAmazonClient.TestAwsRegion : null;
+            var matches = string.Equals(clientConfig.ServiceURL, expectedUrl, StringComparison.Ordinal) && string.IsNullOrEmpty(clientConfig.ProxyHost) &&
                            string.Equals(clientConfig.AuthenticationRegion, AssertAmazonClient.TestAwsRegion, StringComparison.Ordinal) &&
                            string.Equals(clientConfig.RegionEndpoint?.SystemName, expectedRegionEndpoint, StringComparison.Ordinal);
 
@@ -121,8 +121,8 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
 
     private static bool RejectsRegionEndpoint(string serviceId)
     {
-        (Type clientType, _) = CatalogClients().First(client => string.Equals(client.ServiceId, serviceId, StringComparison.Ordinal));
-        ClientConfig config = new Utils.SessionReflection().CreateClientConfig(clientType);
+        (var clientType, _) = CatalogClients().First(client => string.Equals(client.ServiceId, serviceId, StringComparison.Ordinal));
+        var config = new Utils.SessionReflection().CreateClientConfig(clientType);
         config.RegionEndpoint = RegionEndpoint.EUCentral1;
         try
         {
@@ -140,12 +140,12 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
         var catalog = new Config(new ConfigOptions());
         var reflection = new Utils.SessionReflection();
         var clients = new List<(Type, string)>();
-        foreach (string file in Directory.EnumerateFiles(AppContext.BaseDirectory, "AWSSDK.*.dll"))
+        foreach (var file in Directory.EnumerateFiles(AppContext.BaseDirectory, "AWSSDK.*.dll"))
         {
             System.Reflection.Assembly assembly = System.Reflection.Assembly.Load(System.Reflection.AssemblyName.GetAssemblyName(file));
-            foreach (Type type in assembly.GetExportedTypes().Where(type => !type.IsAbstract && typeof(AmazonServiceClient).IsAssignableFrom(type)))
+            foreach (var type in assembly.GetExportedTypes().Where(type => !type.IsAbstract && typeof(AmazonServiceClient).IsAssignableFrom(type)))
             {
-                string serviceId = reflection.CreateClientConfig(type).ServiceId;
+                var serviceId = reflection.CreateClientConfig(type).ServiceId;
                 if (catalog.GetAwsServiceEndpoint(serviceId) is not null)
                 {
                     clients.Add((type, serviceId));
@@ -159,7 +159,7 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
     private Profile WriteProfile(string body)
     {
         // The SDK treats the profile location as a credentials file and reads profile settings from the sibling config file.
-        string credentials = Path.Combine(_profileDirectory, "credentials");
+        var credentials = Path.Combine(_profileDirectory, "credentials");
         File.WriteAllText(credentials, string.Empty);
         File.WriteAllText(Path.Combine(_profileDirectory, "config"), "[profile p3]\n" + body + "\n");
 

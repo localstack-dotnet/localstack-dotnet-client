@@ -192,7 +192,7 @@ public class AwsServiceEndpointMetadata
             throw new ArgumentNullException(nameof(host));
         }
 
-        string uriString = string.Format(CultureInfo.CurrentCulture, EndPointPattern, proto, host, port ?? Constants.EdgePort);
+        var uriString = string.Format(CultureInfo.CurrentCulture, EndPointPattern, proto, host, port ?? Constants.EdgePort);
 
         return new Uri(uriString);
     }

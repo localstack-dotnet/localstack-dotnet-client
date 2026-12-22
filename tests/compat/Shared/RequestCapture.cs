@@ -48,8 +48,8 @@ internal static class RequestCapture
     {
         private static Dictionary<string, string> Observe(IRequestContext requestContext)
         {
-            IRequest request = requestContext.Request;
-            Uri target = AmazonServiceClient.ComposeUrl(request);
+            var request = requestContext.Request;
+            var target = AmazonServiceClient.ComposeUrl(request);
             var observations = new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 ["request.scheme"] = target.Scheme,
@@ -58,7 +58,7 @@ internal static class RequestCapture
                 ["request.path"] = target.AbsolutePath,
             };
 
-            request.Headers.TryGetValue("Authorization", out string? authorization);
+            request.Headers.TryGetValue("Authorization", out var authorization);
             SigningScope.Add(observations, "request", SigningScope.FromAuthorization(authorization));
 
             if (string.Equals(request.RequestName, "PutBucketRequest", StringComparison.Ordinal))
@@ -91,7 +91,7 @@ internal static class RequestCapture
                 return Observation.None;
             }
 
-            Match match = Regex.Match(Encoding.UTF8.GetString(content), "<LocationConstraint>(?<value>[^<]*)</LocationConstraint>", RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(1));
+            var match = Regex.Match(Encoding.UTF8.GetString(content), "<LocationConstraint>(?<value>[^<]*)</LocationConstraint>", RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(1));
 
             return match.Success ? match.Groups["value"].Value : Observation.None;
         }
@@ -115,9 +115,9 @@ internal static class RequestCapture
 
         private static EgressBlockedException Blocked(IRequestContext requestContext)
         {
-            Uri target = requestContext.Request.Endpoint;
-            IClientConfig config = requestContext.ClientConfig;
-            string proxy = string.IsNullOrEmpty(config.ProxyHost) ? string.Empty : $" through the proxy {config.ProxyHost}:{config.ProxyPort}";
+            var target = requestContext.Request.Endpoint;
+            var config = requestContext.ClientConfig;
+            var proxy = string.IsNullOrEmpty(config.ProxyHost) ? string.Empty : $" through the proxy {config.ProxyHost}:{config.ProxyPort}";
 
             return new EgressBlockedException(
                 $"Egress guard: the {config.ServiceId} {requestContext.RequestName} request to {target.Host}:{target.Port}{proxy} was not captured. It was stopped before any network I/O.");

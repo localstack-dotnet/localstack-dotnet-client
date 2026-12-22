@@ -27,7 +27,7 @@ public class Session : IConfigurableSession
 
     public TClient CreateClientByImplementation<TClient>() where TClient : AmazonServiceClient
     {
-        Type clientType = typeof(TClient);
+        var clientType = typeof(TClient);
 
         return (TClient)CreateClientByImplementation(clientType);
     }
@@ -42,16 +42,16 @@ public class Session : IConfigurableSession
 
     private AmazonServiceClient CreateClientByImplementationCore(Type implType, Action<ClientConfig>? configureClient)
     {
-        IConfigOptions configOptions = _config.GetConfigOptions();
-        bool useServiceUrl = UsesServiceUrl(configOptions);
+        var configOptions = _config.GetConfigOptions();
+        var useServiceUrl = UsesServiceUrl(configOptions);
         ValidateRegionName(useServiceUrl);
 
-        IServiceMetadata serviceMetadata = _sessionReflection.ExtractServiceMetadata(implType);
-        AwsServiceEndpoint awsServiceEndpoint = _config.GetAwsServiceEndpoint(serviceMetadata.ServiceId) ??
+        var serviceMetadata = _sessionReflection.ExtractServiceMetadata(implType);
+        var awsServiceEndpoint = _config.GetAwsServiceEndpoint(serviceMetadata.ServiceId) ??
                                                 throw new NotSupportedClientException($"{serviceMetadata.ServiceId} is not supported by this mock session.");
 
         AWSCredentials awsCredentials = new SessionAWSCredentials(_sessionOptions.AwsAccessKeyId, _sessionOptions.AwsAccessKey, _sessionOptions.AwsSessionToken);
-        ClientConfig clientConfig = _sessionReflection.CreateClientConfig(implType);
+        var clientConfig = _sessionReflection.CreateClientConfig(implType);
 
         _sessionReflection.SetForcePathStyle(clientConfig);
 #if NET10_0_OR_GREATER
@@ -94,7 +94,7 @@ public class Session : IConfigurableSession
             return CreateClientByStaticFactory<TClient>(useServiceUrlForCall, configureClient);
         }
 #endif
-        Type serviceInterfaceType = typeof(TClient);
+        var serviceInterfaceType = typeof(TClient);
 
         return CreateClientByInterfaceCore(serviceInterfaceType, useServiceUrlForCall, configureClient);
     }
@@ -107,25 +107,25 @@ public class Session : IConfigurableSession
         }
 
         var clientTypeName = $"{serviceInterfaceType.Namespace}.{serviceInterfaceType.Name.Substring(1)}Client";
-        Type? clientType = FindClientType(serviceInterfaceType.Assembly, clientTypeName);
+        var clientType = FindClientType(serviceInterfaceType.Assembly, clientTypeName);
 
         if (clientType == null)
         {
             throw new AmazonClientException($"Failed to find service client {clientTypeName} which implements {serviceInterfaceType.FullName}.");
         }
 
-        IConfigOptions configOptions = _config.GetConfigOptions();
-        bool useServiceUrl = UsesServiceUrl(configOptions) || useServiceUrlForCall;
+        var configOptions = _config.GetConfigOptions();
+        var useServiceUrl = UsesServiceUrl(configOptions) || useServiceUrlForCall;
         ValidateRegionName(useServiceUrl);
 
-        IServiceMetadata serviceMetadata = _sessionReflection.ExtractServiceMetadata(clientType);
+        var serviceMetadata = _sessionReflection.ExtractServiceMetadata(clientType);
 
-        AwsServiceEndpoint awsServiceEndpoint = _config.GetAwsServiceEndpoint(serviceMetadata.ServiceId) ??
+        var awsServiceEndpoint = _config.GetAwsServiceEndpoint(serviceMetadata.ServiceId) ??
                                                 throw new NotSupportedClientException($"{serviceMetadata.ServiceId} is not supported by this mock session.");
 
         AWSCredentials awsCredentials = new SessionAWSCredentials(_sessionOptions.AwsAccessKeyId, _sessionOptions.AwsAccessKey, _sessionOptions.AwsSessionToken);
 
-        ClientConfig clientConfig = _sessionReflection.CreateClientConfig(clientType);
+        var clientConfig = _sessionReflection.CreateClientConfig(clientType);
 
         _sessionReflection.SetForcePathStyle(clientConfig);
 #if NET10_0_OR_GREATER
@@ -135,7 +135,7 @@ public class Session : IConfigurableSession
 #endif
 
         ConfigureBeforeConstruction(clientConfig, configureClient);
-        AmazonServiceClient? client = CreateInterface(clientType, awsCredentials, clientConfig);
+        var client = CreateInterface(clientType, awsCredentials, clientConfig);
 
         if (client == null)
         {
@@ -159,14 +159,14 @@ public class Session : IConfigurableSession
 #if NET10_0_OR_GREATER
     private AmazonServiceClient CreateClientByStaticFactory<TClient>(bool useServiceUrlForCall, Action<ClientConfig>? configureClient) where TClient : IAmazonService
     {
-        IConfigOptions configOptions = _config.GetConfigOptions();
-        bool useServiceUrl = UsesServiceUrl(configOptions) || useServiceUrlForCall;
+        var configOptions = _config.GetConfigOptions();
+        var useServiceUrl = UsesServiceUrl(configOptions) || useServiceUrlForCall;
         ValidateRegionName(useServiceUrl);
 
         Func<ClientConfig> createConfig = TClient.CreateDefaultClientConfig;
-        ClientConfig clientConfig = createConfig();
-        string serviceId = clientConfig.ServiceId;
-        AwsServiceEndpoint awsServiceEndpoint = _config.GetAwsServiceEndpoint(serviceId) ??
+        var clientConfig = createConfig();
+        var serviceId = clientConfig.ServiceId;
+        var awsServiceEndpoint = _config.GetAwsServiceEndpoint(serviceId) ??
                                                 throw new NotSupportedClientException($"{serviceId} is not supported by this mock session.");
         AWSCredentials awsCredentials = new SessionAWSCredentials(_sessionOptions.AwsAccessKeyId, _sessionOptions.AwsAccessKey, _sessionOptions.AwsSessionToken);
 
@@ -234,7 +234,7 @@ public class Session : IConfigurableSession
             clientConfig.ServiceURL = null;
         }
 
-        string? configured = clientConfig.ServiceURL;
+        var configured = clientConfig.ServiceURL;
         if (!string.IsNullOrEmpty(configured))
         {
             // The AWS-standard endpoint wins. A client that rejects a region gets it through the setter, which clears RegionEndpoint.
@@ -280,14 +280,14 @@ public class Session : IConfigurableSession
     // Obtain a configuration of the live one's type without calling the injected helper again.
     internal static ClientConfig? CreateFreshConfig(Type clientType, ClientConfig liveConfig)
     {
-        if (StaticConfigFactories.TryGetValue(liveConfig, out Func<ClientConfig>? createConfig))
+        if (StaticConfigFactories.TryGetValue(liveConfig, out var createConfig))
         {
             return createConfig();
         }
 
-        if (GeneratedClientRegistry.TryGetClient(clientType, out GeneratedClientRegistry.ClientEntry? entry))
+        if (GeneratedClientRegistry.TryGetClient(clientType, out var entry))
         {
-            ClientConfig fresh = entry.CreateConfig();
+            var fresh = entry.CreateConfig();
             if (fresh.GetType() == liveConfig.GetType())
             {
                 return fresh;
@@ -306,7 +306,7 @@ public class Session : IConfigurableSession
     private static Type? FindClientType(Assembly assembly, string name)
     {
 #if NET10_0_OR_GREATER
-        Type? generated = GeneratedClientRegistry.FindClient(assembly, name);
+        var generated = GeneratedClientRegistry.FindClient(assembly, name);
         if (generated != null)
         {
             return generated;
@@ -325,7 +325,7 @@ public class Session : IConfigurableSession
     private static AmazonServiceClient? CreateInterface(Type type, AWSCredentials credentials, ClientConfig config)
     {
 #if NET10_0_OR_GREATER
-        if (GeneratedClientRegistry.TryGetClient(type, out GeneratedClientRegistry.ClientEntry? entry))
+        if (GeneratedClientRegistry.TryGetClient(type, out var entry))
         {
             return CreateGenerated(entry, credentials, config);
         }
@@ -346,7 +346,7 @@ public class Session : IConfigurableSession
     private static AmazonServiceClient CreateImplementation(Type type, AWSCredentials credentials, ClientConfig config)
     {
 #if NET10_0_OR_GREATER
-        if (GeneratedClientRegistry.TryGetClient(type, out GeneratedClientRegistry.ClientEntry? entry))
+        if (GeneratedClientRegistry.TryGetClient(type, out var entry))
         {
             return CreateGenerated(entry, credentials, config)
                 ?? throw new MissingMethodException($"Constructor on type '{type.FullName}' not found.");

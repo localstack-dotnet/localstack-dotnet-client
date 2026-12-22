@@ -17,7 +17,7 @@ public sealed class RegionTestEnvironmentTests
     [Fact]
     public void Scope_Should_Select_Its_Own_Profile_Files_Without_The_Cached_Variables()
     {
-        string? before = AWSConfigs.AWSProfilesLocation;
+        var before = AWSConfigs.AWSProfilesLocation;
         using (new RegionTestEnvironment())
         {
             // A set AWS_CONFIG_FILE would make the SDK read the path it cached at its first profile access.
@@ -32,7 +32,7 @@ public sealed class RegionTestEnvironmentTests
     [Fact]
     public void Scope_Should_Skip_The_Sdk_Credential_Store_And_Restore_The_Setting()
     {
-        bool before = AWSConfigs.DisableLegacyPersistenceStore;
+        var before = AWSConfigs.DisableLegacyPersistenceStore;
         using (new RegionTestEnvironment())
         {
             Assert.True(AWSConfigs.DisableLegacyPersistenceStore);
@@ -44,7 +44,7 @@ public sealed class RegionTestEnvironmentTests
     [Fact]
     public async Task Scope_Should_Keep_A_Process_Wide_Region_Out_Of_The_Plain_Sdk_Async()
     {
-        string? before = AWSConfigs.AWSRegion;
+        var before = AWSConfigs.AWSRegion;
         AWSConfigs.AWSRegion = "eu-west-2";
         try
         {
@@ -59,7 +59,7 @@ public sealed class RegionTestEnvironmentTests
                     Profile = environment.EmptyProfile(),
                 });
 
-                CapturedRequest put = await capture.CaptureAsync(() => plain.PutBucketAsync(new PutBucketRequest { BucketName = "scope-bucket" },
+                var put = await capture.CaptureAsync(() => plain.PutBucketAsync(new PutBucketRequest { BucketName = "scope-bucket" },
                     TestContext.Current.CancellationToken));
 
                 Assert.Empty(put.LocationConstraints);

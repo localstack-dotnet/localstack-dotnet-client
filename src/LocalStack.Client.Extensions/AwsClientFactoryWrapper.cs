@@ -17,7 +17,7 @@ public sealed class AwsClientFactoryWrapper : IAwsClientFactoryWrapper
         {
             services.AddAWSService<TClient>(awsOptions!, configAction);
         }
-        Func<IServiceProvider, object> factory = services[0].ImplementationFactory ??
+        var factory = services[0].ImplementationFactory ??
             throw new LocalStackClientConfigurationException($"AWS SDK registration did not provide a client factory for {typeof(TClient)}.");
 
         object serviceInstance;

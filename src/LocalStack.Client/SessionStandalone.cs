@@ -25,7 +25,7 @@ public class SessionStandalone : ISessionStandalone
 
     public ISession Create()
     {
-        ISessionOptions sessionOptions = _sessionOptions ?? new SessionOptions();
+        var sessionOptions = _sessionOptions ?? new SessionOptions();
         IConfig config = new Config(_configOptions ?? new ConfigOptions());
         ISessionReflection sessionReflection = new SessionReflection();
 

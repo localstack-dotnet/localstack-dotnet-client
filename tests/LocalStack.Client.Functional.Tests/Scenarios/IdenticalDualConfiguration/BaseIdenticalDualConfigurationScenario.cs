@@ -19,12 +19,12 @@ public abstract class BaseIdenticalDualConfigurationScenario
     [InlineData("standalone", true)]
     public async Task Identical_Environment_Configuration_Should_Reach_The_Selected_Emulator(string mode, bool serviceEndpoint)
     {
-        ProbeNetwork probeNetwork = await _getNetwork().ConfigureAwait(true);
-        string host = probeNetwork.Emulator.Name.TrimStart('/');
-        string endpoint = $"http://{host}:4566";
-        string suffix = Guid.NewGuid().ToString("N");
+        var probeNetwork = await _getNetwork().ConfigureAwait(true);
+        var host = probeNetwork.Emulator.Name.TrimStart('/');
+        var endpoint = $"http://{host}:4566";
+        var suffix = Guid.NewGuid().ToString("N");
 
-        ContainerBuilder builder = ProbeContainer.Create(probeNetwork, "LocalStack.Client.DualConfigurationProbe", "Dual configuration probe passed",
+        var builder = ProbeContainer.Create(probeNetwork, "LocalStack.Client.DualConfigurationProbe", "Dual configuration probe passed",
                 mode, $"dual-config-{suffix}", $"dual-config-{suffix}", serviceEndpoint.ToString(CultureInfo.InvariantCulture))
             .WithEnvironment("HOME", "/tmp")
             .WithEnvironment("AWS_EC2_METADATA_DISABLED", "true")

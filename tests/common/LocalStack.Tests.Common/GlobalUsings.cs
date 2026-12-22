@@ -11,5 +11,3 @@ global using Amazon.Util.Internal;
 global using LocalStack.Client;
 global using LocalStack.Client.Contracts;
 global using LocalStack.Client.Models;
-
-global using Moq;

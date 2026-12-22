@@ -5,7 +5,7 @@ Read every hunk, including deletions and workflow conditions. For each new helpe
 - **Ownership:** trace package floors, framework lists, emulator settings and build steps to their owners. Similar literals that represent different contracts (for example an independent package consumer's pins) need not be deduplicated.
 - **Correctness:** follow both client factories, competing configuration, failure and cleanup. Watch for fallback to another endpoint, a catch that masks failure or a changed DI lifetime.
 - **Evidence:** account for deleted, skipped and weakened assertions by name. Compare the scenarios that actually ran, not just the exit codes. A service-catalog entry and a successful client constructor are not evidence that an emulator operation works.
-- **Deletion:** answer "what can be deleted?" in every review: what this diff makes unnecessary, and what in it could go. A finding that asks for one more guard or test names the realistic failure it prevents.
+- **Restraint:** ask what in this diff could go before it merges. A finding that asks for one more guard or test names the realistic failure it prevents. A diff that removes, shortens or skips an existing test needs the maintainer's approval by test name.
 - **Suppressions:** fix a valid finding. For a false positive or genuine rule conflict, identify the rule, narrow scope, evidence and removal condition. A baseline is not an explanation. Do not widen a suppression to cover a new failure.
 
 Record each unresolved finding with its impact, evidence, owner and closure condition. CI checks only its executed gates; a passing scanner does not review the diff.
@@ -18,7 +18,7 @@ Slop grows back from the instruction that asks for it. After each wave of work, 
 2. Show that a new check fails on the real mistake, and delete the prose it replaces.
 3. Find the instruction that asked for the slop (a template, a brief, a rule here) and change it.
 
-Before tests are deleted in bulk, two independent readers judge each one, and only a test that both would delete is a candidate. With all deletions applied, break the behavior each group protected: when no other check fails at its assertion, the best test of the group stays.
+This pass deletes no test. It may propose at most 20 at a time to the maintainer, each with its name, author, date, what it catches, what else catches that, and the reason. Only the ones the maintainer approves by name go.
 
 ## Known scanner limits
 

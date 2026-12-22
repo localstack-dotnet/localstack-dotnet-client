@@ -2,7 +2,9 @@
 
 ## A test protects the product
 
-A test protects product behavior or a failure that happened. If nobody can name the defect that would go unnoticed without it, do not write it, and delete it where it exists.
+A test protects product behavior or a failure that happened. If nobody can name the defect that would go unnoticed without it, do not write it.
+
+This rule is for new tests. It is no reason to remove an existing one: an existing test, and the infrastructure it uses, changes or goes only when the maintainer approved it by name.
 
 Prove every change, but do not keep every proof as a test. A new test stays only when it catches a real defect that nothing else catches: not the compiler, an analyzer, package validation, the differential compatibility test, or another test. "No new test" is a valid result when the pull request says how the change was proven. When a test is needed, extend an existing one before writing a new one, and test a behavior at one layer, the cheapest one that shows the defect.
 
@@ -15,7 +17,7 @@ The last check for one of these always stays:
 - an SDK change that would break this library, which the scheduled canary watches;
 - a refusal with a message for the user.
 
-Cover many services with one test over the catalog, not with one test per service. Do not test the AWS SDK or an emulator for their own sake. Test a test helper only if it could silently give a wrong result.
+In new tests, cover many services with one test over the catalog. The scenarios against a real emulator show that the library works in practice; they stay. Test a test helper only if it could silently give a wrong result.
 
 ## Choose the test
 

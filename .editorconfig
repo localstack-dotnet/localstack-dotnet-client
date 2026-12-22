@@ -1,0 +1,626 @@
+# =============================================================================
+# .editorconfig - LocalStack.NET Client
+# =============================================================================
+# Analyzers: Microsoft.CodeAnalysis.NetAnalyzers, Meziantou.Analyzer,
+#            Roslynator, SonarAnalyzer, VSTHRD, BannedApiAnalyzers,
+#            SecurityCodeScan, System.IO.Abstractions
+# The rules and their order come from opencode-sdk-dotnet, so the LocalStack.NET repositories can be compared.
+# Directory.Build.props turns every analyzer rule on (AnalysisMode All), and a warning breaks the build. A rule is
+# therefore named here to raise it, to configure it, or to switch it off with a reason in sections 14 and 15.
+# =============================================================================
+# Top-most http://editorconfig.org/ file
+root = true
+
+# =============================================================================
+# SECTION 1: FILE TYPE SETTINGS
+# =============================================================================
+
+[*]
+insert_final_newline = true
+indent_style = space
+charset = utf-8
+# LF everywhere, matching .gitattributes. Without it Roslyn expects the newline of the operating system.
+end_of_line = lf
+trim_trailing_whitespace = true
+# A guide for editors; no check enforces it.
+max_line_length = 180
+
+[*.{xml,config,*proj,nuspec,props,resx,targets,yml,tasks}]
+indent_size = 2
+
+[*.{props,targets,ruleset,config,nuspec,resx,vsixmanifest,vsct}]
+indent_size = 2
+
+[*.json]
+indent_size = 2
+
+[*.{ps1,psm1}]
+indent_size = 4
+
+[*.sh]
+indent_size = 4
+
+# =============================================================================
+# SECTION 2: C#/VB LANGUAGE PREFERENCES
+# =============================================================================
+[*.{cs,vb}]
+
+# -----------------------------------------------------------------------------
+# 2.1 Naming Conventions
+# -----------------------------------------------------------------------------
+dotnet_naming_symbols.local_symbol.applicable_kinds = parameter, local
+dotnet_naming_style.local_style.capitalization = camel_case
+dotnet_naming_rule.variables_are_camel_case.severity = error
+dotnet_naming_rule.variables_are_camel_case.symbols = local_symbol
+dotnet_naming_rule.variables_are_camel_case.style = local_style
+
+# -----------------------------------------------------------------------------
+# 2.2 Using Directives
+# -----------------------------------------------------------------------------
+# The build does not check the order; the style pass of check-format does.
+dotnet_separate_import_directive_groups = false
+dotnet_sort_system_directives_first = true
+
+# -----------------------------------------------------------------------------
+# 2.3 Qualification Preferences (this./Me.)
+# -----------------------------------------------------------------------------
+# The build cannot check IDE0003; check-format does.
+dotnet_style_qualification_for_field = false:error
+dotnet_style_qualification_for_property = false:error
+dotnet_style_qualification_for_method = false:error
+dotnet_style_qualification_for_event = false:error
+
+# -----------------------------------------------------------------------------
+# 2.4 Type Preferences (keywords vs BCL)
+# -----------------------------------------------------------------------------
+# The build cannot check IDE0049; check-format does.
+dotnet_style_predefined_type_for_locals_parameters_members = true:error
+dotnet_style_predefined_type_for_member_access = true:error
+
+# -----------------------------------------------------------------------------
+# 2.5 Modifier Preferences
+# -----------------------------------------------------------------------------
+dotnet_style_require_accessibility_modifiers = always:error
+dotnet_style_readonly_field = true:error
+
+# -----------------------------------------------------------------------------
+# 2.6 Parentheses Preferences
+# -----------------------------------------------------------------------------
+dotnet_style_parentheses_in_arithmetic_binary_operators = always_for_clarity:error
+dotnet_style_parentheses_in_other_binary_operators = always_for_clarity:error
+dotnet_style_parentheses_in_other_operators = always_for_clarity:error
+dotnet_style_parentheses_in_relational_binary_operators = always_for_clarity:error
+
+# -----------------------------------------------------------------------------
+# 2.7 Unused Parameters
+# -----------------------------------------------------------------------------
+dotnet_code_quality_unused_parameters = all
+
+# -----------------------------------------------------------------------------
+# 2.8 Multiple Blank Lines
+# -----------------------------------------------------------------------------
+dotnet_style_allow_multiple_blank_lines_experimental = false
+
+# =============================================================================
+# SECTION 3: C# FORMATTING
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 3.1 var Preferences
+# -----------------------------------------------------------------------------
+csharp_style_var_elsewhere = true:error
+csharp_style_var_for_built_in_types = true:error
+csharp_style_var_when_type_is_apparent = true:error
+
+# -----------------------------------------------------------------------------
+# 3.2 Newline Settings
+# -----------------------------------------------------------------------------
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+csharp_new_line_before_members_in_object_initializers = true
+csharp_new_line_before_members_in_anonymous_types = true
+csharp_new_line_between_query_expression_clauses = true
+
+# -----------------------------------------------------------------------------
+# 3.3 Indentation
+# -----------------------------------------------------------------------------
+csharp_indent_block_contents = true
+csharp_indent_braces = false
+csharp_indent_case_contents = true
+csharp_indent_case_contents_when_block = true
+csharp_indent_labels = one_less_than_current
+csharp_indent_switch_labels = true
+
+# -----------------------------------------------------------------------------
+# 3.4 Spacing
+# -----------------------------------------------------------------------------
+csharp_space_after_cast = false
+csharp_space_after_colon_in_inheritance_clause = true
+csharp_space_after_comma = true
+csharp_space_after_dot = false
+csharp_space_after_keywords_in_control_flow_statements = true
+csharp_space_after_semicolon_in_for_statement = true
+csharp_space_around_binary_operators = before_and_after
+csharp_space_around_declaration_statements = false
+csharp_space_before_colon_in_inheritance_clause = true
+csharp_space_before_comma = false
+csharp_space_before_dot = false
+csharp_space_before_open_square_brackets = false
+csharp_space_before_semicolon_in_for_statement = false
+csharp_space_between_empty_square_brackets = false
+csharp_space_between_method_call_empty_parameter_list_parentheses = false
+csharp_space_between_method_call_name_and_opening_parenthesis = false
+csharp_space_between_method_call_parameter_list_parentheses = false
+csharp_space_between_method_declaration_empty_parameter_list_parentheses = false
+csharp_space_between_method_declaration_name_and_open_parenthesis = false
+csharp_space_between_method_declaration_parameter_list_parentheses = false
+csharp_space_between_parentheses = false
+csharp_space_between_square_brackets = false
+csharp_max_attribute_length_for_same_line = 80
+
+# -----------------------------------------------------------------------------
+# 3.5 Braces
+# -----------------------------------------------------------------------------
+csharp_prefer_braces = true:error
+
+# -----------------------------------------------------------------------------
+# 3.6 Using Directive Placement
+# -----------------------------------------------------------------------------
+csharp_using_directive_placement = outside_namespace:error
+
+# -----------------------------------------------------------------------------
+# 3.7 Wrapping (ReSharper)
+# -----------------------------------------------------------------------------
+resharper_wrap_object_and_collection_initializer_style = chop_always
+
+# =============================================================================
+# SECTION 4: C#-SPECIFIC PREFERENCES
+# =============================================================================
+[*.cs]
+indent_size = 4
+
+# -----------------------------------------------------------------------------
+# 4.1 Namespace Declarations
+# -----------------------------------------------------------------------------
+csharp_style_namespace_declarations = file_scoped:error
+
+# -----------------------------------------------------------------------------
+# 4.2 Pattern Matching
+# -----------------------------------------------------------------------------
+csharp_style_pattern_matching_over_is_with_cast_check = true:error
+csharp_style_pattern_matching_over_as_with_null_check = true:error
+csharp_style_prefer_switch_expression = true:suggestion
+csharp_style_prefer_pattern_matching = true:suggestion
+csharp_style_prefer_not_pattern = true:error
+csharp_style_prefer_extended_property_pattern = true:suggestion
+
+# -----------------------------------------------------------------------------
+# 4.3 Expression-bodied Members
+# -----------------------------------------------------------------------------
+csharp_style_expression_bodied_methods = when_on_single_line:suggestion
+csharp_style_expression_bodied_constructors = false:suggestion
+csharp_style_expression_bodied_operators = when_on_single_line:suggestion
+csharp_style_expression_bodied_properties = when_on_single_line:suggestion
+csharp_style_expression_bodied_indexers = when_on_single_line:suggestion
+csharp_style_expression_bodied_accessors = when_on_single_line:suggestion
+csharp_style_expression_bodied_lambdas = true:suggestion
+csharp_style_expression_bodied_local_functions = when_on_single_line:suggestion
+
+# -----------------------------------------------------------------------------
+# 4.4 Null Checking
+# -----------------------------------------------------------------------------
+csharp_style_throw_expression = true:error
+csharp_style_conditional_delegate_call = true:error
+
+# -----------------------------------------------------------------------------
+# 4.5 Local Functions & Using Statements
+# -----------------------------------------------------------------------------
+csharp_prefer_simple_using_statement = true:suggestion
+csharp_prefer_static_local_function = true:error
+
+# =============================================================================
+# SECTION 5: IDE STYLE ANALYZERS (IDE0xxx)
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 5.1 Simplification Rules
+# -----------------------------------------------------------------------------
+# The build cannot check IDE0001, IDE0002, IDE0003 and IDE0035; check-format does.
+dotnet_diagnostic.IDE0001.severity = error
+dotnet_diagnostic.IDE0002.severity = error
+dotnet_diagnostic.IDE0003.severity = error
+dotnet_diagnostic.IDE0004.severity = error
+dotnet_diagnostic.IDE0034.severity = error
+dotnet_diagnostic.IDE0035.severity = error
+dotnet_diagnostic.IDE0071.severity = error
+dotnet_diagnostic.IDE0075.severity = error
+dotnet_diagnostic.IDE0080.severity = error
+dotnet_diagnostic.IDE0082.severity = error
+dotnet_diagnostic.IDE0090.severity = error
+dotnet_diagnostic.IDE0100.severity = error
+dotnet_diagnostic.IDE0110.severity = error
+dotnet_diagnostic.IDE0120.severity = error
+
+# -----------------------------------------------------------------------------
+# 5.2 Unused Code Rules
+# -----------------------------------------------------------------------------
+dotnet_diagnostic.IDE0005.severity = error
+dotnet_diagnostic.IDE0051.severity = error
+dotnet_diagnostic.IDE0052.severity = error
+dotnet_diagnostic.IDE0059.severity = error
+dotnet_diagnostic.IDE0060.severity = error
+
+# -----------------------------------------------------------------------------
+# 5.3 Modern Syntax Rules
+# -----------------------------------------------------------------------------
+dotnet_diagnostic.IDE0017.severity = error
+dotnet_diagnostic.IDE0018.severity = error
+dotnet_diagnostic.IDE0028.severity = error
+dotnet_diagnostic.IDE0029.severity = error
+dotnet_diagnostic.IDE0030.severity = error
+dotnet_diagnostic.IDE0031.severity = error
+dotnet_diagnostic.IDE0033.severity = error
+dotnet_diagnostic.IDE0056.severity = error
+dotnet_diagnostic.IDE0057.severity = error
+dotnet_diagnostic.IDE0161.severity = error
+dotnet_diagnostic.IDE0180.severity = error
+dotnet_diagnostic.IDE0200.severity = error
+
+# -----------------------------------------------------------------------------
+# 5.4 Pattern Matching Rules
+# -----------------------------------------------------------------------------
+dotnet_diagnostic.IDE0019.severity = error
+dotnet_diagnostic.IDE0020.severity = error
+dotnet_diagnostic.IDE0038.severity = error
+dotnet_diagnostic.IDE0066.severity = error
+dotnet_diagnostic.IDE0072.severity = error
+dotnet_diagnostic.IDE0078.severity = error
+dotnet_diagnostic.IDE0083.severity = error
+
+# -----------------------------------------------------------------------------
+# 5.5 Readonly/Static Rules
+# -----------------------------------------------------------------------------
+dotnet_diagnostic.IDE0044.severity = error
+dotnet_diagnostic.IDE0062.severity = error
+dotnet_diagnostic.IDE0250.severity = error
+dotnet_diagnostic.IDE0251.severity = error
+
+# -----------------------------------------------------------------------------
+# 5.6 Nullable Rules
+# -----------------------------------------------------------------------------
+dotnet_diagnostic.IDE0240.severity = error
+dotnet_diagnostic.IDE0241.severity = error
+
+# -----------------------------------------------------------------------------
+# 5.7 Naming & Namespace Rules
+# -----------------------------------------------------------------------------
+dotnet_diagnostic.IDE1006.severity = error
+dotnet_diagnostic.IDE0130.severity = error
+dotnet_style_namespace_match_folder = true
+
+# -----------------------------------------------------------------------------
+# 5.8 Formatting & Style Rules
+# -----------------------------------------------------------------------------
+dotnet_diagnostic.IDE0007.severity = error
+dotnet_diagnostic.IDE0011.severity = error
+dotnet_diagnostic.IDE0036.severity = error
+dotnet_diagnostic.IDE0040.severity = error
+dotnet_diagnostic.IDE0041.severity = error
+dotnet_diagnostic.IDE0055.severity = error
+dotnet_diagnostic.IDE0065.severity = error
+dotnet_diagnostic.IDE0160.severity = error
+dotnet_diagnostic.IDE2000.severity = error
+
+# -----------------------------------------------------------------------------
+# 5.9 Collection Expression Rules (.NET 8+)
+# -----------------------------------------------------------------------------
+dotnet_diagnostic.IDE0300.severity = error
+dotnet_diagnostic.IDE0301.severity = error
+dotnet_diagnostic.IDE0302.severity = error
+dotnet_diagnostic.IDE0303.severity = error
+dotnet_diagnostic.IDE0304.severity = error
+dotnet_diagnostic.IDE0305.severity = error
+
+# -----------------------------------------------------------------------------
+# 5.10 Primary Constructor & nameof Rules
+# -----------------------------------------------------------------------------
+dotnet_diagnostic.IDE0280.severity = error
+
+# -----------------------------------------------------------------------------
+# 5.11 Misc IDE Rules
+# -----------------------------------------------------------------------------
+dotnet_diagnostic.IDE0043.severity = error
+dotnet_diagnostic.IDE0270.severity = error
+
+# =============================================================================
+# SECTION 6: CODE QUALITY - DESIGN (CA1xxx)
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 6.1 Type Design (CA1000-CA1099)
+# -----------------------------------------------------------------------------
+dotnet_diagnostic.CA1000.severity = error
+dotnet_diagnostic.CA1012.severity = error
+dotnet_diagnostic.CA1018.severity = error
+dotnet_diagnostic.CA1027.severity = error
+dotnet_diagnostic.CA1032.severity = error
+dotnet_diagnostic.CA1047.severity = error
+dotnet_diagnostic.CA1062.severity = error
+dotnet_diagnostic.CA1063.severity = error
+dotnet_diagnostic.CA1064.severity = error
+dotnet_diagnostic.CA1068.severity = error
+dotnet_diagnostic.CA1069.severity = error
+
+# -----------------------------------------------------------------------------
+# 6.2 Globalization (CA1300-CA1399)
+# MA0001, MA0011, MA0074, MA0075 and MA0076 in section 10.2 overlap on purpose: they see calls that these miss.
+# -----------------------------------------------------------------------------
+dotnet_diagnostic.CA1304.severity = error
+dotnet_diagnostic.CA1305.severity = error
+dotnet_diagnostic.CA1307.severity = error
+dotnet_diagnostic.CA1309.severity = error
+dotnet_diagnostic.CA1310.severity = error
+dotnet_diagnostic.CA1311.severity = error
+
+# -----------------------------------------------------------------------------
+# 6.3 Maintainability (CA1500-CA1599)
+# -----------------------------------------------------------------------------
+dotnet_diagnostic.CA1501.severity = error
+dotnet_diagnostic.CA1502.severity = error
+dotnet_diagnostic.CA1505.severity = error
+dotnet_diagnostic.CA1507.severity = error
+dotnet_diagnostic.CA1508.severity = error
+dotnet_diagnostic.CA1510.severity = error
+dotnet_diagnostic.CA1511.severity = error
+dotnet_diagnostic.CA1512.severity = error
+dotnet_diagnostic.CA1513.severity = error
+dotnet_diagnostic.CA1514.severity = error
+
+# -----------------------------------------------------------------------------
+# 6.4 Naming (CA1700-CA1799)
+# -----------------------------------------------------------------------------
+dotnet_diagnostic.CA1707.severity = error
+dotnet_diagnostic.CA1716.severity = error
+dotnet_diagnostic.CA1725.severity = error
+dotnet_diagnostic.CA1727.severity = error
+
+# -----------------------------------------------------------------------------
+# 6.5 Performance (CA1800-CA1899)
+# -----------------------------------------------------------------------------
+dotnet_diagnostic.CA1802.severity = error
+dotnet_diagnostic.CA1805.severity = error
+dotnet_diagnostic.CA1806.severity = error
+dotnet_diagnostic.CA1810.severity = error
+dotnet_diagnostic.CA1813.severity = error
+dotnet_diagnostic.CA1815.severity = error
+dotnet_diagnostic.CA1820.severity = error
+dotnet_diagnostic.CA1821.severity = error
+dotnet_diagnostic.CA1822.severity = error
+dotnet_diagnostic.CA1823.severity = error
+dotnet_diagnostic.CA1825.severity = error
+dotnet_diagnostic.CA1826.severity = error
+dotnet_diagnostic.CA1827.severity = error
+dotnet_diagnostic.CA1828.severity = error
+dotnet_diagnostic.CA1829.severity = error
+dotnet_diagnostic.CA1830.severity = error
+dotnet_diagnostic.CA1831.severity = error
+dotnet_diagnostic.CA1832.severity = error
+dotnet_diagnostic.CA1833.severity = error
+dotnet_diagnostic.CA1834.severity = error
+dotnet_diagnostic.CA1835.severity = error
+dotnet_diagnostic.CA1836.severity = error
+dotnet_diagnostic.CA1837.severity = error
+dotnet_diagnostic.CA1838.severity = error
+dotnet_diagnostic.CA1839.severity = error
+dotnet_diagnostic.CA1840.severity = error
+dotnet_diagnostic.CA1841.severity = error
+dotnet_diagnostic.CA1842.severity = error
+dotnet_diagnostic.CA1843.severity = error
+dotnet_diagnostic.CA1844.severity = error
+dotnet_diagnostic.CA1845.severity = error
+dotnet_diagnostic.CA1846.severity = error
+dotnet_diagnostic.CA1847.severity = error
+dotnet_diagnostic.CA1849.severity = error
+dotnet_diagnostic.CA1850.severity = error
+dotnet_diagnostic.CA1851.severity = error
+dotnet_diagnostic.CA1852.severity = error
+dotnet_diagnostic.CA1853.severity = error
+dotnet_diagnostic.CA1854.severity = error
+dotnet_diagnostic.CA1855.severity = error
+dotnet_diagnostic.CA1858.severity = error
+dotnet_diagnostic.CA1859.severity = error
+dotnet_diagnostic.CA1860.severity = error
+dotnet_diagnostic.CA1861.severity = error
+dotnet_diagnostic.CA1862.severity = error
+dotnet_diagnostic.CA1864.severity = error
+dotnet_diagnostic.CA1865.severity = error
+dotnet_diagnostic.CA1866.severity = error
+dotnet_diagnostic.CA1867.severity = error
+dotnet_diagnostic.CA1868.severity = error
+dotnet_diagnostic.CA1869.severity = error
+dotnet_diagnostic.CA1870.severity = error
+dotnet_diagnostic.CA1871.severity = error
+dotnet_diagnostic.CA1872.severity = error
+
+# =============================================================================
+# SECTION 7: CODE QUALITY - USAGE (CA2xxx)
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 7.1 Task/Async Usage (CA2007-CA2016)
+# -----------------------------------------------------------------------------
+# A caller can have a synchronization context that this code must not capture. CA2007, MA0004 and VSTHRD111 all check
+# it, because each misses some forms. Section 14 exempts the tests, which run without such a context.
+dotnet_diagnostic.CA2007.severity = error
+dotnet_diagnostic.CA2008.severity = error
+dotnet_diagnostic.CA2009.severity = error
+dotnet_diagnostic.CA2011.severity = error
+dotnet_diagnostic.CA2012.severity = error
+dotnet_diagnostic.CA2013.severity = error
+dotnet_diagnostic.CA2014.severity = error
+dotnet_diagnostic.CA2016.severity = error
+
+# -----------------------------------------------------------------------------
+# 7.2 Security Rules (CA2100-CA2199)
+# -----------------------------------------------------------------------------
+dotnet_diagnostic.CA2100.severity = error
+
+# -----------------------------------------------------------------------------
+# 7.3 Exception/Dispose Rules (CA2200-CA2299)
+# -----------------------------------------------------------------------------
+dotnet_diagnostic.CA2200.severity = error
+dotnet_diagnostic.CA2201.severity = error
+dotnet_diagnostic.CA2208.severity = error
+dotnet_diagnostic.CA2213.severity = error
+dotnet_diagnostic.CA2215.severity = error
+dotnet_diagnostic.CA2217.severity = error
+dotnet_diagnostic.CA2244.severity = error
+dotnet_diagnostic.CA2245.severity = error
+dotnet_diagnostic.CA2246.severity = error
+dotnet_diagnostic.CA2248.severity = error
+dotnet_diagnostic.CA2249.severity = error
+dotnet_diagnostic.CA2250.severity = error
+dotnet_diagnostic.CA2251.severity = error
+
+# =============================================================================
+# SECTION 8: SECURITY RULES (CA3xxx, CA5xxx)
+# =============================================================================
+dotnet_diagnostic.CA3001.severity = error
+dotnet_diagnostic.CA3002.severity = error
+dotnet_diagnostic.CA3007.severity = error
+dotnet_diagnostic.CA5394.severity = error
+
+# =============================================================================
+# SECTION 9: ASYNC/THREADING ANALYZERS
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 9.1 Microsoft.VisualStudio.Threading (VSTHRD) - PRIMARY
+# -----------------------------------------------------------------------------
+dotnet_diagnostic.VSTHRD002.severity = error
+dotnet_diagnostic.VSTHRD100.severity = error
+dotnet_diagnostic.VSTHRD101.severity = error
+dotnet_diagnostic.VSTHRD103.severity = error
+dotnet_diagnostic.VSTHRD107.severity = error
+dotnet_diagnostic.VSTHRD110.severity = error
+dotnet_diagnostic.VSTHRD111.severity = error
+dotnet_diagnostic.VSTHRD114.severity = error
+
+# =============================================================================
+# SECTION 10: MEZIANTOU.ANALYZER (MAxxxx)
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 10.1 Configuration
+# -----------------------------------------------------------------------------
+# The default reports nothing in code that looks context-dependent.
+MA0004.report = Always
+# -----------------------------------------------------------------------------
+# 10.2 String/Culture Rules
+# MA0075 and MA0076 cover the implicit ToString calls of concatenation and interpolation.
+# -----------------------------------------------------------------------------
+dotnet_diagnostic.MA0001.severity = error
+dotnet_diagnostic.MA0011.severity = error
+dotnet_diagnostic.MA0074.severity = error
+dotnet_diagnostic.MA0075.severity = error
+dotnet_diagnostic.MA0076.severity = error
+
+# -----------------------------------------------------------------------------
+# 10.3 Async Rules
+# MA0042, CA1849 and VSTHRD103 report a blocking call in an async method. MA0045 also reports it in a synchronous one.
+# -----------------------------------------------------------------------------
+dotnet_diagnostic.MA0004.severity = error
+dotnet_diagnostic.MA0022.severity = error
+dotnet_diagnostic.MA0042.severity = error
+dotnet_diagnostic.MA0045.severity = error
+dotnet_diagnostic.MA0080.severity = error
+dotnet_diagnostic.MA0089.severity = error
+dotnet_diagnostic.MA0152.severity = error
+
+# -----------------------------------------------------------------------------
+# 10.4 Performance Rules (unique to MA or stricter)
+# -----------------------------------------------------------------------------
+dotnet_diagnostic.MA0028.severity = error
+dotnet_diagnostic.MA0029.severity = error
+dotnet_diagnostic.MA0044.severity = error
+dotnet_diagnostic.MA0063.severity = error
+dotnet_diagnostic.MA0078.severity = error
+dotnet_diagnostic.MA0105.severity = error
+dotnet_diagnostic.MA0106.severity = error
+dotnet_diagnostic.MA0111.severity = error
+
+# -----------------------------------------------------------------------------
+# 10.5 Design Rules
+# -----------------------------------------------------------------------------
+# The file name matches the type name.
+dotnet_diagnostic.MA0048.severity = error
+dotnet_diagnostic.MA0052.severity = error
+# Sealing a public class that users can derive from is a breaking change, so the option for those stays off.
+dotnet_diagnostic.MA0053.severity = error
+dotnet_diagnostic.MA0067.severity = error
+dotnet_diagnostic.MA0102.severity = error
+dotnet_diagnostic.MA0110.severity = error
+
+# -----------------------------------------------------------------------------
+# 10.6 Meziantou 3.x Rules
+# -----------------------------------------------------------------------------
+dotnet_diagnostic.MA0183.severity = error
+dotnet_diagnostic.MA0184.severity = error
+dotnet_diagnostic.MA0185.severity = error
+dotnet_diagnostic.MA0195.severity = error
+dotnet_diagnostic.MA0201.severity = error
+dotnet_diagnostic.MA0202.severity = error
+
+# =============================================================================
+# SECTION 11: ROSLYNATOR (RCSxxxx)
+# =============================================================================
+dotnet_diagnostic.RCS1214.severity = error
+dotnet_diagnostic.RCS1181.severity = error
+
+# =============================================================================
+# SECTION 12: SONARANALYZER (Sxxxx)
+# =============================================================================
+dotnet_diagnostic.S2437.severity = error
+dotnet_diagnostic.S3963.severity = error
+
+# =============================================================================
+# SECTION 13: GENERATED CODE
+# =============================================================================
+[*.{g.cs,generated.cs,designer.cs}]
+generated_code = true
+
+# =============================================================================
+# SECTION 14: RULES OFF FOR A KIND OF PROJECT
+# =============================================================================
+# These projects also compile for .NET Framework 4.7.2 or netstandard2.0, which have no System.Index, System.Range,
+# string.Join with a char separator, or generated regular expressions. Goes when the last of those targets goes.
+[{src,tests/LocalStack.Client.Compatibility.Tests,tests/LocalStack.Client.Integration.Tests,tests/LocalStack.Client.Tests,tests/common,tests/compat,tests/sandboxes/LocalStack.Client.Sandbox}/**.cs]
+dotnet_diagnostic.IDE0056.severity = none
+dotnet_diagnostic.IDE0057.severity = none
+dotnet_diagnostic.MA0089.severity = none
+dotnet_diagnostic.MA0110.severity = none
+
+# xUnit and Cake Frosting find only public types, so a test class or a build task cannot be internal.
+[{build,tests}/**.cs]
+dotnet_diagnostic.CA1515.severity = none
+
+# Tests run without a synchronization context. MA0042 also reports `using` on objects that .NET Framework can only
+# dispose synchronously; CA1849 and VSTHRD103 still report blocking calls in async methods.
+[tests/**.cs]
+dotnet_diagnostic.CA2007.severity = none
+dotnet_diagnostic.MA0004.severity = none
+dotnet_diagnostic.VSTHRD111.severity = none
+dotnet_diagnostic.MA0042.severity = none
+
+# =============================================================================
+# SECTION 15: RULES OFF FOR A NAMED FILE
+# =============================================================================
+# ConditionalWeakTable accepts a collection expression only on .NET 10 and later. Goes with the older targets.
+[{src/LocalStack.Client/Session.cs,src/LocalStack.Client/Utils/RegionEndpointRejection.cs,src/LocalStack.Client/Utils/S3BucketRegion.cs}]
+dotnet_diagnostic.IDE0028.severity = none
+
+# The compiler finds these types by their full name. Goes with the older targets.
+[{src/LocalStack.Client/IsExternalInit.cs,src/LocalStack.Client.Extensions/OverloadResolutionPriorityAttribute.cs}]
+dotnet_diagnostic.IDE0130.severity = none

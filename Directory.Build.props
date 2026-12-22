@@ -18,6 +18,10 @@
         <MSBuildTreatWarningsAsErrors>true</MSBuildTreatWarningsAsErrors>
         <!-- Audit transitive dependencies consistently across all frameworks and build tools. -->
         <NuGetAuditMode Condition="'$(NuGetAuditMode)' == ''">all</NuGetAuditMode>
+        <!-- The build reports unused usings (IDE0005) and broken references in comments only when it writes the documentation file.
+             The packages do not ship that file. -->
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <DefaultAllowedOutputExtensionsInPackageBuildOutputFolder>.dll</DefaultAllowedOutputExtensionsInPackageBuildOutputFolder>
         <RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>
         <RunAnalyzersDuringLiveAnalysis>true</RunAnalyzersDuringLiveAnalysis>
         <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>

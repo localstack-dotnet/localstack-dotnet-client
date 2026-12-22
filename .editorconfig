@@ -6,7 +6,7 @@
 #            SecurityCodeScan, System.IO.Abstractions
 # The rules and their order come from opencode-sdk-dotnet, so the LocalStack.NET repositories can be compared.
 # Directory.Build.props turns every analyzer rule on (AnalysisMode All), and a warning breaks the build. A rule is
-# therefore named here to raise it, to configure it, or to switch it off with a reason in sections 14 and 15.
+# therefore named here to raise it, to configure it, or to switch it off with a reason in sections 13, 15 and 16.
 # =============================================================================
 # Top-most http://editorconfig.org/ file
 root = true
@@ -246,10 +246,7 @@ dotnet_diagnostic.IDE0120.severity = error
 # -----------------------------------------------------------------------------
 # 5.2 Unused Code Rules
 # -----------------------------------------------------------------------------
-# The build reports IDE0005 only when it also writes XML documentation, which would add a file to the packages. check-format
-# reports it without that, so the reminder to turn the documentation on is off.
 dotnet_diagnostic.IDE0005.severity = error
-dotnet_diagnostic.EnableGenerateDocumentationFile.severity = none
 dotnet_diagnostic.IDE0051.severity = error
 dotnet_diagnostic.IDE0052.severity = error
 dotnet_diagnostic.IDE0059.severity = error
@@ -455,7 +452,7 @@ dotnet_diagnostic.CA1872.severity = error
 # 7.1 Task/Async Usage (CA2007-CA2016)
 # -----------------------------------------------------------------------------
 # A caller can have a synchronization context that this code must not capture. CA2007, MA0004 and VSTHRD111 all check
-# it, because each misses some forms. Section 14 exempts the tests, which run without such a context.
+# it, because each misses some forms. Section 15 exempts the tests, which run without such a context.
 dotnet_diagnostic.CA2007.severity = error
 dotnet_diagnostic.CA2008.severity = error
 dotnet_diagnostic.CA2009.severity = error
@@ -589,13 +586,19 @@ dotnet_diagnostic.S2437.severity = error
 dotnet_diagnostic.S3963.severity = error
 
 # =============================================================================
-# SECTION 13: GENERATED CODE
+# SECTION 13: COMPILER DIAGNOSTICS (CSxxxx)
+# =============================================================================
+# The packages ship no XML documentation, so a public member needs none.
+dotnet_diagnostic.CS1591.severity = none
+
+# =============================================================================
+# SECTION 14: GENERATED CODE
 # =============================================================================
 [*.{g.cs,generated.cs,designer.cs}]
 generated_code = true
 
 # =============================================================================
-# SECTION 14: RULES OFF FOR A KIND OF PROJECT
+# SECTION 15: RULES OFF FOR A KIND OF PROJECT
 # =============================================================================
 # These projects also compile for .NET Framework 4.7.2 or netstandard2.0, which have no System.Index, System.Range,
 # string.Join with a char separator, or generated regular expressions. Goes when the last of those targets goes.
@@ -618,7 +621,7 @@ dotnet_diagnostic.VSTHRD111.severity = none
 dotnet_diagnostic.MA0042.severity = none
 
 # =============================================================================
-# SECTION 15: RULES OFF FOR A NAMED FILE
+# SECTION 16: RULES OFF FOR A NAMED FILE
 # =============================================================================
 # ConditionalWeakTable accepts a collection expression only on .NET 10 and later. Goes with the older targets.
 [{src/LocalStack.Client/Session.cs,src/LocalStack.Client/Utils/RegionEndpointRejection.cs,src/LocalStack.Client/Utils/S3BucketRegion.cs}]

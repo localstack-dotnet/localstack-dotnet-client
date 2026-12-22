@@ -315,12 +315,7 @@ internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation 
         }
     }
 
-    /// <summary>
-    /// Wait till the stack transitions from an in progress state to a stable state.
-    /// </summary>
-    /// <param name="cancellation">A <see cref="CancellationToken"/>.</param>
-    /// <returns></returns>
-    /// <exception cref="AwsProvisioningException"></exception>
+    /// <summary>Waits until the stack leaves its in-progress state.</summary>
     private async Task<Stack?> WaitForNoLongerInProgressAsync(Stack stack, CancellationToken cancellation)
     {
         using var deadline = CreateStackTransitionDeadline(stack, cancellation);

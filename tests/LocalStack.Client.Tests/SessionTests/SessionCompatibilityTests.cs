@@ -44,6 +44,26 @@ public class SessionCompatibilityTests
     }
 
     [Fact]
+    public void A_Service_Outside_The_Catalog_Should_Be_Refused_By_Name_On_Every_Creation_Path()
+    {
+        // The default helper sends the generic interface call through the SDK's static factory on net10 and later.
+        var session = new Session(new SessionOptions(), new Config(new ConfigOptions()), new SessionReflection());
+        Type serviceInterface = typeof(IMockAmazonServiceWithServiceMetadata);
+        Type implementation = typeof(MockAmazonServiceWithServiceMetadataClient);
+
+        Assert.All(new Func<AmazonServiceClient>[]
+        {
+            session.CreateClientByInterface<IMockAmazonServiceWithServiceMetadata>,
+            () => session.CreateClientByInterface(serviceInterface),
+            () => session.CreateClientByImplementation(implementation),
+        }, create =>
+        {
+            NotSupportedClientException exception = Assert.Throws<NotSupportedClientException>(create);
+            Assert.Equal($"{MockServiceMetadata.MockServiceId} is not supported by this mock session.", exception.Message);
+        });
+    }
+
+    [Fact]
     public void CreateClientByImplementation_Should_Rethrow_Injected_Failure_And_Make_No_Later_Calls()
     {
         var reflection = new RecordingReflection { Failure = new InvalidOperationException("fixture metadata failure") };

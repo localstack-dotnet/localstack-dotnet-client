@@ -50,7 +50,7 @@ internal static class SummaryWriter
             return;
         }
 
-        text.AppendLine("| Row | Marker | Task and reason |")
+        text.AppendLine("| Row | Marker | What is still open |")
             .AppendLine("| --- | --- | --- |");
         foreach (RowResult row in pending)
         {

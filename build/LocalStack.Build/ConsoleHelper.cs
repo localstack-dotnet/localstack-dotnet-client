@@ -60,6 +60,15 @@ internal static class ConsoleHelper
     }
 
     /// <summary>
+    /// Displays a package-related message with package symbol
+    /// </summary>
+    /// <param name="message">The package message to display</param>
+    public static void WritePackage(string message)
+    {
+        AnsiConsole.MarkupLine($"[cyan]📦 {message.EscapeMarkup()}[/]");
+    }
+
+    /// <summary>
     /// Displays an upload/publish message with rocket symbol
     /// </summary>
     /// <param name="message">The upload message to display</param>
@@ -139,5 +148,48 @@ internal static class ConsoleHelper
         var rule = string.IsNullOrEmpty(title) ? new Rule() : new Rule($"[bold blue]{title.EscapeMarkup()}[/]");
 
         AnsiConsole.Write(rule);
+    }
+
+    /// <summary>
+    /// Displays version generation information
+    /// </summary>
+    /// <param name="baseVersion">The base version from Directory.Build.props</param>
+    /// <param name="finalVersion">The final generated version with metadata</param>
+    /// <param name="buildDate">The build date</param>
+    /// <param name="commitSha">The git commit SHA</param>
+    /// <param name="branchName">The git branch name</param>
+    public static void WriteVersionInfo(string baseVersion, string finalVersion, string buildDate, string commitSha, string branchName)
+    {
+        var table = new Table().Border(TableBorder.Simple)
+                               .BorderColor(Color.Grey)
+                               .AddColumn(new TableColumn("[yellow]Version Component[/]").Centered())
+                               .AddColumn(new TableColumn("[cyan]Value[/]").LeftAligned())
+                               .AddRow("Base Version", baseVersion.EscapeMarkup())
+                               .AddRow("Build Date", buildDate.EscapeMarkup())
+                               .AddRow("Commit SHA", commitSha.EscapeMarkup())
+                               .AddRow("Branch", branchName.EscapeMarkup())
+                               .AddRow("[bold]Final Version[/]", $"[bold green]{finalVersion.EscapeMarkup()}[/]");
+
+        AnsiConsole.Write(table);
+        AnsiConsole.WriteLine();
+    }
+
+    /// <summary>
+    /// Generates a download URL based on package source
+    /// </summary>
+    /// <param name="packageSource">The package source (github, nuget, myget)</param>
+    /// <param name="packageId">The package identifier</param>
+    /// <param name="version">The package version</param>
+    /// <param name="repositoryOwner">The repository owner (for GitHub packages)</param>
+    /// <returns>The download URL</returns>
+    public static string GetDownloadUrl(string packageSource, string packageId, string version, string repositoryOwner = "localstack-dotnet")
+    {
+        return packageSource?.ToUpperInvariant() switch
+        {
+            "GITHUB" => $"https://github.com/{repositoryOwner}/localstack-dotnet-client/packages",
+            "NUGET" => $"https://www.nuget.org/packages/{packageId}/{version}",
+            "MYGET" => $"https://www.myget.org/packages/{packageId}",
+            _ => "Package published successfully",
+        };
     }
 }

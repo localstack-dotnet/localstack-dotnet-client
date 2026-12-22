@@ -1,5 +1,5 @@
 {
-  "$comment": "The intended differences between LocalStack.Client 3.0.0 and 3.1, keyed by the row ids of the endpoint behavior table (docs/reference/endpoint-behavior.md). Each delta is one field: 'from' is what the 3.0 harness observes, 'to' what the 3.1 harness observes; '<absent>' means the field was not observed, for example because creation threw. An empty list means the row must not change. A row with 'pendingTask' (the change that is still to come) or 'pendingResearch' (the open question) pins today's behavior, not the table's 3.1 column, until that change lands; every run lists those rows. A pull request that changes a row's behavior updates its deltas in the same pull request (docs/engineering/testing-style.md).",
+  "$comment": "The intended differences between LocalStack.Client 3.0.0 and 3.1, keyed by the row ids of the endpoint behavior table (docs/reference/endpoint-behavior.md). Each delta is one field: 'from' is what the 3.0 harness observes, 'to' what the 3.1 harness observes; '<absent>' means the field was not observed, for example because creation threw. An empty list means the row must not change. A row with 'pendingTask' ('<task>: <reason>') or 'pendingResearch' pins today's behavior, not the table's 3.1 column, until that task lands; every run lists those rows. A pull request that changes a row's behavior updates its deltas in the same pull request (docs/engineering/testing-style.md).",
   "rows": {
     "B14": {
       "summary": "Default proxy mode, nothing set: proxy to the emulator, RegionEndpoint RegionName, presigned host s3.<region>.amazonaws.com, AuthenticationRegion null. Every 3.0.0 catalog service except the three data-plane clients, every creation path; also S3 path style, PutBucket (constraint eu-central-1), DeleteBucket, presign and an RDS cross-region copy.",
@@ -41,12 +41,12 @@
     },
     "B24": {
       "summary": "The 3.0.0 catalog rows (CliName, AwsService member and value) for every service ID except the two in B25. Pending: this pins today's rows, not the table's 3.1 column.",
-      "pendingTask": "The next catalog refresh adds Lifecycle and about 50 rows; rows for service IDs outside the 3.0.0 catalog are not compared here.",
+      "pendingTask": "Catalog PR D: adds Lifecycle and about 50 rows; rows for service IDs outside the 3.0.0 catalog are not compared here.",
       "deltas": []
     },
     "B25": {
       "summary": "CliName of ElasticSearch and EventBridge. Pending: this pins today's names, not the table's 3.1 column.",
-      "pendingTask": "The next catalog refresh changes CliName to es / events; add the metadata.cliName deltas then.",
+      "pendingTask": "Catalog PR D (C3): CliName becomes es / events; add the metadata.cliName deltas then.",
       "deltas": []
     },
     "B12": {

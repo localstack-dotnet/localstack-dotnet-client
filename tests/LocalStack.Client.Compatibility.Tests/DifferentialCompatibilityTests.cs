@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Xunit;
 
 namespace LocalStack.Client.Compatibility.Tests;
@@ -16,6 +17,10 @@ namespace LocalStack.Client.Compatibility.Tests;
 /// </remarks>
 public sealed class DifferentialCompatibilityTests(DifferentialRun run) : IClassFixture<DifferentialRun>
 {
+    private static readonly Regex PendingTask = new(@"^(T\d+|D\d+|O-\d+|Catalog PR [A-E])( \([^)]+\))?: \S", RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(1));
+
+    private static readonly Regex PendingResearch = new(@"^(KL-\d+|O-\d+)( \([^)]+\))?: \S", RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(1));
+
     [Fact]
     public void Harnesses_Should_Differ_Only_In_The_LocalStack_Client_Version()
     {
@@ -44,5 +49,18 @@ public sealed class DifferentialCompatibilityTests(DifferentialRun run) : IClass
         TestContext.Current.TestOutputHelper?.WriteLine(pending.Length == 0
             ? "Every row certifies the behavior table's 3.1 column."
             : $"Pending rows pin today's behavior, not the behavior table's 3.1 column, until their task lands: {string.Join("; ", pending)}");
+    }
+
+    [Fact]
+    public void Every_Pending_Row_Should_Name_Its_Task_And_Every_Row_A_Reason()
+    {
+        foreach (ExpectedRow row in ExpectedDifferences.Read(ExpectedDifferences.DefaultPath).Values)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(row.Summary), $"Row {row.Key} has no summary.");
+            Assert.True(row.PendingTask is null || PendingTask.IsMatch(row.PendingTask),
+                        $"Row {row.Key}: pendingTask '{row.PendingTask}' must read '<task>: <reason>', the task being T<n>, D<n>, O-<n> or Catalog PR <letter>.");
+            Assert.True(row.PendingResearch is null || PendingResearch.IsMatch(row.PendingResearch),
+                        $"Row {row.Key}: pendingResearch '{row.PendingResearch}' must read '<item>: <reason>', the item being KL-<n> or O-<n>.");
+        }
     }
 }

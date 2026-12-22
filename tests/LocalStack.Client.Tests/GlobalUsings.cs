@@ -13,6 +13,7 @@ global using LocalStack.Client.Enums;
 global using LocalStack.Client.Exceptions;
 global using LocalStack.Client.Models;
 global using LocalStack.Client.Options;
+global using LocalStack.Tests.Common.Mocks;
 global using LocalStack.Tests.Common.Mocks.MockServiceClients;
 global using LocalStack.Client.Utils;
 

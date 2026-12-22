@@ -1,5 +1,4 @@
 using System.Globalization;
-using LocalStack.Build.CakeTasks.Nuget.Services;
 
 namespace LocalStack.Build;
 
@@ -146,7 +145,7 @@ public sealed class SummaryTask : FrostingTask<BuildContext>
             string targetFrameworks = context.GetPackageTargetFrameworks(context.PackageId);
             table.AddRow("Target Frameworks", targetFrameworks);
 
-            string downloadUrl = PackageOperations.GetDownloadUrl(context.PackageSource, context.PackageId, GetPackageVersion(context, context.PackageId));
+            string downloadUrl = ConsoleHelper.GetDownloadUrl(context.PackageSource, context.PackageId, GetPackageVersion(context, context.PackageId));
             table.AddRow("Download URL", downloadUrl);
         }
 

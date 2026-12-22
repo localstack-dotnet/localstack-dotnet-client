@@ -18,6 +18,21 @@ public sealed class EmulatorEgressGuardTests
     private const string RedirectHost = "egress-redirect.localhost";
 
     [Fact]
+    public void RegionEndpoint_Assignment_Should_Move_A_Service_Url_Client_To_The_Regional_Aws_Host()
+    {
+        // Known limit KL-1: a direct assignment clears ServiceURL, so without the guard the request would leave the emulator.
+        // Resolved offline; nothing is sent.
+        using AmazonServiceClient client = CreateSnsClient(useServiceUrl: true, port: 9);
+        ((ClientConfig)client.Config).RegionEndpoint = RegionEndpoint.APSoutheast1;
+
+        Amazon.Runtime.Endpoints.Endpoint endpoint = client.Config.DetermineServiceOperationEndpoint(new ServiceOperationEndpointParameters(new CreateTopicRequest { Name = "egress" }));
+
+        Assert.Null(client.Config.ServiceURL);
+        Assert.True(string.IsNullOrEmpty(client.Config.ProxyHost));
+        Assert.Equal(RegionalSnsHost, new Uri(endpoint.URL).Host);
+    }
+
+    [Fact]
     public async Task Guard_Should_Stop_A_Request_To_A_Non_Emulator_Host_Before_Sending()
     {
         using AmazonServiceClient client = CreateSnsClient(useServiceUrl: true, port: 9);
@@ -33,6 +48,36 @@ public sealed class EmulatorEgressGuardTests
         Assert.Contains("the SNS client's", blocked.Message, StringComparison.Ordinal);
         Assert.Contains("CreateTopic", blocked.Message, StringComparison.Ordinal);
         Assert.Contains(RegionalSnsHost, blocked.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Guard_Should_Let_A_Loopback_Request_Reach_The_Transport()
+    {
+        using AmazonServiceClient client = CreateSnsClient(useServiceUrl: true, port: 9);
+        using var transport = new RecordingHttpClientFactory();
+        ((ClientConfig)client.Config).HttpClientFactory = transport;
+        var sns = (IAmazonSimpleNotificationService)client;
+
+        NotSupportedException reached = await Assert.ThrowsAsync<NotSupportedException>(() => sns.CreateTopicAsync("egress", TestContext.Current.CancellationToken));
+
+        Assert.Equal(StubHandler.ReachedMessage, reached.Message);
+        Assert.Equal(1, transport.Requests);
+    }
+
+    [Fact]
+    public async Task Guard_Should_Let_A_Request_Through_A_Registered_Emulator_Proxy_Reach_It()
+    {
+        // The real SDK transport sends the request for the AWS host to the proxy, here a loopback stub registered as an emulator.
+        using var emulator = new LoopbackServer((_, _) => (404, null));
+        EmulatorEgressGuard.Allow(emulator.Endpoint);
+        using AmazonServiceClient client = CreateSnsClient(useServiceUrl: false, port: emulator.Endpoint.Port);
+        var sns = (IAmazonSimpleNotificationService)client;
+
+        Exception failure = await Assert.ThrowsAnyAsync<Exception>(() => sns.CreateTopicAsync("egress", TestContext.Current.CancellationToken));
+
+        Assert.IsNotType<EgressBlockedException>(failure);
+        Assert.NotEmpty(emulator.RequestLines);
+        Assert.All(emulator.RequestLines, line => Assert.Equal("POST http://sns.eu-central-1.amazonaws.com/ HTTP/1.1", line));
     }
 
     [Fact]

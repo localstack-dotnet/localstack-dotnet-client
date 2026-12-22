@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Linq;
 
 namespace LocalStack.Client.Extensions;
 
@@ -9,8 +10,31 @@ internal static class LocalStackOptionsBinder
     public static void Bind(IConfiguration section, LocalStackOptions options)
     {
         options.ApplyConfiguration(ReadBoolean(section.GetSection(nameof(LocalStackOptions.UseLocalStack))));
-        Bind(section.GetSection(nameof(LocalStackOptions.Session)), options.Session);
-        Bind(section.GetSection(nameof(LocalStackOptions.Config)), options.Config);
+        IConfigurationSection sessionSection = section.GetSection(nameof(LocalStackOptions.Session));
+        SessionOptions? session = options.Session;
+        if (session == null && sessionSection.GetChildren().Any())
+        {
+            session = new SessionOptions();
+        }
+
+        if (session != null)
+        {
+            Bind(sessionSection, session);
+            options.ApplyConfiguration(session: session);
+        }
+
+        IConfigurationSection configSection = section.GetSection(nameof(LocalStackOptions.Config));
+        ConfigOptions? config = options.Config;
+        if (config == null && configSection.GetChildren().Any())
+        {
+            config = new ConfigOptions();
+        }
+
+        if (config != null)
+        {
+            Bind(configSection, config);
+            options.ApplyConfiguration(config: config);
+        }
     }
 
     public static void Bind(IConfiguration section, SessionOptions options)

@@ -80,7 +80,7 @@ internal sealed class S3BucketRequestReflection : IS3BucketRequestMembers
 
     public bool TrySetDeleteBucketUseClientRegion(object request, bool value) => TrySet(request, "UseClientRegion", "System.Boolean", value);
 
-    // A member that is ambiguous, inaccessible, of another shape, or whose accessor throws counts as not found, as on net10+.
+    /// <summary>A member that is ambiguous, inaccessible, of another shape, or whose accessor throws counts as not found, as on net10+.</summary>
     private static bool IsReflectionFailure(Exception exception) =>
         exception is AmbiguousMatchException or TargetInvocationException or TargetException or ArgumentException or InvalidCastException or MemberAccessException;
 
@@ -98,8 +98,10 @@ internal sealed class S3BucketRequestReflection : IS3BucketRequestMembers
         }
     }
 
-    // One lookup per declaring type, property, expected type and accessor need; a missing property, another type or a missing
-    // accessor counts as not found.
+    /// <summary>
+    /// One lookup per declaring type, property, expected type and accessor need; a missing property, another type or a missing
+    /// accessor counts as not found.
+    /// </summary>
     private PropertyInfo? Find(Type type, string name, string propertyType, bool write) =>
         _properties.GetOrAdd((type, name, propertyType, write), key => Lookup(key.Type, key.Name, key.PropertyType, key.Write));
 

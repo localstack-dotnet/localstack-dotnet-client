@@ -1,6 +1,6 @@
 namespace LocalStack.Client.Functional.Tests.CloudFormation;
 
-// AWSSDK.CloudFormation 4.1.3 exposes no waiter API; revisit these polls when the SDK adds one.
+/// <summary>AWSSDK.CloudFormation 4.1.3 exposes no waiter API; revisit these polls when the SDK adds one.</summary>
 internal sealed class CloudFormationPollingDeadline : IDisposable
 {
     public static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(60);

@@ -35,7 +35,7 @@ public sealed class AwsClientFactoryWrapper : IAwsClientFactoryWrapper
         return (AmazonServiceClient)serviceInstance;
     }
 
-    // The netstandard2.0 dependency floor exposes IServiceCollection, but not ServiceCollection.
+    /// <summary>The netstandard2.0 dependency floor exposes IServiceCollection, but not ServiceCollection.</summary>
     private sealed class ServiceDescriptors : System.Collections.ObjectModel.Collection<ServiceDescriptor>, IServiceCollection
     {
         bool System.Collections.Generic.ICollection<ServiceDescriptor>.IsReadOnly => false;

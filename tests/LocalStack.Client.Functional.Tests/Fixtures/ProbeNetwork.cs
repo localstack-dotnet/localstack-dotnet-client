@@ -3,7 +3,7 @@ using DotNet.Testcontainers.Networks;
 
 namespace LocalStack.Client.Functional.Tests.Fixtures;
 
-// The emulator can retain its normal network for activation; consumer containers join only this network.
+/// <summary>The emulator can retain its normal network for activation; consumer containers join only this network.</summary>
 internal sealed class ProbeNetwork : IAsyncDisposable
 {
     private ProbeNetwork(INetwork network, IContainer emulator)

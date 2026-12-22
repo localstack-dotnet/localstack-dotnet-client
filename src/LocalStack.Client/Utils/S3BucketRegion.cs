@@ -93,7 +93,7 @@ internal static class S3BucketRegion
     {
         public string UniqueName => "LocalStack.Client.S3BucketRegion";
 
-        // AddHandler puts the handler at the top of the pipeline, ahead of the SDK's pre-marshall handler.
+        /// <summary>AddHandler puts the handler at the top of the pipeline, ahead of the SDK's pre-marshall handler.</summary>
         public void Customize(Type type, RuntimePipeline pipeline)
         {
             if (DerivesFrom(type, S3ClientTypeName))
@@ -105,7 +105,7 @@ internal static class S3BucketRegion
 
     private sealed class Handler : PipelineHandler
     {
-        // Returns how to restore the request after the call, or null when the request is left alone.
+        /// <summary>Returns how to restore the request after the call, or null when the request is left alone.</summary>
         private static Action? Apply(IRequestContext requestContext)
         {
             var config = requestContext.ClientConfig;

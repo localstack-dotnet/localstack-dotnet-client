@@ -128,7 +128,7 @@ public sealed class EmulatorEgressGuardTests
         Assert.Throws<EgressBlockedException>(() => Decide(config, new Uri("http://emulator-a.example:4566/")));
     }
 
-    // Runs the guard's decision for one request without sending anything; it throws when the guard would block.
+    /// <summary>Runs the guard's decision for one request without sending anything; it throws when the guard would block.</summary>
     internal static void Decide(IClientConfig config, Uri target)
     {
         var request = new DefaultRequest(new CreateTopicRequest(), "SNS") { Endpoint = target };

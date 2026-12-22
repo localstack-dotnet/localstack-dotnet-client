@@ -29,7 +29,7 @@ internal static class RequestCapture
         public string UniqueName => "LocalStack.Client.Compat.Harness.RequestCapture";
 
 #if NETFRAMEWORK
-        // The .NET Framework SDK sends through HttpWebRequest.
+        /// <summary>The .NET Framework SDK sends through HttpWebRequest.</summary>
         public void Customize(Type type, RuntimePipeline pipeline)
         {
             pipeline.AddHandlerBefore<HttpHandler<Stream>>(new GuardHandler());
@@ -69,7 +69,7 @@ internal static class RequestCapture
             return observations;
         }
 
-        // The SDK keeps an XML body either as bytes or as a seekable stream; the stream is rewound, as the request is never sent.
+        /// <summary>The SDK keeps an XML body either as bytes or as a seekable stream; the stream is rewound, as the request is never sent.</summary>
         private static byte[]? Body(IRequest request)
         {
             if (request.Content is { Length: > 0 } || request.ContentStream is not { CanSeek: true } stream)

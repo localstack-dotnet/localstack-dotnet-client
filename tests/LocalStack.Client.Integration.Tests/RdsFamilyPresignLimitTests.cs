@@ -39,14 +39,14 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
         "AWS_PROFILE", "AWS_CONFIG_FILE",
     ];
 
-    // The README's known-issue entry lists these; the inventory test keeps the list in step with the SDK.
+    /// <summary>The README's known-issue entry lists these; the inventory test keeps the list in step with the SDK.</summary>
     private static readonly string[] PresignedOperations =
     [
         "DocDB CopyDBClusterSnapshot", "DocDB CreateDBCluster", "Neptune CopyDBClusterSnapshot", "Neptune CreateDBCluster", "RDS CopyDBClusterSnapshot",
         "RDS CopyDBSnapshot", "RDS CreateDBCluster", "RDS CreateDBInstanceReadReplica", "RDS StartDBInstanceAutomatedBackupsReplication",
     ];
 
-    // The temporary directory comes first, so a failure there cannot leave the variables cleared.
+    /// <summary>The temporary directory comes first, so a failure there cannot leave the variables cleared.</summary>
     private readonly TemporaryProfiles _profiles = new();
     private readonly ProcessEnvironmentScope _environment = new(TouchedVariables);
 

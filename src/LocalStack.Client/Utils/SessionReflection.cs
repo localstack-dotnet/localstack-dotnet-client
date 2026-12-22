@@ -137,10 +137,12 @@ public class SessionReflection : ISessionReflection
     }
 
 #if NET10_0_OR_GREATER
-    // Whether the path a RegionEndpoint assignment takes for this configuration wraps the SDK's AmazonClientException in a
-    // TargetInvocationException, as 3.0.0 did: the generated plain-region path and the plain path wrap; the reflection fallback
-    // lets it through unwrapped, as the net472 and netstandard2.0 assets do. The explicit-endpoint branch throws the same
-    // shape for the same configuration type and fallback setting.
+    /// <summary>
+    /// Whether the path a RegionEndpoint assignment takes for this configuration wraps the SDK's AmazonClientException in a
+    /// TargetInvocationException, as 3.0.0 did: the generated plain-region path and the plain path wrap; the reflection fallback
+    /// lets it through unwrapped, as the net472 and netstandard2.0 assets do. The explicit-endpoint branch throws the same
+    /// shape for the same configuration type and fallback setting.
+    /// </summary>
     private static bool WrapsRegionErrors(ClientConfig config) =>
         (GeneratedClientRegistry.TryGetConfig(config.GetType(), out var entry) && entry.PlainRegion) || !ReflectionFallback.IsSupported;
 

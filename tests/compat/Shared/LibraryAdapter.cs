@@ -71,7 +71,7 @@ internal static class LibraryAdapter
     private static SessionOptions CreateSessionOptions(Scenario scenario) =>
         new(Constants.AwsAccessKeyId, Constants.AwsAccessKey, Constants.AwsSessionToken, scenario.RegionName);
 
-    // Public only so the reflection that closes it over a service interface needs no accessibility bypass.
+    /// <summary>Public only so the reflection that closes it over a service interface needs no accessibility bypass.</summary>
     public static AmazonServiceClient CreateByDependencyInjection<TService>(Scenario scenario, bool useLocalStack) where TService : IAmazonService
     {
         var settings = new Dictionary<string, string?>(StringComparer.Ordinal)

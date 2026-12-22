@@ -12,7 +12,7 @@ public sealed class AwsSetupParityTests
 
     private static readonly MethodInfo[] Local = typeof(ServiceCollectionExtensions).GetMethods(BindingFlags.Public | BindingFlags.Static);
 
-    // These two configuration readers remain available from Setup. Neither registers services.
+    /// <summary>These two configuration readers remain available from Setup. Neither registers services.</summary>
     private static bool Reader(MethodInfo method)
     {
         if (method.Name is not "GetAWSOptions" || method.ReturnType != typeof(AWSOptions))
@@ -25,7 +25,7 @@ public sealed class AwsSetupParityTests
             && (parameters.Length == 1 || parameters[1].ParameterType == typeof(string));
     }
 
-    // The mode switch and the four existing readability aliases have no AWS equivalents.
+    /// <summary>The mode switch and the four existing readability aliases have no AWS equivalents.</summary>
     private static bool LocalOnly(MethodInfo method) =>
         method.Name is "AddLocalStack" or "AddAWSServiceLocalStack" or "TryAddAWSServiceLocalStack";
 

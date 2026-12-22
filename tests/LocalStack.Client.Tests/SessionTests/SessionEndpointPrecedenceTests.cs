@@ -23,7 +23,7 @@ public sealed partial class SessionEndpointPrecedenceTests : IDisposable
     private const string ProfileEndpoint = "http://b-host:4566/";
     private const string ProfileEndpointLine = "endpoint_url = http://b-host:4566";
 
-    // Type values, not literals, so the calls exercise the Type overload the generic one would bypass.
+    /// <summary>Type values, not literals, so the calls exercise the Type overload the generic one would bypass.</summary>
     private static readonly Type MockServiceInterface = typeof(IMockAmazonService);
     private static readonly Type RegionRejectingInterface = typeof(IMockRegionRejectingService);
 
@@ -332,7 +332,7 @@ public sealed partial class SessionEndpointPrecedenceTests : IDisposable
         Assert.Null(typeof(Session).GetMethod(nameof(ISession.CreateClientByInterface), [typeof(bool)]));
     }
 
-    // Bind the legacy member by signature so the same tests run against the pre-shim Core and need no obsolete-warning suppression.
+    /// <summary>Bind the legacy member by signature so the same tests run against the pre-shim Core and need no obsolete-warning suppression.</summary>
     private static MethodInfo GetBinaryShim()
     {
         var shim = typeof(ISession).GetMethod(nameof(ISession.CreateClientByInterface), [typeof(bool)]);
@@ -437,7 +437,7 @@ public sealed partial class SessionEndpointPrecedenceTests : IDisposable
             _configure = configure;
         }
 
-        // The mock clients have no SDK service metadata field for the default helper to read.
+        /// <summary>The mock clients have no SDK service metadata field for the default helper to read.</summary>
         public IServiceMetadata ExtractServiceMetadata<TClient>() where TClient : AmazonServiceClient => new MockServiceMetadata();
 
         public IServiceMetadata ExtractServiceMetadata(Type clientType) => new MockServiceMetadata();

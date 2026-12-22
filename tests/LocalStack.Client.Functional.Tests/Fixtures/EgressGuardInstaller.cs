@@ -4,7 +4,7 @@ namespace LocalStack.Client.Functional.Tests.Fixtures;
 
 internal static class EgressGuardInstaller
 {
-    // Runs when the test assembly loads, before any fixture or scenario can create an SDK client.
+    /// <summary>Runs when the test assembly loads, before any fixture or scenario can create an SDK client.</summary>
     [ModuleInitializer]
     internal static void Install() => EmulatorEgressGuard.Install();
 }

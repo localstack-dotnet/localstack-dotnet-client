@@ -5,8 +5,10 @@ public sealed class TestTask : FrostingTask<BuildContext>
 {
     private const string FunctionalTestsAssemblyName = "LocalStack.Client.Functional.Tests";
 
-    // The 3.0 to 3.1 differential test compares two library versions on one set of AWS SDK versions. On the floating
-    // canary track a difference points at AWS SDK drift, not at the library, so there it reports without failing.
+    /// <summary>
+    /// The 3.0 to 3.1 differential test compares two library versions on one set of AWS SDK versions. On the floating
+    /// canary track a difference points at AWS SDK drift, not at the library, so there it reports without failing.
+    /// </summary>
     private const string CompatibilityTestsAssemblyName = "LocalStack.Client.Compatibility.Tests";
 
     public override void Run(BuildContext context)
@@ -148,7 +150,7 @@ public sealed class TestTask : FrostingTask<BuildContext>
         return traceFile;
     }
 
-    // A file left by an earlier run must not stand in for this one.
+    /// <summary>A file left by an earlier run must not stand in for this one.</summary>
     private static void DeleteStaleFile(BuildContext context, FilePath file)
     {
         if (context.FileExists(file))

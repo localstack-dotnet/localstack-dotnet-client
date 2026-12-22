@@ -210,7 +210,7 @@ internal static class Program
         writer.WriteEndObject();
     }
 
-    // One string, so the comparer sees any service package that differs between the harnesses.
+    /// <summary>One string, so the comparer sees any service package that differs between the harnesses.</summary>
     private static string ServiceAssemblyVersions() =>
         string.Join(";", AppDomain.CurrentDomain.GetAssemblies()
                                   .Where(assembly => assembly.GetName().Name!.StartsWith("AWSSDK.", StringComparison.Ordinal))

@@ -97,7 +97,7 @@ internal static class HarnessProcess
         return index >= 0 && index + 1 < arguments.Length ? arguments[index + 1] : Metadata("DefaultResultsDirectory");
     }
 
-    // On .NET the build output is the managed DLL; the SDK writes a native launcher beside it.
+    /// <summary>On .NET the build output is the managed DLL; the SDK writes a native launcher beside it.</summary>
     private static string Executable(string targetPath)
     {
         if (!targetPath.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))

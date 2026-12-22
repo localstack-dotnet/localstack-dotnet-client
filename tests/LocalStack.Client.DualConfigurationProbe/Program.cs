@@ -78,7 +78,7 @@ internal static class Program
         Console.WriteLine(args[4]);
     }
 
-    // The AWS-standard endpoint and the Client's configured endpoint name the same emulator, possibly by different names.
+    /// <summary>The AWS-standard endpoint and the Client's configured endpoint name the same emulator, possibly by different names.</summary>
     private static void AllowEmulator(IConfiguration configuration, string endpoint)
     {
         EmulatorEgressGuard.Allow(new Uri(endpoint));

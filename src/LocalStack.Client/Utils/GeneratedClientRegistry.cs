@@ -3,8 +3,10 @@ using System.Collections.Concurrent;
 
 namespace LocalStack.Client.Utils;
 
-// Generated initializers only register operations. Metadata, configuration and client creation
-// stay lazy, at the original Session/ISessionReflection call sites (including on JIT).
+/// <summary>
+/// Generated initializers only register operations. Metadata, configuration and client creation
+/// stay lazy, at the original Session/ISessionReflection call sites (including on JIT).
+/// </summary>
 internal static class GeneratedClientRegistry
 {
     private static readonly ConcurrentDictionary<Type, ClientEntry> Clients = new();

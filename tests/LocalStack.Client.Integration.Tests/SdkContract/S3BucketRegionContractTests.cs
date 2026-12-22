@@ -30,7 +30,7 @@ public sealed class S3BucketRegionContractTests : IDisposable
     private const string AmbientRegion = "eu-west-2";
     private const string Bucket = "contract-bucket";
 
-    // Set only while a test probes the pipeline order, so the probe passes every other S3 request through.
+    /// <summary>Set only while a test probes the pipeline order, so the probe passes every other S3 request through.</summary>
     private static readonly AsyncLocal<OrderProbe?> ActiveProbe = new();
 
     private readonly RegionTestEnvironment _environment = new();

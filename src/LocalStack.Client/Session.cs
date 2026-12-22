@@ -7,7 +7,7 @@ namespace LocalStack.Client;
 public class Session : IConfigurableSession
 {
 #if NET10_0_OR_GREATER
-    // SetClientRegion receives a client instance, so it needs to recover the factory of the interface used at creation.
+    /// <summary>SetClientRegion receives a client instance, so it needs to recover the factory of the interface used at creation.</summary>
     private static readonly ConditionalWeakTable<ClientConfig, Func<ClientConfig>> StaticConfigFactories = new();
 #endif
     private readonly IConfig _config;
@@ -189,7 +189,7 @@ public class Session : IConfigurableSession
     }
 #endif
 
-    // The setting lives on ConfigOptions only; a custom IConfigOptions keeps the default (off).
+    /// <summary>The setting lives on ConfigOptions only; a custom IConfigOptions keeps the default (off).</summary>
     private static bool UsesServiceUrl(IConfigOptions configOptions) => configOptions is ConfigOptions { UseServiceUrl: true };
 
     private void ValidateRegionName(bool useServiceUrl)
@@ -273,7 +273,7 @@ public class Session : IConfigurableSession
     }
 
 #if NET10_0_OR_GREATER
-    // Obtain a configuration of the live one's type without calling the injected helper again.
+    /// <summary>Obtain a configuration of the live one's type without calling the injected helper again.</summary>
     internal static ClientConfig? CreateFreshConfig(Type clientType, ClientConfig liveConfig)
     {
         if (StaticConfigFactories.TryGetValue(liveConfig, out var createConfig))
@@ -391,8 +391,10 @@ public class Session : IConfigurableSession
         (AmazonServiceClient)Activator.CreateInstance(type, credentials, config)!;
 
 #if NET10_0_OR_GREATER
-    // The generated caller uses UnsafeAccessor. Only delegates cross this boundary: no DAM
-    // requirements are imposed on an accessor signature or on existing consumer Type APIs.
+    /// <summary>
+    /// The generated caller uses UnsafeAccessor. Only delegates cross this boundary: no DAM
+    /// requirements are imposed on an accessor signature or on existing consumer Type APIs.
+    /// </summary>
     private static void RegisterGeneratedClient(Type type, Func<IServiceMetadata> metadata, Func<ClientConfig> config,
                                                 Func<AWSCredentials, ClientConfig, AmazonServiceClient?> create) =>
         GeneratedClientRegistry.RegisterClient(type, metadata, config, create);

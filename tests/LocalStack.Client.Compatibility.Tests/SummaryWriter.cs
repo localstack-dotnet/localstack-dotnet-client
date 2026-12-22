@@ -96,6 +96,6 @@ internal static class SummaryWriter
 
     private static string Line(string format, params object[] arguments) => string.Format(CultureInfo.InvariantCulture, format, arguments);
 
-    // Split and join, not Replace: .NET Framework has no Replace overload that takes a StringComparison.
+    /// <summary>Split and join, not Replace: .NET Framework has no Replace overload that takes a StringComparison.</summary>
     private static string Cell(string text) => string.Join(" ", string.Join("\\|", text.Split('|')).Split('\n'));
 }

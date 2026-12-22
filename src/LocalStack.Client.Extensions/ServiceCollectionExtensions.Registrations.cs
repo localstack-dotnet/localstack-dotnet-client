@@ -15,7 +15,7 @@ public static partial class ServiceCollectionExtensions
         Func<IServiceProvider, AWSOptions> implementationFactory, ServiceLifetime lifetime = ServiceLifetime.Singleton) =>
         collection.TryAddDefaultAWSOptions(implementationFactory, lifetime);
 
-    // Prefer the existing options overloads for untyped nulls on compilers that understand priority.
+    /// <summary>Prefer the existing options overloads for untyped nulls on compilers that understand priority.</summary>
     [OverloadResolutionPriority(-1)]
     public static IServiceCollection AddAwsService<TService>(this IServiceCollection collection,
         Action<ClientConfig, IServiceProvider>? configAction, ServiceLifetime lifetime = ServiceLifetime.Singleton)

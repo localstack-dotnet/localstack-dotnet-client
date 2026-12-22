@@ -20,7 +20,7 @@ namespace LocalStack.Client.NativeAot.Tests;
 
 public sealed class NativeAotTests
 {
-    // The Type-based overloads are part of the public contract under test.
+    /// <summary>The Type-based overloads are part of the public contract under test.</summary>
     private static readonly Type S3Interface = typeof(IAmazonS3);
     private static readonly Type S3Implementation = typeof(AmazonS3Client);
     private static readonly Type SqsInterface = typeof(IAmazonSQS);

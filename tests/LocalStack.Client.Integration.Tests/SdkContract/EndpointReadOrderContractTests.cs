@@ -34,7 +34,7 @@ public sealed class EndpointReadOrderContractTests : IDisposable
     private const string Bucket = "probe-bucket";
     private const string LibraryHttpsEndpoint = "https://library-endpoint:4566";
 
-    // Type values, not literals, so the calls exercise the Type overloads the generic ones would bypass.
+    /// <summary>Type values, not literals, so the calls exercise the Type overloads the generic ones would bypass.</summary>
     private static readonly System.Type S3Interface = typeof(IAmazonS3);
     private static readonly System.Type S3Implementation = typeof(AmazonS3Client);
     private static readonly System.Type IotDataInterface = typeof(IAmazonIotData);
@@ -361,7 +361,7 @@ public sealed class EndpointReadOrderContractTests : IDisposable
     /// <summary>An S3 client the generator does not register (it is private), so the library builds it by reflection.</summary>
     private sealed class FallbackClient : AmazonServiceClient
     {
-        // The reflection fallback reads this private field by name, as it does on the SDK's own clients.
+        /// <summary>The reflection fallback reads this private field by name, as it does on the SDK's own clients.</summary>
         private static readonly Amazon.Runtime.Internal.IServiceMetadata serviceMetadata = new FallbackMetadata();
 
         public FallbackClient(AWSCredentials credentials, AmazonS3Config clientConfig) : base(credentials, clientConfig)

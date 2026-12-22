@@ -15,7 +15,7 @@ public sealed class BuildContext : FrostingContext
     /// </summary>
     public const string ReleaseBranchPrefix = "release/";
 
-    // Cached package versions to ensure consistency across pack/publish operations
+    /// <summary>Cached package versions to ensure consistency across pack/publish operations</summary>
     private string? _clientPackageVersion;
     private string? _extensionsPackageVersion;
 
@@ -434,7 +434,7 @@ public sealed class BuildContext : FrostingContext
         return NuGetVersion.TryParse($"0.0.0-{sanitised}", out var _) ? sanitised : $"g{sanitised}";
     }
 
-    // Test projects that set this property are published and run as native executables by CI, not by 'dotnet test'.
+    /// <summary>Test projects that set this property are published and run as native executables by CI, not by 'dotnet test'.</summary>
     private const string RunsAsPublishedExecutableProperty = "LocalStackTestRunsAsPublishedExecutable";
     private const string TargetFrameworksProperty = "TargetFrameworks";
     private const string TargetFrameworkProperty = "TargetFramework";
@@ -450,7 +450,7 @@ public sealed class BuildContext : FrostingContext
         return frameworks.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     }
 
-    // Asks MSBuild for evaluated property values, so values built from Directory.Build.props properties resolve.
+    /// <summary>Asks MSBuild for evaluated property values, so values built from Directory.Build.props properties resolve.</summary>
     private static Dictionary<string, string> GetProjectProperties(string csprojPath, params string[] propertyNames)
     {
         var dotnetHost = System.Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ??

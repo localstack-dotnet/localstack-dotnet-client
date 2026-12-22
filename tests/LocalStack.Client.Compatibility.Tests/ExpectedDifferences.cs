@@ -17,7 +17,7 @@ internal static class ExpectedDifferences
 
     public static IReadOnlyDictionary<string, ExpectedRow> Read(string path)
     {
-        using JsonDocument document = JsonDocument.Parse(File.ReadAllText(path));
+        using var document = JsonDocument.Parse(File.ReadAllText(path));
         var rows = new Dictionary<string, ExpectedRow>(StringComparer.Ordinal);
         foreach (var row in document.RootElement.GetProperty("rows").EnumerateObject())
         {

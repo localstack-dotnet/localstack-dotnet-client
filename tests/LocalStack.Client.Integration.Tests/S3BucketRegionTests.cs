@@ -91,7 +91,7 @@ public sealed class S3BucketRegionTests : IDisposable
             BucketName = Bucket,
             PutBucketConfiguration = new PutBucketConfiguration { LocationConstraint = Amazon.S3.BucketLocationConstraint.FindValue("sa-east-1") },
         }, cancellationToken));
-        var region = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket, BucketRegion = Amazon.S3.S3Region.USWest1 },
+        var region = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket, BucketRegion = S3Region.USWest1 },
             cancellationToken));
         // A directory-bucket location: the SDK writes no constraint for it, so a handler that filled one would show here.
         var located = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest
@@ -99,7 +99,7 @@ public sealed class S3BucketRegionTests : IDisposable
             BucketName = Bucket,
             PutBucketConfiguration = new PutBucketConfiguration
             {
-                Location = new Amazon.S3.Model.LocationInfo { Name = "usw2-az1", Type = Amazon.S3.LocationType.AvailabilityZone },
+                Location = new LocationInfo { Name = "usw2-az1", Type = Amazon.S3.LocationType.AvailabilityZone },
             },
         }, cancellationToken));
 
@@ -110,7 +110,7 @@ public sealed class S3BucketRegionTests : IDisposable
         Assert.Empty(located.LocationConstraints);
     }
 
-    public static TheoryData<string> OptOuts => new() { "BucketRegion", "BucketRegionName", "UseClientRegion", "Location", "LocationConstraint" };
+    public static TheoryData<string> OptOuts => ["BucketRegion", "BucketRegionName", "UseClientRegion", "Location", "LocationConstraint"];
 
     [Theory, MemberData(nameof(OptOuts))]
     public async Task PutBucket_Should_Not_Write_A_Region_When_The_Request_Opts_Out_Async(string optOut)
@@ -276,7 +276,7 @@ public sealed class S3BucketRegionTests : IDisposable
             // The AWS SDK's own choice with no ambient region: no constraint, as Plain_Sdk_Client_Should_Keep_The_Sdk_Behavior_Async shows.
             Assert.Empty(first.LocationConstraints);
             Assert.Empty(second.LocationConstraints);
-            Assert.Single(warnings.Lines, line => IsHandlerWarning(line));
+            Assert.Single(warnings.Lines, IsHandlerWarning);
         }
         finally
         {
@@ -285,7 +285,6 @@ public sealed class S3BucketRegionTests : IDisposable
             S3BucketRegion.ResetFailsafe();
         }
     }
-
 
     [Fact]
     public async Task Handler_Should_Disarm_And_Continue_When_The_Trace_Listener_Throws_Async()
@@ -373,7 +372,7 @@ public sealed class S3BucketRegionTests : IDisposable
             // Disarmed for the process: the SDK's own choice with no ambient region, no constraint, for both requests.
             Assert.Empty(first.LocationConstraints);
             Assert.Empty(second.LocationConstraints);
-            Assert.Single(warnings.Lines, line => IsHandlerWarning(line));
+            Assert.Single(warnings.Lines, IsHandlerWarning);
         }
         finally
         {
@@ -416,7 +415,7 @@ public sealed class S3BucketRegionTests : IDisposable
 
     private static PutBucketRequest OptedOut(string optOut) => optOut switch
     {
-        "BucketRegion" => new PutBucketRequest { BucketName = Bucket, BucketRegion = Amazon.S3.S3Region.USWest1 },
+        "BucketRegion" => new PutBucketRequest { BucketName = Bucket, BucketRegion = S3Region.USWest1 },
         "BucketRegionName" => new PutBucketRequest { BucketName = Bucket, BucketRegionName = "us-west-2" },
         "UseClientRegion" => new PutBucketRequest { BucketName = Bucket, UseClientRegion = false },
         "Location" => new PutBucketRequest
@@ -424,7 +423,7 @@ public sealed class S3BucketRegionTests : IDisposable
             BucketName = Bucket,
             PutBucketConfiguration = new PutBucketConfiguration
             {
-                Location = new Amazon.S3.Model.LocationInfo { Name = "usw2-az1", Type = Amazon.S3.LocationType.AvailabilityZone },
+                Location = new LocationInfo { Name = "usw2-az1", Type = Amazon.S3.LocationType.AvailabilityZone },
             },
         },
         _ => new PutBucketRequest

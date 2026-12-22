@@ -200,8 +200,8 @@ internal static class Program
     private static void WriteVersions(Utf8JsonWriter writer)
     {
         writer.WriteStartObject("versions");
-        writer.WriteString("localStackClient", InformationalVersion(typeof(LocalStack.Client.Session).Assembly));
-        writer.WriteString("localStackClientExtensions", InformationalVersion(typeof(LocalStack.Client.Extensions.ServiceCollectionExtensions).Assembly));
+        writer.WriteString("localStackClient", InformationalVersion(typeof(Session).Assembly));
+        writer.WriteString("localStackClientExtensions", InformationalVersion(typeof(Extensions.ServiceCollectionExtensions).Assembly));
         writer.WriteString("awsSdkCore", FileVersion(typeof(AmazonServiceClient).Assembly));
         writer.WriteString("awsSdkSetup", FileVersion(typeof(Amazon.Extensions.NETCore.Setup.AWSOptions).Assembly));
         writer.WriteString("awsSdkServices", ServiceAssemblyVersions());

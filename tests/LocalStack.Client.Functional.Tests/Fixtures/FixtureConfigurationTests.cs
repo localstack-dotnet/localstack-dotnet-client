@@ -19,7 +19,7 @@ public sealed class FixtureConfigurationTests
             ["LocalStack__Session__AwsSessionToken"] = "ambient-token",
             ["LocalStack__Session__RegionName"] = "us-west-2",
         };
-        Dictionary<string, string?> previous = overrides.Keys.ToDictionary(
+        var previous = overrides.Keys.ToDictionary(
             key => key, Environment.GetEnvironmentVariable, StringComparer.Ordinal);
 
         try

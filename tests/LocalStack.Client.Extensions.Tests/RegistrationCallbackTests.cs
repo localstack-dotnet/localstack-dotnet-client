@@ -79,7 +79,7 @@ public sealed class RegistrationCallbackTests
         services.AddSingleton(Mock.Of<ISession>(MockBehavior.Strict));
         services.AddAwsService<IAmazonS3>((_, _) => throw new InvalidOperationException());
         using var provider = services.BuildServiceProvider();
-        var error = Assert.Throws<LocalStackClientConfigurationException>(() => provider.GetRequiredService<IAmazonS3>());
+        var error = Assert.Throws<LocalStackClientConfigurationException>(provider.GetRequiredService<IAmazonS3>);
         Assert.Contains(nameof(IConfigurableSession), error.Message, StringComparison.Ordinal);
     }
 

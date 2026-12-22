@@ -18,6 +18,13 @@
     <Compile Include="../LocalStack.Client.Functional.Tests/Fixtures/EgressBlockedException.cs" Link="EgressBlockedException.cs" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The functional tests have these as global usings; the linked files rely on them. -->
+    <Using Include="System" />
+    <Using Include="System.Globalization" />
+    <Using Include="System.Net" />
+    <Using Include="System.Threading.Tasks" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../../src/LocalStack.Client.Extensions/LocalStack.Client.Extensions.csproj" />
   </ItemGroup>
 </Project>

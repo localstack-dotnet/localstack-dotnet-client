@@ -20,7 +20,7 @@ public sealed class EverySdkClientCreationTests : IDisposable
     private const string StandardEndpoint = "http://b-host:4566/";
 
     // Written out independently of the library's detection.
-    private static readonly HashSet<string> RegionRejectingServiceIds = new(StringComparer.Ordinal) { "IoT Data Plane", "IoT Jobs Data Plane", "MediaStore Data" };
+    private static readonly HashSet<string> RegionRejectingServiceIds = [with(StringComparer.Ordinal), "IoT Data Plane", "IoT Jobs Data Plane", "MediaStore Data"];
 
     private readonly RegionTestEnvironment _environment = new();
 
@@ -130,10 +130,9 @@ public sealed class EverySdkClientCreationTests : IDisposable
     }
 
     private static List<Type> SdkClientTypes() =>
-        Directory.EnumerateFiles(AppContext.BaseDirectory, "AWSSDK.*.dll")
+        [.. Directory.EnumerateFiles(AppContext.BaseDirectory, "AWSSDK.*.dll")
                  .SelectMany(file => Assembly.Load(AssemblyName.GetAssemblyName(file)).GetExportedTypes())
-                 .Where(type => !type.IsAbstract && typeof(AmazonServiceClient).IsAssignableFrom(type))
-                 .ToList();
+                 .Where(type => !type.IsAbstract && typeof(AmazonServiceClient).IsAssignableFrom(type))];
 
     /// <summary>The library creation path a row uses.</summary>
     private static class CreationPath

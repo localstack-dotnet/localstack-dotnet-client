@@ -27,7 +27,6 @@ global using Amazon.SQS.Model;
 global using AutoFixture;
 global using DotNet.Testcontainers.Builders;
 global using LocalStack.Client.Contracts;
-global using LocalStack.Client.Enums;
 global using LocalStack.Client.Extensions;
 global using LocalStack.Client.Extensions.Tests.Extensions;
 global using LocalStack.Client.Functional.Tests.CloudFormation;

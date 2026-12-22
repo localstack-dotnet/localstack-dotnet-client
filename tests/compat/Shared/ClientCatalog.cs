@@ -20,7 +20,7 @@ internal static class ClientCatalog
         IEnumerable<string> assemblyFiles = Directory.GetFiles(AppContext.BaseDirectory, "AWSSDK.*.dll").OrderBy(path => path, StringComparer.Ordinal);
         foreach (var assemblyFile in assemblyFiles)
         {
-            Assembly assembly = Assembly.Load(AssemblyName.GetAssemblyName(assemblyFile));
+            var assembly = Assembly.Load(AssemblyName.GetAssemblyName(assemblyFile));
             foreach (var implementation in assembly.GetExportedTypes().Where(IsServiceClient))
             {
                 var configType = ConfigType(implementation);

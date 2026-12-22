@@ -97,7 +97,7 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
             Discover(compilation.Assembly.GetTypeByMetadataName(name), own: true);
         }
 
-        Dictionary<string, IAssemblySymbol> assemblies = compilation.References.Select(compilation.GetAssemblyOrModuleSymbol).OfType<IAssemblySymbol>()
+        var assemblies = compilation.References.Select(compilation.GetAssemblyOrModuleSymbol).OfType<IAssemblySymbol>()
             .GroupBy(assembly => assembly.Identity.GetDisplayName(), StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
         foreach (var reference in references)
@@ -145,7 +145,7 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
                 continue;
             }
 
-            var cache = References.GetValue(reference, _ => new Dictionary<string, ReferenceModel>(StringComparer.Ordinal));
+            var cache = References.GetValue(reference, _ => [with(StringComparer.Ordinal)]);
             lock (cache)
             {
                 if (!cache.ContainsKey(coreIdentity))
@@ -213,7 +213,7 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
             (ctor.Parameters.Length == 2 &&
                 ((!Same(ctor.Parameters[0].Type, credentials) &&
                     (compilation.ClassifyCommonConversion(credentials, ctor.Parameters[0].Type).IsImplicit ||
-                     ctor.Parameters[0].Type is INamedTypeSymbol first && DerivesFrom(first, credentials))) ||
+                     (ctor.Parameters[0].Type is INamedTypeSymbol first && DerivesFrom(first, credentials)))) ||
                  (ctor.Parameters[1].Type is INamedTypeSymbol other && !DerivesFrom(other, configBase) &&
                     (other.TypeKind == TypeKind.Interface || compilation.ClassifyCommonConversion(configBase, other).IsImplicit))))))
         {
@@ -393,8 +393,8 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
 
         var reference = compilation.GetMetadataReference(type.ContainingAssembly);
         return compilation.IsSymbolAccessibleWithin(type, compilation.Assembly) &&
-            (Same(type.ContainingAssembly, compilation.Assembly) || reference != null &&
-                (reference.Properties.Aliases.IsDefaultOrEmpty || reference.Properties.Aliases.Contains("global", StringComparer.Ordinal))) &&
+            (Same(type.ContainingAssembly, compilation.Assembly) || (reference != null &&
+                (reference.Properties.Aliases.IsDefaultOrEmpty || reference.Properties.Aliases.Contains("global", StringComparer.Ordinal)))) &&
             HasUniqueName(compilation, type);
     }
 
@@ -436,7 +436,7 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
     }
 
     private static bool DerivesFrom(INamedTypeSymbol type, INamedTypeSymbol baseType) =>
-        Same(type, baseType) || Hierarchy(type, baseType).LastOrDefault()?.BaseType is INamedTypeSymbol last && Same(last, baseType);
+        Same(type, baseType) || (Hierarchy(type, baseType).LastOrDefault()?.BaseType is INamedTypeSymbol last && Same(last, baseType));
 
     private static bool Same(ISymbol? first, ISymbol? second) => SymbolEqualityComparer.Default.Equals(first, second);
 

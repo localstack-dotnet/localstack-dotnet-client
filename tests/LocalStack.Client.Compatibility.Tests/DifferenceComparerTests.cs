@@ -37,7 +37,7 @@ public sealed class DifferenceComparerTests
             [$"Scenario g/Interface/S3 (row B4): field creation is 3.0 'ok', 3.1 'ok', which none of the row's listed deltas for the field matches: creation: '{current}' -> 'ok'.",
              $"Row B4: the listed delta creation: '{current}' -> 'ok' happened in no scenario."],
             Failures(Observe(("creation", "ok")), Observe(("creation", "ok")), expected), StringComparer.Ordinal);
-        Assert.Equal<string>([], Failures(Observe(("creation", current)), Observe(("creation", "ok")), expected));
+        Assert.Equal([], Failures(Observe(("creation", current)), Observe(("creation", "ok")), expected));
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public sealed class DifferenceComparerTests
         var expected = Expect(BooleanCreationDelta(other), new ExpectedDelta("config.proxy", "A", "none"));
         var v30 = Observe(("creation", "ok"), ("config.proxy", "A"));
 
-        Assert.Equal<string>([], Failures(v30, Observe(("creation", "ok"), ("config.proxy", "none")), expected));
+        Assert.Equal([], Failures(v30, Observe(("creation", "ok"), ("config.proxy", "none")), expected));
         Assert.Equal(
             ["Scenario g/Interface/S3 (row B4): field config.proxy is 3.0 'A', 3.1 'A', which none of the row's listed deltas for the field matches: config.proxy: 'A' -> 'none'.",
              "Row B4: the listed delta config.proxy: 'A' -> 'none' happened in no scenario."],

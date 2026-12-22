@@ -15,7 +15,7 @@ internal sealed class HarnessRun(IReadOnlyDictionary<string, string> versions, I
 
     public static HarnessRun Read(string path)
     {
-        using JsonDocument document = JsonDocument.Parse(File.ReadAllText(path));
+        using var document = JsonDocument.Parse(File.ReadAllText(path));
         var root = document.RootElement;
 
         return new HarnessRun(Strings(root.GetProperty("versions")),

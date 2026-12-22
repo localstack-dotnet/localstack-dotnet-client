@@ -84,7 +84,7 @@ internal sealed class RequestCapture : IDisposable
         var authorization = request.Headers.TryGetValue("Authorization", out var value) ? value : string.Empty;
         var scope = CredentialScope.Match(authorization);
         var captured = new CapturedRequest(AmazonServiceClient.ComposeUrl(request).AbsoluteUri,
-            LocationConstraint.Matches(body).Cast<Match>().Select(match => match.Groups["value"].Value).ToList(), scope.Success ? scope.Groups["region"].Value : null);
+            [.. LocationConstraint.Matches(body).Cast<Match>().Select(match => match.Groups["value"].Value)], scope.Success ? scope.Groups["region"].Value : null);
         lock (_requests)
         {
             _requests.Add(captured);

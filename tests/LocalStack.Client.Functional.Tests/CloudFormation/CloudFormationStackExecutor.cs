@@ -69,7 +69,7 @@ internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation 
 
         if (changeSetType == ChangeSetType.UPDATE && existingStack != null)
         {
-            tags = existingStack.Tags ?? new List<Tag>();
+            tags = existingStack.Tags ?? [];
         }
 
         var shaTag = tags.Find(x => string.Equals(x.Key, SHA256_TAG, StringComparison.Ordinal));
@@ -390,7 +390,7 @@ internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation 
                 do
                 {
                     // slopwatch-ignore: SW004 Poll DescribeChangeSet until creation finishes so its status and failure reason can be inspected. Duplicate: https://github.com/Aaronontheweb/dotnet-slopwatch/issues/169
-                    await Task.Delay(this.StackPollingDelay, token).ConfigureAwait(false);
+                    await Task.Delay(StackPollingDelay, token).ConfigureAwait(false);
                     response = await cloudFormationClient.DescribeChangeSetAsync(request, token).ConfigureAwait(false);
                     deadline.LastStatus = response.Status.ToString(CultureInfo.InvariantCulture);
                 } while (response.Status == ChangeSetStatus.CREATE_IN_PROGRESS || response.Status == ChangeSetStatus.CREATE_PENDING);

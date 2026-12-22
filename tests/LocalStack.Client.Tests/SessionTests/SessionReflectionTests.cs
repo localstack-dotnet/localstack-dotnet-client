@@ -96,7 +96,7 @@ public class SessionReflectionTests
     {
         var sessionReflection = new SessionReflection();
 
-        Assert.Throws<InvalidOperationException>(() => sessionReflection.ExtractServiceMetadata<MockAmazonServiceClient>());
+        Assert.Throws<InvalidOperationException>(sessionReflection.ExtractServiceMetadata<MockAmazonServiceClient>);
     }
 
     private sealed class NullMetadataClient : MockAmazonServiceClient

@@ -169,8 +169,8 @@ internal static class PackageOperations
             var nuGetListItem = context.NuGetList(packageId, nuGetListSettings).Single(item => string.Equals(item.Name, packageId, StringComparison.Ordinal));
             var latestPackVersionStr = nuGetListItem.Version;
 
-            Version packageVersion = Version.Parse(version);
-            Version latestPackVersion = Version.Parse(latestPackVersionStr);
+            var packageVersion = Version.Parse(version);
+            var latestPackVersion = Version.Parse(latestPackVersionStr);
 
             if (packageVersion <= latestPackVersion)
             {

@@ -1,10 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using Amazon.Runtime.Internal;
 using LocalStack.Client.Integration.Tests.SdkContract;
-using Type = System.Type;
 
 namespace LocalStack.Client.Integration.Tests;
 
@@ -52,7 +50,7 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
     private readonly TemporaryProfiles _profiles = new();
     private readonly ProcessEnvironmentScope _environment = new(TouchedVariables);
 
-    public static TheoryData<string> Services => new() { "RDS", "Neptune", "DocDB" };
+    public static TheoryData<string> Services => ["RDS", "Neptune", "DocDB"];
 
     public void Dispose()
     {
@@ -84,7 +82,7 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
         using var culture = new CultureScope();
         using var capture = new RequestCapture();
         var config = new Config(new ConfigOptions(EmulatorHost, useSsl: false, edgePort: EmulatorPort, useServiceUrl: true));
-        PresignCase presign = PresignCase.Create(service, CreateSession(config));
+        var presign = PresignCase.Create(service, CreateSession(config));
         using var client = presign.Client;
 
         Assert.Null(client.Config.RegionEndpoint);
@@ -104,7 +102,7 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
         FallbackInternalConfigurationFactory.Reset();
         using var capture = new RequestCapture();
         var config = new Config(new ConfigOptions("library-endpoint", useSsl: false, edgePort: EmulatorPort));
-        PresignCase presign = PresignCase.Create(service, CreateSession(config));
+        var presign = PresignCase.Create(service, CreateSession(config));
         using var client = presign.Client;
 
         var reached = await capture.CaptureAsync(presign.Call);

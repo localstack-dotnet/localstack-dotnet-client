@@ -1,6 +1,3 @@
-using System.Collections.Generic;
-using Amazon.Runtime.Internal;
-
 namespace LocalStack.Client.Tests.SessionTests;
 
 /// <summary>
@@ -18,7 +15,7 @@ internal sealed class AwsEnvironmentScope : IDisposable
         "AWS_ENDPOINT_URL_SNS", "AWS_IGNORE_CONFIGURED_ENDPOINT_URLS", "AWS_USE_FIPS_ENDPOINT", "AWS_USE_DUALSTACK_ENDPOINT", "AWS_EC2_METADATA_DISABLED",
     ];
 
-    private readonly Dictionary<string, string?> _saved = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string?> _saved = [with(StringComparer.Ordinal)];
 
     public AwsEnvironmentScope()
     {

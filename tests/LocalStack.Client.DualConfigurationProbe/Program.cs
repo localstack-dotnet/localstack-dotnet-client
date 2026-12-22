@@ -1,15 +1,9 @@
-using System;
-using System.Globalization;
 using System.Linq;
 using System.Threading;
-using System.Threading.Tasks;
 using Amazon.Runtime;
 using Amazon.S3;
 using Amazon.S3.Model;
 using Amazon.SimpleNotificationService;
-using Amazon.SimpleNotificationService.Model;
-using LocalStack.Client;
-using LocalStack.Client.Contracts;
 using LocalStack.Client.Extensions;
 using LocalStack.Client.Functional.Tests.Fixtures;
 using LocalStack.Client.Options;

@@ -1,8 +1,4 @@
-using System;
 using System.Collections.Concurrent;
-using System.Globalization;
-using System.Net;
-using System.Threading.Tasks;
 using Amazon.Runtime;
 using Amazon.Runtime.Internal;
 

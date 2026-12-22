@@ -41,7 +41,7 @@ public class SessionStaticFactoryTests
     {
         var session = CreateSession();
 
-        var exception = Assert.Throws<TargetInvocationException>(() => session.CreateClientByInterface<IMockThrowingFactoryAmazonService>());
+        var exception = Assert.Throws<TargetInvocationException>(session.CreateClientByInterface<IMockThrowingFactoryAmazonService>);
 
         Assert.Same(IMockThrowingFactoryAmazonService.Failure, exception.InnerException);
     }

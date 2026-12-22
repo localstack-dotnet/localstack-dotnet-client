@@ -47,7 +47,7 @@ internal static class LibraryAdapter
 
     public static void AddMetadata(IDictionary<string, string> observations, string serviceId)
     {
-        AwsServiceEndpointMetadata? metadata = AwsServiceEndpointMetadata.ByName(serviceId);
+        var metadata = AwsServiceEndpointMetadata.ByName(serviceId);
         observations["metadata.cliName"] = metadata?.CliName ?? Observation.None;
         observations["metadata.enum"] = metadata is null
             ? Observation.None

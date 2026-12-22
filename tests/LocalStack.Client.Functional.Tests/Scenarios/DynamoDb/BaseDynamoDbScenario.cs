@@ -61,7 +61,7 @@ public abstract class BaseDynamoDbScenario : BaseScenario
 
         var movieEntity = new Fixture().Create<MovieEntity>();
         var modelJson = JsonSerializer.Serialize(movieEntity);
-        Document item = Document.FromJson(modelJson);
+        var item = Document.FromJson(modelJson);
 
         await targetTable.PutItemAsync(item, TestContext.Current.CancellationToken);
 
@@ -89,7 +89,7 @@ public abstract class BaseDynamoDbScenario : BaseScenario
         List<Document> documents = [.. movieEntities.Select(entity =>
                                                 {
                                                     var serialize = JsonSerializer.Serialize(entity);
-                                                    Document item = Document.FromJson(serialize);
+                                                    var item = Document.FromJson(serialize);
 
                                                     return item;
                                                 }),];
@@ -102,7 +102,7 @@ public abstract class BaseDynamoDbScenario : BaseScenario
         // Fix: Use ScanConfig instead of DynamoDBOperationConfig
         var scanConfig = new ScanConfig() { OverrideTableName = tableName, IndexName = TestConstants.MovieTableMovieIdGsi };
 
-        var returnedMovieEntities = await DynamoDbContext.ScanAsync<MovieEntity>(new List<ScanCondition>(), scanConfig).GetRemainingAsync(TestContext.Current.CancellationToken);
+        var returnedMovieEntities = await DynamoDbContext.ScanAsync<MovieEntity>([], scanConfig).GetRemainingAsync(TestContext.Current.CancellationToken);
 
         Assert.NotNull(movieEntities);
         Assert.NotEmpty(movieEntities);

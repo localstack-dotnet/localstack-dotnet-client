@@ -22,7 +22,7 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
     private const string ProfileEndpoint = "http://b-host:4566/";
 
     // Written out independently of the library's detection.
-    private static readonly HashSet<string> RegionRejectingServiceIds = new(StringComparer.Ordinal) { "IoT Data Plane", "IoT Jobs Data Plane", "MediaStore Data" };
+    private static readonly HashSet<string> RegionRejectingServiceIds = [with(StringComparer.Ordinal), "IoT Data Plane", "IoT Jobs Data Plane", "MediaStore Data"];
 
     private readonly string _profileDirectory = Path.Combine(Path.GetTempPath(), "localstack-catalog-precedence-" + Guid.NewGuid().ToString("N"));
 
@@ -50,8 +50,7 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
     public void Catalog_Clients_That_Reject_RegionEndpoint_Should_Be_The_Known_Data_Plane_Clients()
     {
         // If AWS adds a service with this contract, this names it; the library needs no change for it.
-        List<string> rejecting = CatalogClients().Select(client => client.ServiceId).Where(RejectsRegionEndpoint).Distinct(StringComparer.Ordinal)
-                                                 .OrderBy(id => id, StringComparer.Ordinal).ToList();
+        List<string> rejecting = [.. CatalogClients().Select(client => client.ServiceId).Where(RejectsRegionEndpoint).Distinct(StringComparer.Ordinal).OrderBy(id => id, StringComparer.Ordinal)];
 
         Assert.Equal(RegionRejectingServiceIds.OrderBy(id => id, StringComparer.Ordinal), rejecting, StringComparer.Ordinal);
     }
@@ -87,7 +86,7 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
         {
             client = session.CreateClientByImplementation(clientType);
         }
-        catch (Exception exception) when (exception is AmazonClientException or System.Reflection.TargetInvocationException)
+        catch (Exception exception) when (exception is AmazonClientException or TargetInvocationException)
         {
             return $"creation failed: {(exception.InnerException ?? exception).Message}";
         }
@@ -142,7 +141,7 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
         var clients = new List<(Type, string)>();
         foreach (var file in Directory.EnumerateFiles(AppContext.BaseDirectory, "AWSSDK.*.dll"))
         {
-            System.Reflection.Assembly assembly = System.Reflection.Assembly.Load(System.Reflection.AssemblyName.GetAssemblyName(file));
+            var assembly = Assembly.Load(AssemblyName.GetAssemblyName(file));
             foreach (var type in assembly.GetExportedTypes().Where(type => !type.IsAbstract && typeof(AmazonServiceClient).IsAssignableFrom(type)))
             {
                 var serviceId = reflection.CreateClientConfig(type).ServiceId;

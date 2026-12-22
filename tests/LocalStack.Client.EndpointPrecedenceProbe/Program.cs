@@ -1,19 +1,13 @@
-using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Threading;
-using System.Threading.Tasks;
 using Amazon.Runtime;
 using Amazon.S3;
 using Amazon.S3.Model;
 using Amazon.SimpleNotificationService;
-using Amazon.SimpleNotificationService.Model;
-using LocalStack.Client;
-using LocalStack.Client.Contracts;
 using LocalStack.Client.Extensions;
 using LocalStack.Client.Functional.Tests.Fixtures;
 using LocalStack.Client.Options;
@@ -68,7 +62,7 @@ internal static class Program
         var b = new Emulator("B", "b", new Uri(Required(configuration, "PROBE_ENDPOINT_B")), suffix);
         EmulatorEgressGuard.Allow(a.Endpoint);
         EmulatorEgressGuard.Allow(b.Endpoint);
-        ProbeCase probeCase = ProbeCase.Create(caseName, a, b);
+        var probeCase = ProbeCase.Create(caseName, a, b);
         probeCase.ValidateInputs();
 
         var run = new ProbeRun();

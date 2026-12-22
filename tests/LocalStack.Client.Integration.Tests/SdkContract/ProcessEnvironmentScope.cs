@@ -26,7 +26,7 @@ internal sealed class ProcessEnvironmentScope : IDisposable
         IgnoreEndpointVariables, "AWS_USE_FIPS_ENDPOINT", "AWS_USE_DUALSTACK_ENDPOINT",
     ];
 
-    private readonly Dictionary<string, string?> _saved = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string?> _saved = [with(StringComparer.Ordinal)];
     private readonly string? _defaultProfileDirectory;
 
     public ProcessEnvironmentScope()

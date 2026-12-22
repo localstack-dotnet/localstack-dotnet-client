@@ -5,10 +5,10 @@ namespace LocalStack.Client.Extensions.Tests;
 
 public sealed class AwsSetupParityTests
 {
-    private static readonly MethodInfo[] Aws = typeof(AWSOptions).Assembly.GetExportedTypes()
+    private static readonly MethodInfo[] Aws = [.. typeof(AWSOptions).Assembly.GetExportedTypes()
         .Where(type => type.IsAbstract && type.IsSealed)
         .SelectMany(type => type.GetMethods(BindingFlags.Public | BindingFlags.Static))
-        .Where(method => method.IsDefined(typeof(ExtensionAttribute))).ToArray();
+        .Where(method => method.IsDefined(typeof(ExtensionAttribute)))];
 
     private static readonly MethodInfo[] Local = typeof(ServiceCollectionExtensions).GetMethods(BindingFlags.Public | BindingFlags.Static);
 
@@ -53,7 +53,7 @@ public sealed class AwsSetupParityTests
         foreach (var method in Local)
         {
             var priority = method.GetCustomAttribute<OverloadResolutionPriorityAttribute>()?.Priority;
-            Assert.Equal(callbacks.Contains(method) ? -1 : (int?)null, priority);
+            Assert.Equal(callbacks.Contains(method) ? -1 : null, priority);
         }
     }
 

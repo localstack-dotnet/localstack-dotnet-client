@@ -24,6 +24,6 @@ public sealed class RowKeyComparerTests
     {
         // .NET Framework's String.Remove rejects a start index at the string length, which a key without digits reaches.
         Assert.Equal(0, RowKeyComparer.Instance.Compare(key, key));
-        Assert.True(RowKeyComparer.Instance.Compare("B4", key) > 0 == string.CompareOrdinal("B", key) > 0);
+        Assert.True((RowKeyComparer.Instance.Compare("B4", key) > 0) == (string.CompareOrdinal("B", key) > 0));
     }
 }

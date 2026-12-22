@@ -40,7 +40,7 @@ internal static partial class FunctionalEgressCheck
     /// </summary>
     public static void Apply(DotNetTestSettings settings, FilePath strace, FilePath traceFile)
     {
-        var dotnetHost = System.Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ??
+        var dotnetHost = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ??
                             throw new InvalidOperationException("DOTNET_HOST_PATH is not set; run the build through the dotnet CLI.");
 
         var testArguments = settings.ArgumentCustomization;

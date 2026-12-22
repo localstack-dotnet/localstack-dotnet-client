@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using Amazon.IotData.Model;
 using Amazon.Runtime.Endpoints;
 using Amazon.S3.Model;
-using LocalStack.Client.Exceptions;
 using LocalStack.Client.Extensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -43,7 +42,7 @@ public sealed class EndpointReadOrderContractTests : IDisposable
 
     private readonly RegionTestEnvironment _environment = new();
 
-    public static TheoryData<string> Sources => new() { Source.Variable, Source.Profile };
+    public static TheoryData<string> Sources => [Source.Variable, Source.Profile];
 
     public static TheoryData<string, string, bool, bool> LibraryRows
     {
@@ -134,7 +133,7 @@ public sealed class EndpointReadOrderContractTests : IDisposable
 
         var session = CreateSession(serviceUrlSetting: false, string.Empty, useSsl: true);
 
-        var exception = Assert.Throws<MisconfiguredClientException>(() => session.CreateClientByInterface<IAmazonS3>());
+        var exception = Assert.Throws<MisconfiguredClientException>(session.CreateClientByInterface<IAmazonS3>);
         Assert.Equal("RegionName must be set unless ConfigOptions.UseServiceUrl is true.", exception.Message);
     }
 

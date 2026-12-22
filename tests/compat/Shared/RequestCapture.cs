@@ -32,7 +32,7 @@ internal static class RequestCapture
         // The .NET Framework SDK sends through HttpWebRequest.
         public void Customize(Type type, RuntimePipeline pipeline)
         {
-            pipeline.AddHandlerBefore<HttpHandler<System.IO.Stream>>(new GuardHandler());
+            pipeline.AddHandlerBefore<HttpHandler<Stream>>(new GuardHandler());
             pipeline.AddHandlerBefore<GuardHandler>(new CaptureHandler());
         }
 #else

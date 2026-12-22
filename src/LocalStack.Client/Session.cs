@@ -107,12 +107,8 @@ public class Session : IConfigurableSession
         }
 
         var clientTypeName = $"{serviceInterfaceType.Namespace}.{serviceInterfaceType.Name.Substring(1)}Client";
-        var clientType = FindClientType(serviceInterfaceType.Assembly, clientTypeName);
-
-        if (clientType == null)
-        {
+        var clientType = FindClientType(serviceInterfaceType.Assembly, clientTypeName) ??
             throw new AmazonClientException($"Failed to find service client {clientTypeName} which implements {serviceInterfaceType.FullName}.");
-        }
 
         var configOptions = _config.GetConfigOptions();
         var useServiceUrl = UsesServiceUrl(configOptions) || useServiceUrlForCall;
@@ -374,7 +370,7 @@ public class Session : IConfigurableSession
     [RequiresUnreferencedCode("Dynamically loaded client constructors require their original reflection metadata.")]
 #endif
     private static AmazonServiceClient? CreateLegacyInterface(Type type, AWSCredentials credentials, ClientConfig config) =>
-        (AmazonServiceClient?)type.GetConstructor(new[] { typeof(AWSCredentials), config.GetType() })?.Invoke(new object[] { credentials, config });
+        (AmazonServiceClient?)type.GetConstructor([typeof(AWSCredentials), config.GetType()])?.Invoke([credentials, config]);
 
 #if NET10_0_OR_GREATER
     private static AmazonServiceClient? CreateGenerated(GeneratedClientRegistry.ClientEntry entry, AWSCredentials credentials, ClientConfig config)

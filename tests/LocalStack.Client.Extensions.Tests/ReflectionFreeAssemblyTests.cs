@@ -14,8 +14,8 @@ public class ReflectionFreeAssemblyTests
     {
         var violations = new List<string>();
         var allowedCoreCalls = new List<string>();
-        Scan(typeof(global::LocalStack.Client.Session).Assembly.Location, violations, allowedCoreCalls);
-        Scan(typeof(global::LocalStack.Client.Extensions.ServiceCollectionExtensions).Assembly.Location, violations, new List<string>());
+        Scan(typeof(Session).Assembly.Location, violations, allowedCoreCalls);
+        Scan(typeof(ServiceCollectionExtensions).Assembly.Location, violations, []);
 
         Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
         // The JIT-only fallback exists, so a scanner that finds nothing cannot pass.
@@ -171,7 +171,7 @@ public class ReflectionFreeAssemblyTests
         {
             var type = metadata.GetTypeDefinition(owner);
             var matches = type.GetMethods().Where(candidate =>
-                string.Equals(metadata.GetString(metadata.GetMethodDefinition(candidate).Name), name.Substring(0, end), StringComparison.Ordinal)).ToArray();
+                string.Equals(metadata.GetString(metadata.GetMethodDefinition(candidate).Name), name[..end], StringComparison.Ordinal)).ToArray();
             if (matches.Length == 1)
             {
                 return HasRuc(metadata, matches[0]);

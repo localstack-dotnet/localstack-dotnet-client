@@ -71,17 +71,6 @@ internal static class PackageOperations
         ConsoleHelper.WritePublicationSummary(packageId, effectiveVersion, context.PackageSource, downloadUrl);
     }
 
-    public static string GetDownloadUrl(string packageSource, string packageId, string version)
-    {
-        return packageSource switch
-        {
-            BuildContext.GitHubPackageSource => $"https://github.com/localstack-dotnet/localstack-dotnet-client/packages/nuget/{packageId}",
-            BuildContext.NuGetPackageSource => $"https://www.nuget.org/packages/{packageId}/{version}",
-            BuildContext.MyGetPackageSource => $"https://www.myget.org/packages/{packageId}/{version}",
-            _ => "Unknown package source",
-        };
-    }
-
     #region Private Implementation Details
 
     private static void CreatePackage(BuildContext context, string packageId, string version)
@@ -195,6 +184,17 @@ internal static class PackageOperations
         {
             ConsoleHelper.WriteWarning($"Could not validate version against existing packages: {ex.Message}");
         }
+    }
+
+    private static string GetDownloadUrl(string packageSource, string packageId, string version)
+    {
+        return packageSource switch
+        {
+            BuildContext.GitHubPackageSource => $"https://github.com/localstack-dotnet/localstack-dotnet-client/packages/nuget/{packageId}",
+            BuildContext.NuGetPackageSource => $"https://www.nuget.org/packages/{packageId}/{version}",
+            BuildContext.MyGetPackageSource => $"https://www.myget.org/packages/{packageId}/{version}",
+            _ => "Unknown package source",
+        };
     }
 
     /// <summary>

@@ -1,6 +1,6 @@
 # Maintenance playbook
 
-Date: 2026-12-22
+Date: 2026-12-19
 
 This living procedure records the maintainer's preferred maintenance flow. Use it for a routine refresh or select the applicable steps for a focused repair. The order below is present guidance; the representative Git history at the end does not establish a universal historical sequence.
 
@@ -33,11 +33,11 @@ For each applicable mapping change, review these locations together:
 | Catalog enum | [src/LocalStack.Client/Enums/AwsService.cs](../../src/LocalStack.Client/Enums/AwsService.cs) |
 | SDK service ID, CLI name, catalog key, endpoint metadata, and `All` membership | [src/LocalStack.Client/Enums/AwsServiceEndpointMetadata.cs](../../src/LocalStack.Client/Enums/AwsServiceEndpointMetadata.cs) |
 | Central AWS service-package versions | [Directory.Packages.props](../../Directory.Packages.props) |
-| Integration package references | [tests/LocalStack.Client.Integration.Tests/LocalStack.Client.Integration.Tests.csproj](../../tests/LocalStack.Client.Integration.Tests/LocalStack.Client.Integration.Tests.csproj) |
-| Interface and concrete client construction | [CatalogEndpointPrecedenceTests.cs](../../tests/LocalStack.Client.Integration.Tests/CatalogEndpointPrecedenceTests.cs), which needs no edit per service |
+| Integration package references and test imports | [tests/LocalStack.Client.Integration.Tests/LocalStack.Client.Integration.Tests.csproj](../../tests/LocalStack.Client.Integration.Tests/LocalStack.Client.Integration.Tests.csproj), [GlobalUsings.cs](../../tests/LocalStack.Client.Integration.Tests/GlobalUsings.cs) |
+| Interface and concrete client construction | [CreateClientByInterfaceTests.cs](../../tests/LocalStack.Client.Integration.Tests/CreateClientByInterfaceTests.cs), [CreateClientByImplementationTests.cs](../../tests/LocalStack.Client.Integration.Tests/CreateClientByImplementationTests.cs) |
 | Relevant emulator operations | [tests/LocalStack.Client.Functional.Tests/Scenarios/](../../tests/LocalStack.Client.Functional.Tests/Scenarios/) and its fixtures/configuration |
 
-Reconcile spelling with the AWS SDK's actual service metadata: service IDs are exact matches and are not interchangeable with CLI names or enum names. Review compatibility effects before removing or renaming public catalog entries. The catalog test creates every AWS SDK client the Integration project references, on each creation path, and fails when the catalog does not have it. It cannot see a catalog entry whose package is not referenced, so add the package reference with the entry. Update relevant functional scenarios when operation behavior changes or needs evidence.
+Reconcile spelling with the AWS SDK's actual service metadata: service IDs are exact matches and are not interchangeable with CLI names or enum names. Review compatibility effects before removing or renaming public catalog entries. Update both construction suites for applicable clients, plus relevant functional scenarios when operation behavior changes or needs evidence. Check existing gaps rather than assuming every catalog member already has complete test coverage.
 
 Keep three evidence layers explicit: a Python mapping informs the comparison; a .NET mapping and construction test establish client configuration; a functional scenario exercises named operations on a particular emulator. None alone establishes comprehensive LocalStack service support. See [client runtime](../architecture/client-runtime.md) for the mapping contract.
 

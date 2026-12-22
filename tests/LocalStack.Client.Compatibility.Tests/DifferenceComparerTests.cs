@@ -14,18 +14,44 @@ public sealed class DifferenceComparerTests
 
     private static bool IsNetFramework => string.Equals(HarnessProcess.TargetFramework, "net472", StringComparison.Ordinal);
 
+    [Theory, InlineData(false), InlineData(true)]
+    public void Delta_For_Another_Framework_Should_Be_Neither_Required_Nor_Accepted(bool attemptMatch)
+    {
+        string other = IsNetFramework ? ModernBooleanFailure : FrameworkBooleanFailure;
+        var expected = Expect(BooleanCreationDelta(other));
+
+        string[] failures = Failures(Observe(("creation", attemptMatch ? other : "ok")), Observe(("creation", "ok")), expected);
+        Assert.Equal(
+            attemptMatch ? [$"Scenario g/Interface/S3 (row B4): field creation differs, 3.0 '{other}', 3.1 'ok', and expected-differences.json lists no delta for it."] : [],
+            failures, StringComparer.Ordinal);
+    }
+
     [Fact]
-    public void Framework_Scoped_Delta_Should_Be_Required_And_Accepted_Only_On_Its_Framework()
+    public void Delta_For_The_Current_Framework_Should_Be_Required()
     {
         string current = IsNetFramework ? FrameworkBooleanFailure : ModernBooleanFailure;
         string other = IsNetFramework ? ModernBooleanFailure : FrameworkBooleanFailure;
         var expected = Expect(BooleanCreationDelta(current), BooleanCreationDelta(other));
 
-        Assert.Empty(Failures(Observe(("creation", current)), Observe(("creation", "ok")), expected));
         Assert.Equal(
-            [$"Scenario g/Interface/S3 (row B4): field creation is 3.0 '{other}', 3.1 'ok', which none of the row's listed deltas for the field matches: creation: '{current}' -> 'ok'.",
+            [$"Scenario g/Interface/S3 (row B4): field creation is 3.0 'ok', 3.1 'ok', which none of the row's listed deltas for the field matches: creation: '{current}' -> 'ok'.",
              $"Row B4: the listed delta creation: '{current}' -> 'ok' happened in no scenario."],
-            Failures(Observe(("creation", other)), Observe(("creation", "ok")), expected), StringComparer.Ordinal);
+            Failures(Observe(("creation", "ok")), Observe(("creation", "ok")), expected), StringComparer.Ordinal);
+        Assert.Equal<string>([], Failures(Observe(("creation", current)), Observe(("creation", "ok")), expected));
+    }
+
+    [Fact]
+    public void Unscoped_Delta_Should_Keep_Exact_Values_And_Be_Required_Alongside_Scoped_Deltas()
+    {
+        string other = IsNetFramework ? ModernBooleanFailure : FrameworkBooleanFailure;
+        var expected = Expect(BooleanCreationDelta(other), new ExpectedDelta("config.proxy", "A", "none"));
+        HarnessRun v30 = Observe(("creation", "ok"), ("config.proxy", "A"));
+
+        Assert.Equal<string>([], Failures(v30, Observe(("creation", "ok"), ("config.proxy", "none")), expected));
+        Assert.Equal(
+            ["Scenario g/Interface/S3 (row B4): field config.proxy is 3.0 'A', 3.1 'A', which none of the row's listed deltas for the field matches: config.proxy: 'A' -> 'none'.",
+             "Row B4: the listed delta config.proxy: 'A' -> 'none' happened in no scenario."],
+            Failures(v30, Observe(("creation", "ok"), ("config.proxy", "A")), expected), StringComparer.Ordinal);
     }
 
     private static ExpectedDelta BooleanCreationDelta(string from) =>
@@ -95,6 +121,14 @@ public sealed class DifferenceComparerTests
         string[] failures = [.. DifferenceComparer.Compare(v30, v31, Expect()).SelectMany(row => row.Failures)];
 
         Assert.Contains("Scenario g/Interface/SNS (row B4): only the 3.0 harness ran it.", failures, StringComparer.Ordinal);
+    }
+
+    [Fact]
+    public void Row_Keys_Should_Sort_Naturally()
+    {
+        string[] keys = ["B10", "B4/blank-region", "IR-2", "B4", "B26/auto-detected", "B26"];
+
+        Assert.Equal(["B4", "B4/blank-region", "B10", "B26", "B26/auto-detected", "IR-2"], keys.OrderBy(key => key, RowKeyComparer.Instance), StringComparer.Ordinal);
     }
 
     private static string[] Failures(HarnessRun v30, HarnessRun v31, IReadOnlyDictionary<string, ExpectedRow> expected) =>

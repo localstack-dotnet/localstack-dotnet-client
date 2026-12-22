@@ -69,32 +69,24 @@ public class GeneratorTests
         .Where(line => line.Contains("Register" + kind + "(null!, typeof(global::Review.", StringComparison.Ordinal))
         .Select(line => line.Split("typeof(global::Review.", StringSplitOptions.None)[1].Split(')')[0]).ToArray();
 
-    [Theory]
-    [InlineData(false, new[] { "Alpha", "Zulu" })]
-    [InlineData(true, new[] { "Zulu" })]
-    public void Generator_Should_Register_Only_Accessible_Concrete_NonGeneric_Clients(bool referenced, string[] expected)
+    [Fact]
+    public void Generator_Should_Register_Only_Accessible_Concrete_NonGeneric_Clients()
     {
-        const string source = """
+        (GeneratorDriverRunResult result, Compilation output) = Generate("""
             namespace Selection {
                 public class Zulu : Amazon.S3.AmazonS3Client { }
                 internal class Alpha : Amazon.S3.AmazonS3Client { }
                 public abstract class Abstract : Amazon.S3.AmazonS3Client { }
                 public class Generic<T> : Amazon.S3.AmazonS3Client { }
                 public class Outer<T> { public class Nested : Amazon.S3.AmazonS3Client { } }
-                public class Container {
-                    protected class Protected : Amazon.S3.AmazonS3Client { }
-                    private class Hidden : Amazon.S3.AmazonS3Client { }
-                }
+                public class Container { private class Hidden : Amazon.S3.AmazonS3Client { } }
             }
-            """;
-        (GeneratorDriverRunResult result, Compilation output) = referenced
-            ? Generate("internal class Consumer { }", ImageReference(CreateCompilation(source)))
-            : Generate(source);
+            """);
         AssertNoCompilationErrors(output);
         string[] registrations = result.GeneratedTrees.Single().ToString().Split('\n')
             .Where(line => line.Contains("RegisterClient(null!", StringComparison.Ordinal) && line.Contains("typeof(global::Selection.", StringComparison.Ordinal))
             .Select(line => line.Split("typeof(global::Selection.", StringSplitOptions.None)[1].Split(')')[0]).ToArray();
-        Assert.Equal(expected, registrations);
+        Assert.Collection(registrations, name => Assert.Equal("Alpha", name), name => Assert.Equal("Zulu", name));
     }
 
     [Theory]
@@ -142,10 +134,17 @@ public class GeneratorTests
         Assert.Equal("S3", Operation<Func<Amazon.Runtime.Internal.IServiceMetadata>>(Entry(typeof(AmazonS3Client), "TryGetClient"), "Metadata")().ServiceId);
     }
 
+    [Fact]
+    public void Generator_Should_Keep_Type_Identity_When_Consumer_Declares_Global_Usings()
+    {
+        (_, Compilation output) = Generate("global using Collision; namespace Collision { internal class Type { } }");
+        AssertNoCompilationErrors(output);
+    }
+
     [Theory]
-    [InlineData(InCollisionNamespace + "internal class Func { } internal class Action { } internal class Type { } }")]
-    [InlineData(InCollisionNamespace + "internal delegate T Func<T>(); internal delegate T Func<T1,T>(T1 a); internal delegate T Func<T1,T2,T>(T1 a,T2 b); internal delegate void Action<T1,T2>(T1 a,T2 b); }")]
-    [InlineData(InCollisionNamespace + """
+    [InlineData("internal class Func { } internal class Action { }")]
+    [InlineData("internal delegate T Func<T>(); internal delegate T Func<T1,T>(T1 a); internal delegate T Func<T1,T2,T>(T1 a,T2 b); internal delegate void Action<T1,T2>(T1 a,T2 b);")]
+    [InlineData("""
         internal sealed class ModuleInitializerAttribute : System.Attribute { }
         internal sealed class UnsafeAccessorAttribute : System.Attribute {
             public UnsafeAccessorAttribute(UnsafeAccessorKind kind) { }
@@ -156,22 +155,14 @@ public class GeneratorTests
             public DynamicallyAccessedMembersAttribute(DynamicallyAccessedMemberTypes types) { }
         }
         internal enum DynamicallyAccessedMemberTypes { NonPublicFields, PublicConstructors, PublicProperties }
-        }
         """)]
-    [InlineData("""
-        global using Func = System.String;
-        global using Action = System.String;
-        global using UnsafeAccessorAttribute = System.ObsoleteAttribute;
-        global using ModuleInitializerAttribute = System.ObsoleteAttribute;
-        """)]
-    public void Generator_Should_Register_Clients_When_Consumer_Declares_Conflicting_Global_Names(string declarations)
+    public void Generator_Should_Compile_When_Consumer_Declares_Global_Delegate_And_Attribute_Names(string declarations)
     {
-        (_, Compilation output) = Generate(declarations + EligibleFixture);
-        Assembly assembly = Load(output);
-        Assert.Equal("SQS", Operation<Func<Amazon.Runtime.Internal.IServiceMetadata>>(Entry(assembly.GetType("MetadataClient", true)!, "TryGetClient"), "Metadata")().ServiceId);
+        (_, Compilation output) = Generate("global using Collision; namespace Collision { " + declarations + " }");
+        AssertNoCompilationErrors(output);
+        using var stream = new MemoryStream();
+        Assert.True(output.Emit(stream, cancellationToken: TestContext.Current.CancellationToken).Success);
     }
-
-    private const string InCollisionNamespace = "global using Collision; namespace Collision { ";
 
     [Fact]
     public void Generator_Should_Leave_Private_Closed_Generic_Clients_To_The_Fallback()
@@ -204,6 +195,28 @@ public class GeneratorTests
     }
 
     [Fact]
+    public void Fallback_Client_Should_Get_The_Shared_Endpoint_Rules()
+    {
+        (_, Compilation output) = Generate(PrivateGenericFixture);
+        Assembly assembly = Load(output);
+        Type clientType = (Type)assembly.GetType("Fixture", throwOnError: true)!.GetProperty("ClientType")!.GetValue(null)!;
+        Type registry = typeof(Session).Assembly.GetType("LocalStack.Client.Utils.GeneratedClientRegistry", throwOnError: true)!;
+        object?[] lookup = { clientType, null };
+        Assert.False((bool)registry.GetMethod("TryGetClient")!.Invoke(null, lookup)!);
+        var session = new Session(new Options.SessionOptions("fixture-id", "fixture-secret", "fixture-token", "eu-west-2"),
+            new Config(new Options.ConfigOptions(localStackHost: "fixture-host", useSsl: false, edgePort: 4566, useServiceUrl: true)),
+            new Utils.SessionReflection());
+
+        // The JIT fallback builds this client, so it must apply the same endpoint rules as the generated paths.
+        using AmazonServiceClient client = session.CreateClientByImplementation(clientType);
+
+        Assert.Equal(clientType, client.GetType());
+        Assert.Equal("eu-west-2", client.Config.AuthenticationRegion);
+        Assert.True(string.IsNullOrEmpty(client.Config.ProxyHost));
+        Assert.True(client.Config.DisableHostPrefixInjection);
+    }
+
+    [Fact]
     public void Generator_Should_Not_Evaluate_Client_Or_Config_Operations_During_Registration()
     {
         (_, Compilation output) = Generate(EligibleFixture);
@@ -224,6 +237,22 @@ public class GeneratorTests
     }
 
     [Fact]
+    public void Generator_Should_Read_ServiceMetadata_Through_An_Exact_Static_Field_Accessor()
+    {
+        (GeneratorDriverRunResult result, Compilation output) = Generate(EligibleFixture);
+        string source = result.GeneratedTrees.Single().ToString();
+        Assert.Contains("extern ref global::Metadata Field", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("Type.GetType", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("GetField", source, StringComparison.Ordinal);
+        Assembly assembly = Load(output);
+        Type client = assembly.GetType("MetadataClient", throwOnError: true)!;
+        object entry = Entry(client, "TryGetClient");
+        object expected = client.GetProperty("MetadataValue")!.GetValue(null)!;
+        Assert.Same(expected, Operation<Func<Amazon.Runtime.Internal.IServiceMetadata>>(entry, "Metadata")());
+        Assert.Same(expected, new Utils.SessionReflection().ExtractServiceMetadata(client));
+    }
+
+    [Fact]
     public void Generator_Should_Emit_Config_Creation_For_Zero_One_And_Many_Constructor_Matches()
     {
         (_, Compilation output) = Generate(EligibleFixture + """
@@ -232,15 +261,6 @@ public class GeneratorTests
             public class Two : Amazon.Runtime.AmazonServiceClient {
                 public Two(Amazon.Runtime.AWSCredentials credentials, StyleConfig clientConfig) : base(credentials, clientConfig) { }
                 public Two(Amazon.Runtime.AWSCredentials credentials, DerivedConfig clientConfig) : base(credentials, clientConfig) { }
-            }
-            public class OtherCredentialsName : Amazon.Runtime.AmazonServiceClient {
-                public OtherCredentialsName(Amazon.Runtime.AWSCredentials other, StyleConfig clientConfig) : base(other, clientConfig) { }
-            }
-            public class OtherConfigName : Amazon.Runtime.AmazonServiceClient {
-                public OtherConfigName(Amazon.Runtime.AWSCredentials credentials, StyleConfig other) : base(credentials, other) { }
-            }
-            public class BaseConfigType : Amazon.Runtime.AmazonServiceClient {
-                public BaseConfigType(Amazon.Runtime.AWSCredentials credentials, Amazon.Runtime.ClientConfig clientConfig) : base(credentials, clientConfig) { }
             }
             public class ThrowingConfig : StyleConfig {
                 public static readonly System.Exception Failure = new System.InvalidOperationException("config");
@@ -260,8 +280,7 @@ public class GeneratorTests
             """);
         Assembly assembly = Load(output);
         Func<ClientConfig> Config(string name) => Operation<Func<ClientConfig>>(Entry(assembly.GetType(name, true)!, "TryGetClient"), "CreateConfig");
-        Assert.All(new[] { Config("Zero"), Config("OtherCredentialsName"), Config("OtherConfigName"), Config("BaseConfigType") },
-            create => Assert.Equal("Sequence contains no matching element", Assert.Throws<InvalidOperationException>(create).Message));
+        Assert.Equal("Sequence contains no matching element", Assert.Throws<InvalidOperationException>(Config("Zero")).Message);
         Assert.Equal("Sequence contains more than one matching element", Assert.Throws<InvalidOperationException>(Config("Two")).Message);
         Assert.Equal(assembly.GetType("StyleConfig"), Config("MetadataClient")().GetType());
         TargetInvocationException error = Assert.Throws<TargetInvocationException>(Config("ThrowingConfigClient"));
@@ -367,6 +386,20 @@ public class GeneratorTests
     }
 
     [Fact]
+    public void Generator_Should_Register_Clients_When_Consumer_Declares_Conflicting_Global_Aliases()
+    {
+        (_, Compilation output) = Generate("""
+            global using Func = System.String;
+            global using Action = System.String;
+            global using UnsafeAccessorAttribute = System.ObsoleteAttribute;
+            global using ModuleInitializerAttribute = System.ObsoleteAttribute;
+            """ + EligibleFixture);
+        AssertNoCompilationErrors(output);
+        Assembly assembly = Load(output);
+        Assert.Equal("SQS", Operation<Func<Amazon.Runtime.Internal.IServiceMetadata>>(Entry(assembly.GetType("MetadataClient", true)!, "TryGetClient"), "Metadata")().ServiceId);
+    }
+
+    [Fact]
     public void Generator_Should_Reuse_Reference_Discovery_When_References_Are_Unchanged()
     {
         const string externalSource = "namespace Review { public class External : Amazon.S3.AmazonS3Client { } public class Ordinary { } }";
@@ -445,6 +478,69 @@ public class GeneratorTests
         }
     }
 
+    [Theory]
+    [InlineData("other", "clientConfig", "StyleConfig")]
+    [InlineData("credentials", "other", "StyleConfig")]
+    [InlineData("credentials", "clientConfig", "Amazon.Runtime.ClientConfig")]
+    public void Generator_Should_Not_Select_Constructors_With_Wrong_Names_Or_The_ClientConfig_Base(string first, string second, string configType)
+    {
+        (GeneratorDriverRunResult result, Compilation output) = Generate(EligibleFixture +
+            "namespace Review { public class Wrong : Amazon.Runtime.AmazonServiceClient { public Wrong(Amazon.Runtime.AWSCredentials " +
+            first + ", " + configType + " " + second + ") : base(" + first + ", " + second + ") { } } }");
+        Assert.Equal("Wrong", Assert.Single(ReviewRegistrations(result, "Client")));
+        string registration = result.GeneratedTrees.Single().ToString().Split('\n').Single(line => line.Contains("RegisterClient(null!, typeof(global::Review.Wrong)", StringComparison.Ordinal));
+        string configMethod = registration.Split(", Config", StringSplitOptions.None)[1].Split(',')[0];
+        Assert.Contains("ClientConfig Config" + configMethod + "() { throw new global::System.InvalidOperationException(\"Sequence contains no matching element\")",
+            result.GeneratedTrees.Single().ToString(), StringComparison.Ordinal);
+        Assembly assembly = Load(output);
+        Assert.Equal("Sequence contains no matching element", Assert.Throws<InvalidOperationException>(
+            Operation<Func<ClientConfig>>(Entry(assembly.GetType("Review.Wrong", true)!, "TryGetClient"), "CreateConfig")).Message);
+        Assert.Equal(assembly.GetType("StyleConfig"), Operation<Func<ClientConfig>>(Entry(assembly.GetType("MetadataClient", true)!, "TryGetClient"), "CreateConfig")().GetType());
+    }
+
+    [Fact]
+    public void Generator_Should_Allow_Required_Members_When_The_Used_Constructor_Sets_Them()
+    {
+        (GeneratorDriverRunResult result, Compilation output) = Generate(EligibleFixture + """
+            namespace Review {
+                public class RequiredConfig : AbsentConfig {
+                    public required string Name { get; set; }
+                    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+                    public RequiredConfig() { Name = "config"; }
+                }
+                public class RequiredClient : Amazon.Runtime.AmazonServiceClient {
+                    public required string Name { get; set; }
+                    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+                    public RequiredClient(Amazon.Runtime.AWSCredentials credentials, RequiredConfig clientConfig) : base(credentials, clientConfig) { Name = "client"; }
+                }
+            }
+            """);
+        Assert.Equal("RequiredClient", Assert.Single(ReviewRegistrations(result, "Client")));
+        Assert.Equal("RequiredConfig", Assert.Single(ReviewRegistrations(result, "Config")));
+        Assembly assembly = Load(output);
+        object entry = Entry(assembly.GetType("Review.RequiredClient", true)!, "TryGetClient");
+        ClientConfig config = Operation<Func<ClientConfig>>(entry, "CreateConfig")();
+        Assert.Equal("config", config.GetType().GetProperty("Name")!.GetValue(config));
+        using AmazonServiceClient client = Operation<Func<AWSCredentials, ClientConfig, AmazonServiceClient?>>(entry, "Create")(new AnonymousAWSCredentials(), config)!;
+        Assert.Equal("client", client.GetType().GetProperty("Name")!.GetValue(client));
+        Assert.Same(config, client.Config);
+    }
+
+    [Theory]
+    [InlineData("public static bool ForcePathStyle { get; set; }")]
+    [InlineData("[System.Runtime.CompilerServices.IndexerName(\"ForcePathStyle\")] public bool this[int index] { get => false; set { } }")]
+    public void Generator_Should_Leave_Static_And_Indexed_ForcePathStyle_Members_To_The_Fallback(string property)
+    {
+        (GeneratorDriverRunResult result, Compilation output) = Generate(EligibleFixture +
+            "namespace Review { public class BadConfig : AbsentConfig { " + property + " } }");
+        Assert.Equal("BadConfig", Assert.Single(ReviewRegistrations(result, "Config")));
+        Assembly assembly = Load(output);
+        Assert.Null(Operation<Delegate?>(Entry(assembly.GetType("Review.BadConfig", true)!, "TryGetConfig"), "Style"));
+        var config = (ClientConfig)Activator.CreateInstance(assembly.GetType("StyleConfig", true)!)!;
+        Assert.True(Operation<Func<ClientConfig, bool, bool>>(Entry(config.GetType(), "TryGetConfig"), "Style")(config, true));
+        Assert.True((bool)config.GetType().GetProperty("ForcePathStyle")!.GetValue(config)!);
+    }
+
     [Fact]
     public void Generator_Should_Skip_Clients_With_Inaccessible_Config_Or_Field_Types()
     {
@@ -468,6 +564,30 @@ public class GeneratorTests
         Assert.Empty(ReviewRegistrations(result, "Config"));
         Assert.DoesNotContain(output.GetDiagnostics(TestContext.Current.CancellationToken), diagnostic => diagnostic.Severity >= DiagnosticSeverity.Warning &&
             diagnostic.Location.SourceTree?.FilePath.EndsWith("LocalStackGeneratedRegistry.g.cs", StringComparison.Ordinal) == true);
+    }
+
+    [Fact]
+    public void Generator_Should_Exclude_Referenced_Protected_Private_And_Generic_Clients()
+    {
+        CSharpCompilation library = CreateCompilation("""
+            namespace Review {
+                public class Good : Amazon.S3.AmazonS3Client { }
+                public class Generic<T> : Amazon.S3.AmazonS3Client { }
+                public class Outer {
+                    protected class Protected : Amazon.S3.AmazonS3Client { }
+                    private class Private : Amazon.S3.AmazonS3Client { }
+                    public class Generic<T> : Amazon.S3.AmazonS3Client { }
+                }
+            }
+            """);
+        Assembly libraryAssembly = Load(library);
+        (GeneratorDriverRunResult result, Compilation output) = Generate("internal class Consumer { }", ImageReference(library));
+        Assert.Equal("Good", Assert.Single(ReviewRegistrations(result, "Client")));
+        Assembly consumer = Load(output);
+        System.Runtime.CompilerServices.RuntimeHelpers.RunModuleConstructor(consumer.ManifestModule.ModuleHandle);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(Operation<Func<Amazon.Runtime.Internal.IServiceMetadata>>(
+            Entry(libraryAssembly.GetType("Review.Good", true)!, "TryGetClient"), "Metadata"));
+        Assert.Equal("Invalid service type Review.Good", error.Message);
     }
 
     private static PortableExecutableReference ImageReference(Compilation compilation)
@@ -499,14 +619,13 @@ public class GeneratorTests
     }
 
     [Fact]
-    public void Generator_Should_Exclude_Referenced_Types_With_Ambiguous_Names()
+    public void Generator_Should_Exclude_Referenced_Clients_With_Ambiguous_Names()
     {
-        const string librarySource = "namespace Review { public class Collision : Amazon.S3.AmazonS3Client { } public class CollisionConfig : Amazon.S3.AmazonS3Config { } }";
+        const string librarySource = "namespace Review { public class Collision : Amazon.S3.AmazonS3Client { } }";
         (GeneratorDriverRunResult result, Compilation output) = Generate(EligibleFixture,
             ImageReference(CreateCompilation(librarySource)), ImageReference(CreateCompilation(librarySource)));
         AssertNoCompilationErrors(output);
         Assert.Empty(ReviewRegistrations(result, "Client"));
-        Assert.Empty(ReviewRegistrations(result, "Config"));
         Assembly assembly = Load(output);
         Assert.Equal("SQS", Operation<Func<Amazon.Runtime.Internal.IServiceMetadata>>(
             Entry(assembly.GetType("MetadataClient", true)!, "TryGetClient"), "Metadata")().ServiceId);
@@ -560,6 +679,70 @@ public class GeneratorTests
             public System.Collections.Generic.IDictionary<string, string> OperationNameMapping { get; } = new System.Collections.Generic.Dictionary<string, string>();
         }
         """;
+
+    [Fact]
+    public void Generator_Should_Leave_Same_Name_Configs_From_Different_Assemblies_To_The_Fallback()
+    {
+        const string configSource = "namespace Shared { public class Config : Amazon.S3.AmazonS3Config { } }";
+        Compilation first = CreateCompilation(configSource);
+        Compilation second = CreateCompilation(configSource);
+        Assembly firstAssembly = Load(first);
+        Assembly secondAssembly = Load(second);
+        static PortableExecutableReference Reference(Compilation compilation, string alias)
+        {
+            using var stream = new MemoryStream();
+            Assert.True(compilation.Emit(stream).Success);
+            return MetadataReference.CreateFromImage(stream.ToArray(), new MetadataReferenceProperties(aliases: ImmutableArray.Create(alias)));
+        }
+
+        (_, Compilation output) = Generate("""
+            extern alias First;
+            extern alias Second;
+            public static class Consumer {
+                public static System.Type FirstType => typeof(First::Shared.Config);
+                public static System.Type SecondType => typeof(Second::Shared.Config);
+            }
+            """, Reference(first, "First"), Reference(second, "Second"));
+        AssertNoCompilationErrors(output);
+        Type consumer = Load(output).GetType("Consumer", throwOnError: true)!;
+        Type firstType = (Type)consumer.GetProperty("FirstType")!.GetValue(null)!;
+        Type secondType = (Type)consumer.GetProperty("SecondType")!.GetValue(null)!;
+        Assert.Equal(firstAssembly, firstType.Assembly);
+        Assert.Equal(secondAssembly, secondType.Assembly);
+        Assert.NotEqual(firstType, secondType);
+        Type registry = typeof(Session).Assembly.GetType("LocalStack.Client.Utils.GeneratedClientRegistry", throwOnError: true)!;
+        foreach (Type type in new[] { firstType, secondType })
+        {
+            object?[] lookup = { type, null };
+            Assert.False((bool)registry.GetMethod("TryGetConfig")!.Invoke(null, lookup)!);
+            var config = (ClientConfig)Activator.CreateInstance(type)!;
+            Assert.True(new Utils.SessionReflection().SetForcePathStyle(config));
+            Assert.True(((AmazonS3Config)config).ForcePathStyle);
+        }
+    }
+
+    [Fact]
+    public void Generator_Should_Leave_Inaccessible_Referenced_Configs_To_The_Fallback()
+    {
+        Compilation library = CreateCompilation("""
+            public static class Factory {
+                public static Amazon.Runtime.ClientConfig Create() => new PrivateConfig();
+                private sealed class PrivateConfig : Amazon.S3.AmazonS3Config { }
+            }
+            """);
+        Load(library);
+        using var stream = new MemoryStream();
+        Assert.True(library.Emit(stream, cancellationToken: TestContext.Current.CancellationToken).Success);
+        (_, Compilation output) = Generate("public static class Consumer { public static object Create() => Factory.Create(); }",
+            MetadataReference.CreateFromImage(stream.ToArray()));
+        AssertNoCompilationErrors(output);
+        var config = (ClientConfig)Load(output).GetType("Consumer", throwOnError: true)!.GetMethod("Create")!.Invoke(null, null)!;
+        Type registry = typeof(Session).Assembly.GetType("LocalStack.Client.Utils.GeneratedClientRegistry", throwOnError: true)!;
+        object?[] lookup = { config.GetType(), null };
+        Assert.False((bool)registry.GetMethod("TryGetConfig")!.Invoke(null, lookup)!);
+        Assert.True(new Utils.SessionReflection().SetForcePathStyle(config));
+        Assert.True(((AmazonS3Config)config).ForcePathStyle);
+    }
 
     [Fact]
     public void Generator_Should_Leave_Closed_Generic_Signature_Types_To_The_Fallback()

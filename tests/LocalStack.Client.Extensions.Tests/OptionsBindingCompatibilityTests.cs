@@ -119,6 +119,25 @@ public class OptionsBindingCompatibilityTests
     }
 
     [Fact]
+    public void AddLocalStack_Should_Keep_Framework_Order_For_Configure_PostConfigure_Validation_And_Monitor()
+    {
+        var observed = new List<string>();
+        var services = new ServiceCollection();
+        services.Configure<SessionOptions>(options => observed.Add("before:" + options.RegionName));
+        services.AddLocalStack(Configuration(new Dictionary<string, string?>(StringComparer.Ordinal) { ["LocalStack:Session:RegionName"] = "bound" }));
+        services.Configure<SessionOptions>(options => observed.Add("after:" + options.RegionName));
+        services.PostConfigure<SessionOptions>(options => observed.Add("post:" + options.RegionName));
+        services.AddSingleton<IValidateOptions<SessionOptions>>(new RegionValidator());
+        using ServiceProvider provider = services.BuildServiceProvider();
+        Assert.Equal("bound", provider.GetRequiredService<IOptionsMonitor<SessionOptions>>().CurrentValue.RegionName);
+        Assert.Equal(new[] { "before:" + new SessionOptions().RegionName, "after:bound", "post:bound" }, observed, StringComparer.Ordinal);
+        observed.Clear();
+        OptionsValidationException error = Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptionsMonitor<SessionOptions>>().Get("other"));
+        Assert.Equal("region must be bound", Assert.Single(error.Failures));
+        Assert.Empty(observed);
+    }
+
+    [Fact]
     public void AddLocalStack_Should_Keep_All_Defaults_When_Sections_Are_Missing()
     {
         var services = new ServiceCollection();
@@ -159,7 +178,88 @@ public class OptionsBindingCompatibilityTests
         Assert.Equal(expected, provider.GetRequiredService<IOptions<LocalStackOptions>>().Value.Config.UseServiceUrl);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AddLocalStack_Should_Create_Null_Nested_Options_Only_When_The_Section_Has_Children(bool hasChildren)
+    {
+        IConfigurationRoot configuration = Configuration(hasChildren
+            ? new Dictionary<string, string?>(StringComparer.Ordinal) { ["LocalStack:Session:RegionName"] = "bound", ["LocalStack:Config:UseSsl"] = "true" }
+            : new Dictionary<string, string?>(StringComparer.Ordinal));
+        // Characterize the pinned general binder as well as the public registration seam.
+        foreach (bool originalBinder in new[] { true, false })
+        {
+            var services = new ServiceCollection();
+            services.Configure<LocalStackOptions>(options =>
+            {
+                SetPrivate(options, nameof(LocalStackOptions.Session), null);
+                SetPrivate(options, nameof(LocalStackOptions.Config), null);
+            });
+            if (originalBinder)
+            {
+                services.Configure<LocalStackOptions>(options => configuration.GetSection("LocalStack").Bind(options, binding => binding.BindNonPublicProperties = true));
+            }
+            else
+            {
+                services.AddLocalStack(configuration);
+            }
+
+            using ServiceProvider provider = services.BuildServiceProvider();
+            LocalStackOptions parent = provider.GetRequiredService<IOptions<LocalStackOptions>>().Value;
+            if (hasChildren)
+            {
+                Assert.Equal("bound", parent.Session.RegionName);
+                Assert.True(parent.Config.UseSsl);
+            }
+            else
+            {
+                Assert.Null(parent.Session);
+                Assert.Null(parent.Config);
+            }
+        }
+    }
+
+    [Fact]
+    public void AddLocalStack_Should_Not_Publish_A_Partially_Bound_Nested_Object_When_Binding_Fails()
+    {
+        IConfigurationRoot configuration = Configuration(new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            ["LocalStack:Config:UseSsl"] = "true",
+            ["LocalStack:Config:EdgePort"] = "invalid",
+        });
+        foreach (bool originalBinder in new[] { true, false })
+        {
+            LocalStackOptions? captured = null;
+            var services = new ServiceCollection();
+            services.Configure<LocalStackOptions>(options =>
+            {
+                captured = options;
+                SetPrivate(options, nameof(LocalStackOptions.Config), null);
+            });
+            if (originalBinder)
+            {
+                services.Configure<LocalStackOptions>(options => configuration.GetSection("LocalStack").Bind(options, binding => binding.BindNonPublicProperties = true));
+            }
+            else
+            {
+                services.AddLocalStack(configuration);
+            }
+
+            using ServiceProvider provider = services.BuildServiceProvider();
+            Assert.Throws<InvalidOperationException>(() => provider.GetRequiredService<IOptions<LocalStackOptions>>().Value);
+            Assert.NotNull(captured);
+            Assert.Null(captured.Config);
+        }
+    }
+
     private static IConfigurationRoot Configuration(Dictionary<string, string?> values) => new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 
     private static void SetPrivate(object options, string property, object? value) => options.GetType().GetProperty(property)!.SetValue(options, value);
+
+    private sealed class RegionValidator : IValidateOptions<SessionOptions>
+    {
+        public ValidateOptionsResult Validate(string? name, SessionOptions options) => string.Equals(options.RegionName, "bound", StringComparison.Ordinal)
+            ? ValidateOptionsResult.Success
+            : ValidateOptionsResult.Fail("region must be bound");
+    }
 }

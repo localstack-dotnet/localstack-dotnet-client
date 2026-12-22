@@ -13,7 +13,7 @@ namespace LocalStack.Client.Integration.Tests;
 /// <summary>
 /// Pins the S3 bucket region of the clients the library builds (rows B27 and B28 of <c>docs/reference/endpoint-behavior.md</c>): with an explicit endpoint, PutBucket without a
 /// region of its own creates the bucket in the library's region, and DeleteBucket signs with it, whatever the ambient
-/// <c>AWS_REGION</c>; a choice the request makes itself is kept.
+/// <c>AWS_REGION</c>; a choice the request makes itself is kept, and the plain AWS SDK client is untouched.
 /// </summary>
 /// <remarks>
 /// Every request goes to a <see cref="RequestCapture" />, so nothing is sent. The cases change process environment
@@ -77,6 +77,38 @@ public sealed class S3BucketRegionTests : IDisposable
         Assert.Equal(region, put.ScopeRegion);
     }
 
+    [Fact]
+    public async Task PutBucket_Should_Keep_A_Region_The_Request_Chooses_Async()
+    {
+        using var capture = new RequestCapture();
+        using AmazonS3Client s3 = CreateLibraryClient(Mode.ServiceUrlSetting, Region);
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+        CapturedRequest named = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket, BucketRegionName = "us-west-2" }, cancellationToken));
+        CapturedRequest optedOut = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket, UseClientRegion = false }, cancellationToken));
+        CapturedRequest configured = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest
+        {
+            BucketName = Bucket, PutBucketConfiguration = new PutBucketConfiguration { LocationConstraint = Amazon.S3.BucketLocationConstraint.FindValue("sa-east-1") },
+        }, cancellationToken));
+        CapturedRequest region = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket, BucketRegion = Amazon.S3.S3Region.USWest1 },
+            cancellationToken));
+        // A directory-bucket location: the SDK writes no constraint for it, so a handler that filled one would show here.
+        CapturedRequest located = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest
+        {
+            BucketName = Bucket,
+            PutBucketConfiguration = new PutBucketConfiguration
+            {
+                Location = new Amazon.S3.Model.LocationInfo { Name = "usw2-az1", Type = Amazon.S3.LocationType.AvailabilityZone },
+            },
+        }, cancellationToken));
+
+        Assert.Equal(["us-west-2"], named.LocationConstraints);
+        Assert.Empty(optedOut.LocationConstraints);
+        Assert.Equal(["sa-east-1"], configured.LocationConstraints);
+        Assert.Equal(["us-west-1"], region.LocationConstraints);
+        Assert.Empty(located.LocationConstraints);
+    }
+
     public static TheoryData<string> OptOuts => new() { "BucketRegion", "BucketRegionName", "UseClientRegion", "Location", "LocationConstraint" };
 
     [Theory, MemberData(nameof(OptOuts))]
@@ -104,6 +136,16 @@ public sealed class S3BucketRegionTests : IDisposable
         {
             S3BucketRegion.Members = shipped;
         }
+    }
+
+    [Theory, MemberData(nameof(OptOuts))]
+    public void Shipped_Members_Should_Report_Each_Opt_Out(string optOut)
+    {
+        // The members this TFM ships: UnsafeAccessor on net10+, reflection on net472.
+        IS3BucketRequestMembers members = S3BucketRegion.Members;
+
+        Assert.True(members.TryGetPutBucket(OptedOut(optOut), out bool useClientRegion, out _, out bool regionChosen));
+        Assert.True(!useClientRegion || regionChosen, $"The {optOut} opt-out was not reported.");
     }
 
     [Fact]
@@ -135,6 +177,45 @@ public sealed class S3BucketRegionTests : IDisposable
         Assert.Equal([Region], put.LocationConstraints);
         Assert.Equal(Region, put.ScopeRegion);
         Assert.Equal(Region, delete.ScopeRegion);
+    }
+
+    [Fact]
+    public async Task Plain_Sdk_Client_Should_Keep_The_Sdk_Behavior_Async()
+    {
+        using var capture = new RequestCapture();
+        // A library client first, so that whatever the library registers process-wide is in place.
+        using AmazonS3Client library = CreateLibraryClient(Mode.ServiceUrlSetting, Region);
+        using var plain = new AmazonS3Client(new BasicAWSCredentials("plain-id", "plain-secret"), new AmazonS3Config
+        {
+            ServiceURL = Emulator, AuthenticationRegion = Region, ForcePathStyle = true, Profile = _environment.EmptyProfile(),
+        });
+
+        CapturedRequest put = await capture.CaptureAsync(() => plain.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, TestContext.Current.CancellationToken));
+
+        // The SDK reads the bucket region from the endpoint URL, then the (empty) ambient region: no constraint.
+        Assert.Empty(put.LocationConstraints);
+        Assert.Equal(Region, put.ScopeRegion);
+    }
+
+    [Fact]
+    public async Task Profile_Region_Should_Reach_The_Plain_Sdk_But_Not_The_Library_Async()
+    {
+        // A developer's default profile region is ambient too: the plain SDK takes the bucket region from it with an explicit
+        // endpoint, while the library's handler keeps RegionName. The profile is the scope's temporary file, never the user's.
+        _environment.SetDefaultProfileRegion(AmbientRegion);
+        using var capture = new RequestCapture();
+        using AmazonS3Client library = CreateLibraryClient(Mode.ServiceUrlSetting, Region);
+        using var plain = new AmazonS3Client(new BasicAWSCredentials("plain-id", "plain-secret"), new AmazonS3Config
+        {
+            ServiceURL = Emulator, AuthenticationRegion = Region, ForcePathStyle = true, Profile = _environment.EmptyProfile(),
+        });
+        CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+        CapturedRequest fromPlain = await capture.CaptureAsync(() => plain.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, cancellationToken));
+        CapturedRequest fromLibrary = await capture.CaptureAsync(() => library.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, cancellationToken));
+
+        Assert.Equal([AmbientRegion], fromPlain.LocationConstraints);
+        Assert.Equal([Region], fromLibrary.LocationConstraints);
     }
 
     [Theory]
@@ -185,7 +266,7 @@ public sealed class S3BucketRegionTests : IDisposable
             CapturedRequest second = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, cancellationToken));
             await capture.CaptureAsync(() => s3.DeleteBucketAsync(new DeleteBucketRequest { BucketName = Bucket }, cancellationToken));
 
-            // The AWS SDK's own choice with no ambient region: no constraint, as a plain SDK client gets.
+            // The AWS SDK's own choice with no ambient region: no constraint, as Plain_Sdk_Client_Should_Keep_The_Sdk_Behavior_Async shows.
             Assert.Empty(first.LocationConstraints);
             Assert.Empty(second.LocationConstraints);
             Assert.Single(warnings.Lines, line => IsHandlerWarning(line));
@@ -197,6 +278,7 @@ public sealed class S3BucketRegionTests : IDisposable
             S3BucketRegion.ResetFailsafe();
         }
     }
+
 
     [Fact]
     public async Task Handler_Should_Disarm_And_Continue_When_The_Trace_Listener_Throws_Async()
@@ -265,6 +347,32 @@ public sealed class S3BucketRegionTests : IDisposable
         Assert.True(members.TryGetPutBucket(new PutBucketRequest { BucketName = Bucket }, out bool useClientRegion, out _, out bool regionChosen));
         Assert.True(useClientRegion);
         Assert.False(regionChosen);
+    }
+
+    [Fact]
+    public async Task Reflection_Handler_Should_Fall_Back_To_The_Sdk_And_Warn_Once_When_A_Member_Is_Ambiguous_Async()
+    {
+        using var capture = new RequestCapture();
+        using var warnings = new RecordingTraceListener();
+        Trace.Listeners.Add(warnings);
+        try
+        {
+            using AmazonS3Client s3 = CreateLibraryClient(Mode.ServiceUrlSetting, Region);
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
+            CapturedRequest first = await capture.CaptureAsync(() => s3.PutBucketAsync(new AmbiguousPutBucketRequest { BucketName = Bucket }, cancellationToken));
+            CapturedRequest second = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, cancellationToken));
+
+            // Disarmed for the process: the SDK's own choice with no ambient region, no constraint, for both requests.
+            Assert.Empty(first.LocationConstraints);
+            Assert.Empty(second.LocationConstraints);
+            Assert.Single(warnings.Lines, line => IsHandlerWarning(line));
+        }
+        finally
+        {
+            Trace.Listeners.Remove(warnings);
+            S3BucketRegion.ResetFailsafe();
+        }
     }
 
     /// <summary>Hides <c>UseClientRegion</c> with another type, so the reflection lookup is ambiguous.</summary>

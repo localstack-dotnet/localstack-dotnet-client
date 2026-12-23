@@ -157,7 +157,7 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: macos-latest
+          - os: macos-12
             name: "macOS"
             script: "./build.sh"
     steps: *build-and-test-steps

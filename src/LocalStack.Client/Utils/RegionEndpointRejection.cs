@@ -18,6 +18,7 @@ internal static class RegionEndpointRejection
 {
     private static readonly ConditionalWeakTable<Type, ConcurrentDictionary<string, bool>> Answers = new();
 
+    /// <summary>Says whether clients with this type of configuration reject the region.</summary>
     /// <param name="liveConfig">The configuration being built; it is not changed.</param>
     /// <param name="createFresh">Creates a new configuration of the same type, or returns null when none can be created.</param>
     /// <param name="region">The region to set on the fresh instance.</param>

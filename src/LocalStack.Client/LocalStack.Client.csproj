@@ -19,6 +19,9 @@
 <!--		<GenerateCompatibilitySuppressionFile>true</GenerateCompatibilitySuppressionFile>-->
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
 		<EmbedUntrackedSources>true</EmbedUntrackedSources>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<!-- slopwatch-ignore: SW005 Most public members are service names and settings that need no text; the texts that exist still reach the package. -->
+		<NoWarn>$(NoWarn);CS1591</NoWarn>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(IsLocalStackModernTarget)' == 'true'">

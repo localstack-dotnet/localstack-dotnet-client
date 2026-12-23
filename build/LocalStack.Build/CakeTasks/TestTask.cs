@@ -1,4 +1,7 @@
-﻿namespace LocalStack.Build;
+﻿using Cake.Common.Build;
+using Cake.Common.Build.GitHubActions;
+
+namespace LocalStack.Build;
 
 [TaskName("tests"), IsDependentOn(typeof(BuildTask))]
 #pragma warning disable CA1515 // Cake Frosting discovers tasks using Assembly.GetExportedTypes().
@@ -62,7 +65,18 @@ public sealed class TestTask : FrostingTask<BuildContext>
 
         if (failures.Count > 0)
         {
+            ReportOnRunPage(context, failures);
+
             throw new InvalidOperationException(string.Join(System.Environment.NewLine, failures));
+        }
+    }
+
+    private static void ReportOnRunPage(BuildContext context, List<string> failures)
+    {
+        IGitHubActionsProvider gitHub = context.GitHubActions();
+        if (gitHub.IsRunningOnGitHubActions)
+        {
+            gitHub.Commands.SetStepSummary($"### Failed test runs\n\n{string.Join('\n', failures.Select(failure => $"- {failure}"))}\n");
         }
     }
 

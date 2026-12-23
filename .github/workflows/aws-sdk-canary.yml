@@ -7,8 +7,8 @@ name: "AWS SDK Canary"
 # CI only ever saw the pinned version, while consumers float to whatever is newest.
 #
 # This job floats AWSSDK.Core, AWSSDK.Extensions.NETCore.Setup and AWSSDK.S3 to the latest 4.x and runs
-# the suite against them, the comparison with LocalStack.Client 3.0 included. A failure here means "AWS moved",
-# not "we broke something". It is a workflow of its own, so that it stops no pull request and no preview.
+# the suite against them, the comparison with LocalStack.Client 3.0 included. When the normal CI is green on the same
+# commit, a failure here means that AWS moved. It is a workflow of its own, so that it stops no pull request and no preview.
 
 on:
   schedule:
@@ -66,9 +66,15 @@ jobs:
       - name: "Say whether anything differs from 3.0"
         if: always()
         run: |
-          echo "### Comparison with LocalStack.Client 3.0" >> $GITHUB_STEP_SUMMARY
-          cat tests/LocalStack.Client.Compatibility.Tests/TestResults/differential-*/verdict.txt >> $GITHUB_STEP_SUMMARY ||
-            echo "The comparison gave no result. The failed step above says why." >> $GITHUB_STEP_SUMMARY
+          {
+            # AWS can break 3.0 and this source in the same way, so the comparison alone never says that all is well.
+            if [ "${{ job.status }}" != success ]; then
+              echo "**The build or a test failed.** When it was a test, the failed runs are listed above. The sentence below is about 3.0 only."
+              echo
+            fi
+            echo "### Comparison with LocalStack.Client 3.0"
+            sed -n 3p tests/LocalStack.Client.Compatibility.Tests/TestResults/differential-*/summary.md || echo "The comparison did not run."
+          } >> $GITHUB_STEP_SUMMARY
 
       - name: "Report resolved AWS SDK versions"
         if: always()

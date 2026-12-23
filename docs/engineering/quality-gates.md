@@ -85,7 +85,7 @@ The [canary workflow](../../.github/workflows/aws-sdk-canary.yml) says early whe
 ./build.sh --target tests --skipFunctionalTest true --aws-setup-track latest
 ```
 
-- **Its run page** says in one sentence whether anything differs from 3.0, in which rows of the [behavior table](../reference/endpoint-behavior.md), and with which package versions.
-- **A red canary** stops no pull request and no preview. It is a workflow of its own.
+- **Its run page** names the test runs that failed. It also says in one sentence whether anything differs from 3.0, in which rows of the [behavior table](../reference/endpoint-behavior.md), and with which package versions.
+- **A red canary** means that AWS moved, when the normal CI is green on the same commit. It stops no pull request and no preview, because it is a workflow of its own.
 - **When it runs:** every day on the default branch, and on each push to `release/**`. GitHub runs a schedule from the default branch only. The daily run therefore tests the last release, and the next one is tested only when something is pushed to it or somebody starts the workflow by hand.
-- **What it leaves out:** the functional, Native AOT, package-consumer and `net472` tests. It publishes nothing.
+- **What it leaves out:** the functional, Native AOT, package-consumer and `net472` tests. The comparison with 3.0 runs on `net10.0` only, not on `net11.0`. It publishes nothing.

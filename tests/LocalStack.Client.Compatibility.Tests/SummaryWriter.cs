@@ -11,8 +11,8 @@ internal static class SummaryWriter
 {
     private const int MaxValueLength = 90;
 
-    /// <summary>One sentence for a reader who opens neither the table nor the log.</summary>
-    public static string Verdict(HarnessRun v30, HarnessRun v31, IReadOnlyList<RowResult> rows)
+    /// <summary>One sentence for a reader who opens neither the table nor the log. The canary puts it on its run page.</summary>
+    private static string Verdict(HarnessRun v30, HarnessRun v31, IReadOnlyList<RowResult> rows)
     {
         if (!string.Equals(Packages(v30), Packages(v31), StringComparison.Ordinal))
         {
@@ -24,7 +24,8 @@ internal static class SummaryWriter
         return failing.Length == 0
             ? $"With {Packages(v31)}, this source differs from 3.0 only as the endpoint behavior table says."
             : Line("With {0}, this source differs from 3.0 in a way that the endpoint behavior table does not list, in row(s) {1}; the first of {2} difference(s): {3}",
-                   Packages(v31), string.Join(", ", failing.Select(row => row.Row)), failing.Sum(row => row.Failures.Count), Cell(failing[0].Failures[0]));
+                   Packages(v31), string.Join(", ", failing.Select(row => row.Row)), failing.Sum(row => row.Failures.Count), // GitHub drops <none> and <absent> as unknown tags.
+                   string.Join("&lt;", Cell(failing[0].Failures[0]).Split('<')));
     }
 
     private static string Packages(HarnessRun run)
@@ -39,6 +40,7 @@ internal static class SummaryWriter
         var text = new StringBuilder();
         text.AppendLine("# 3.0 to 3.1 differential compatibility")
             .AppendLine()
+            // The canary workflow reads this third line.
             .AppendLine(Verdict(v30, v31, rows))
             .AppendLine()
             .AppendLine(Line("- LocalStack.Client: `{0}` against `{1}`", v30.Versions["localStackClient"], v31.Versions["localStackClient"]))

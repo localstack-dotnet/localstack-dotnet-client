@@ -3,6 +3,8 @@ set -eu
 
 cd "$(dirname "$0")/../.."
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 NO_COLOR=1
+# The failures here are planted. They do not belong on the run page of a CI job.
+unset GITHUB_ACTIONS
 dotnet_host=$(command -v dotnet)
 cake=$(dotnet msbuild build/LocalStack.Build/LocalStack.Build.csproj -getProperty:TargetPath)
 if [ ! -f "$cake" ]; then

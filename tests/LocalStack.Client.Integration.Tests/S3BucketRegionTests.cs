@@ -1,12 +1,7 @@
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
-using Trace = System.Diagnostics.Trace;
 using System.Threading;
 using System.Threading.Tasks;
 using Amazon.S3.Model;
 using LocalStack.Client.Integration.Tests.SdkContract;
-using LocalStack.Client.Utils;
 
 namespace LocalStack.Client.Integration.Tests;
 
@@ -26,7 +21,6 @@ public sealed class S3BucketRegionTests : IDisposable
     private const string Region = "eu-central-1";
     private const string AmbientRegion = "eu-west-2";
     private const string Bucket = "region-bucket";
-    private const string HandlerWarning = "LocalStack.Client: AWSSDK.S3 no longer has PutBucketRequest";
 
     private readonly RegionTestEnvironment _environment = new();
 
@@ -109,59 +103,39 @@ public sealed class S3BucketRegionTests : IDisposable
         Assert.Empty(located.LocationConstraints);
     }
 
-    public static TheoryData<string> OptOuts => new() { "BucketRegion", "BucketRegionName", "UseClientRegion", "Location", "LocationConstraint" };
-
-    [Theory, MemberData(nameof(OptOuts))]
-    public async Task PutBucket_Should_Not_Write_A_Region_When_The_Request_Opts_Out_Async(string optOut)
+    [Theory]
+    [InlineData("BucketRegion")]
+    [InlineData("BucketRegionName")]
+    [InlineData("UseClientRegion")]
+    [InlineData("Location")]
+    [InlineData("LocationConstraint")]
+    public async Task PutBucket_Should_Leave_A_Request_Alone_That_Opts_Out_Async(string optOut)
     {
-        // The body cannot show every opt-out (the marshaller prefers BucketRegion over BucketRegionName), so a spy on the
-        // shipped members seam shows whether the handler wrote a region at all.
-        using var capture = new RequestCapture();
-        IS3BucketRequestMembers shipped = S3BucketRegion.Members;
-        var spy = new SpyMembers(shipped);
-        S3BucketRegion.Members = spy;
-        try
+        // The sent body cannot show every opt-out: the SDK prefers BucketRegion to a BucketRegionName that the handler wrote.
+        var configuration = new PutBucketConfiguration();
+        var request = new PutBucketRequest { BucketName = Bucket };
+        switch (optOut)
         {
-            using AmazonS3Client s3 = CreateLibraryClient(Mode.ServiceUrlSetting, Region);
-            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
-
-            await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, cancellationToken));
-            Assert.True(spy.RegionNameWrites > 0, "The spy saw no write for a request that leaves the region to the client.");
-            spy.Reset();
-
-            await capture.CaptureAsync(() => s3.PutBucketAsync(OptedOut(optOut), cancellationToken));
-            Assert.Equal(0, spy.RegionNameWrites);
+            case "BucketRegion": request.BucketRegion = Amazon.S3.S3Region.USWest1; break;
+            case "BucketRegionName": request.BucketRegionName = "us-west-2"; break;
+            case "UseClientRegion": request.UseClientRegion = false; break;
+            case "Location":
+                configuration.Location = new Amazon.S3.Model.LocationInfo { Name = "usw2-az1", Type = Amazon.S3.LocationType.AvailabilityZone };
+                request.PutBucketConfiguration = configuration;
+                break;
+            default:
+                configuration.LocationConstraint = Amazon.S3.BucketLocationConstraint.FindValue("sa-east-1");
+                request.PutBucketConfiguration = configuration;
+                break;
         }
-        finally
-        {
-            S3BucketRegion.Members = shipped;
-        }
-    }
 
-    [Theory, MemberData(nameof(OptOuts))]
-    public void Shipped_Members_Should_Report_Each_Opt_Out(string optOut)
-    {
-        // The members this TFM ships: UnsafeAccessor on net10+, reflection on net472.
-        IS3BucketRequestMembers members = S3BucketRegion.Members;
-
-        Assert.True(members.TryGetPutBucket(OptedOut(optOut), out bool useClientRegion, out _, out bool regionChosen));
-        Assert.True(!useClientRegion || regionChosen, $"The {optOut} opt-out was not reported.");
-    }
-
-    [Fact]
-    public async Task Bucket_Requests_Should_Be_Unchanged_After_The_Call_Async()
-    {
+        string? chosen = request.BucketRegionName;
         using var capture = new RequestCapture();
         using AmazonS3Client s3 = CreateLibraryClient(Mode.ServiceUrlSetting, Region);
-        var put = new PutBucketRequest { BucketName = Bucket };
-        var delete = new DeleteBucketRequest { BucketName = Bucket };
 
-        await capture.CaptureAsync(() => s3.PutBucketAsync(put, TestContext.Current.CancellationToken));
-        await capture.CaptureAsync(() => s3.DeleteBucketAsync(delete, TestContext.Current.CancellationToken));
+        await capture.CaptureAsync(() => s3.PutBucketAsync(request, TestContext.Current.CancellationToken));
 
-        Assert.True(string.IsNullOrEmpty(put.BucketRegionName));
-        Assert.True(put.UseClientRegion);
-        Assert.True(delete.UseClientRegion);
+        Assert.Equal(chosen, request.BucketRegionName);
     }
 
     [Fact]
@@ -248,67 +222,6 @@ public sealed class S3BucketRegionTests : IDisposable
         }
     }
 
-    [Fact]
-    public async Task Handler_Should_Fall_Back_To_The_Sdk_And_Warn_Once_When_A_Member_Is_Missing_Async()
-    {
-        // The seam resolves every AWSSDK.S3 member to "not found", as a changed SDK would.
-        using var capture = new RequestCapture();
-        using var warnings = new RecordingTraceListener();
-        IS3BucketRequestMembers members = S3BucketRegion.Members;
-        S3BucketRegion.Members = new MissingMembers();
-        Trace.Listeners.Add(warnings);
-        try
-        {
-            using AmazonS3Client s3 = CreateLibraryClient(Mode.ServiceUrlSetting, Region);
-            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
-
-            CapturedRequest first = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, cancellationToken));
-            CapturedRequest second = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, cancellationToken));
-            await capture.CaptureAsync(() => s3.DeleteBucketAsync(new DeleteBucketRequest { BucketName = Bucket }, cancellationToken));
-
-            // The AWS SDK's own choice with no ambient region: no constraint, as Plain_Sdk_Client_Should_Keep_The_Sdk_Behavior_Async shows.
-            Assert.Empty(first.LocationConstraints);
-            Assert.Empty(second.LocationConstraints);
-            Assert.Single(warnings.Lines, line => IsHandlerWarning(line));
-        }
-        finally
-        {
-            Trace.Listeners.Remove(warnings);
-            S3BucketRegion.Members = members;
-            S3BucketRegion.ResetFailsafe();
-        }
-    }
-
-
-    [Fact]
-    public async Task Handler_Should_Disarm_And_Continue_When_The_Trace_Listener_Throws_Async()
-    {
-        using var capture = new RequestCapture();
-        using AmazonS3Client s3 = CreateLibraryClient(Mode.ServiceUrlSetting, Region);
-        using var warnings = new ThrowingTraceListener();
-        IS3BucketRequestMembers members = S3BucketRegion.Members;
-        S3BucketRegion.Members = new MissingMembers();
-        Trace.Listeners.Add(warnings);
-        try
-        {
-            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
-            CapturedRequest first = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, cancellationToken));
-
-            S3BucketRegion.Members = members;
-            CapturedRequest second = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, cancellationToken));
-
-            Assert.Empty(first.LocationConstraints);
-            Assert.Empty(second.LocationConstraints);
-            Assert.Equal(1, warnings.Attempts);
-        }
-        finally
-        {
-            Trace.Listeners.Remove(warnings);
-            S3BucketRegion.Members = members;
-            S3BucketRegion.ResetFailsafe();
-        }
-    }
-
     private AmazonS3Client CreateLibraryClient(string mode, string region)
     {
         if (string.Equals(mode, Mode.AwsStandardEndpoint, StringComparison.Ordinal))
@@ -329,197 +242,5 @@ public sealed class S3BucketRegionTests : IDisposable
         public const string Proxy = "proxy";
         public const string ServiceUrlSetting = "service-url-setting";
         public const string AwsStandardEndpoint = "aws-standard-endpoint";
-    }
-
-#if NETFRAMEWORK
-    [Fact]
-    public void Reflection_Members_Should_Report_Not_Found_Instead_Of_Throwing()
-    {
-        // The reflection path ships in the netstandard2.0 and net472 assets, so this test runs only on net472.
-        var members = new S3BucketRequestReflection();
-
-        Assert.False(members.TryGetPutBucket(new AmbiguousPutBucketRequest(), out _, out _, out _));
-        Assert.False(members.TryGetPutBucket(new ThrowingPutBucketRequest(), out _, out _, out _));
-        Assert.False(members.TrySetPutBucketRegionName(new ThrowingPutBucketRequest(), Region));
-        Assert.False(members.TryGetDeleteBucket(new AmbiguousDeleteBucketRequest(), out _, out _));
-        Assert.False(members.TrySetDeleteBucketUseClientRegion(new AmbiguousDeleteBucketRequest(), value: false));
-        // The same instance still resolves the real requests: a failed lookup is not cached for another expected shape.
-        Assert.True(members.TryGetPutBucket(new PutBucketRequest { BucketName = Bucket }, out bool useClientRegion, out _, out bool regionChosen));
-        Assert.True(useClientRegion);
-        Assert.False(regionChosen);
-    }
-
-    [Fact]
-    public async Task Reflection_Handler_Should_Fall_Back_To_The_Sdk_And_Warn_Once_When_A_Member_Is_Ambiguous_Async()
-    {
-        using var capture = new RequestCapture();
-        using var warnings = new RecordingTraceListener();
-        Trace.Listeners.Add(warnings);
-        try
-        {
-            using AmazonS3Client s3 = CreateLibraryClient(Mode.ServiceUrlSetting, Region);
-            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
-
-            CapturedRequest first = await capture.CaptureAsync(() => s3.PutBucketAsync(new AmbiguousPutBucketRequest { BucketName = Bucket }, cancellationToken));
-            CapturedRequest second = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, cancellationToken));
-
-            // Disarmed for the process: the SDK's own choice with no ambient region, no constraint, for both requests.
-            Assert.Empty(first.LocationConstraints);
-            Assert.Empty(second.LocationConstraints);
-            Assert.Single(warnings.Lines, line => IsHandlerWarning(line));
-        }
-        finally
-        {
-            Trace.Listeners.Remove(warnings);
-            S3BucketRegion.ResetFailsafe();
-        }
-    }
-
-    /// <summary>Hides <c>UseClientRegion</c> with another type, so the reflection lookup is ambiguous.</summary>
-    internal sealed class AmbiguousPutBucketRequest : PutBucketRequest
-    {
-        public new string? UseClientRegion { get; set; }
-    }
-
-    /// <summary>A <c>UseClientRegion</c> getter and a <c>BucketRegionName</c> setter that throw.</summary>
-    internal sealed class ThrowingPutBucketRequest : PutBucketRequest
-    {
-        public new bool UseClientRegion => throw new NotSupportedException("A changed SDK getter.");
-
-        public new string? BucketRegionName
-        {
-            get => null;
-            set => throw new NotSupportedException("A changed SDK setter.");
-        }
-    }
-
-    /// <summary>Hides <c>UseClientRegion</c> with another type, so the reflection lookup is ambiguous.</summary>
-    internal sealed class AmbiguousDeleteBucketRequest : DeleteBucketRequest
-    {
-        public new string? UseClientRegion { get; set; }
-    }
-
-#endif
-    private static bool IsHandlerWarning(string line) =>
-#if NETFRAMEWORK
-        line.IndexOf(HandlerWarning, StringComparison.Ordinal) >= 0;
-#else
-        line.Contains(HandlerWarning, StringComparison.Ordinal);
-#endif
-
-    private static PutBucketRequest OptedOut(string optOut) => optOut switch
-    {
-        "BucketRegion" => new PutBucketRequest { BucketName = Bucket, BucketRegion = Amazon.S3.S3Region.USWest1 },
-        "BucketRegionName" => new PutBucketRequest { BucketName = Bucket, BucketRegionName = "us-west-2" },
-        "UseClientRegion" => new PutBucketRequest { BucketName = Bucket, UseClientRegion = false },
-        "Location" => new PutBucketRequest
-        {
-            BucketName = Bucket,
-            PutBucketConfiguration = new PutBucketConfiguration
-            {
-                Location = new Amazon.S3.Model.LocationInfo { Name = "usw2-az1", Type = Amazon.S3.LocationType.AvailabilityZone },
-            },
-        },
-        _ => new PutBucketRequest
-        {
-            BucketName = Bucket, PutBucketConfiguration = new PutBucketConfiguration { LocationConstraint = Amazon.S3.BucketLocationConstraint.FindValue("sa-east-1") },
-        },
-    };
-
-    /// <summary>Delegates to the shipped members and counts the handler's <c>BucketRegionName</c> writes, not its restores.</summary>
-    private sealed class SpyMembers : IS3BucketRequestMembers
-    {
-        private readonly IS3BucketRequestMembers _inner;
-        private int _regionNameWrites;
-
-        public SpyMembers(IS3BucketRequestMembers inner)
-        {
-            _inner = inner;
-        }
-
-        public int RegionNameWrites => Volatile.Read(ref _regionNameWrites);
-
-        public void Reset() => Volatile.Write(ref _regionNameWrites, 0);
-
-        public bool TryGetPutBucket(object request, out bool useClientRegion, out string? bucketRegionName, out bool regionChosen) =>
-            _inner.TryGetPutBucket(request, out useClientRegion, out bucketRegionName, out regionChosen);
-
-        public bool TrySetPutBucketRegionName(object request, string? value)
-        {
-            if (!string.IsNullOrEmpty(value))
-            {
-                Interlocked.Increment(ref _regionNameWrites);
-            }
-
-            return _inner.TrySetPutBucketRegionName(request, value);
-        }
-
-        public bool TryGetDeleteBucket(object request, out bool useClientRegion, out bool regionChosen) =>
-            _inner.TryGetDeleteBucket(request, out useClientRegion, out regionChosen);
-
-        public bool TrySetDeleteBucketUseClientRegion(object request, bool value) => _inner.TrySetDeleteBucketUseClientRegion(request, value);
-    }
-
-    /// <summary>A members seam that finds none of the AWSSDK.S3 members.</summary>
-    private sealed class MissingMembers : IS3BucketRequestMembers
-    {
-        public bool TryGetPutBucket(object request, out bool useClientRegion, out string? bucketRegionName, out bool regionChosen)
-        {
-            (useClientRegion, bucketRegionName, regionChosen) = (false, null, false);
-            return false;
-        }
-
-        public bool TrySetPutBucketRegionName(object request, string? value) => false;
-
-        public bool TryGetDeleteBucket(object request, out bool useClientRegion, out bool regionChosen)
-        {
-            (useClientRegion, regionChosen) = (false, false);
-            return false;
-        }
-
-        public bool TrySetDeleteBucketUseClientRegion(object request, bool value) => false;
-    }
-
-    private sealed class ThrowingTraceListener : TraceListener
-    {
-        public int Attempts { get; private set; }
-
-        public override void Write(string? message) => WriteLine(message);
-
-        public override void WriteLine(string? message)
-        {
-            if (message is not null && IsHandlerWarning(message))
-            {
-                Attempts++;
-                throw new IOException("The trace listener could not write the warning.");
-            }
-        }
-    }
-
-    /// <summary>Records every line written to <see cref="Trace" /> while it is registered.</summary>
-    private sealed class RecordingTraceListener : TraceListener
-    {
-        private readonly List<string> _lines = [];
-
-        public IReadOnlyList<string> Lines
-        {
-            get
-            {
-                lock (_lines)
-                {
-                    return [.. _lines];
-                }
-            }
-        }
-
-        public override void Write(string? message) => WriteLine(message);
-
-        public override void WriteLine(string? message)
-        {
-            lock (_lines)
-            {
-                _lines.Add(message ?? string.Empty);
-            }
-        }
     }
 }

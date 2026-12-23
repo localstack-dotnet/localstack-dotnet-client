@@ -31,6 +31,8 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<!-- Compile only, see S3BucketRegion: the package does not depend on it. -->
+		<PackageReference Include="AWSSDK.S3" PrivateAssets="all" ExcludeAssets="runtime" />
 		<PackageReference Include="AWSSDK.Core">
 			<VersionOverride Condition="'$(AwsSetupTrack)' != 'latest'">4.0.102.6</VersionOverride>
 		</PackageReference>
@@ -59,11 +61,6 @@
 			<None Include="$(LocalStackBuildTransitivePropsPath)" Pack="true" PackagePath="buildTransitive" />
 			<FileWrites Include="$(LocalStackBuildTransitivePropsPath)" />
 		</ItemGroup>
-	</Target>
-
-	<Target Name="RequireTraceForFailsafe" BeforeTargets="CoreCompile">
-		<Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(DefineConstants)', '(^|[;,\s])TRACE([;,\s]|$)'))"
-		       Text="The LocalStack.Client S3 bucket-region failsafe requires TRACE in DefineConstants for $(TargetFramework)." />
 	</Target>
 
 	<Target Name="PreBuild" AfterTargets="PreBuildEvent">

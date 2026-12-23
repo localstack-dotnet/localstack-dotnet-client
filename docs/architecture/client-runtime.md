@@ -8,7 +8,7 @@ The core package creates AWS SDK service clients configured for LocalStack. The 
 
 [`AwsServiceEndpointMetadata.All`](../../src/LocalStack.Client/Enums/AwsServiceEndpointMetadata.cs) is the catalog of service IDs, CLI names, and catalog keys. [`Config`](../../src/LocalStack.Client/Config.cs) derives each endpoint from that catalog and `ConfigOptions`: a host, HTTP or HTTPS scheme, and the shared `EdgePort`. The service ID lookup is an exact match against the AWS SDK's metadata value; a CLI name or enum spelling is not interchangeable with it.
 
-In the current implementation, `Session` throws `NotSupportedClientException` if its configuration returns no mapping. That describes a missing .NET mapping, not a missing emulator operation. [ADR 0009](../adr/0009-service-catalog.md) records the pending change to allow construction without a catalog row. Until that change lands, the [current maintenance procedure](../engineering/maintenance-playbook.md#2-reconcile-the-service-catalog-and-its-tests) still applies.
+The catalog does not limit which clients `Session` creates. A service without an entry gets the configured host, scheme and edge port, and then the same [endpoint rules](#client-creation) as a service in the catalog. The emulator says what it does not support. `GetAwsServiceEndpoint` still returns null for such a service. See [ADR 0009](../adr/0009-service-catalog.md).
 
 Catalog membership, SDK client construction and a successful operation are different claims. For example, creating an SQS client does not prove it can consume a message on a particular LocalStack or Floci runtime. The [shared functional matrix](../engineering/quality-gates.md#shared-functional-scenario-matrix) defines the operations to check.
 

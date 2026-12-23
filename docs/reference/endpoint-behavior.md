@@ -1,6 +1,6 @@
 # Endpoint behavior reference
 
-Date: 2026-12-19
+Date: 2026-12-23
 
 This table lists the endpoint, signing and region behaviors of clients that `LocalStack.Client` builds with `UseLocalStack: true`, and how each one changed from 3.0.x to 3.1. The rules behind it are in [ADR 0005](../adr/0005-endpoint-precedence-and-signing-region.md) and the README's [endpoint precedence](../../README.md#endpoint-precedence) section; this page is their row-by-row index. The [differential compatibility test](../engineering/quality-gates.md) compares this source with the published 3.0.0 packages per row: [`expected-differences.json`](../../tests/LocalStack.Client.Compatibility.Tests/expected-differences.json) is keyed by the ids below and lists each row's exact field differences, so a row with no differences there must behave identically.
 
@@ -59,10 +59,12 @@ Terms:
 | B29/use-ssl | Default mode with `UseSsl` on, otherwise B29 | Builds the cross-region copy request through the proxy | `NullReferenceException` before sending, as in B29 | The SDK presign step requires the region the service URL clears | Differential `B29/use-ssl` |
 | B31 | Default mode, `UseSsl` on, nothing AWS-standard | Regional AWS HTTPS target through the HTTP proxy; S3 presigned URL names AWS | Direct HTTPS to A; `RegionEndpoint` null; signs `RegionName`; FIPS and dual-stack off; S3 presigned URL names A and signs that region | HTTPS selects service-URL mode | Differential `B31`; `EndpointReadOrderContractTests` |
 | B32 | `UseServiceUrl` and `UseSsl` on, nothing AWS-standard | HTTPS service URL through the proxy; S3 presigned URL names A | Direct HTTPS to A; S3 presigned URL names A and signs `RegionName` | HTTPS uses the explicit endpoint with no proxy | Differential `B32`; `EndpointReadOrderContractTests` |
+| B33 | A service without a catalog entry | Throws `NotSupportedClientException` at creation | Created, with the same endpoint rules as a service in the catalog. KL-17 is the known exception | The catalog is metadata and does not limit creation | `ServiceOutsideTheCatalogTests` |
 | KL-1 | User code assigns `Config.RegionEndpoint` directly on a service-URL client | The SDK cleared `ServiceURL`; the proxy still carried the request to the emulator, signed for the new region | The SDK clears `ServiceURL`; with no proxy the request names the regional AWS host and leaves the emulator; it still signs the creation region | Known limit: use `SetClientRegion`, or set `RegionName` before creation | Differential `KL-1`; `SetClientRegionTests` |
 | KL-1/auto-detected | The same assignment on an auto-detected client | Not creatable | Targets the regional AWS data-plane host, no proxy | As KL-1 | Differential `KL-1/auto-detected`; `SetClientRegionTests` |
 | KL-1/use-ssl | Direct `Config.RegionEndpoint` assignment on the automatic HTTPS path | New `RegionEndpoint`; HTTPS target through the proxy | Clears `ServiceURL`; the client targets the regional AWS HTTPS host and still signs for the creation region | As KL-1 | Differential `KL-1/use-ssl` |
 | KL-15 | `UseSsl` on in default mode | HTTPS target through the HTTP proxy, which cannot tunnel it | Proxy mode never carries TLS. `UseSsl=true` selects an explicit HTTPS endpoint automatically when no AWS-standard endpoint applies | The client needs a TLS listener and [certificate trust](#https-and-certificate-trust) | Differential `KL-15`; `EndpointReadOrderContractTests` |
+| KL-17 | `AWSSDK.Signin` with an explicit endpoint: `UseServiceUrl`, `UseSsl` or an AWS-standard endpoint | Not creatable | The SDK's endpoint rules ignore `ServiceURL` for ten control-plane operations, such as `ListSessions`. These requests name `signin.<region>.api.aws` and leave the emulator. In proxy mode they stay on it | Known limit of the SDK, for every program that sets `ServiceURL`: use the default proxy mode for this service | Measured with `AWSSDK.Signin` 4.1.100.1; no test |
 | unlisted | Usage no row above describes: `SetClientRegion` and a direct `RegionEndpoint` assignment on a proxy-mode client | Proxy kept; new `RegionEndpoint` | Unchanged | Must not change | Differential `unlisted` |
 
 ## HTTPS and certificate trust

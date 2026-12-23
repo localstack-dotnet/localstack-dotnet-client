@@ -24,6 +24,8 @@ This procedure covers the hand-maintained catalog. [ADR 0009](../adr/0009-servic
 
 Inspect the official [LocalStack Python client](https://github.com/localstack/localstack-python-client) at a recorded commit. Compare its catalog with this library and the selected AWS SDK; record relevant additions, removals, renames, and intentional differences. Do not copy an upstream name without checking its meaning.
 
+A client for a service without a catalog entry can already be created. A refresh adds its metadata and an enum member.
+
 Record the inspected Python client commit and the added services in [CHANGELOG.md](../../CHANGELOG.md).
 
 For each applicable mapping change, review these locations together:

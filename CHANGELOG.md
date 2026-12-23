@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Added `IConfigurableSession` and per-client callbacks, AWS options factories and `TryAddDefaultAwsOptions`, plus keyed AWS service registrations on .NET 10 and 11. See [registering clients](README.md#registering-clients).
-
+- Both packages now contain their XML documentation files, so an editor shows the texts of the public API. 3.0.x had none.
 - Defined Floci runs of the shared S3, SQS FIFO/redrive configuration, SNS, DynamoDB, SNS-to-SQS, and CloudFormation scenarios alongside the two LocalStack runs. The existing identical dual-configuration cases share the Floci fixture. This test matrix is not a general emulator-support claim.
 - The JIT reflection fallback now throws `InvalidOperationException` naming the client type if its private `serviceMetadata` field contains null. Previously callers could receive null despite the non-null return contract.
 - Contributors build with the stable .NET 11 SDK and C# 15. Application projects keep their own language version; see the overload compatibility note below. Refreshed analyzers, build and test dependencies, and AWS service packages. Core retains its `AWSSDK.Core` minimum of 4.0.102.6, and Extensions' dependency minimums are unchanged from 3.0.0, including `AWSSDK.Extensions.NETCore.Setup` 4.0.102.4, which itself requires `AWSSDK.Core` 4.0.102.11.

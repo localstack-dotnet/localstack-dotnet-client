@@ -10,7 +10,6 @@ namespace LocalStack.Client.Utils;
 /// Gives a new bucket the library's region on the S3 clients that the library builds with an explicit endpoint. The AWS SDK
 /// signs with <c>AuthenticationRegion</c> but takes the bucket's region from the endpoint host or <c>AWS_REGION</c>, by design
 /// (https://github.com/aws/aws-sdk-net/issues/4608), and the emulators reject a bucket whose region is not the signing region.
-/// See ADR 0005.
 /// </summary>
 /// <remarks>
 /// The project compiles against AWSSDK.S3, but the package does not depend on it. Only <see cref="Handler" /> uses its types,

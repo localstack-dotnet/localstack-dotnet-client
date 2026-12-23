@@ -49,7 +49,6 @@ Items 1–11 and 13 apply to clients built with `UseLocalStack: true`; with `Use
 
 - A custom configuration without an accessible parameterless constructor can still create a client. When the region probe cannot construct the configuration, the client's own validation applies.
 - Automatic service-URL selection now caches region acceptance per configuration type and region, so a custom configuration can reject one region and accept another regardless of client creation order.
-- S3 bucket requests continue with the AWS SDK's behavior if a trace listener throws while the library reports a missing SDK member.
 
 ### Build, tests and CI
 

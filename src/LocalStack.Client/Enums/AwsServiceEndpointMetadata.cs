@@ -180,7 +180,9 @@ public class AwsServiceEndpointMetadata
         return All.SingleOrDefault(service => service.Enum == @enum);
     }
 
-    public Uri GetServiceUrl(string proto, string host, int? port = null)
+    public Uri GetServiceUrl(string proto, string host, int? port = null) => CreateServiceUrl(proto, host, port ?? Constants.EdgePort, EndPointPattern);
+
+    internal static Uri CreateServiceUrl(string proto, string host, int port, string pattern = CommonEndpointPattern)
     {
         if (string.IsNullOrWhiteSpace(proto))
         {
@@ -192,7 +194,7 @@ public class AwsServiceEndpointMetadata
             throw new ArgumentNullException(nameof(host));
         }
 
-        string uriString = string.Format(CultureInfo.CurrentCulture, EndPointPattern, proto, host, port ?? Constants.EdgePort);
+        string uriString = string.Format(CultureInfo.CurrentCulture, pattern, proto, host, port);
 
         return new Uri(uriString);
     }

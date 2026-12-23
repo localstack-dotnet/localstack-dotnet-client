@@ -47,17 +47,16 @@ public class Session : IConfigurableSession
         ValidateRegionName(useServiceUrl);
 
         IServiceMetadata serviceMetadata = _sessionReflection.ExtractServiceMetadata(implType);
-        AwsServiceEndpoint awsServiceEndpoint = _config.GetAwsServiceEndpoint(serviceMetadata.ServiceId) ??
-                                                throw new NotSupportedClientException($"{serviceMetadata.ServiceId} is not supported by this mock session.");
+        (string Host, int Port, Uri ServiceUrl) endpoint = FindEndpoint(serviceMetadata.ServiceId, configOptions);
 
         AWSCredentials awsCredentials = new SessionAWSCredentials(_sessionOptions.AwsAccessKeyId, _sessionOptions.AwsAccessKey, _sessionOptions.AwsSessionToken);
         ClientConfig clientConfig = _sessionReflection.CreateClientConfig(implType);
 
         _sessionReflection.SetForcePathStyle(clientConfig);
 #if NET10_0_OR_GREATER
-        ApplyEndpoint(clientConfig, awsServiceEndpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl, () => CreateFreshConfig(implType, clientConfig));
+        ApplyEndpoint(clientConfig, endpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl, () => CreateFreshConfig(implType, clientConfig));
 #else
-        ApplyEndpoint(clientConfig, awsServiceEndpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl, () => CreateLegacyConfig(clientConfig.GetType()));
+        ApplyEndpoint(clientConfig, endpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl, () => CreateLegacyConfig(clientConfig.GetType()));
 #endif
 
 #if NET10_0_OR_GREATER
@@ -120,8 +119,7 @@ public class Session : IConfigurableSession
 
         IServiceMetadata serviceMetadata = _sessionReflection.ExtractServiceMetadata(clientType);
 
-        AwsServiceEndpoint awsServiceEndpoint = _config.GetAwsServiceEndpoint(serviceMetadata.ServiceId) ??
-                                                throw new NotSupportedClientException($"{serviceMetadata.ServiceId} is not supported by this mock session.");
+        (string Host, int Port, Uri ServiceUrl) endpoint = FindEndpoint(serviceMetadata.ServiceId, configOptions);
 
         AWSCredentials awsCredentials = new SessionAWSCredentials(_sessionOptions.AwsAccessKeyId, _sessionOptions.AwsAccessKey, _sessionOptions.AwsSessionToken);
 
@@ -129,9 +127,9 @@ public class Session : IConfigurableSession
 
         _sessionReflection.SetForcePathStyle(clientConfig);
 #if NET10_0_OR_GREATER
-        ApplyEndpoint(clientConfig, awsServiceEndpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl, () => CreateFreshConfig(clientType, clientConfig));
+        ApplyEndpoint(clientConfig, endpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl, () => CreateFreshConfig(clientType, clientConfig));
 #else
-        ApplyEndpoint(clientConfig, awsServiceEndpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl, () => CreateLegacyConfig(clientConfig.GetType()));
+        ApplyEndpoint(clientConfig, endpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl, () => CreateLegacyConfig(clientConfig.GetType()));
 #endif
 
         ConfigureBeforeConstruction(clientConfig, configureClient);
@@ -165,13 +163,11 @@ public class Session : IConfigurableSession
 
         Func<ClientConfig> createConfig = TClient.CreateDefaultClientConfig;
         ClientConfig clientConfig = createConfig();
-        string serviceId = clientConfig.ServiceId;
-        AwsServiceEndpoint awsServiceEndpoint = _config.GetAwsServiceEndpoint(serviceId) ??
-                                                throw new NotSupportedClientException($"{serviceId} is not supported by this mock session.");
+        (string Host, int Port, Uri ServiceUrl) endpoint = FindEndpoint(clientConfig.ServiceId, configOptions);
         AWSCredentials awsCredentials = new SessionAWSCredentials(_sessionOptions.AwsAccessKeyId, _sessionOptions.AwsAccessKey, _sessionOptions.AwsSessionToken);
 
         S3ForcePathStyle.TrySet(clientConfig, true);
-        ApplyEndpoint(clientConfig, awsServiceEndpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl, createConfig);
+        ApplyEndpoint(clientConfig, endpoint, configOptions.UseSsl, _sessionOptions.RegionName, useServiceUrl, createConfig);
         if (configureClient is not null)
         {
             ClientRoute.Configure(clientConfig, configureClient);
@@ -206,6 +202,22 @@ public class Session : IConfigurableSession
     }
 
     /// <summary>
+    /// The endpoint that the configuration gives the service. A service that it does not know gets the configured emulator: the
+    /// emulator says what it does not support.
+    /// </summary>
+    private (string Host, int Port, Uri ServiceUrl) FindEndpoint(string serviceId, IConfigOptions configOptions)
+    {
+        if (_config.GetAwsServiceEndpoint(serviceId) is { } endpoint)
+        {
+            return (endpoint.Host, endpoint.Port, endpoint.ServiceUrl);
+        }
+
+        Uri serviceUrl = AwsServiceEndpointMetadata.CreateServiceUrl(configOptions.UseSsl ? "https" : "http", configOptions.LocalStackHost, configOptions.EdgePort);
+
+        return (configOptions.LocalStackHost, configOptions.EdgePort, serviceUrl);
+    }
+
+    /// <summary>
     /// Applies the endpoint precedence every creation path shares (ADR 0005): an AWS-standard endpoint wins, then the
     /// configured service URL when <c>UseServiceUrl</c> or <c>UseSsl</c> is on or the client rejects
     /// <see cref="ClientConfig.RegionEndpoint" />, then the configured endpoint through the HTTP proxy. An explicit
@@ -218,7 +230,7 @@ public class Session : IConfigurableSession
     /// then resolves the SDK's standard endpoint settings. The proxy is set only when used, because its setters cannot be
     /// undone on every target.
     /// </remarks>
-    private static void ApplyEndpoint(ClientConfig clientConfig, AwsServiceEndpoint endpoint, bool useSsl, string? regionName, bool useServiceUrl,
+    private static void ApplyEndpoint(ClientConfig clientConfig, (string Host, int Port, Uri ServiceUrl) endpoint, bool useSsl, string? regionName, bool useServiceUrl,
                                       Func<ClientConfig?> createFreshConfig)
     {
         clientConfig.UseHttp = !useSsl;

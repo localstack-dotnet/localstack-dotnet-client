@@ -3,18 +3,27 @@
 public class SessionLocalStackTests
 {
     [Fact]
-    public void CreateClientByImplementation_Should_Throw_NotSupportedClientException_If_Given_ServiceId_Is_Not_Supported()
+    public void CreateClientByImplementation_Should_Create_AmazonServiceClient_With_The_Configured_Endpoint_If_Given_ServiceId_Is_Not_In_The_Catalog()
     {
         var mockSession = MockSession.Create();
         var mockServiceMetadata = new MockServiceMetadata();
+        var mockClientConfig = MockClientConfig.CreateDefaultMockClientConfig();
+        var configOptions = new ConfigOptions("fixture-host", useSsl: false, edgePort: 4321);
 
         mockSession.SessionOptionsMock.SetupDefault();
         // The options are read first: the UseServiceUrl setting decides whether a blank region is allowed.
-        mockSession.ConfigMock.Setup(config => config.GetConfigOptions()).Returns(() => new ConfigOptions());
+        mockSession.ConfigMock.Setup(config => config.GetConfigOptions()).Returns(() => configOptions);
         mockSession.SessionReflectionMock.Setup(reflection => reflection.ExtractServiceMetadata(It.Is<Type>(type => type == typeof(MockAmazonServiceClient)))).Returns(() => mockServiceMetadata);
+        mockSession.SessionReflectionMock.Setup(reflection => reflection.CreateClientConfig(It.Is<Type>(type => type == typeof(MockAmazonServiceClient)))).Returns(() => mockClientConfig);
+        mockSession.SessionReflectionMock.Setup(reflection => reflection.SetForcePathStyle(mockClientConfig, true)).Returns(() => true);
         mockSession.ConfigMock.Setup(config => config.GetAwsServiceEndpoint(It.IsAny<string>())).Returns(() => null);
 
-        Assert.Throws<NotSupportedClientException>(() => mockSession.CreateClientByImplementation<MockAmazonServiceClient>());
+        AmazonServiceClient client = mockSession.CreateClientByImplementation<MockAmazonServiceClient>();
+
+        Assert.IsType<MockAmazonServiceClient>(client);
+        Assert.Equal(configOptions.LocalStackHost, client.Config.ProxyHost);
+        Assert.Equal(configOptions.EdgePort, client.Config.ProxyPort);
+        Assert.True(client.Config.UseHttp);
 
         mockSession.ConfigMock.Verify(config => config.GetAwsServiceEndpoint(It.Is<string>(serviceId => serviceId == mockServiceMetadata.ServiceId)), Times.Once);
     }
@@ -257,18 +266,27 @@ public class SessionLocalStackTests
     }
 
     [Fact]
-    public void CreateClientByInterface_Should_Throw_NotSupportedClientException_If_Given_ServiceId_Is_Not_Supported()
+    public void CreateClientByInterface_Should_Create_AmazonServiceClient_With_The_Configured_Endpoint_If_Given_ServiceId_Is_Not_In_The_Catalog()
     {
         var mockSession = MockSession.Create();
         var mockServiceMetadata = new MockServiceMetadata();
+        var mockClientConfig = MockClientConfig.CreateDefaultMockClientConfig();
+        var configOptions = new ConfigOptions("fixture-host", useSsl: false, edgePort: 4321);
 
         mockSession.SessionOptionsMock.SetupDefault();
         // The options are read first: the UseServiceUrl setting decides whether a blank region is allowed.
-        mockSession.ConfigMock.Setup(config => config.GetConfigOptions()).Returns(() => new ConfigOptions());
+        mockSession.ConfigMock.Setup(config => config.GetConfigOptions()).Returns(() => configOptions);
         mockSession.SessionReflectionMock.Setup(reflection => reflection.ExtractServiceMetadata(It.Is<Type>(type => type == typeof(MockAmazonServiceClient)))).Returns(() => mockServiceMetadata);
+        mockSession.SessionReflectionMock.Setup(reflection => reflection.CreateClientConfig(It.Is<Type>(type => type == typeof(MockAmazonServiceClient)))).Returns(() => mockClientConfig);
+        mockSession.SessionReflectionMock.Setup(reflection => reflection.SetForcePathStyle(mockClientConfig, true)).Returns(() => true);
         mockSession.ConfigMock.Setup(config => config.GetAwsServiceEndpoint(It.IsAny<string>())).Returns(() => null);
 
-        Assert.Throws<NotSupportedClientException>(() => mockSession.CreateClientByInterface<IMockAmazonService>());
+        AmazonServiceClient client = mockSession.CreateClientByInterface<IMockAmazonService>();
+
+        Assert.IsType<MockAmazonServiceClient>(client);
+        Assert.Equal(configOptions.LocalStackHost, client.Config.ProxyHost);
+        Assert.Equal(configOptions.EdgePort, client.Config.ProxyPort);
+        Assert.True(client.Config.UseHttp);
 
         mockSession.ConfigMock.Verify(config => config.GetAwsServiceEndpoint(It.Is<string>(serviceId => serviceId == mockServiceMetadata.ServiceId)), Times.Once);
     }

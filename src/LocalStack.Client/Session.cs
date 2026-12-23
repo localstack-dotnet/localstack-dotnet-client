@@ -278,7 +278,7 @@ public class Session : IConfigurableSession
         if (region is not null)
         {
             clientConfig.AuthenticationRegion = region.SystemName;
-            // S3 takes the bucket region from the endpoint host or the environment instead; the handler gives it this one (ADR 0005).
+            // S3 takes the bucket region from the endpoint host or the environment instead; the handler gives it this one.
             S3BucketRegion.Track(clientConfig);
         }
 

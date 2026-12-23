@@ -1,6 +1,6 @@
 ﻿<Project>
-  <!-- The packages that the library depends on structurally: it compiles against Core and Setup, and it reaches S3 members
-       by name. $(AwsSetupTrack) floats them for the canary, so AWS moving under us is caught early, as it was not for
+  <!-- The packages that the library depends on structurally: it compiles against Core, Setup and S3.
+       $(AwsSetupTrack) floats them for the canary, so AWS moving under us is caught early, as it was not for
        4.0.4 (issue #52). -->
   <ItemGroup Condition="'$(AwsSetupTrack)' != 'latest'">
     <PackageVersion Include="AWSSDK.Core" Version="4.1.1.1" />
@@ -13,6 +13,9 @@
     <PackageVersion Include="AWSSDK.S3" Version="4.*" />
   </ItemGroup>
   <ItemGroup>
+    <!-- LocalStack.Client compiles against the newest S3 whose AWSSDK.Core minimum is not above its own. The canary keeps it,
+         so that the newest S3 runs with what the package was compiled against. -->
+    <PackageVersion Update="AWSSDK.S3" Version="4.0.103.4" Condition="'$(MSBuildProjectName)' == 'LocalStack.Client'" />
     <!-- The generator keeps the oldest Roslyn that its users can have. The repository checks parse today's C#. -->
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" Condition="'$(MSBuildProjectName)' != 'LocalStack.Build'" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" Condition="'$(MSBuildProjectName)' == 'LocalStack.Build'" />

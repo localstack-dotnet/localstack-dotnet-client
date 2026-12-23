@@ -29,6 +29,8 @@ public sealed class DifferentialRun
         Rows = DifferenceComparer.Compare(Version30, Version31, ExpectedDifferences.Read(ExpectedDifferences.DefaultPath));
         SummaryFile = Path.Combine(WorkDirectory, "summary.md");
         File.WriteAllText(SummaryFile, SummaryWriter.Write(Version30, Version31, Rows));
+        // The canary workflow puts this sentence on its run page.
+        File.WriteAllText(Path.Combine(WorkDirectory, "verdict.txt"), SummaryWriter.Verdict(Version30, Version31, Rows) + Environment.NewLine);
     }
 
     public string WorkDirectory { get; }

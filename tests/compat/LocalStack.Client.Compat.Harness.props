@@ -14,7 +14,9 @@
   <ItemGroup>
     <!-- The service packages the Integration tests reference, at the repository's pins, so the harness can create a client
          for every service in the 3.0.0 catalog. AWSSDK.Core is not referenced directly: as in the Integration tests, it
-         resolves to the highest floor these packages declare, which is the same for both harnesses. -->
+         resolves to the highest floor these packages declare, which is the same for both harnesses. On the canary track the
+         3.1 library floats Core and the 3.0 package does not, so there both harnesses reference it. -->
+    <PackageReference Include="AWSSDK.Core" Condition="'$(AwsSetupTrack)' == 'latest'" />
     <PackageReference Include="AWSSDK.Extensions.NETCore.Setup" />
     <PackageReference Include="AWSSDK.Account" />
     <PackageReference Include="AWSSDK.ACMPCA" />

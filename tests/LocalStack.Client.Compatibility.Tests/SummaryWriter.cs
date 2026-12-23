@@ -11,10 +11,37 @@ internal static class SummaryWriter
 {
     private const int MaxValueLength = 90;
 
+    /// <summary>One sentence for a reader who opens neither the table nor the log. The canary puts it on its run page.</summary>
+    private static string Verdict(HarnessRun v30, HarnessRun v31, IReadOnlyList<RowResult> rows)
+    {
+        if (!string.Equals(Packages(v30), Packages(v31), StringComparison.Ordinal))
+        {
+            return $"The two harnesses ran with different AWS SDK versions, so the comparison with 3.0 says nothing: {Packages(v30)} for 3.0, {Packages(v31)} for this source.";
+        }
+
+        RowResult[] failing = [.. rows.Where(row => row.Failures.Count > 0)];
+
+        return failing.Length == 0
+            ? $"With {Packages(v31)}, this source differs from 3.0 only as the endpoint behavior table says."
+            : Line("With {0}, this source differs from 3.0 in a way that the endpoint behavior table does not list, in row(s) {1}; the first of {2} difference(s): {3}",
+                   Packages(v31), string.Join(", ", failing.Select(row => row.Row)), failing.Sum(row => row.Failures.Count), // GitHub drops <none> and <absent> as unknown tags.
+                   string.Join("&lt;", Cell(failing[0].Failures[0]).Split('<')));
+    }
+
+    private static string Packages(HarnessRun run)
+    {
+        string s3 = run.Versions["awsSdkServices"].Split(';').Single(entry => entry.StartsWith("AWSSDK.S3=", StringComparison.Ordinal)).Remove(0, "AWSSDK.S3=".Length);
+
+        return $"AWSSDK.Core {run.Versions["awsSdkCore"]}, Setup {run.Versions["awsSdkSetup"]} and S3 {s3}";
+    }
+
     public static string Write(HarnessRun v30, HarnessRun v31, IReadOnlyList<RowResult> rows)
     {
         var text = new StringBuilder();
         text.AppendLine("# 3.0 to 3.1 differential compatibility")
+            .AppendLine()
+            // The canary workflow reads this third line.
+            .AppendLine(Verdict(v30, v31, rows))
             .AppendLine()
             .AppendLine(Line("- LocalStack.Client: `{0}` against `{1}`", v30.Versions["localStackClient"], v31.Versions["localStackClient"]))
             .AppendLine(Line("- AWSSDK.Core `{0}`, Setup `{1}`; runtime `{2}` (`{3}`)",

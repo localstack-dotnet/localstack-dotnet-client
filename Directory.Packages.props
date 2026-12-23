@@ -1,13 +1,16 @@
 ﻿<Project>
-  <!-- The two packages we depend on structurally. $(AwsSetupTrack) floats them for the scheduled
-       canary so AWS moving under us is caught early, as it was not for 4.0.4 (issue #52). -->
+  <!-- The packages that the library depends on structurally: it compiles against Core and Setup, and it reaches S3 members
+       by name. $(AwsSetupTrack) floats them for the canary, so AWS moving under us is caught early, as it was not for
+       4.0.4 (issue #52). -->
   <ItemGroup Condition="'$(AwsSetupTrack)' != 'latest'">
     <PackageVersion Include="AWSSDK.Core" Version="4.1.1.1" />
     <PackageVersion Include="AWSSDK.Extensions.NETCore.Setup" Version="4.0.102.11" />
+    <PackageVersion Include="AWSSDK.S3" Version="4.1.2.1" />
   </ItemGroup>
   <ItemGroup Condition="'$(AwsSetupTrack)' == 'latest'">
     <PackageVersion Include="AWSSDK.Core" Version="4.*" />
     <PackageVersion Include="AWSSDK.Extensions.NETCore.Setup" Version="4.*" />
+    <PackageVersion Include="AWSSDK.S3" Version="4.*" />
   </ItemGroup>
   <ItemGroup>
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" />
@@ -24,7 +27,7 @@
     <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.37.0.15768" />
     <PackageVersion Include="TestableIO.System.IO.Abstractions.Analyzers" Version="2022.0.0" />
     <!-- packages -->
-    <!-- AWSSDK.Core and AWSSDK.Extensions.NETCore.Setup are declared above, switched by $(AwsSetupTrack) -->
+    <!-- AWSSDK.Core, AWSSDK.Extensions.NETCore.Setup and AWSSDK.S3 are declared above, switched by $(AwsSetupTrack) -->
     <PackageVersion Include="AWSSDK.Account" Version="4.1.0.2" />
     <PackageVersion Include="AWSSDK.ACMPCA" Version="4.1.0.3" />
     <PackageVersion Include="AWSSDK.Amplify" Version="4.1.0.2" />
@@ -128,7 +131,6 @@
     <PackageVersion Include="AWSSDK.Route53" Version="4.1.3" />
     <PackageVersion Include="AWSSDK.Route53Resolver" Version="4.1.1" />
     <PackageVersion Include="AWSSDK.Route53Domains" Version="4.1.0.2" />
-    <PackageVersion Include="AWSSDK.S3" Version="4.1.2.1" />
     <PackageVersion Include="AWSSDK.S3Control" Version="4.1.1" />
     <PackageVersion Include="AWSSDK.S3Files" Version="4.1.0.2" />
     <PackageVersion Include="AWSSDK.S3Tables" Version="4.1.1" />

@@ -14,8 +14,7 @@ namespace LocalStack.Client.Integration.Tests.SdkContract;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The scheduled AWS SDK canary runs these tests on the floating <c>AwsSetupTrack=latest</c> Core and Setup. <c>AWSSDK.S3</c>
-/// itself moves only when the catalog moves, so the catalog refresh must run them too.
+/// The AWS SDK canary runs these tests on the newest Core, Setup and <c>AWSSDK.S3</c> (<c>AwsSetupTrack=latest</c>).
 /// </para>
 /// <para>
 /// Every request goes to a <see cref="RequestCapture" />, so nothing is sent; the environment is isolated by

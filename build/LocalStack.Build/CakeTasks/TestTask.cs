@@ -1,4 +1,7 @@
-﻿namespace LocalStack.Build;
+﻿using Cake.Common.Build;
+using Cake.Common.Build.GitHubActions;
+
+namespace LocalStack.Build;
 
 [TaskName("tests"), IsDependentOn(typeof(BuildTask))]
 #pragma warning disable CA1515 // Cake Frosting discovers tasks using Assembly.GetExportedTypes().
@@ -7,16 +10,12 @@ public sealed class TestTask : FrostingTask<BuildContext>
 {
     private const string FunctionalTestsAssemblyName = "LocalStack.Client.Functional.Tests";
 
-    // The 3.0 to 3.1 differential test compares two library versions on one set of AWS SDK versions. On the floating
-    // canary track a difference points at AWS SDK drift, not at the library, so there it reports without failing.
-    private const string CompatibilityTestsAssemblyName = "LocalStack.Client.Compatibility.Tests";
-
     public override void Run(BuildContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
         IEnumerable<ProjMetadata> projMetadata = context.GetProjMetadata();
         string netFrameworkTargetFramework = context.LocalStackNetFrameworkTargetFramework;
-        var missingResults = new List<string>();
+        var failures = new List<string>();
 
         foreach (ProjMetadata testProj in projMetadata)
         {
@@ -51,27 +50,44 @@ public sealed class TestTask : FrostingTask<BuildContext>
                     continue;
                 }
 
-                if (!RunTests(context, testProj, targetFramework))
+                // One failing project must not hide what the others find.
+                try
                 {
-                    missingResults.Add($"{testProj.AssemblyName} ({targetFramework})");
+                    RunTests(context, testProj, targetFramework);
+                }
+                catch (InvalidOperationException exception)
+                {
+                    ConsoleHelper.WriteError(exception.Message);
+                    failures.Add(exception.Message);
                 }
             }
         }
 
-        if (missingResults.Count > 0)
+        if (failures.Count > 0)
         {
-            throw new InvalidOperationException($"No test result file was produced, so these test runs cannot be shown to have run: {string.Join(", ", missingResults)}");
+            ReportOnRunPage(context, failures);
+
+            throw new InvalidOperationException(string.Join(System.Environment.NewLine, failures));
+        }
+    }
+
+    private static void ReportOnRunPage(BuildContext context, List<string> failures)
+    {
+        IGitHubActionsProvider gitHub = context.GitHubActions();
+        if (gitHub.IsRunningOnGitHubActions)
+        {
+            gitHub.Commands.SetStepSummary($"### Failed test runs\n\n{string.Join('\n', failures.Select(failure => $"- {failure}"))}\n");
         }
     }
 
     /// <summary>
-    /// Runs one test project for one target framework and reports whether it produced its result file.
+    /// Runs one test project for one target framework and throws when it fails or leaves no result file.
     /// </summary>
     /// <remarks>
     /// Microsoft.Testing.Platform already fails an unbuilt tree, a missing assembly or a run that selects no test.
     /// The result-file check covers a run that exits 0 without writing results, so a missing file fails the task.
     /// </remarks>
-    private static bool RunTests(BuildContext context, ProjMetadata testProj, string targetFramework)
+    private static void RunTests(BuildContext context, ProjMetadata testProj, string targetFramework)
     {
         DotNetTestSettings settings = CreateTestSettings(context);
         settings.Framework = targetFramework;
@@ -99,10 +115,6 @@ public sealed class TestTask : FrostingTask<BuildContext>
         {
             context.DotNetTest(testProj.CsProjPath, settings);
         }
-        catch (CakeException exception) when (IsInformational(context, testProj))
-        {
-            ConsoleHelper.WriteWarning($"{testProj.AssemblyName} ({targetFramework}) failed on the '{context.AwsSetupTrack}' AWS SDK track, where it is informational: {exception.Message}");
-        }
         catch (CakeException exception)
         {
             testFailure = exception;
@@ -121,19 +133,11 @@ public sealed class TestTask : FrostingTask<BuildContext>
 
         if (!context.FileExists(resultFile))
         {
-            ConsoleHelper.WriteError($"{testProj.AssemblyName} ({targetFramework}) produced no test result file at {resultFile.FullPath}");
-
-            return false;
+            throw new InvalidOperationException($"{runName} produced no test result file at {resultFile.FullPath}, so it cannot be shown to have run.");
         }
 
         ConsoleHelper.WriteSuccess($"Completed {targetFramework} tests for {testProj.AssemblyName}");
-
-        return true;
     }
-
-    private static bool IsInformational(BuildContext context, ProjMetadata testProj) =>
-        string.Equals(testProj.AssemblyName, CompatibilityTestsAssemblyName, StringComparison.Ordinal) &&
-        string.Equals(context.AwsSetupTrack, "latest", StringComparison.Ordinal);
 
     /// <summary>
     /// Routes the run through strace and returns the trace file that <see cref="FunctionalEgressCheck.Verify"/> reads afterwards.

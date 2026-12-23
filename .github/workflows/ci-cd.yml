@@ -8,10 +8,8 @@ on:
     branches:
       - "master"
       - "release/**"
+  # No path filter: a required check of a skipped workflow never reports, so a Markdown pull request could not merge.
   pull_request:
-    paths-ignore:
-      - "**.md"
-      - LICENSE
     branches:
       - master
       - "release/**"
@@ -27,20 +25,80 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: "Changes"
+    runs-on: ubuntu-22.04
+    outputs:
+      build: ${{ steps.compare.outputs.build }}
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # A pull request is checked out as its merge commit, whose first parent is the base.
+
+      - name: "Find a change that needs the build"
+        id: compare
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = pull_request ] && git diff --quiet HEAD^1 HEAD -- . ':(exclude)*.md' ':(exclude)LICENSE'; then
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  # The checks that give the same result on every operating system run once, here. Every system compiles the same sources for
+  # the same targets, so one build with the analyzers covers the jobs that build without them.
+  lint:
+    name: "Lint"
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    runs-on: ubuntu-22.04
+    env:
+      NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
+    steps:
+      - &checkout
+        name: "Checkout"
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # The repository check reads the tests of the published release from its tag.
+
+      - &setup-dotnet
+        name: "Setup .NET SDK"
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+          global-json-file: global.json
+
+      - &cache-packages
+        name: "Cache NuGet packages"
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', '**/*.csproj', '**/Directory.Packages.props') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: "Build with analyzers"
+        run: ./build.sh --target build
+
+      - name: "Check source"
+        run: ./build.sh --target check-source
+
+      - name: "Check repository"
+        run: ./build.sh --target check-repository
+
   build-and-test:
     name: "Build & Test (${{ matrix.name }})"
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
     runs-on: ${{ matrix.os }}
-    env:
+    env: &build-and-test-env
       NUGET_PACKAGES: ${{ contains(matrix.os, 'windows') && format('{0}\.nuget\packages', github.workspace) || format('{0}/.nuget/packages', github.workspace) }}
       LOCALSTACK_AUTH_TOKEN_MISSING: ${{ secrets.LOCALSTACK_AUTH_TOKEN == '' }}
-
-    # dorny/test-reporter publishes a check run. The badge step signs its request with the
-    # organization's BadgeSmith HMAC key, so it needs nothing from GITHUB_TOKEN.
-    permissions:
-      contents: read
-      actions: read
-      checks: write
-
+      # MSBuild reads this as a property in every build of the job. The lint job builds with the analyzers.
+      RunAnalyzers: 'false'
     strategy:
       fail-fast: false
       matrix:
@@ -48,46 +106,18 @@ jobs:
           - os: windows-latest
             name: "Windows"
             script: "./build.ps1"
-            
+
           - os: ubuntu-22.04
             name: "Linux"
             script: "./build.sh"
-            
-          - os: macos-latest
-            name: "macOS"
-            script: "./build.sh"
 
-    steps:
-      - name: "Checkout"
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0 # Full history for better caching
-
-      - name: "Setup .NET SDK"
-        uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: |
-            10.0.x
-          global-json-file: global.json
-
-      - name: "Cache NuGet packages"
-        uses: actions/cache@v6
-        with:
-          path: ${{ runner.os == 'Windows' && format('{0}\.nuget\packages', github.workspace) || format('{0}/.nuget/packages', github.workspace) }}
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', '**/*.csproj', '**/Directory.Packages.props') }}
-          restore-keys: |
-            ${{ runner.os }}-nuget-
+    steps: &build-and-test-steps
+      - *checkout
+      - *setup-dotnet
+      - *cache-packages
 
       - name: "Build"
         run: ${{ matrix.script }} --target build
-
-      - name: "Check source"
-        if: runner.os == 'Linux'
-        run: ${{ matrix.script }} --target check-source
-
-      - name: "Check repository"
-        if: runner.os == 'Linux'
-        run: ${{ matrix.script }} --target check-repository
 
       - name: "Test the functional egress check"
         if: runner.os == 'Linux'
@@ -104,63 +134,38 @@ jobs:
         run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends strace
 
       - name: "Run Tests"
+        timeout-minutes: 30
         env:
           LOCALSTACK_AUTH_TOKEN: ${{ secrets.LOCALSTACK_AUTH_TOKEN }}
         run: ${{ matrix.script }} --target tests --skipFunctionalTest ${{ runner.os == 'Linux' && 'false' || 'true' }} --skipAuthenticatedFunctionalTest ${{ github.event_name == 'pull_request' && env.LOCALSTACK_AUTH_TOKEN_MISSING == 'true' }} --functional-egress-check ${{ runner.os == 'Linux' }} --exclusive
 
-      - name: "Publish Test Results"
-        id: test-results
-        uses: dorny/test-reporter@v3
-        if: success() || failure()
-        with:
-          name: "Test Results (${{ matrix.name }})"
-          path: "**/TestResults/*.trx"
-          reporter: "dotnet-trx"
-          fail-on-error: true
-          max-annotations: 50
-
-      # BadgeSmith's update action lives under .github/workflows/ in its repository, so a step
-      # cannot reference it remotely; check it out at the commit api.localstackfor.net runs and
-      # use it by local path, as opencode-sdk-dotnet does. The HMAC key is the organization's
-      # TESTDATASECRET.
-      - name: "Checkout BadgeSmith action"
-        if: always() && github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
-        continue-on-error: true
-        uses: actions/checkout@v7
-        with:
-          repository: localstack-dotnet/badge-smith
-          ref: bc7ed07860ec4b0e702add6370c2636daccb2adf
-          path: .badge-smith
-
-      - name: "Update test badge via BadgeSmith API"
-        if: always() && github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
-        continue-on-error: true
-        uses: ./.badge-smith/.github/workflows/update-test-badge
-        with:
-          platform: ${{ matrix.name }}
-          test_passed: ${{ steps.test-results.outputs.passed || 0 }}
-          test_failed: ${{ steps.test-results.outputs.failed || 0 }}
-          test_skipped: ${{ steps.test-results.outputs.skipped || 0 }}
-          test_url_html: ${{ steps.test-results.outputs.url_html || '' }}
-          commit_sha: ${{ github.sha }}
-          run_id: ${{ github.run_id }}
-          repository: ${{ github.repository }}
-          server_url: ${{ github.server_url }}
-          api_base_url: "https://api.localstackfor.net"
-          hmac_secret: ${{ secrets.TESTDATASECRET }}
-
-      - name: "Upload Test Artifacts"
+      - name: "Upload test results"
         uses: actions/upload-artifact@v7
-        if: failure()
+        if: always()
         with:
           name: test-results-${{ matrix.name }}
-          path: |
-            **/*.trx
-            **/TestResults/**/*
+          path: tests/*/TestResults/
           retention-days: 7
+
+  # Its own job, so that the CI result can tell a failed test from a run for which GitHub had no macOS runner.
+  build-and-test-macos:
+    name: "Build & Test (${{ matrix.name }})"
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    runs-on: ${{ matrix.os }}
+    env: *build-and-test-env
+    strategy:
+      matrix:
+        include:
+          - os: macos-latest
+            name: "macOS"
+            script: "./build.sh"
+    steps: *build-and-test-steps
 
   native-aot-tests:
     name: "Native AOT Tests (${{ matrix.os }})"
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -226,10 +231,123 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
+  # The only job that can write checks and read the badge key. It runs no code of the pull request.
+  test-report:
+    name: "Test report (${{ matrix.name }})"
+    needs: [changes, build-and-test, build-and-test-macos]
+    if: ${{ !cancelled() && needs.changes.outputs.build == 'true' }}
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      checks: write
+    strategy:
+      fail-fast: false
+      matrix:
+        # A macOS job that did not end on its own has no results to report.
+        name: ${{ fromJSON(contains(fromJSON('["success", "failure"]'), needs.build-and-test-macos.result) && '["Windows", "Linux", "macOS"]' || '["Windows", "Linux"]') }}
+
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@v7
+
+      - name: "Download test results"
+        uses: actions/download-artifact@v8
+        with:
+          name: test-results-${{ matrix.name }}
+          path: test-results
+
+      # Cake finds the test projects on its own, so a project or a target framework that it no longer finds would go unnoticed.
+      - name: "Compare the test runs with the list"
+        env:
+          SYSTEM: ${{ matrix.name }}
+        run: |
+          grep -v '^#' .github/test-runs.txt | grep -w "$SYSTEM" | cut -d' ' -f1,2 | sort > expected.txt
+          find test-results -name '*_results.trx' | sed -E 's#^test-results/([^/]+)/TestResults/(.+)_results\.trx$#\1 \2#' | sort > actual.txt
+          if ! diff expected.txt actual.txt; then
+            echo "::error title=Test runs differ from .github/test-runs.txt::A line with < did not run on $SYSTEM. A line with > ran and is not in the list."
+            exit 1
+          fi
+
+      - name: "Publish Test Results"
+        id: test-results
+        uses: dorny/test-reporter@v3
+        if: success() || failure()
+        # The token of a pull request from a fork cannot write checks.
+        continue-on-error: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+        with:
+          name: "Test Results (${{ matrix.name }})"
+          path: "test-results/**/*.trx"
+          reporter: "dotnet-trx"
+          path-replace-backslashes: true
+          fail-on-error: true
+          max-annotations: 50
+
+      # BadgeSmith's update action lives under .github/workflows/ in its repository, so a step
+      # cannot reference it remotely; check it out at the commit api.localstackfor.net runs and
+      # use it by local path, as opencode-sdk-dotnet does. The HMAC key is the organization's
+      # TESTDATASECRET.
+      - name: "Checkout BadgeSmith action"
+        if: always() && github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
+        continue-on-error: true
+        uses: actions/checkout@v7
+        with:
+          repository: localstack-dotnet/badge-smith
+          ref: bc7ed07860ec4b0e702add6370c2636daccb2adf
+          path: .badge-smith
+
+      - name: "Update test badge via BadgeSmith API"
+        if: always() && github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
+        continue-on-error: true
+        uses: ./.badge-smith/.github/workflows/update-test-badge
+        with:
+          platform: ${{ matrix.name }}
+          test_passed: ${{ steps.test-results.outputs.passed || 0 }}
+          test_failed: ${{ steps.test-results.outputs.failed || 0 }}
+          test_skipped: ${{ steps.test-results.outputs.skipped || 0 }}
+          test_url_html: ${{ steps.test-results.outputs.url_html || '' }}
+          commit_sha: ${{ github.sha }}
+          run_id: ${{ github.run_id }}
+          repository: ${{ github.repository }}
+          server_url: ${{ github.server_url }}
+          api_base_url: "https://api.localstackfor.net"
+          hmac_secret: ${{ secrets.TESTDATASECRET }}
+
+  # The one check to look at. It reports for every pull request, whichever jobs the change needs.
+  ci-result:
+    name: "CI result"
+    needs: [changes, lint, build-and-test, build-and-test-macos, native-aot-tests, test-report]
+    if: always()
+    runs-on: ubuntu-22.04
+    permissions: {} # The jobs of a public repository can be read without a permission.
+    steps:
+      # Without a runner, the job's conclusion is "cancelled" and its result here is "abandoned", which GitHub does not document.
+      # A job that exceeds its time limit is cancelled too, so the API has to say that no runner took the job.
+      - name: "Accept a macOS job without a result only if GitHub had no runner for it"
+        if: contains(fromJSON('["cancelled", "abandoned"]'), needs.build-and-test-macos.result)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          without_runner=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" \
+            --jq '[.jobs[] | select(.name == "Build & Test (macOS)" and .runner_id == 0 and .conclusion == "cancelled")] | length')
+          if [ "$without_runner" != 1 ]; then
+            echo "::error title=macOS stopped early::The macOS job had a runner and did not finish."
+            exit 1
+          fi
+          echo "::warning title=macOS did not run::GitHub had no macOS runner. Run the tests on a Mac, or rerun the job, before you merge."
+
+      - name: "Require the result of every job that the change needs"
+        env:
+          PASSED: >-
+            ${{ needs.changes.result == 'success' && (needs.changes.outputs.build == 'false' ||
+            (needs.lint.result == 'success' && needs.build-and-test.result == 'success' && needs.native-aot-tests.result == 'success' &&
+            needs.test-report.result == 'success' && contains(fromJSON('["success", "cancelled", "abandoned"]'), needs.build-and-test-macos.result))) }}
+          RESULTS: ${{ toJSON(needs) }}
+        run: '[ "$PASSED" = true ]'
+
   continuous-deployment:
     name: "Continuous Deployment"
     runs-on: ubuntu-22.04
-    needs: [build-and-test]
+    needs: [lint, build-and-test, build-and-test-macos, native-aot-tests, test-report]
     if: |
       github.repository == 'localstack-dotnet/localstack-dotnet-client' &&
       (github.event_name == 'push' ||

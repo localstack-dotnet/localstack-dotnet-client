@@ -140,6 +140,12 @@ public sealed class BuildContext : FrostingContext
         GetProjectProperties(LocalStackClientProjFile.ToString(), NetFrameworkTargetFrameworkProperty)[NetFrameworkTargetFrameworkProperty];
 
     /// <summary>
+    /// Gets the published version that package validation compares each package with.
+    /// </summary>
+    public string PackageValidationBaselineVersion =>
+        GetProjectProperties(LocalStackClientProjFile.ToString(), PackageValidationBaselineVersionProperty)[PackageValidationBaselineVersionProperty];
+
+    /// <summary>
     /// Gets the effective package version for LocalStack.Client package.
     /// This value is cached to ensure consistency across pack and publish operations.
     /// </summary>
@@ -441,6 +447,7 @@ public sealed class BuildContext : FrostingContext
     private const string TargetFrameworksProperty = "TargetFrameworks";
     private const string TargetFrameworkProperty = "TargetFramework";
     private const string NetFrameworkTargetFrameworkProperty = "LocalStackNetFrameworkTargetFramework";
+    private const string PackageValidationBaselineVersionProperty = "LocalStackPackageValidationBaselineVersion";
 
     private static string[] GetProjectTargetFrameworks(string csprojPath) =>
         SplitTargetFrameworks(GetProjectProperties(csprojPath, TargetFrameworksProperty, TargetFrameworkProperty));

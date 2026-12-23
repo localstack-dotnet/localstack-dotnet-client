@@ -225,3 +225,4 @@ Items 1–11 and 13 apply to clients built with `UseLocalStack: true`; with `Use
 - **Framework Requirement**: .NET Framework 4.7.2 or higher is now required (upgrade from 4.6.2).
 
 ---
+

@@ -14,6 +14,11 @@
 		<PackageReference Include="System.Text.Json" />
 	</ItemGroup>
 
+	<ItemGroup Condition="'$(IsLocalStackModernTarget)' == 'true'">
+		<!-- For the tests of its repository checks. -->
+		<ProjectReference Include="../../build/LocalStack.Build/LocalStack.Build.csproj" />
+	</ItemGroup>
+
 	<ItemGroup>
 		<!-- Built for the comparer's own target framework, so net472 compares the net472 harnesses. Not referenced:
 		     each harness runs as its own process from its own output folder. -->

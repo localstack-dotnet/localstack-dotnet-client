@@ -57,6 +57,33 @@ After building, run `./build.sh --target tests --skipFunctionalTest false --func
 
 To test the check itself on Linux, run `./build.sh --target build`, then `sh build/scripts/test-functional-egress.sh`. The script exercises Cake with a fake `strace` and needs no network, Docker, or credentials. The main Linux CI job runs it after the build and source check.
 
+## Published tests
+
+Run `./build.sh --target check-repository` after a change to a test or its helpers. Linux CI runs it too. It needs the tag of the latest stable release in the clone.
+
+The check compares the tests under `tests/` with that release. The release is named in [`published-tests.txt`](../../build/LocalStack.Build/RepositoryChecks/published-tests.txt). It fails when:
+
+- a published test, or a helper that asserts for tests, is gone or renamed, or its class is abstract and no class runs it
+- it lost an argument row or an assertion, or an assertion moved under a condition
+- it can now end without its checks: a `return` without a value before an assertion, or a skip, also in the constructor, in `InitializeAsync` or in a helper that it calls
+- a class that runs inherited tests on an emulator is gone, or uses another collection
+- one of these is true for .NET Framework only, or for .NET only
+- any test, published or not, is switched off by `Skip`, `Explicit` or an `Assert.Skip` without a condition
+
+**A difference on purpose** needs one line in the list, and the finding prints it. This is the case for a rename, for the same check in other words, and for a removal or a weaker test that the maintainer approved. The reason says which of the three it is. The fingerprint in the line covers the assertions, rows and skips of the test and of the helpers that it calls, so a later change to them shows up in the review.
+
+**After a stable release,** change the tag in the list and `LocalStackPackageValidationBaselineVersion` together, and delete the lines below the tag. The check fails until this is done.
+
+**What it cannot see,** and the reviewer must:
+
+- Shared test setup that means something else now. When the library began to use a direct endpoint for HTTPS, `UseSsl = true` in one shared helper took 256 tests off the proxy, and every assertion stayed the same.
+- A changed input or data method of a test.
+- An assertion that can no longer fail, or that moved into a loop or a `switch`.
+- A `return` with a value, or inside a lambda or local function, and a `try`/`catch` around an assertion.
+- An emulator class that overrides an inherited test and leaves out its content.
+- A helper that asserts nothing itself and calls one that does.
+- A test that a framework loses: under `#if NET11_0_OR_GREATER`, because its project no longer has the target framework, because the project no longer compiles the file, or because the project name no longer ends in `Tests`.
+
 ## Evidence and CI
 
 Run `./build.sh --target check-source` (or `./build.ps1 --target check-source` on Windows) for code, project and test changes. This Cake task restores Slopwatch from the repository manifest and fails on new warnings as well as errors. Linux CI invokes the same task. Review each retained finding against the [slop review rubric](slop-review.md); a clean scan does not establish that the tests ran.

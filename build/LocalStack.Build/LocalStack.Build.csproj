@@ -5,8 +5,12 @@
 		<RunWorkingDirectory>$(MSBuildProjectDirectory)</RunWorkingDirectory>
 	</PropertyGroup>
 	<ItemGroup>
+		<InternalsVisibleTo Include="LocalStack.Client.Compatibility.Tests" />
+	</ItemGroup>
+	<ItemGroup>
 		<PackageReference Include="Cake.Frosting" />
 		<PackageReference Include="Microsoft.Bcl.Cryptography" />
+		<PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
 		<PackageReference Include="NuGet.Versioning" />
 	</ItemGroup>
 </Project>

@@ -13,7 +13,9 @@
     <PackageVersion Include="AWSSDK.S3" Version="4.*" />
   </ItemGroup>
   <ItemGroup>
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" />
+    <!-- The generator keeps the oldest Roslyn that its users can have. The repository checks parse today's C#. -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" Condition="'$(MSBuildProjectName)' != 'LocalStack.Build'" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" Condition="'$(MSBuildProjectName)' == 'LocalStack.Build'" />
     <PackageVersion Include="Microsoft.Extensions.Options" Version="11.0.0" />
     <!-- third-party analyzers -->
     <PackageVersion Include="Meziantou.Analyzer" Version="3.0.342" />

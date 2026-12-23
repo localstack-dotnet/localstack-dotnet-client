@@ -186,10 +186,10 @@ public class GeneratorTests
         Assert.Equal(1, fixture.GetField("ConfigCalls")!.GetValue(null));
         Assert.True(reflection.SetForcePathStyle(config));
         var session = new Session(new Options.SessionOptions("fixture-id", "fixture-secret", "fixture-token", "eu-west-2"),
-            new Config(new Options.ConfigOptions(localStackHost: "fixture-host")), reflection);
+            new Config(new Options.ConfigOptions(localStackHost: "fixture-host", edgePort: 4569)), reflection);
         using AmazonServiceClient client = session.CreateClientByImplementation(clientType);
         Assert.Equal(clientType, client.GetType());
-        Assert.Equal(4566, client.Config.ProxyPort);
+        Assert.Equal(4569, client.Config.ProxyPort);
         Assert.Equal("fixture-host", client.Config.ProxyHost);
         Assert.Equal("eu-west-2", client.Config.RegionEndpoint.SystemName);
     }

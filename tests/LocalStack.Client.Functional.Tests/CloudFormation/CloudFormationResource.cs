@@ -21,6 +21,8 @@ internal sealed class CloudFormationResource : ICloudFormationResource
 
     public int StackPollingInterval { get; set; }
 
+    public TimeSpan StackPollingTimeout { get; set; } = CloudFormationPollingDeadline.DefaultTimeout;
+
     public bool DisableDiffCheck { get; set; }
 
     public IList<string> DisabledCapabilities { get; }

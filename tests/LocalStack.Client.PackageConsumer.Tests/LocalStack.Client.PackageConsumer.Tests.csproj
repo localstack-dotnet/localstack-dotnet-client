@@ -18,11 +18,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="LocalStack.Client.Extensions" Version="$(LocalStackVersion)" />
-    <PackageReference Include="AWSSDK.S3" Version="4.0.104.4" />
-    <PackageReference Include="AWSSDK.SQS" Version="4.0.100.18" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.13" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.13" />
+    <PackageReference Include="LocalStack.Client.Extensions" />
+    <PackageReference Include="AWSSDK.S3" />
+    <PackageReference Include="AWSSDK.SQS" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" />
+    <PackageReference Include="System.Text.Json" Condition="'$(TargetFramework)' == 'net10.0'" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

@@ -6,7 +6,5 @@ public interface IConfigOptions
 
     bool UseSsl { get; }
 
-    bool UseLegacyPorts { get; }
-
     int EdgePort { get; }
 }

@@ -26,22 +26,24 @@ Provide a clear and concise description of the changes.
 
 ## 🎯 Target Version Track
 
-- [ ] 3.x (AWS SDK v4) - `master`
+- [ ] 3.x (AWS SDK v4) - the current `release/*` integration branch, not `master`
 
 ## 🧪 Testing
 
 **How has this been tested?**
 
-- [ ] Unit tests added/updated
-- [ ] Integration tests added/updated  
-- [ ] Functional tests added/updated
-- [ ] Manual testing performed
-- [ ] Tested with LocalStack container
-- [ ] Tested across multiple .NET versions
+Say what you ran and what you did not run.
+
+**New tests:**
+Name each new test and the defect that only it catches, or write "none" and how the change was proven.
+See [testing style](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/docs/engineering/testing-style.md#a-test-protects-the-product).
+
+**Removed, shortened or skipped tests:**
+Write "none", or name each test, the defect it caught, and what catches that defect now. A test from a published release also needs the maintainer's approval.
 
 **Test Environment:**
 
-- LocalStack Version:
+- Emulator and version (LocalStack or Floci):
 - .NET Versions Tested:
 - Operating Systems:
 

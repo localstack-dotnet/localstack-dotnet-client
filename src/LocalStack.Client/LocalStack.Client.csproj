@@ -19,19 +19,26 @@
 <!--		<GenerateCompatibilitySuppressionFile>true</GenerateCompatibilitySuppressionFile>-->
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
 		<EmbedUntrackedSources>true</EmbedUntrackedSources>
-		<NoWarn>$(NoWarn);MA0006;CA1510</NoWarn>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<!-- slopwatch-ignore: SW005 Most public members are service names and settings that need no text; the texts that exist still reach the package. -->
+		<NoWarn>$(NoWarn);CS1591</NoWarn>
 	</PropertyGroup>
 
-	<ItemGroup>
-		<PackageValidationBaselineFrameworkToIgnore Include="$(LocalStackPackageValidationDroppedTargetFrameworks)" />
-	</ItemGroup>
+	<PropertyGroup Condition="'$(IsLocalStackModernTarget)' == 'true'">
+		<!-- slopwatch-ignore: SW005 Shared Core guards also compile on net472 and netstandard2.0, which lack ThrowIfNull. Remove CA1510 when the legacy targets are dropped. -->
+		<NoWarn>$(NoWarn);CA1510</NoWarn>
+	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
 		<ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="AWSSDK.Core" />
+		<!-- Compile only, see S3BucketRegion: the package does not depend on it. -->
+		<PackageReference Include="AWSSDK.S3" PrivateAssets="all" ExcludeAssets="runtime" />
+		<PackageReference Include="AWSSDK.Core">
+			<VersionOverride Condition="'$(AwsSetupTrack)' != 'latest'">4.0.102.6</VersionOverride>
+		</PackageReference>
 		<PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="All" />
 		<ProjectReference Include="../LocalStack.Client.Generators/LocalStack.Client.Generators.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
 		<None Include="../LocalStack.Client.Generators/bin/$(Configuration)/$(LocalStackAnalyzerTargetFramework)/LocalStack.Client.Generators.dll"
@@ -79,9 +86,5 @@
 		</None>
 		<None Include="../../assets/localstack-dotnet-square.png" Pack="true" PackagePath="" />
 	</ItemGroup>
-
-	<PropertyGroup Condition="'$(IsLocalStackNetFrameworkTarget)' == 'true'">
-		<DefineConstants>NET472</DefineConstants>
-	</PropertyGroup>
 
 </Project>

@@ -2,7 +2,6 @@
 
     <PropertyGroup>
         <TargetFrameworks>$(LocalStackNetFrameworkAndModernTargetFrameworks)</TargetFrameworks>
-        <NoWarn>$(NoWarn);CA1707;MA0006;CA1510</NoWarn>
     </PropertyGroup>
 
     <ItemGroup>

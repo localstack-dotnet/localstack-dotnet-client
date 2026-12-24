@@ -22,9 +22,9 @@ This project follows the [.NET Foundation Code of Conduct](CODE_OF_CONDUCT.md). 
 
 ## 🎯 Version Strategy
 
-New work targets `master` (3.x):
+New work targets the current `release/*` integration branch (`release/3.1`); `master` holds the last release:
 
-- **3.x (AWS SDK v4)** - Current development on [`master`](https://github.com/localstack-dotnet/localstack-dotnet-client/tree/master). Earlier versions are not supported; see the [security policy](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/.github/SECURITY.md).
+- **3.x (AWS SDK v4)** - Current development on [`release/3.1`](https://github.com/localstack-dotnet/localstack-dotnet-client/tree/release/3.1); [`master`](https://github.com/localstack-dotnet/localstack-dotnet-client/tree/master) holds the last release. Earlier versions are not supported; see the [security policy](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/.github/SECURITY.md).
 
 
 ## 🚀 Getting Started
@@ -73,7 +73,13 @@ New work targets `master` (3.x):
    ./build.sh --target tests
    ```
 
-   Functional tests are opt-in and start LocalStack containers through Testcontainers, so they need a running Docker engine. The tests against the current LocalStack image also need a `LOCALSTACK_AUTH_TOKEN` environment variable; without one, exclude them as [quality gates](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/docs/engineering/quality-gates.md) describes.
+   To run one test project directly, pass it with `--project`, the documented form when `global.json` selects Microsoft.Testing.Platform:
+
+   ```bash
+   dotnet test --project tests/LocalStack.Client.Tests/LocalStack.Client.Tests.csproj -c Release -f net10.0
+   ```
+
+   Functional tests are opt-in and start LocalStack and Floci containers through Testcontainers, so they need a running Docker engine. The tests against the current LocalStack image also need a `LOCALSTACK_AUTH_TOKEN` environment variable; without one, exclude them as [quality gates](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/docs/engineering/quality-gates.md) describes.
 
 ### Sandbox Applications
 
@@ -125,7 +131,7 @@ We love new ideas! Here's how to suggest features:
 
 2. **Make your changes**
    - Follow existing code style and conventions
-   - Add tests for new functionality
+   - Add a test when it catches a defect that nothing else catches ([testing style](../docs/engineering/testing-style.md#a-test-protects-the-product))
    - Update documentation as needed
    - Ensure all analyzers pass without warnings
 
@@ -151,12 +157,12 @@ We love new ideas! Here's how to suggest features:
    - Use our [PR Template](https://github.com/localstack-dotnet/localstack-dotnet-client/compare)
    - Provide clear description of changes
    - Link related issues
-   - Target the current 3.x line on `master`
+   - Target the current `release/*` integration branch, not `master`
 
 ### Code Quality Standards
 
 - ✅ **Follow existing patterns** and architectural decisions
-- ✅ **Write comprehensive tests** (unit, integration, functional where applicable)
+- ✅ **Prove your change**, and keep only the tests that protect the product
 - ✅ **Add XML documentation** for public APIs
 - ✅ **No analyzer warnings** - we treat warnings as errors
 - ✅ **Maintain backward compatibility** (unless it's a breaking change PR)
@@ -174,8 +180,8 @@ When adding tests:
 
 - Place them in the appropriate test project
 - Follow existing naming conventions
-- Test both success and error scenarios
-- Include tests for edge cases
+- Name the defect each new test catches
+- Extend an existing test before writing a new one
 
 ## 📚 Documentation
 

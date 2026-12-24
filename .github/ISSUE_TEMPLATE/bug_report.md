@@ -40,7 +40,7 @@ Fixes target the supported 3.x line. See the [security policy](https://github.co
 **LocalStack Information:**
 
 - LocalStack Version:
-- LocalStack image tag: (e.g., `localstack/localstack:4.14.0` or `localstack/localstack:2026.10.2`)
+- LocalStack image tag: (e.g., `localstack/localstack:4.14.0` or `localstack/localstack:YYYY.MM.patch`)
 - LocalStack Services Used: (e.g., S3, DynamoDB, SNS)
 
 **.NET Information:**

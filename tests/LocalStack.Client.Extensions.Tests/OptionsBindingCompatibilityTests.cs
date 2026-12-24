@@ -14,7 +14,6 @@ public class OptionsBindingCompatibilityTests
             ["LocalStack:Session:RegionName"] = "eu-west-2",
             ["LocalStack:Config:LocalStackHost"] = "fixture-host",
             ["LocalStack:Config:UseSsl"] = "true",
-            ["LocalStack:Config:UseLegacyPorts"] = "true",
             ["LocalStack:Config:EdgePort"] = "0x1234",
             ["LocalStack:Ignored"] = "ignored",
         });
@@ -41,7 +40,6 @@ public class OptionsBindingCompatibilityTests
         {
             Assert.Equal("fixture-host", value.LocalStackHost);
             Assert.True(value.UseSsl);
-            Assert.True(value.UseLegacyPorts);
             Assert.Equal(4660, value.EdgePort);
         }
 
@@ -156,7 +154,28 @@ public class OptionsBindingCompatibilityTests
         Assert.Equal(new ConfigOptions().LocalStackHost, config.LocalStackHost);
         Assert.Equal(new ConfigOptions().EdgePort, config.EdgePort);
         Assert.Equal(new ConfigOptions().UseSsl, config.UseSsl);
-        Assert.Equal(new ConfigOptions().UseLegacyPorts, config.UseLegacyPorts);
+    }
+
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData("false", false)]
+    [InlineData("true", true)]
+    [InlineData("True", true)]
+    public void AddLocalStack_Should_Bind_UseServiceUrl_And_Default_It_To_False(string? text, bool expected)
+    {
+        var values = new Dictionary<string, string?>(StringComparer.Ordinal) { ["LocalStack:Config:LocalStackHost"] = "binder-host" };
+        if (text is not null)
+        {
+            values["LocalStack:Config:UseServiceUrl"] = text;
+        }
+
+        var services = new ServiceCollection();
+        services.AddLocalStack(Configuration(values));
+        using ServiceProvider provider = services.BuildServiceProvider();
+
+        Assert.False(new ConfigOptions().UseServiceUrl);
+        Assert.Equal(expected, provider.GetRequiredService<IOptions<ConfigOptions>>().Value.UseServiceUrl);
+        Assert.Equal(expected, provider.GetRequiredService<IOptions<LocalStackOptions>>().Value.Config.UseServiceUrl);
     }
 
     [Theory]
@@ -239,7 +258,7 @@ public class OptionsBindingCompatibilityTests
 
     private sealed class RegionValidator : IValidateOptions<SessionOptions>
     {
-        public ValidateOptionsResult Validate(string? name, SessionOptions options) => options.RegionName == "bound"
+        public ValidateOptionsResult Validate(string? name, SessionOptions options) => string.Equals(options.RegionName, "bound", StringComparison.Ordinal)
             ? ValidateOptionsResult.Success
             : ValidateOptionsResult.Fail("region must be bound");
     }

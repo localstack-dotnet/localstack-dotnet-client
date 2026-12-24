@@ -4,6 +4,8 @@ Each record in this directory is an **evergreen document** describing one curren
 
 When the status quo changes, rewrite the existing ADR in place to reflect the current decision and its rationale. Do not add dates, dated entries, amendments, supersession notices, or a replacement ADR for the same decision. Git owns the change history; release changes belong in the changelog.
 
+An accepted decision whose implementation has not shipped is the one exception. Its record carries `Status: accepted (<release>, implementation pending)` under the title and states the behavior that ships until then beside the decision, so a reader of either release finds their own behavior. A record rewritten for such a decision also carries `Decision date:` and the earlier decision. The change that ships the implementation removes the status line, the date and the earlier decision, and the record becomes evergreen again.
+
 Current implementation and support details live in [architecture](../architecture/) and [engineering](../engineering/). An ADR explains the current choice and trade-off without duplicating those details. If a record and current source disagree, resolve the conflict with the [deviation protocol](../engineering/deviation-protocol.md) and update the affected documents together.
 
 ## When to write an ADR
@@ -24,4 +26,4 @@ If any leg is missing, skip the ADR: current conventions and process rules belon
 One to three sentences: context, decision, and why.
 ```
 
-Add alternatives or consequences only when they explain the current decision beyond that paragraph. Keep useful rationale, but leave incident chronology and obsolete decisions to Git history or separate research. A public ADR must explain its decision without access to private research; cite first-party public evidence directly.
+A pending decision adds its status line under the title. Add alternatives or consequences only when they explain the current decision beyond that paragraph. Keep useful rationale, but leave incident chronology and obsolete decisions to Git history or separate research. A public ADR must explain its decision without access to private research; cite first-party public evidence directly.

@@ -8,9 +8,5 @@ public interface IConfig
 
     AwsServiceEndpoint? GetAwsServiceEndpoint(string serviceId);
 
-    IDictionary<AwsService, int> GetAwsServicePorts();
-
-    int GetAwsServicePort(AwsService awsService);
-
     IConfigOptions GetConfigOptions();
 }

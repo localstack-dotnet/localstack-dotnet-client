@@ -6,7 +6,7 @@ Security patches for the current 3.x line follow the CVSS v3.0 ratings below. Pr
 
 ### Version Tracks
 
-- **3.x (AWS SDK v4)**: Current development on [master](https://github.com/localstack-dotnet/localstack-dotnet-client/tree/master); receives patches according to the table below.
+- **3.x (AWS SDK v4)**: Receives patches according to the table below. The [contribution guide](CONTRIBUTING.md) says where work goes.
 - **Earlier versions**: Not supported and receive no fixes; upgrade to 3.x.
 
 ### Security Patch Policy

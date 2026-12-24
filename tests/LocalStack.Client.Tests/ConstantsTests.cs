@@ -7,7 +7,6 @@ public class ConstantsTests
     {
         Assert.Equal("localhost.localstack.cloud", Constants.LocalStackHost);
         Assert.False(Constants.UseSsl);
-        Assert.False(Constants.UseLegacyPorts);
         Assert.Equal(4566, Constants.EdgePort);
         Assert.Equal("accessKey", Constants.AwsAccessKeyId);
         Assert.Equal("secretKey", Constants.AwsAccessKey);

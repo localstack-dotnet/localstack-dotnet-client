@@ -1,7 +1,6 @@
 ﻿global using System;
 global using System.Collections.Generic;
 global using System.Diagnostics.CodeAnalysis;
-global using System.Dynamic;
 global using System.Globalization;
 global using System.IO;
 global using System.Linq;
@@ -35,7 +34,6 @@ global using AutoFixture;
 global using DotNet.Testcontainers.Builders;
 
 global using Newtonsoft.Json;
-global using Newtonsoft.Json.Converters;
 
 global using LocalStack.Client.Extensions;
 global using LocalStack.Client.Enums;
@@ -52,19 +50,3 @@ global using Microsoft.Extensions.Logging;
 global using Testcontainers.LocalStack;
 
 global using Xunit;
-
-#pragma warning disable MA0048 // File name must match type name
-#if NETCOREAPP
-namespace System.Runtime.CompilerServices
-{
-    using System.ComponentModel;
-    /// <summary>
-    /// Reserved to be used by the compiler for tracking metadata.
-    /// This class should not be used by developers in source code.
-    /// </summary>
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    internal static class IsExternalInit
-    {
-    }
-}
-#endif

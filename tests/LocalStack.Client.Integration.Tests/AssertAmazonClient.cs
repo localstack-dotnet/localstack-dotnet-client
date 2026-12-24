@@ -3,15 +3,42 @@
 internal static class AssertAmazonClient
 {
     public const string TestAwsRegion = "eu-central-1";
-    public const bool UseSsl = true;
 
-    [SuppressMessage("Test", "CA1508: Avoid dead conditional code", Justification = "False positive")]
+    // HTTPS alone selects a direct endpoint, so with it on no test here would see the proxy default or why a client has a service URL.
+    public const bool UseSsl = false;
+
+    /// <summary>The default LocalStack settings with <c>UseServiceUrl</c> on.</summary>
+    public static ConfigOptions ServiceUrlSettingOptions() =>
+        new(Constants.LocalStackHost, UseSsl, Constants.EdgePort, useServiceUrl: true);
+
+    /// <summary>Creates a client and turns a creation failure into an assertion failure that shows the SDK's message.</summary>
+    public static T Create<T>(Func<T> create)
+    {
+#if NETFRAMEWORK
+        if (create == null)
+        {
+            throw new ArgumentNullException(nameof(create));
+        }
+#else
+        ArgumentNullException.ThrowIfNull(create);
+#endif
+        T client = default!;
+        Exception? failure = Record.Exception(() => client = create());
+        Assert.True(failure is null, $"Creating the client failed: {failure}");
+
+        return client;
+    }
+
     public static void AssertClientConfiguration(AmazonServiceClient amazonServiceClient)
     {
+#if NETFRAMEWORK
         if (amazonServiceClient == null)
         {
             throw new ArgumentNullException(nameof(amazonServiceClient));
         }
+#else
+        ArgumentNullException.ThrowIfNull(amazonServiceClient);
+#endif
 
         IClientConfig clientConfig = amazonServiceClient.Config;
 
@@ -20,14 +47,9 @@ internal static class AssertAmazonClient
             string protocol = clientConfig.UseHttp ? "http" : "https";
             Assert.Equal($"{protocol}://{Constants.LocalStackHost}:{Constants.EdgePort}/", clientConfig.ServiceURL);
         }
-        else if (clientConfig.ServiceURL == null)
-        {
-            Assert.Equal(RegionEndpoint.GetBySystemName(TestAwsRegion), amazonServiceClient.Config.RegionEndpoint);
-        }
         else
         {
-            throw new MisconfiguredClientException(
-                "Both ServiceURL and RegionEndpoint properties are null. Under normal conditions, one of these two properties must be a set. This means either something has changed in the new version of the Amazon Client library or there is a bug in the LocalStack.NET Client that we could not detect before. Please open an issue on the subject.");
+            Assert.Equal(RegionEndpoint.GetBySystemName(TestAwsRegion), amazonServiceClient.Config.RegionEndpoint);
         }
 
         Assert.Equal(UseSsl, !clientConfig.UseHttp);
@@ -40,7 +62,16 @@ internal static class AssertAmazonClient
             Assert.True(useForcePathStyle);
         }
 
-        Assert.Equal(Constants.LocalStackHost, clientConfig.ProxyHost);
-        Assert.Equal(Constants.EdgePort, clientConfig.ProxyPort);
+        if (clientConfig.ServiceURL != null)
+        {
+            // An explicit endpoint is never combined with the proxy and signs for the session's region.
+            Assert.True(string.IsNullOrEmpty(clientConfig.ProxyHost));
+            Assert.Equal(TestAwsRegion, clientConfig.AuthenticationRegion);
+        }
+        else
+        {
+            Assert.Equal(Constants.LocalStackHost, clientConfig.ProxyHost);
+            Assert.Equal(Constants.EdgePort, clientConfig.ProxyPort);
+        }
     }
 }

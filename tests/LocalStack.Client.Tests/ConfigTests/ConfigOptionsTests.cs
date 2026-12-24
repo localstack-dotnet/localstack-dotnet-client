@@ -9,14 +9,13 @@ public class ConfigOptionsTests
 
         Assert.Equal(Constants.LocalStackHost, configOptions.LocalStackHost);
         Assert.Equal(Constants.UseSsl, configOptions.UseSsl);
-        Assert.Equal(Constants.UseLegacyPorts, configOptions.UseLegacyPorts);
         Assert.Equal(Constants.EdgePort, configOptions.EdgePort);
     }
 
     [Fact]
     public void ConfigOptions_Should_Created_With_Default_Parameters_If_It_Created_By_Parameterized_Constructor_And_Non_Of_The_Parameters_Has_Set()
     {
-        ConstructorInfo? constructor = typeof(ConfigOptions).GetConstructor(new[] { typeof(string), typeof(bool), typeof(bool), typeof(int) });
+        ConstructorInfo? constructor = typeof(ConfigOptions).GetConstructor(new[] { typeof(string), typeof(bool), typeof(int), typeof(bool) });
 
         Assert.NotNull(constructor);
 
@@ -24,8 +23,8 @@ public class ConfigOptionsTests
 
         Assert.Equal(Constants.LocalStackHost, configOptions.LocalStackHost);
         Assert.Equal(Constants.UseSsl, configOptions.UseSsl);
-        Assert.Equal(Constants.UseLegacyPorts, configOptions.UseLegacyPorts);
         Assert.Equal(Constants.EdgePort, configOptions.EdgePort);
+        Assert.False(configOptions.UseServiceUrl);
     }
 
     [Fact]
@@ -37,7 +36,6 @@ public class ConfigOptionsTests
 
         Assert.Equal(localStackHost, configOptions.LocalStackHost);
         Assert.Equal(Constants.UseSsl, configOptions.UseSsl);
-        Assert.Equal(Constants.UseLegacyPorts, configOptions.UseLegacyPorts);
         Assert.Equal(Constants.EdgePort, configOptions.EdgePort);
     }
 
@@ -50,20 +48,6 @@ public class ConfigOptionsTests
 
         Assert.Equal(Constants.LocalStackHost, configOptions.LocalStackHost);
         Assert.Equal(useSsl, configOptions.UseSsl);
-        Assert.Equal(Constants.UseLegacyPorts, configOptions.UseLegacyPorts);
-        Assert.Equal(Constants.EdgePort, configOptions.EdgePort);
-    }
-
-    [Fact]
-    public void UseLegacyPorts_Property_Of_ConfigOptions_Should_Equal_To_Given_UseLegacyPorts_Constructor_Parameter()
-    {
-        const bool useLegacyPorts = true;
-
-        var configOptions = new ConfigOptions(useLegacyPorts: useLegacyPorts);
-
-        Assert.Equal(Constants.LocalStackHost, configOptions.LocalStackHost);
-        Assert.Equal(Constants.UseSsl, configOptions.UseSsl);
-        Assert.Equal(useLegacyPorts, configOptions.UseLegacyPorts);
         Assert.Equal(Constants.EdgePort, configOptions.EdgePort);
     }
 
@@ -76,7 +60,6 @@ public class ConfigOptionsTests
 
         Assert.Equal(Constants.LocalStackHost, configOptions.LocalStackHost);
         Assert.Equal(Constants.UseSsl, configOptions.UseSsl);
-        Assert.Equal(Constants.UseLegacyPorts, configOptions.UseLegacyPorts);
         Assert.Equal(edgePort, configOptions.EdgePort);
     }
 }

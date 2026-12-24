@@ -7,6 +7,11 @@ public class CreateClientByInterfaceTests
                                                                 .WithConfigurationOptions(new ConfigOptions(useSsl: AssertAmazonClient.UseSsl))
                                                                 .Create();
 
+    private static readonly ISession ServiceUrlSettingSession = SessionStandalone.Init()
+                                                                                  .WithSessionOptions(new SessionOptions(regionName: AssertAmazonClient.TestAwsRegion))
+                                                                                  .WithConfigurationOptions(AssertAmazonClient.ServiceUrlSettingOptions())
+                                                                                  .Create();
+
     static CreateClientByInterfaceTests()
     {
     }
@@ -38,7 +43,7 @@ public class CreateClientByInterfaceTests
         Assert.True(configEntry.PlainRegion);
         Assert.NotNull(configEntry.Style);
 #endif
-        using AmazonServiceClient client = Session.CreateClientByInterface(s3 ? typeof(IAmazonS3) : typeof(IAmazonSQS), useServiceUrl);
+        using AmazonServiceClient client = (useServiceUrl ? ServiceUrlSettingSession : Session).CreateClientByInterface(s3 ? typeof(IAmazonS3) : typeof(IAmazonSQS));
         Assert.Equal(implementation, client.GetType());
         AssertAmazonClient.AssertClientConfiguration(client);
         Assert.Equal(useServiceUrl, client.Config.ServiceURL != null);
@@ -310,75 +315,43 @@ public class CreateClientByInterfaceTests
     }
 
     [Fact]
-    public void Should_Able_To_Create_AmazonIoTDataClient_With_ServiceUrl()
+    public void Should_Able_To_Create_AmazonIoTDataClient_With_An_Automatic_ServiceUrl()
     {
-        AmazonServiceClient amazonIoTDataClient = Session.CreateClientByInterface<IAmazonIotData>(useServiceUrl: true);
+        AmazonServiceClient amazonIoTDataClient = AssertAmazonClient.Create(() => Session.CreateClientByInterface<IAmazonIotData>());
 
         Assert.NotNull(amazonIoTDataClient);
+        Assert.NotNull(amazonIoTDataClient.Config.ServiceURL);
         AssertAmazonClient.AssertClientConfiguration(amazonIoTDataClient);
     }
 
     [Fact]
-    public void Should_Throw_AmazonClientException_When_Creating_AmazonIoTDataClient_If_RegionEndpoint_Used()
+    public void Should_Get_The_ServiceUrl_When_Creating_AmazonIoTDataClient_With_The_UseServiceUrl_Setting()
     {
-        try
-        {
-            Session.CreateClientByInterface<IAmazonIotData>();
-        }
-        catch (Exception e)
-        {
-            Exception? ex = e;
+        // A client whose configuration rejects RegionEndpoint gets its service URL; with the setting on, every client does.
+        AmazonServiceClient client = AssertAmazonClient.Create(() => ServiceUrlSettingSession.CreateClientByInterface<IAmazonIotData>());
 
-            while (ex != null)
-            {
-                if (ex is AmazonClientException)
-                {
-                    return;
-                }
-
-                ex = ex.InnerException;
-            }
-
-            throw;
-        }
-
-        Assert.Fail("Exception has not thrown");
+        Assert.NotNull(client.Config.ServiceURL);
+        AssertAmazonClient.AssertClientConfiguration(client);
     }
 
     [Fact]
-    public void Should_Able_To_Create_AmazonIoTJobsDataPlaneClient_With_ServiceUrl()
+    public void Should_Able_To_Create_AmazonIoTJobsDataPlaneClient_With_An_Automatic_ServiceUrl()
     {
-        AmazonServiceClient amazonIoTJobsDataPlaneClient = Session.CreateClientByInterface<IAmazonIoTJobsDataPlane>(useServiceUrl: true);
+        AmazonServiceClient amazonIoTJobsDataPlaneClient = AssertAmazonClient.Create(() => Session.CreateClientByInterface<IAmazonIoTJobsDataPlane>());
 
         Assert.NotNull(amazonIoTJobsDataPlaneClient);
+        Assert.NotNull(amazonIoTJobsDataPlaneClient.Config.ServiceURL);
         AssertAmazonClient.AssertClientConfiguration(amazonIoTJobsDataPlaneClient);
     }
 
     [Fact]
-    public void Should_Throw_AmazonClientException_When_Creating_AmazonIoTJobsDataPlaneClient_If_RegionEndpoint_Used()
+    public void Should_Get_The_ServiceUrl_When_Creating_AmazonIoTJobsDataPlaneClient_With_The_UseServiceUrl_Setting()
     {
-        try
-        {
-            Session.CreateClientByInterface<IAmazonIoTJobsDataPlane>();
-        }
-        catch (Exception e)
-        {
-            Exception? ex = e;
+        // A client whose configuration rejects RegionEndpoint gets its service URL; with the setting on, every client does.
+        AmazonServiceClient client = AssertAmazonClient.Create(() => ServiceUrlSettingSession.CreateClientByInterface<IAmazonIoTJobsDataPlane>());
 
-            while (ex != null)
-            {
-                if (ex is AmazonClientException)
-                {
-                    return;
-                }
-
-                ex = ex.InnerException;
-            }
-
-            throw;
-        }
-
-        Assert.Fail("Exception has not thrown");
+        Assert.NotNull(client.Config.ServiceURL);
+        AssertAmazonClient.AssertClientConfiguration(client);
     }
 
     [Fact]
@@ -652,39 +625,23 @@ public class CreateClientByInterfaceTests
     }
 
     [Fact]
-    public void Should_Able_To_Create_AmazonMediaStoreDataClient_With_ServiceUrl()
+    public void Should_Able_To_Create_AmazonMediaStoreDataClient_With_An_Automatic_ServiceUrl()
     {
-        AmazonServiceClient amazonMediaStoreDataClient = Session.CreateClientByInterface<IAmazonMediaStoreData>(useServiceUrl: true);
+        AmazonServiceClient amazonMediaStoreDataClient = AssertAmazonClient.Create(() => Session.CreateClientByInterface<IAmazonMediaStoreData>());
 
         Assert.NotNull(amazonMediaStoreDataClient);
+        Assert.NotNull(amazonMediaStoreDataClient.Config.ServiceURL);
         AssertAmazonClient.AssertClientConfiguration(amazonMediaStoreDataClient);
     }
 
     [Fact]
-    public void Should_Throw_AmazonClientException_When_Creating_AmazonMediaStoreDataClient_If_RegionEndpoint_Used()
+    public void Should_Get_The_ServiceUrl_When_Creating_AmazonMediaStoreDataClient_With_The_UseServiceUrl_Setting()
     {
-        try
-        {
-            Session.CreateClientByInterface<IAmazonMediaStoreData>();
-        }
-        catch (Exception e)
-        {
-            Exception? ex = e;
+        // A client whose configuration rejects RegionEndpoint gets its service URL; with the setting on, every client does.
+        AmazonServiceClient client = AssertAmazonClient.Create(() => ServiceUrlSettingSession.CreateClientByInterface<IAmazonMediaStoreData>());
 
-            while (ex != null)
-            {
-                if (ex is AmazonClientException)
-                {
-                    return;
-                }
-
-                ex = ex.InnerException;
-            }
-
-            throw;
-        }
-
-        Assert.Fail("Exception has not thrown");
+        Assert.NotNull(client.Config.ServiceURL);
+        AssertAmazonClient.AssertClientConfiguration(client);
     }
 
     [Fact]

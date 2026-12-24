@@ -1,8 +1,9 @@
-﻿#pragma warning disable CA1515 // Consider making public types internal
-
+﻿
 namespace LocalStack.Build;
 
+#pragma warning disable CA1515 // The exported Cake tasks expose this context in their base type and Run signature.
 public sealed class BuildContext : FrostingContext
+#pragma warning restore CA1515
 {
     public const string LocalStackClientProjName = "LocalStack.Client";
     public const string LocalStackClientExtensionsProjName = "LocalStack.Client.Extensions";
@@ -10,6 +11,11 @@ public sealed class BuildContext : FrostingContext
     public const string GitHubPackageSource = "github";
     public const string NuGetPackageSource = "nuget";
     public const string MyGetPackageSource = "myget";
+
+    /// <summary>
+    /// Branches under this prefix are release integration branches; their builds are previews of the next release.
+    /// </summary>
+    public const string ReleaseBranchPrefix = "release/";
 
     // Cached package versions to ensure consistency across pack/publish operations
     private string? _clientPackageVersion;
@@ -27,10 +33,12 @@ public sealed class BuildContext : FrostingContext
         PackageSource = context.Argument("package-source", GitHubPackageSource);
         SkipFunctionalTest = context.Argument("skipFunctionalTest", defaultValue: true);
         SkipAuthenticatedFunctionalTest = context.Argument("skipAuthenticatedFunctionalTest", defaultValue: false);
+        FunctionalEgressCheck = context.Argument("functional-egress-check", defaultValue: false);
 
         // New version generation arguments
         UseDirectoryPropsVersion = context.Argument("use-directory-props-version", defaultValue: false);
-        BranchName = context.Argument("branch-name", "master");
+        BranchName = context.Argument("branch-name", string.Empty);
+        DefaultBranch = context.Argument<string?>("default-branch", null);
 
         // Which AWS SDK versions to build/test against: 'current' (pinned) or 'latest' (floating, canary only).
         AwsSetupTrack = context.Argument("aws-setup-track", "current");
@@ -73,19 +81,30 @@ public sealed class BuildContext : FrostingContext
 
     public bool SkipAuthenticatedFunctionalTest { get; }
 
+    /// <summary>
+    /// Gets whether the functional test runs are traced with strace and fail on any connection outside loopback (Linux only).
+    /// </summary>
+    public bool FunctionalEgressCheck { get; }
+
     public string PackageVersion { get; }
 
-    public string ClientVersion { get; }
+    public string? ClientVersion { get; }
 
-    public string PackageId { get; }
+    public string? PackageId { get; }
 
-    public string PackageSecret { get; }
+    public string? PackageSecret { get; }
 
     public string PackageSource { get; }
 
     public bool UseDirectoryPropsVersion { get; }
 
     public string BranchName { get; }
+
+    /// <summary>
+    /// Gets the repository's default branch, whose builds are nightlies. Required whenever the package version
+    /// comes from <c>Directory.Build.props</c>, so that no branch name is hard-coded in the build.
+    /// </summary>
+    public string? DefaultBranch { get; }
 
     /// <summary>
     /// Which AWSSDK.Extensions.NETCore.Setup constructor shape to build and test against
@@ -119,6 +138,12 @@ public sealed class BuildContext : FrostingContext
 
     public string LocalStackNetFrameworkTargetFramework =>
         GetProjectProperties(LocalStackClientProjFile.ToString(), NetFrameworkTargetFrameworkProperty)[NetFrameworkTargetFrameworkProperty];
+
+    /// <summary>
+    /// Gets the published version that package validation compares each package with.
+    /// </summary>
+    public string PackageValidationBaselineVersion =>
+        GetProjectProperties(LocalStackClientProjFile.ToString(), PackageValidationBaselineVersionProperty)[PackageValidationBaselineVersionProperty];
 
     /// <summary>
     /// Gets the effective package version for LocalStack.Client package.
@@ -158,15 +183,15 @@ public sealed class BuildContext : FrostingContext
         };
     }
 
-    public static void ValidateArgument(string argumentName, string argument)
+    public static void ValidateArgument(string argumentName, [NotNull] string? argument)
     {
         if (string.IsNullOrWhiteSpace(argument))
         {
-            throw new Exception($"{argumentName} can not be null or empty");
+            throw new ArgumentException($"{argumentName} can not be null or empty", argumentName);
         }
     }
 
-    public IEnumerable<ProjMetadata> GetProjMetadata()
+    internal IEnumerable<ProjMetadata> GetProjMetadata()
     {
         DirectoryPath testsRoot = this.Directory(TestsPath);
         List<FilePath> csProjFile = [.. this.GetFiles($"{testsRoot}/**/*.csproj").Where(fp => fp.FullPath.EndsWith("Tests.csproj", StringComparison.InvariantCulture))];
@@ -276,6 +301,17 @@ public sealed class BuildContext : FrostingContext
     /// <returns>Version with build metadata (e.g., 2.0.0-preview1.20240715.a1b2c3d)</returns>
     private string GetDynamicVersionFromProps(string versionPropertyName)
     {
+        if (string.IsNullOrWhiteSpace(DefaultBranch))
+        {
+            throw new InvalidOperationException("--default-branch is required with --use-directory-props-version");
+        }
+
+        // An empty branch sanitises to the label "g", which NuGet accepts, so the backstop below would not catch it.
+        if (string.IsNullOrWhiteSpace(BranchName))
+        {
+            throw new InvalidOperationException("--branch-name is required with --use-directory-props-version");
+        }
+
         // Extract base version from Directory.Build.props
         FilePath propsFile = this.File("../../Directory.Build.props");
         string content = File.ReadAllText(propsFile.FullPath, Encoding.UTF8);
@@ -302,9 +338,10 @@ public sealed class BuildContext : FrostingContext
         string buildDate = DateTime.UtcNow.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture);
         string commitSha = GetGitCommitSha();
 
-        // Master nightlies: 2.0.0-nightly.20250725.sha
-        // Feature branches:  2.0.0-feature-name.20250725.sha
-        string label = BranchName == "master" ? "nightly" : ToPreReleaseIdentifier(BranchName);
+        // Release integration branches: 3.1.0-preview.20261130.sha
+        // Default branch nightlies:      3.1.0-nightly.20261130.sha
+        // Other branches:                3.1.0-feature-name.20261130.sha
+        string label = GetPreReleaseLabel(BranchName, DefaultBranch);
         string version = $"{baseVersion}-{label}.{buildDate}.{commitSha}";
 
         // Backstop: NuGet is the consumer of this string, so let it be the judge. A version that only
@@ -321,9 +358,24 @@ public sealed class BuildContext : FrostingContext
     }
 
     /// <summary>
+    /// Selects the pre-release label: <c>preview</c> for a release integration branch, <c>nightly</c> for the
+    /// default branch, and the sanitised branch name for any other branch.
+    /// </summary>
+    private static string GetPreReleaseLabel(string branchName, string defaultBranch)
+    {
+        if (branchName.StartsWith(ReleaseBranchPrefix, StringComparison.Ordinal))
+        {
+            return "preview";
+        }
+
+        return string.Equals(branchName, defaultBranch, StringComparison.Ordinal) ? "nightly" : ToPreReleaseIdentifier(branchName);
+    }
+
+    /// <summary>
     /// Gets the short git commit SHA for version metadata
     /// </summary>
     /// <returns>Short commit SHA or timestamp fallback</returns>
+    // slopwatch-ignore: SW002 Developer and CI Git installations have different paths; the build uses the git executable selected by the runner.
     [SuppressMessage("Security", "S4036:Use an absolute path for this command",
                      Justification = "Build tooling deliberately resolves git from PATH; the absolute location differs per developer machine and CI image.")]
     private string GetGitCommitSha()
@@ -357,7 +409,7 @@ public sealed class BuildContext : FrostingContext
                              "the package version will carry a timestamp instead of the commit SHA.");
             }
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or InvalidOperationException)
         {
             this.Warning($"Failed to get git commit SHA: {ex.Message}");
         }
@@ -395,6 +447,7 @@ public sealed class BuildContext : FrostingContext
     private const string TargetFrameworksProperty = "TargetFrameworks";
     private const string TargetFrameworkProperty = "TargetFramework";
     private const string NetFrameworkTargetFrameworkProperty = "LocalStackNetFrameworkTargetFramework";
+    private const string PackageValidationBaselineVersionProperty = "LocalStackPackageValidationBaselineVersion";
 
     private static string[] GetProjectTargetFrameworks(string csprojPath) =>
         SplitTargetFrameworks(GetProjectProperties(csprojPath, TargetFrameworksProperty, TargetFrameworkProperty));
@@ -455,7 +508,7 @@ public sealed class BuildContext : FrostingContext
         FilePath file = this.File(csprojPath);
         string project = File.ReadAllText(file.FullPath, Encoding.UTF8);
 
-        bool assemblyNameElementExists = project.Contains("<AssemblyName>");
+        bool assemblyNameElementExists = project.Contains("<AssemblyName>", StringComparison.Ordinal);
 
         string assemblyName;
 

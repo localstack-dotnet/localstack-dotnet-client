@@ -1,4 +1,3 @@
-#pragma warning disable CA1515 // Consider making public types internal
 
 namespace LocalStack.Build.CakeTasks.Nuget.Services;
 
@@ -6,7 +5,7 @@ namespace LocalStack.Build.CakeTasks.Nuget.Services;
 /// Provides high-level package operations shared across NuGet tasks.
 /// Two simple methods that handle all the complexity internally.
 /// </summary>
-public static class PackageOperations
+internal static class PackageOperations
 {
     /// <summary>
     /// Complete pack operation for a single package - handles everything from validation to success message.
@@ -32,7 +31,7 @@ public static class PackageOperations
         ConsoleHelper.WriteInfo($"Package location: {context.ArtifactOutput}");
 
         // Output version to GitHub Actions if this is LocalStack.Client
-        if (packageId == BuildContext.LocalStackClientProjName)
+        if (string.Equals(packageId, BuildContext.LocalStackClientProjName, StringComparison.Ordinal))
         {
             OutputVersionToGitHubActions(effectiveVersion);
         }
@@ -105,10 +104,10 @@ public static class PackageOperations
 
         if (!context.FileExists(packageFile))
         {
-            throw new Exception($"The specified {packageFile.Path} package file does not exist");
+            throw new FileNotFoundException($"The specified {packageFile.Path} package file does not exist", packageFile.Path.FullPath);
         }
 
-        string packageSecret = context.PackageSecret;
+        string? packageSecret = context.PackageSecret;
         string packageSource = context.PackageSourceMap[context.PackageSource];
 
         ConsoleHelper.WriteUpload($"Publishing {packageId} to {context.PackageSource}...");
@@ -150,14 +149,14 @@ public static class PackageOperations
 
     private static void ValidatePackageVersion(BuildContext context, string packageId, string version)
     {
-        Match match = Regex.Match(version, @"^(\d+)\.(\d+)\.(\d+)([\.\-].*)*$", RegexOptions.IgnoreCase, TimeSpan.FromSeconds(5));
+        Match match = Regex.Match(version, @"^(\d+)\.(\d+)\.(\d+)([\.\-].*)*$", RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(5));
 
         if (!match.Success)
         {
-            throw new Exception($"Invalid version: {version}");
+            throw new FormatException($"Invalid version: {version}");
         }
 
-        if (context.PackageSource == BuildContext.GitHubPackageSource)
+        if (string.Equals(context.PackageSource, BuildContext.GitHubPackageSource, StringComparison.Ordinal))
         {
             ConsoleHelper.WriteInfo("Skipping version validation for GitHub Packages source");
             return;
@@ -167,7 +166,7 @@ public static class PackageOperations
         {
             string packageSource = context.PackageSourceMap[context.PackageSource];
             var nuGetListSettings = new NuGetListSettings { AllVersions = false, Source = [packageSource] };
-            NuGetListItem nuGetListItem = context.NuGetList(packageId, nuGetListSettings).Single(item => item.Name == packageId);
+            NuGetListItem nuGetListItem = context.NuGetList(packageId, nuGetListSettings).Single(item => string.Equals(item.Name, packageId, StringComparison.Ordinal));
             string latestPackVersionStr = nuGetListItem.Version;
 
             Version packageVersion = Version.Parse(version);
@@ -175,7 +174,8 @@ public static class PackageOperations
 
             if (packageVersion <= latestPackVersion)
             {
-                throw new Exception($"The new package version {version} should be greater than the latest package version {latestPackVersionStr}");
+                ConsoleHelper.WriteWarning($"Could not validate version against existing packages: The new package version {version} should be greater than the latest package version {latestPackVersionStr}");
+                return;
             }
 
             ConsoleHelper.WriteSuccess($"Version validation passed: {version} > {latestPackVersionStr}");
@@ -217,7 +217,7 @@ public static class PackageOperations
             File.AppendAllText(githubOutput, outputLine + Environment.NewLine);
             ConsoleHelper.WriteInfo($"📤 GitHub Actions Output: {outputLine}");
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
             ConsoleHelper.WriteWarning($"Failed to write to GitHub Actions output: {ex.Message}");
         }

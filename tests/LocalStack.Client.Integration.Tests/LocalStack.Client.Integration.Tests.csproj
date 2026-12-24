@@ -2,11 +2,12 @@
 
 	<PropertyGroup>
 		<TargetFrameworks>$(LocalStackNetFrameworkAndModernTargetFrameworks)</TargetFrameworks>
-		<NoWarn>$(NoWarn);CA1510</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>
 		<PackageReference Include="AWSSDK.Extensions.NETCore.Setup" />
+		<PackageReference Include="Microsoft.Extensions.Configuration" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" />
 		<PackageReference Include="AWSSDK.Account" />
 		<PackageReference Include="AWSSDK.ACMPCA" />
 		<PackageReference Include="AWSSDK.Amplify" />
@@ -140,26 +141,13 @@
 		<PackageReference Include="AWSSDK.WAFV2" />
 		<PackageReference Include="AWSSDK.XRay" />
 
-		<PackageReference Include="Microsoft.NET.Test.Sdk" />
 		<PackageReference Include="Moq" />
-		<PackageReference Include="xunit" />
-		<PackageReference Include="xunit.abstractions" />
-		<PackageReference Include="xunit.runner.console">
-			<PrivateAssets>all</PrivateAssets>
-			<IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
-		</PackageReference>
-		<PackageReference Include="xunit.runner.visualstudio">
-			<PrivateAssets>all</PrivateAssets>
-			<IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
-		</PackageReference>
-	</ItemGroup>
-
-	<ItemGroup Condition="'$(IsLocalStackNetFrameworkTarget)' == 'true'">
-		<PackageReference Include="Microsoft.TestPlatform.ObjectModel" />
+		<PackageReference Include="System.Formats.Cbor" />
+		<PackageReference Include="xunit.v3" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\src\LocalStack.Client\LocalStack.Client.csproj" />
+		<ProjectReference Include="..\..\src\LocalStack.Client.Extensions\LocalStack.Client.Extensions.csproj" />
 	</ItemGroup>
-
 </Project>

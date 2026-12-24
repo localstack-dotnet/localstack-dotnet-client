@@ -1,11 +1,15 @@
 ﻿namespace LocalStack.Client.Functional.Tests;
 
-public static class TestConstants
+internal static class TestConstants
 {
     public const string LocalStackConfig = "appsettings.LocalStack.json";
 
-    public const string LocalStackV414 = "4.14.0";
-    public const string LocalStackCurrent = "2026.10.2";
+    // Frozen token-free LocalStack image.
+    public const string LocalStackV414 = "localstack/localstack:4.14.0";
+    // Current LocalStack image that requires authentication.
+    public const string LocalStackCurrent = "localstack/localstack:2026.12.2";
+    // Floci backend image.
+    public const string FlociImage = "floci/floci:2.5.0";
     public const string LocalStackAuthTokenVariable = "LOCALSTACK_AUTH_TOKEN";
 
     public const string MovieTableMovieIdGsi = "MovieTableMovie-Index";

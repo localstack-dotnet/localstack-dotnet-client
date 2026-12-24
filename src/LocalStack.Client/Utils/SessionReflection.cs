@@ -1,5 +1,4 @@
-﻿#pragma warning disable S3011 // We need to use reflection to access private fields for service metadata
-namespace LocalStack.Client.Utils;
+﻿namespace LocalStack.Client.Utils;
 
 public class SessionReflection : ISessionReflection
 {
@@ -41,13 +40,13 @@ public class SessionReflection : ISessionReflection
 #endif
     private static IServiceMetadata ExtractLegacyServiceMetadata(Type clientType)
     {
+#pragma warning disable S3011 // The legacy fallback requires the SDK client's private serviceMetadata field.
         FieldInfo serviceMetadataField = clientType.GetField("serviceMetadata", BindingFlags.Static | BindingFlags.NonPublic) ??
                                          throw new InvalidOperationException($"Invalid service type {clientType}");
+#pragma warning restore S3011
 
-        #pragma warning disable CS8600,CS8603 // Not possible to get null value from this private field
-        var serviceMetadata = (IServiceMetadata)serviceMetadataField.GetValue(null);
-
-        return serviceMetadata;
+        return (IServiceMetadata)(serviceMetadataField.GetValue(null) ??
+                                  throw new InvalidOperationException($"Service metadata is null for service type {clientType}"));
     }
 
     public ClientConfig CreateClientConfig<TClient>() where TClient : AmazonServiceClient
@@ -91,7 +90,8 @@ public class SessionReflection : ISessionReflection
         ConstructorInfo clientConstructorInfo = FindConstructorWithCredentialsAndClientConfig(clientType);
         ParameterInfo clientConfigParam = clientConstructorInfo.GetParameters()[1];
 
-        return (ClientConfig)Activator.CreateInstance(clientConfigParam.ParameterType);
+        return (ClientConfig)(Activator.CreateInstance(clientConfigParam.ParameterType) ??
+                              throw new InvalidOperationException($"Cannot create client configuration type {clientConfigParam.ParameterType}"));
     }
 
     public void SetClientRegion(AmazonServiceClient amazonServiceClient, string systemName)
@@ -99,6 +99,20 @@ public class SessionReflection : ISessionReflection
         if (amazonServiceClient == null)
         {
             throw new ArgumentNullException(nameof(amazonServiceClient));
+        }
+
+        // An explicit endpoint stays (ADR 0005): the RegionEndpoint setter would clear ServiceURL, and the client would leave it.
+        if (amazonServiceClient.Config is ClientConfig { ServiceURL: { Length: > 0 } } explicitConfig)
+        {
+#if NET10_0_OR_GREATER
+            explicitConfig.AuthenticationRegion = SigningRegion(explicitConfig, systemName, WrapsRegionErrors(explicitConfig),
+                () => Session.CreateFreshConfig(amazonServiceClient.GetType(), explicitConfig));
+#else
+            // The reflection path, the only one here, lets the SDK's exception through unwrapped, as 3.0.0 did.
+            explicitConfig.AuthenticationRegion = SigningRegion(explicitConfig, systemName, wrapErrors: false,
+                () => Session.CreateLegacyConfig(explicitConfig.GetType()));
+#endif
+            return;
         }
 
 #if NET10_0_OR_GREATER
@@ -120,6 +134,65 @@ public class SessionReflection : ISessionReflection
 #else
         SetLegacyClientRegion(amazonServiceClient, systemName);
 #endif
+    }
+
+#if NET10_0_OR_GREATER
+    // Whether the path a RegionEndpoint assignment takes for this configuration wraps the SDK's AmazonClientException in a
+    // TargetInvocationException, as 3.0.0 did: the generated plain-region path and the plain path wrap; the reflection fallback
+    // lets it through unwrapped, as the net472 and netstandard2.0 assets do. The explicit-endpoint branch throws the same
+    // shape for the same configuration type and fallback setting.
+    private static bool WrapsRegionErrors(ClientConfig config) =>
+        (GeneratedClientRegistry.TryGetConfig(config.GetType(), out GeneratedClientRegistry.ConfigEntry? entry) && entry.PlainRegion) || !ReflectionFallback.IsSupported;
+
+#endif
+
+    private static string SigningRegion(ClientConfig liveConfig, string systemName, bool wrapErrors, Func<ClientConfig?> createFresh)
+    {
+        RegionEndpoint region = GetSigningRegionEndpoint(systemName, wrapErrors);
+        ClientConfig? probe = RegionEndpointRejection.TryCreateFresh(liveConfig, createFresh);
+        if (probe is not null)
+        {
+            try
+            {
+                // Match endpoint creation through the SDK setter. The explicit endpoint keeps FIPS off on the live config.
+                probe.RegionEndpoint = region;
+                return probe.RegionEndpoint.SystemName;
+            }
+            catch (AmazonClientException exception) when (wrapErrors)
+            {
+                throw new TargetInvocationException(exception);
+            }
+        }
+
+        // Some custom configurations require constructor arguments. Keep the existing normalization when there is no probe.
+        // This fallback leaves embedded markers such as bedrock-fips-ca-central-1 intact. The SDK normalizes those markers.
+        const string fipsPrefix = "fips-";
+        const string fipsSuffix = "-fips";
+
+        string name = region.SystemName;
+        if (name.StartsWith(fipsPrefix, StringComparison.Ordinal))
+        {
+            name = name.Substring(fipsPrefix.Length);
+        }
+
+        if (name.EndsWith(fipsSuffix, StringComparison.Ordinal))
+        {
+            name = name.Substring(0, name.Length - fipsSuffix.Length);
+        }
+
+        return GetSigningRegionEndpoint(name, wrapErrors).SystemName;
+    }
+
+    private static RegionEndpoint GetSigningRegionEndpoint(string systemName, bool wrapErrors)
+    {
+        try
+        {
+            return RegionEndpoint.GetBySystemName(systemName);
+        }
+        catch (AmazonClientException exception) when (wrapErrors)
+        {
+            throw new TargetInvocationException(exception);
+        }
     }
 
 #if NET10_0_OR_GREATER
@@ -210,9 +283,9 @@ public class SessionReflection : ISessionReflection
                              ParameterInfo credentialsParameter = parameterInfos[0];
                              ParameterInfo clientConfigParameter = parameterInfos[1];
 
-                             return credentialsParameter.Name == "credentials" &&
+                             return string.Equals(credentialsParameter.Name, "credentials", StringComparison.Ordinal) &&
                                     credentialsParameter.ParameterType == typeof(AWSCredentials) &&
-                                    clientConfigParameter.Name == "clientConfig" &&
+                                    string.Equals(clientConfigParameter.Name, "clientConfig", StringComparison.Ordinal) &&
                                     clientConfigParameter.ParameterType.IsSubclassOf(typeof(ClientConfig));
                          });
     }

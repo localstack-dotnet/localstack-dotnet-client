@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../LocalStack.Client.Compat.Harness.props" />
+
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);LOCALSTACK_CLIENT_V30</DefineConstants>
+    <!-- The 3.0.0 package brings its own source generator through buildTransitive; the in-repo generator must not run here. -->
+    <LocalStackSkipInRepoGenerator>true</LocalStackSkipInRepoGenerator>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The published 3.0.0 packages from nuget.org, exactly as a 3.0 consumer gets them. The repository pins no
+         LocalStack.Client version centrally, because every other project builds these packages from source. -->
+    <!-- slopwatch-ignore: SW006 The 3.0 harness is the published 3.0.0 baseline the differential test compares against; it must not follow a central version. -->
+    <PackageReference Include="LocalStack.Client" VersionOverride="3.0.0" />
+    <!-- slopwatch-ignore: SW006 The 3.0 harness is the published 3.0.0 baseline the differential test compares against; it must not follow a central version. -->
+    <PackageReference Include="LocalStack.Client.Extensions" VersionOverride="3.0.0" />
+  </ItemGroup>
+</Project>

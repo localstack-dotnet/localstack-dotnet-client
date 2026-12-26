@@ -26,12 +26,14 @@ internal static class RegionEndpointRejection
     {
         Type type = liveConfig.GetType();
         ConcurrentDictionary<string, bool> regionAnswers = Answers.GetValue(type, static _ => new(StringComparer.Ordinal));
+
         if (regionAnswers.TryGetValue(region.SystemName, out bool known))
         {
             return known;
         }
 
         ClientConfig? probe = TryCreateFresh(liveConfig, createFresh);
+
         if (probe is null)
         {
             // No separate instance of the same type to ask; the client constructor's own validation still applies.

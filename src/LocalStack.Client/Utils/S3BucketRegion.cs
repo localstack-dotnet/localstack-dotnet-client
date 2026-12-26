@@ -69,6 +69,7 @@ internal static class S3BucketRegion
         private static void SetRegion(IRequestContext context)
         {
             string? region = context.ClientConfig.AuthenticationRegion;
+
             if (string.IsNullOrEmpty(region) || !Tracked.TryGetValue(context.ClientConfig, out _))
             {
                 return;

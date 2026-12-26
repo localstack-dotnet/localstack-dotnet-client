@@ -9,9 +9,10 @@ internal static class LocalStackOptionsBinder
 {
     public static void Bind(IConfiguration section, LocalStackOptions options)
     {
-        options.ApplyConfiguration(ReadBoolean(section.GetSection(nameof(LocalStackOptions.UseLocalStack))));
+        options.ApplyConfiguration(ReadBoolean(section, nameof(LocalStackOptions.UseLocalStack)));
         IConfigurationSection sessionSection = section.GetSection(nameof(LocalStackOptions.Session));
         SessionOptions? session = options.Session;
+
         if (session == null && sessionSection.GetChildren().Any())
         {
             session = new SessionOptions();
@@ -25,6 +26,7 @@ internal static class LocalStackOptionsBinder
 
         IConfigurationSection configSection = section.GetSection(nameof(LocalStackOptions.Config));
         ConfigOptions? config = options.Config;
+
         if (config == null && configSection.GetChildren().Any())
         {
             config = new ConfigOptions();
@@ -48,14 +50,16 @@ internal static class LocalStackOptionsBinder
     public static void Bind(IConfiguration section, ConfigOptions options)
     {
         options.ApplyConfiguration(localStackHost: section.GetSection(nameof(ConfigOptions.LocalStackHost)).Value);
-        options.ApplyConfiguration(useSsl: ReadBoolean(section.GetSection(nameof(ConfigOptions.UseSsl))));
-        options.ApplyConfiguration(edgePort: ReadInt32(section.GetSection(nameof(ConfigOptions.EdgePort))));
-        options.ApplyConfiguration(useServiceUrl: ReadBoolean(section.GetSection(nameof(ConfigOptions.UseServiceUrl))));
+        options.ApplyConfiguration(useSsl: ReadBoolean(section, nameof(ConfigOptions.UseSsl)));
+        options.ApplyConfiguration(edgePort: ReadInt32(section, nameof(ConfigOptions.EdgePort)));
+        options.ApplyConfiguration(useServiceUrl: ReadBoolean(section, nameof(ConfigOptions.UseServiceUrl)));
     }
 
-    private static bool? ReadBoolean(IConfigurationSection section)
+    private static bool? ReadBoolean(IConfiguration parent, string key)
     {
+        IConfigurationSection section = parent.GetSection(key);
         string? value = section.Value;
+
         if (value == null)
         {
             return null;
@@ -71,9 +75,11 @@ internal static class LocalStackOptionsBinder
         }
     }
 
-    private static int? ReadInt32(IConfigurationSection section)
+    private static int? ReadInt32(IConfiguration parent, string key)
     {
+        IConfigurationSection section = parent.GetSection(key);
         string? value = section.Value;
+
         if (value == null)
         {
             return null;

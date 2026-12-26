@@ -67,6 +67,7 @@ public abstract class BaseScenario : IAsyncLifetime
         ArgumentNullException.ThrowIfNull(client);
 
         var config = (ClientConfig)client.Config;
+
         // A client with an explicit endpoint has no proxy; check whichever one carries its requests.
         if (config.ServiceURL is { } url)
         {

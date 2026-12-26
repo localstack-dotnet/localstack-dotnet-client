@@ -157,6 +157,7 @@ internal static class Program
         CheckLogical(failures, "SNS", (ClientConfig)sns.Config, probeCase.Sns, a);
         await CheckBucketsAsync(failures, s3, probeCase.S3.Recipient, a, b, cancellationToken).ConfigureAwait(false);
         await CheckTopicAsync(run, failures, sns, topic, probeCase.Sns.Recipient, a, b, cancellationToken).ConfigureAwait(false);
+
         if (probeCase.Presign is { } presign)
         {
             await CheckPresignAsync(failures, s3, presign, probeCase.S3.Recipient, putKey, cancellationToken).ConfigureAwait(false);
@@ -192,6 +193,7 @@ internal static class Program
             ? string.IsNullOrEmpty(config.ServiceURL) && string.Equals(config.ProxyHost, a.Endpoint.Host, StringComparison.OrdinalIgnoreCase) &&
               config.ProxyPort == a.Endpoint.Port
             : string.Equals(config.ServiceURL, expected.Recipient.Endpoint.AbsoluteUri, StringComparison.OrdinalIgnoreCase) && string.IsNullOrEmpty(config.ProxyHost);
+
         if (!matches)
         {
             string wanted = expected.ByProxy ? $"the proxy to {a.Name} and no ServiceURL" : $"ServiceURL {expected.Recipient.Endpoint.AbsoluteUri} and no proxy";
@@ -206,6 +208,7 @@ internal static class Program
             ListBucketsResponse response = await s3.ListBucketsAsync(cancellationToken).ConfigureAwait(false);
             HashSet<string> names = new((response.Buckets ?? []).Select(bucket => bucket.BucketName), StringComparer.Ordinal);
             string seen = string.Join(",", new[] { a, b }.Where(emulator => names.Contains(emulator.Bucket)).Select(emulator => emulator.Name));
+
             if (!string.Equals(seen, expected.Name, StringComparison.Ordinal))
             {
                 failures.Add($"physical: S3 expected only {expected.Name}'s marker bucket; observed markers of [{seen}]");
@@ -223,7 +226,8 @@ internal static class Program
         string arn;
         try
         {
-            arn = (await sns.CreateTopicAsync(topic, cancellationToken).ConfigureAwait(false)).TopicArn;
+            CreateTopicResponse created = await sns.CreateTopicAsync(topic, cancellationToken).ConfigureAwait(false);
+            arn = created.TopicArn;
         }
         catch (Exception exception) when (exception is AmazonClientException or ArgumentException)
         {
@@ -233,6 +237,7 @@ internal static class Program
 
         run.TopicArns.Add(arn);
         string? region = ArnRegion(arn);
+
         if (!string.Equals(region, Region, StringComparison.Ordinal))
         {
             failures.Add($"signing: SNS topic ARN region expected {Region}; observed '{region ?? "<unparsed>"}' ({arn})");
@@ -242,13 +247,16 @@ internal static class Program
         var landed = new List<string>();
         foreach (Emulator emulator in new[] { a, b })
         {
-            if (await emulator.HasTopicAsync(arn, cancellationToken).ConfigureAwait(false))
+            bool hasTopic = await emulator.HasTopicAsync(arn, cancellationToken).ConfigureAwait(false);
+
+            if (hasTopic)
             {
                 landed.Add(emulator.Name);
             }
         }
 
         string seen = string.Join(",", landed);
+
         if (!string.Equals(seen, expected.Name, StringComparison.Ordinal))
         {
             failures.Add($"physical: SNS topic expected only in {expected.Name}; observed in [{seen}]");
@@ -292,6 +300,7 @@ internal static class Program
         try
         {
             string body = await http.GetStringAsync(new Uri(getUrl), cancellationToken).ConfigureAwait(false);
+
             if (!string.Equals(body, expected.MarkerContent, StringComparison.Ordinal))
             {
                 failures.Add($"presign: GET expected {expected.Name}'s marker; observed '{body}'");
@@ -302,6 +311,7 @@ internal static class Program
             using HttpResponseMessage put = await http.PutAsync(new Uri(putUrl), putContent, cancellationToken).ConfigureAwait(false);
             put.EnsureSuccessStatusCode();
             string stored = await expected.ReadObjectAsync(putKey, cancellationToken).ConfigureAwait(false);
+
             if (!string.Equals(stored, content, StringComparison.Ordinal))
             {
                 failures.Add($"presign: PUT expected to land in {expected.Name}; {expected.Name} returned '{stored}'");
@@ -321,6 +331,7 @@ internal static class Program
         {
             var uri = new Uri(url);
             string authority = uri.IsDefaultPort ? uri.Host : $"{uri.Host}:{uri.Port}";
+
             if (!string.Equals(authority, presign.Authority, StringComparison.OrdinalIgnoreCase))
             {
                 hostsMatch = false;
@@ -328,6 +339,7 @@ internal static class Program
             }
 
             string credential = Uri.UnescapeDataString(uri.Query);
+
             if (!credential.Contains($"/{Region}/s3/", StringComparison.Ordinal))
             {
                 string scope = credential.Split('&').FirstOrDefault(part => part.Contains("X-Amz-Credential", StringComparison.Ordinal)) ?? "<missing>";
@@ -429,6 +441,7 @@ internal static class Program
             foreach (string variable in InputVariables)
             {
                 Inputs.TryGetValue(variable, out string? expected);
+
                 if (!string.Equals(Environment.GetEnvironmentVariable(variable), expected, StringComparison.OrdinalIgnoreCase))
                 {
                     throw new InvalidOperationException($"Case {Name}: the input {variable} does not match the case definition.");
@@ -506,7 +519,10 @@ internal static class Program
             foreach (string topicArn in topicArns)
             {
                 using AmazonSimpleNotificationServiceClient sns = CreateSns(LookupRegion(topicArn));
-                if (await ContainsTopicAsync(sns, topicArn, cancellationToken).ConfigureAwait(false))
+
+                bool hasTopic = await ContainsTopicAsync(sns, topicArn, cancellationToken).ConfigureAwait(false);
+
+                if (hasTopic)
                 {
                     await sns.DeleteTopicAsync(topicArn, cancellationToken).ConfigureAwait(false);
                 }
@@ -534,6 +550,7 @@ internal static class Program
             do
             {
                 ListTopicsResponse page = await sns.ListTopicsAsync(nextToken, cancellationToken).ConfigureAwait(false);
+
                 if ((page.Topics ?? []).Exists(item => string.Equals(item.TopicArn, topicArn, StringComparison.Ordinal)))
                 {
                     return true;

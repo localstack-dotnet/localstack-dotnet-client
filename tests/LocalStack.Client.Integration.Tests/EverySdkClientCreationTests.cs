@@ -62,6 +62,7 @@ public sealed class EverySdkClientCreationTests : IDisposable
         foreach (Type clientType in clientTypes)
         {
             string? failure = Check(session, path, clientType, serviceUrlSetting, standardEndpoint, useSsl);
+
             if (failure is not null)
             {
                 failures.Add($"{clientType.Name}: {failure}");
@@ -85,6 +86,7 @@ public sealed class EverySdkClientCreationTests : IDisposable
     {
         AmazonServiceClient? created = null;
         Exception? failure = Record.Exception(() => created = Create(session, path, clientType));
+
         if (created is null)
         {
             return $"creation failed: {failure?.GetBaseException().Message}";
@@ -96,12 +98,14 @@ public sealed class EverySdkClientCreationTests : IDisposable
                           $"Proxy={clientConfig.ProxyHost ?? "<null>"}:{clientConfig.ProxyPort}, RegionEndpoint={clientConfig.RegionEndpoint?.SystemName ?? "<null>"}, " +
                           $"AuthenticationRegion={clientConfig.AuthenticationRegion ?? "<null>"}";
         bool pathStyle = clientConfig.GetType().GetProperty("ForcePathStyle")?.GetValue(clientConfig) is null or true;
+
         if (client.GetType() != clientType || clientConfig.UseHttp == useSsl || !pathStyle)
         {
             return $"expected {clientType.Name}, UseHttp={!useSsl} and path style where the client has it; observed {observed}, path style {pathStyle}";
         }
 
         bool rejecting = RegionRejectingServiceIds.Contains(clientConfig.ServiceId);
+
         if (!standardEndpoint && !serviceUrlSetting && !useSsl && !rejecting)
         {
             return clientConfig.ServiceURL is null && string.Equals(clientConfig.ProxyHost, Constants.LocalStackHost, StringComparison.Ordinal) &&
@@ -130,6 +134,7 @@ public sealed class EverySdkClientCreationTests : IDisposable
         }
 
         Type serviceInterface = clientType.GetInterfaces().Single(type => type != typeof(IAmazonService) && typeof(IAmazonService).IsAssignableFrom(type));
+
         if (string.Equals(path, CreationPath.InterfaceType, StringComparison.Ordinal))
         {
             return session.CreateClientByInterface(serviceInterface);

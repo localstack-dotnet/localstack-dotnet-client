@@ -47,6 +47,7 @@ public class CreateClientByInterfaceTests
         Assert.Equal(implementation, client.GetType());
         AssertAmazonClient.AssertClientConfiguration(client);
         Assert.Equal(useServiceUrl, client.Config.ServiceURL != null);
+
         if (s3)
         {
             Assert.True(((AmazonS3Config)client.Config).ForcePathStyle);

@@ -1,11 +1,15 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.Loader;
+using Amazon;
 using Amazon.Runtime;
+using Amazon.Runtime.Internal;
 using Amazon.S3;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -27,6 +31,7 @@ public class GeneratorTests
             diagnostic.Location.SourceTree?.FilePath.EndsWith("LocalStackGeneratedRegistry.g.cs", StringComparison.Ordinal) == true));
         Assert.Equal(clients.Split(',', StringSplitOptions.RemoveEmptyEntries), ReviewRegistrations(result, "Client"));
         Assert.Equal(configs.Split(',', StringSplitOptions.RemoveEmptyEntries), ReviewRegistrations(result, "Config"));
+
         if (nullStyle)
         {
             Assert.Contains("typeof(global::Review.BadConfig), null, true)", result.GeneratedTrees.Single().ToString(), StringComparison.Ordinal);
@@ -104,13 +109,13 @@ public class GeneratorTests
             """ + constructor + "}");
         AssertNoCompilationErrors(output);
         Assembly assembly = Load(output);
-        System.Runtime.CompilerServices.RuntimeHelpers.RunModuleConstructor(assembly.ManifestModule.ModuleHandle);
+        RuntimeHelpers.RunModuleConstructor(assembly.ManifestModule.ModuleHandle);
         Type client = assembly.GetType("Exotic", true)!;
         Type registry = typeof(Session).Assembly.GetType("LocalStack.Client.Utils.GeneratedClientRegistry", true)!;
         object?[] args = { client, null };
         Assert.False((bool)registry.GetMethod("TryGetClient")!.Invoke(null, args)!);
         // A positive companion defeats a generator that skips everything.
-        Assert.Equal("SQS", Operation<Func<Amazon.Runtime.Internal.IServiceMetadata>>(Entry(assembly.GetType("MetadataClient", true)!, "TryGetClient"), "Metadata")().ServiceId);
+        Assert.Equal("SQS", Operation<Func<IServiceMetadata>>(Entry(assembly.GetType("MetadataClient", true)!, "TryGetClient"), "Metadata")().ServiceId);
     }
 
     [Fact]
@@ -125,13 +130,13 @@ public class GeneratorTests
         Assert.True(output.Emit(stream, cancellationToken: TestContext.Current.CancellationToken).Success);
         Assembly assembly = Assembly.Load(stream.ToArray());
         // The registry fills in the generated module initializer; run it here so the test does not depend on an earlier test having run one.
-        System.Runtime.CompilerServices.RuntimeHelpers.RunModuleConstructor(assembly.ManifestModule.ModuleHandle);
+        RuntimeHelpers.RunModuleConstructor(assembly.ManifestModule.ModuleHandle);
         Type registry = Assert.Single(assembly.GetTypes(), type => string.Equals(type.Name, "LocalStackGeneratedRegistry", StringComparison.Ordinal));
         Assert.Contains(registry.GetMethods(BindingFlags.NonPublic | BindingFlags.Static), method => method.Name.StartsWith("Metadata", StringComparison.Ordinal));
         var config = Operation<Func<ClientConfig>>(Entry(typeof(AmazonS3Client), "TryGetClient"), "CreateConfig")();
         Assert.IsType<AmazonS3Config>(config);
         Assert.Contains("global::Amazon.S3.AmazonS3Client? owner", result.GeneratedTrees.Single().ToString(), StringComparison.Ordinal);
-        Assert.Equal("S3", Operation<Func<Amazon.Runtime.Internal.IServiceMetadata>>(Entry(typeof(AmazonS3Client), "TryGetClient"), "Metadata")().ServiceId);
+        Assert.Equal("S3", Operation<Func<IServiceMetadata>>(Entry(typeof(AmazonS3Client), "TryGetClient"), "Metadata")().ServiceId);
     }
 
     [Fact]
@@ -230,7 +235,7 @@ public class GeneratorTests
         Assert.Equal(0, fixture.GetField("ConfigCalls")!.GetValue(null));
         Type client = assembly.GetType("MetadataClient", throwOnError: true)!;
         object entry = Entry(client, "TryGetClient");
-        Assert.Equal("SQS", Operation<Func<Amazon.Runtime.Internal.IServiceMetadata>>(entry, "Metadata")().ServiceId);
+        Assert.Equal("SQS", Operation<Func<IServiceMetadata>>(entry, "Metadata")().ServiceId);
         Assert.IsAssignableFrom<ClientConfig>(Operation<Func<ClientConfig>>(entry, "CreateConfig")());
         Assert.Equal(1, fixture.GetField("MetadataCalls")!.GetValue(null));
         Assert.Equal(1, fixture.GetField("ConfigCalls")!.GetValue(null));
@@ -248,7 +253,7 @@ public class GeneratorTests
         Type client = assembly.GetType("MetadataClient", throwOnError: true)!;
         object entry = Entry(client, "TryGetClient");
         object expected = client.GetProperty("MetadataValue")!.GetValue(null)!;
-        Assert.Same(expected, Operation<Func<Amazon.Runtime.Internal.IServiceMetadata>>(entry, "Metadata")());
+        Assert.Same(expected, Operation<Func<IServiceMetadata>>(entry, "Metadata")());
         Assert.Same(expected, new Utils.SessionReflection().ExtractServiceMetadata(client));
     }
 
@@ -357,7 +362,7 @@ public class GeneratorTests
         Assert.True(Operation<bool>(Entry(plain, "TryGetConfig"), "PlainRegion"));
         Assert.False(Operation<bool>(Entry(shadow, "TryGetConfig"), "PlainRegion"));
         var reflection = new Utils.SessionReflection();
-        using var plainClient = new AmazonS3Client(new AnonymousAWSCredentials(), new AmazonS3Config { RegionEndpoint = Amazon.RegionEndpoint.USEast1 });
+        using var plainClient = new AmazonS3Client(new AnonymousAWSCredentials(), new AmazonS3Config { RegionEndpoint = RegionEndpoint.USEast1 });
         reflection.SetClientRegion(plainClient, "eu-west-2");
         Assert.Equal("eu-west-2", plainClient.Config.RegionEndpoint.SystemName);
         var config = (ClientConfig)Activator.CreateInstance(shadow)!;
@@ -366,7 +371,7 @@ public class GeneratorTests
         // The fixture sets a ServiceURL, which a region change would keep; without it the shadowing property is set.
         config.ServiceURL = null;
         reflection.SetClientRegion(client, "us-west-2");
-        Assert.Equal(Amazon.RegionEndpoint.USWest2, shadow.GetProperty("RegionEndpoint")!.GetValue(config));
+        Assert.Equal(RegionEndpoint.USWest2, shadow.GetProperty("RegionEndpoint")!.GetValue(config));
         Assert.Null(config.RegionEndpoint);
     }
 
@@ -396,7 +401,7 @@ public class GeneratorTests
             """ + EligibleFixture);
         AssertNoCompilationErrors(output);
         Assembly assembly = Load(output);
-        Assert.Equal("SQS", Operation<Func<Amazon.Runtime.Internal.IServiceMetadata>>(Entry(assembly.GetType("MetadataClient", true)!, "TryGetClient"), "Metadata")().ServiceId);
+        Assert.Equal("SQS", Operation<Func<IServiceMetadata>>(Entry(assembly.GetType("MetadataClient", true)!, "TryGetClient"), "Metadata")().ServiceId);
     }
 
     [Fact]
@@ -439,9 +444,9 @@ public class GeneratorTests
         (GeneratorDriverRunResult result, Compilation output) = Generate("internal class Consumer { }", ImageReference(library));
         Assert.Equal("MyS3", Assert.Single(ReviewRegistrations(result, "Client")));
         Assembly consumer = Load(output);
-        System.Runtime.CompilerServices.RuntimeHelpers.RunModuleConstructor(consumer.ManifestModule.ModuleHandle);
+        RuntimeHelpers.RunModuleConstructor(consumer.ManifestModule.ModuleHandle);
         Type client = libraryAssembly.GetType("Review.MyS3", true)!;
-        InvalidOperationException error = Assert.Throws<InvalidOperationException>(Operation<Func<Amazon.Runtime.Internal.IServiceMetadata>>(Entry(client, "TryGetClient"), "Metadata"));
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(Operation<Func<IServiceMetadata>>(Entry(client, "TryGetClient"), "Metadata"));
         Assert.Equal("Invalid service type Review.MyS3", error.Message);
     }
 
@@ -467,9 +472,9 @@ public class GeneratorTests
         try
         {
             Assembly assembly = context.LoadFromStream(stream);
-            System.Runtime.CompilerServices.RuntimeHelpers.RunModuleConstructor(assembly.ManifestModule.ModuleHandle);
+            RuntimeHelpers.RunModuleConstructor(assembly.ManifestModule.ModuleHandle);
             Type client = assembly.GetType("MetadataClient", true)!;
-            Assert.Equal("SQS", Operation<Func<Amazon.Runtime.Internal.IServiceMetadata>>(Entry(client, "TryGetClient"), "Metadata")().ServiceId);
+            Assert.Equal("SQS", Operation<Func<IServiceMetadata>>(Entry(client, "TryGetClient"), "Metadata")().ServiceId);
             Assert.Equal(assembly.GetType("StyleConfig"), Operation<Func<ClientConfig>>(Entry(client, "TryGetClient"), "CreateConfig")().GetType());
         }
         finally
@@ -584,8 +589,8 @@ public class GeneratorTests
         (GeneratorDriverRunResult result, Compilation output) = Generate("internal class Consumer { }", ImageReference(library));
         Assert.Equal("Good", Assert.Single(ReviewRegistrations(result, "Client")));
         Assembly consumer = Load(output);
-        System.Runtime.CompilerServices.RuntimeHelpers.RunModuleConstructor(consumer.ManifestModule.ModuleHandle);
-        InvalidOperationException error = Assert.Throws<InvalidOperationException>(Operation<Func<Amazon.Runtime.Internal.IServiceMetadata>>(
+        RuntimeHelpers.RunModuleConstructor(consumer.ManifestModule.ModuleHandle);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(Operation<Func<IServiceMetadata>>(
             Entry(libraryAssembly.GetType("Review.Good", true)!, "TryGetClient"), "Metadata"));
         Assert.Equal("Invalid service type Review.Good", error.Message);
     }
@@ -613,7 +618,7 @@ public class GeneratorTests
         Assert.Empty(driver.GetRunResult().Diagnostics);
         AssertNoCompilationErrors(output);
         Assembly assembly = Load(output);
-        System.Runtime.CompilerServices.RuntimeHelpers.RunModuleConstructor(assembly.ManifestModule.ModuleHandle);
+        RuntimeHelpers.RunModuleConstructor(assembly.ManifestModule.ModuleHandle);
         Assert.Equal(0, assembly.GetType("Fixture", true)!.GetField("MetadataCalls")!.GetValue(null));
         Assert.Equal(0, assembly.GetType("Fixture", true)!.GetField("ConfigCalls")!.GetValue(null));
     }
@@ -627,7 +632,7 @@ public class GeneratorTests
         AssertNoCompilationErrors(output);
         Assert.Empty(ReviewRegistrations(result, "Client"));
         Assembly assembly = Load(output);
-        Assert.Equal("SQS", Operation<Func<Amazon.Runtime.Internal.IServiceMetadata>>(
+        Assert.Equal("SQS", Operation<Func<IServiceMetadata>>(
             Entry(assembly.GetType("MetadataClient", true)!, "TryGetClient"), "Metadata")().ServiceId);
     }
 
@@ -636,12 +641,12 @@ public class GeneratorTests
         object cache = typeof(AwsRegistryGenerator).GetField("References", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
         object?[] arguments = { reference, null };
         Assert.True((bool)cache.GetType().GetMethod("TryGetValue")!.Invoke(cache, arguments)!);
-        return Assert.Single(((System.Collections.IDictionary)arguments[1]!).Values.Cast<object>());
+        return Assert.Single(((IDictionary)arguments[1]!).Values.Cast<object>());
     }
 
     private static object Entry(Type type, string lookupName)
     {
-        System.Runtime.CompilerServices.RuntimeHelpers.RunModuleConstructor(type.Assembly.ManifestModule.ModuleHandle);
+        RuntimeHelpers.RunModuleConstructor(type.Assembly.ManifestModule.ModuleHandle);
         Type registry = typeof(Session).Assembly.GetType("LocalStack.Client.Utils.GeneratedClientRegistry", true)!;
         object?[] args = { type, null };
         Assert.True((bool)registry.GetMethod(lookupName)!.Invoke(null, args)!, type.FullName);
@@ -757,7 +762,7 @@ public class GeneratorTests
         AssertNoCompilationErrors(output);
         Assembly consumer = Load(output);
         // Trigger the generated module initializer, not the fixture factory or its type initializers.
-        System.Runtime.CompilerServices.RuntimeHelpers.RunModuleConstructor(consumer.ManifestModule.ModuleHandle);
+        RuntimeHelpers.RunModuleConstructor(consumer.ManifestModule.ModuleHandle);
         Type registry = typeof(Session).Assembly.GetType("LocalStack.Client.Utils.GeneratedClientRegistry", throwOnError: true)!;
         Type calls = libraryAssembly.GetType("Calls", throwOnError: true)!;
         Type clientDefinition = libraryAssembly.GetType("MyClient`1", throwOnError: true)!;

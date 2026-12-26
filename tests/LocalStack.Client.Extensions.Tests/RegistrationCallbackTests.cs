@@ -22,6 +22,7 @@ public sealed class RegistrationCallbackTests
         }
 
         Register(local, keyed, tryAdd, options, Configure);
+
         if (keyed)
         {
             aws.AddKeyedAWSService<IAmazonS3>("key", options, Configure, ServiceLifetime.Scoped);

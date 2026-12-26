@@ -250,6 +250,7 @@ public sealed class NativeAotTests
     private static ConfigurationRoot LoadLiveConfiguration()
     {
         string? host = Environment.GetEnvironmentVariable("LOCALSTACK_NATIVE_AOT_HOST");
+
         if (string.IsNullOrEmpty(host))
         {
             Assert.Skip("LOCALSTACK_NATIVE_AOT_HOST is not set");
@@ -274,6 +275,7 @@ public sealed class NativeAotTests
         Assert.NotNull(endpoint);
         bool useSsl = config.GetConfigOptions().UseSsl;
         bool explicitEndpoint = useServiceUrl || useSsl;
+
         if (explicitEndpoint)
         {
             Assert.Equal(endpoint.ServiceUrl.AbsoluteUri, client.Config.ServiceURL);
@@ -286,6 +288,7 @@ public sealed class NativeAotTests
         }
 
         Assert.Equal(!useSsl, client.Config.UseHttp);
+
         if (explicitEndpoint)
         {
             Assert.True(string.IsNullOrEmpty(client.Config.ProxyHost));
@@ -297,6 +300,7 @@ public sealed class NativeAotTests
             Assert.Equal(endpoint.Port, client.Config.ProxyPort);
             Assert.Null(client.Config.AuthenticationRegion);
         }
+
         if (service == AwsService.S3)
         {
             Assert.True(Assert.IsType<AmazonS3Config>(client.Config).ForcePathStyle);

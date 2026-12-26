@@ -26,6 +26,7 @@ public abstract class LocalStackFixtureBase : IAsyncLifetime, IEmulatorFixture
     public async ValueTask DisposeAsync()
     {
         await LocalStackContainer.DisposeAsync().ConfigureAwait(false);
+
         if (_probeNetwork is not null)
         {
             await _probeNetwork.DisposeAsync().ConfigureAwait(false);

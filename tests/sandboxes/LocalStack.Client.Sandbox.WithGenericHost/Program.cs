@@ -1,4 +1,6 @@
-﻿Console.WriteLine("Press any key to start Sandbox application");
+﻿using System.Runtime;
+
+Console.WriteLine("Press any key to start Sandbox application");
 Console.ReadLine();
 
 Console.WriteLine(Environment.OSVersion.VersionString);
@@ -29,10 +31,11 @@ await new HostBuilder().ConfigureHostConfiguration(configHost => configHost.AddE
 
 static string? GetNetCoreVersion()
 {
-    Assembly assembly = typeof(System.Runtime.GCSettings).GetTypeInfo().Assembly;
+    Assembly assembly = typeof(GCSettings).GetTypeInfo().Assembly;
     var separator = new[] { '/', '\\' };
     string[] assemblyPath = assembly.Location.Split(separator, StringSplitOptions.RemoveEmptyEntries);
     int netCoreAppIndex = Array.IndexOf(assemblyPath, "Microsoft.NETCore.App");
+
     if (netCoreAppIndex > 0 && netCoreAppIndex < assemblyPath.Length - 2)
     {
         return assemblyPath[netCoreAppIndex + 1];

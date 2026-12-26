@@ -1,3 +1,4 @@
+using System.Net;
 using Amazon.Runtime.Endpoints;
 using LocalStack.Client.Contracts;
 
@@ -122,9 +123,9 @@ public sealed partial class SessionEndpointPrecedenceTests
 #if NETFRAMEWORK
         [nameof(ClientConfig.ProxyBypassList)] = c => c.ProxyBypassList = ["example"],
         [nameof(ClientConfig.ProxyBypassOnLocal)] = c => c.ProxyBypassOnLocal = !c.ProxyBypassOnLocal,
-        [nameof(ClientConfig.SetWebProxy)] = c => c.SetWebProxy(new System.Net.WebProxy("other.invalid", 1234)),
+        [nameof(ClientConfig.SetWebProxy)] = c => c.SetWebProxy(new WebProxy("other.invalid", 1234)),
 #else
-        [nameof(ClientConfig.SetWebProxy)] = c => c.SetWebProxy(Mock.Of<System.Net.IWebProxy>()),
+        [nameof(ClientConfig.SetWebProxy)] = c => c.SetWebProxy(Mock.Of<IWebProxy>()),
         [nameof(ClientConfig.HttpClientFactory)] = c => c.HttpClientFactory = Mock.Of<HttpClientFactory>(),
 #endif
     };
@@ -166,6 +167,7 @@ public sealed partial class SessionEndpointPrecedenceTests
     {
         Session session = CreateSession("", false, Region, c => c.SigV4aSigningRegionSet = [Region]);
         var error = Assert.Throws<MisconfiguredClientException>(() => session.CreateClientByInterface<IMockAmazonService>(Forbidden[field]));
+
 #if NETFRAMEWORK
         if (string.Equals(field, nameof(ClientConfig.SetWebProxy), StringComparison.Ordinal))
         {

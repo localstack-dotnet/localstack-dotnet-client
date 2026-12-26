@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+
 namespace LocalStack.Client.Extensions;
 
 /// <summary>Creates clients with the factory of <c>AWSSDK.Extensions.NETCore.Setup</c>.</summary>
@@ -11,6 +14,7 @@ public sealed class AwsClientFactoryWrapper : IAwsClientFactoryWrapper
         Action<ClientConfig, IServiceProvider>? configAction) where TClient : IAmazonService
     {
         IServiceCollection services = new ServiceDescriptors();
+
         if (configAction is null)
         {
             services.AddAWSService<TClient>(awsOptions!);
@@ -38,8 +42,8 @@ public sealed class AwsClientFactoryWrapper : IAwsClientFactoryWrapper
     }
 
     // The netstandard2.0 dependency floor exposes IServiceCollection, but not ServiceCollection.
-    private sealed class ServiceDescriptors : System.Collections.ObjectModel.Collection<ServiceDescriptor>, IServiceCollection
+    private sealed class ServiceDescriptors : Collection<ServiceDescriptor>, IServiceCollection
     {
-        bool System.Collections.Generic.ICollection<ServiceDescriptor>.IsReadOnly => false;
+        bool ICollection<ServiceDescriptor>.IsReadOnly => false;
     }
 }

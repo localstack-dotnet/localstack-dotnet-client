@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
+using Amazon.IotData.Model;
 using Amazon.S3.Model;
 using LocalStack.Client.Integration.Tests.SdkContract;
 
@@ -58,7 +59,7 @@ public sealed class SetClientRegionTests : IDisposable
 
         new Utils.SessionReflection().SetClientRegion(client, NewRegion);
         CapturedRequest request = await capture.CaptureAsync(() =>
-            ((IAmazonIotData)client).PublishAsync(new Amazon.IotData.Model.PublishRequest { Topic = "region" }, TestContext.Current.CancellationToken));
+            ((IAmazonIotData)client).PublishAsync(new PublishRequest { Topic = "region" }, TestContext.Current.CancellationToken));
 
         Assert.Equal(endpoint, client.Config.ServiceURL);
         Assert.Null(client.Config.RegionEndpoint);
@@ -214,7 +215,7 @@ public sealed class SetClientRegionTests : IDisposable
 
         ((ClientConfig)client.Config).RegionEndpoint = RegionEndpoint.GetBySystemName(NewRegion);
         CapturedRequest request = await capture.CaptureAsync(() =>
-            ((IAmazonIotData)client).PublishAsync(new Amazon.IotData.Model.PublishRequest { Topic = "region" }, TestContext.Current.CancellationToken));
+            ((IAmazonIotData)client).PublishAsync(new PublishRequest { Topic = "region" }, TestContext.Current.CancellationToken));
 
         Assert.Null(client.Config.ServiceURL);
         Assert.EndsWith($".{NewRegion}.amazonaws.com", new Uri(request.Url).Host, StringComparison.Ordinal);

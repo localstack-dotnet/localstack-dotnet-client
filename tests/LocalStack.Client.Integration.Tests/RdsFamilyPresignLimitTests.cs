@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Amazon.RDS.Model;
 using Amazon.Runtime.Internal;
 using LocalStack.Client.Integration.Tests.SdkContract;
 
@@ -133,7 +134,7 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
                 case "RDS":
                 {
                     var client = (AmazonRDSClient)session.CreateClientByInterface<IAmazonRDS>();
-                    var request = new Amazon.RDS.Model.CopyDBSnapshotRequest
+                    var request = new CopyDBSnapshotRequest
                     {
                         SourceDBSnapshotIdentifier = $"arn:aws:rds:{SourceRegion}:000000000000:snapshot:source", TargetDBSnapshotIdentifier = "target",
                         SourceRegion = SourceRegion,

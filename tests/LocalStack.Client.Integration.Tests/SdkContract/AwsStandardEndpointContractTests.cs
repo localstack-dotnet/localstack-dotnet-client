@@ -165,6 +165,7 @@ public sealed class AwsStandardEndpointContractTests : IDisposable
         // If this fails because the SDK now treats an empty value as unset, the empty-ServiceURL reapply (A1) in
         // EndpointPolicy.Apply may be removable; see ADR 0005, step 6.
         Environment.SetEnvironmentVariable(GlobalVariable, string.Empty);
+
         if (Environment.GetEnvironmentVariable(GlobalVariable) is null)
         {
             Assert.Skip("This platform removes a process environment variable that is set to an empty string, so it cannot hold an empty AWS_ENDPOINT_URL.");
@@ -207,6 +208,7 @@ public sealed class AwsStandardEndpointContractTests : IDisposable
     {
         ClientConfig config = string.Equals(serviceId, "S3", StringComparison.Ordinal) ? new AmazonS3Config() : new AmazonIotDataConfig();
         config.Profile = profile;
+
         if (pinIgnoreToFalse)
         {
             config.IgnoreConfiguredEndpointUrls = false;

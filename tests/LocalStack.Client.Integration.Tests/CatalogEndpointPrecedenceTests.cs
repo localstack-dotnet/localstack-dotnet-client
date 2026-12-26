@@ -65,6 +65,7 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
         {
             checkedClients++;
             string? failure = Check(session, config, clientType, serviceId, serviceUrlSetting, standardEndpoint);
+
             if (failure is not null)
             {
                 failures.Add($"{clientType.Name} ({serviceId}): {failure}");
@@ -82,7 +83,7 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
         {
             client = session.CreateClientByImplementation(clientType);
         }
-        catch (Exception exception) when (exception is AmazonClientException or System.Reflection.TargetInvocationException)
+        catch (Exception exception) when (exception is AmazonClientException or TargetInvocationException)
         {
             return $"creation failed: {(exception.InnerException ?? exception).Message}";
         }
@@ -137,10 +138,11 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
         var clients = new List<(Type, string)>();
         foreach (string file in Directory.EnumerateFiles(AppContext.BaseDirectory, "AWSSDK.*.dll"))
         {
-            System.Reflection.Assembly assembly = System.Reflection.Assembly.Load(System.Reflection.AssemblyName.GetAssemblyName(file));
+            Assembly assembly = Assembly.Load(AssemblyName.GetAssemblyName(file));
             foreach (Type type in assembly.GetExportedTypes().Where(type => !type.IsAbstract && typeof(AmazonServiceClient).IsAssignableFrom(type)))
             {
                 string serviceId = reflection.CreateClientConfig(type).ServiceId;
+
                 if (catalog.GetAwsServiceEndpoint(serviceId) is not null)
                 {
                     clients.Add((type, serviceId));

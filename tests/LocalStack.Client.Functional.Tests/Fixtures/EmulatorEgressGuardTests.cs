@@ -241,6 +241,7 @@ public sealed class EmulatorEgressGuardTests
                 while ((end = Encoding.ASCII.GetString(buffer, 0, read).IndexOf("\r\n", StringComparison.Ordinal)) < 0 && read < buffer.Length)
                 {
                     int received = await stream.ReadAsync(buffer.AsMemory(read), _stop.Token).ConfigureAwait(false);
+
                     if (received == 0)
                     {
                         break;

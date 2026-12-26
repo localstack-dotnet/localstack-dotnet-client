@@ -1,4 +1,3 @@
-using System.IO;
 using Amazon.Runtime.Internal;
 using LocalStack.Client.Integration.Tests.SdkContract;
 
@@ -8,30 +7,21 @@ namespace LocalStack.Client.Integration.Tests;
 public sealed class EndpointPrecedenceTests : IDisposable
 {
     private readonly ProcessEnvironmentScope _environment = ProcessEnvironmentScope.ForEndpointTests();
-    private readonly string _profileDirectory = Path.Combine(Path.GetTempPath(), "localstack-endpoint-precedence-" + Guid.NewGuid().ToString("N"));
-
-    public EndpointPrecedenceTests()
-    {
-        Directory.CreateDirectory(_profileDirectory);
-    }
+    private readonly TemporaryProfiles _profiles = new();
 
     public void Dispose()
     {
         _environment.Dispose();
-        Directory.Delete(_profileDirectory, recursive: true);
+        _profiles.Dispose();
     }
 
     [Theory, InlineData(false), InlineData(true)]
     public void Service_Specific_Profile_Endpoint_Should_Move_Only_That_Service(bool serviceUrlSetting)
     {
-        // The SDK treats the profile location as a credentials file and reads profile and services sections from the sibling config file.
-        string credentials = Path.Combine(_profileDirectory, "credentials");
-        File.WriteAllText(credentials, string.Empty);
-        File.WriteAllText(Path.Combine(_profileDirectory, "config"),
-            "[profile p3]\nservices = svc\n[services svc]\ns3 =\n  endpoint_url = http://b-host:4566\n");
+        Profile profile = _profiles.Write("services = svc\n[services svc]\ns3 =\n  endpoint_url = http://b-host:4566");
         var config = new Config(serviceUrlSetting ? AssertAmazonClient.ServiceUrlSettingOptions() : new ConfigOptions(useSsl: AssertAmazonClient.UseSsl));
         var session = new Session(new SessionOptions("fixture-id", "fixture-secret", "fixture-token", AssertAmazonClient.TestAwsRegion), config,
-            new ProfileSessionReflection(new Profile("p3", credentials)));
+            new ProfileSessionReflection(profile));
 
         using var s3 = (AmazonS3Client)session.CreateClientByInterface<IAmazonS3>();
         using var sns = (AmazonSimpleNotificationServiceClient)session.CreateClientByInterface<IAmazonSimpleNotificationService>();

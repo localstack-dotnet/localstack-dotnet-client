@@ -18,6 +18,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\..\src\LocalStack.Client\LocalStack.Client.csproj" />
+      <InternalsVisibleTo Include="LocalStack.Client.Integration.Tests" />
+      <InternalsVisibleTo Include="LocalStack.Client.Tests" />
     </ItemGroup>
 </Project>

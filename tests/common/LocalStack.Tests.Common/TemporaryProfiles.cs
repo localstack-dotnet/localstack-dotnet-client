@@ -1,6 +1,7 @@
 using System.IO;
+using Amazon;
 
-namespace LocalStack.Client.Integration.Tests.SdkContract;
+namespace LocalStack.Tests.Common;
 
 /// <summary>Temporary shared config files, deleted on dispose.</summary>
 internal sealed class TemporaryProfiles : IDisposable

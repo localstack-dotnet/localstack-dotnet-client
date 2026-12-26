@@ -195,12 +195,12 @@ did not put there. No request of a test may reach AWS. No test, and no developer
 exports anything to make that true; the only exception is the LocalStack token, which activates the
 current image.
 
-- **One environment policy.** Each test project has one scope for the process environment:
-  `AwsEnvironmentScope` in the unit tests, `ProcessEnvironmentScope` with `RegionTestEnvironment` in the
-  integration tests. It clears the variables that can choose an endpoint, a region or a profile, the two
-  that name the profile files among them, switches the EC2 metadata service off, and restores everything at
-  the end. A variable that can steer a client at the developer's account belongs there. What the scopes
-  leave out today is in the list of [rules that are not in force yet](quality-gates.md#analyzer-policy).
+- **One environment policy.** `ProcessEnvironmentScope` in `tests/common/` is the only place that changes the
+  process environment of an offline test. It clears every variable that can choose an endpoint, a region or a
+  profile, switches the EC2 metadata service off, and restores everything at the end. `RegionTestEnvironment`
+  adds empty profile files and an invariant culture. A variable that can steer a client at the developer's
+  account belongs there. What it leaves out today is in the list of
+  [rules that are not in force yet](quality-gates.md#analyzer-policy).
 - **The host's own environment is scrubbed first.** A child process inherits whatever is not set, so a
   test that starts one builds the child's environment and names what it passes. It prints names, never
   values.

@@ -1,17 +1,14 @@
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using Amazon.Runtime.CredentialManagement;
-using Amazon.Runtime.Internal;
 
-[assembly: AssemblyFixture(typeof(LocalStack.Client.Integration.Tests.SdkContract.ProcessEnvironmentScope))]
-
-namespace LocalStack.Client.Integration.Tests.SdkContract;
+namespace LocalStack.Tests.Common;
 
 /// <summary>
-/// The assembly fixture pins the SDK's shared profile defaults to empty temporary files and keeps ordinary client
-/// construction tests on the configured emulator. The endpoint scopes clear ambient settings and restore them on disposal.
+/// Clears the environment settings of a test process that can choose an endpoint, a region or a profile, and restores them.
+/// As an assembly fixture, without arguments, it pins the SDK's shared profile defaults to empty temporary files and
+/// keeps ordinary client construction tests on the configured emulator.
 /// </summary>
 internal sealed class ProcessEnvironmentScope : IDisposable
 {
@@ -80,7 +77,7 @@ internal sealed class ProcessEnvironmentScope : IDisposable
         }
     }
 
-    internal static ProcessEnvironmentScope ForEndpointTests() =>
+    public static ProcessEnvironmentScope ForEndpointTests() =>
         new(EndpointTestVariables().Distinct(Path.DirectorySeparatorChar == '\\' ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal));
 
     private static IEnumerable<string> EndpointTestVariables()
@@ -113,7 +110,7 @@ internal sealed class ProcessEnvironmentScope : IDisposable
         }
     }
 
-    internal static void ResetSdkCaches()
+    public static void ResetSdkCaches()
     {
         FallbackRegionFactory.Reset();
         FallbackInternalConfigurationFactory.Reset();

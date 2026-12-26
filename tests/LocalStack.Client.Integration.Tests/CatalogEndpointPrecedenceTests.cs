@@ -24,12 +24,7 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
     // Written out independently of the library's detection.
     private static readonly HashSet<string> RegionRejectingServiceIds = new(StringComparer.Ordinal) { "IoT Data Plane", "IoT Jobs Data Plane", "MediaStore Data" };
 
-    private readonly string _profileDirectory = Path.Combine(Path.GetTempPath(), "localstack-catalog-precedence-" + Guid.NewGuid().ToString("N"));
-
-    public CatalogEndpointPrecedenceTests()
-    {
-        Directory.CreateDirectory(_profileDirectory);
-    }
+    private readonly TemporaryProfiles _profiles = new();
 
     public static TheoryData<bool, bool, bool> Scenarios => new()
     {
@@ -43,7 +38,7 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
     public void Dispose()
     {
         _environment.Dispose();
-        Directory.Delete(_profileDirectory, recursive: true);
+        _profiles.Dispose();
     }
 
     [Fact]
@@ -60,7 +55,7 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
     public void Every_Catalog_Client_Should_Follow_The_Endpoint_Precedence(bool serviceUrlSetting, bool standardEndpoint, bool useSsl)
     {
         var config = new Config(new ConfigOptions(Constants.LocalStackHost, useSsl, Constants.EdgePort, serviceUrlSetting));
-        Profile profile = WriteProfile(standardEndpoint ? "endpoint_url = http://b-host:4566" : string.Empty);
+        Profile profile = _profiles.Write(standardEndpoint ? "endpoint_url = http://b-host:4566" : string.Empty);
         var session = new Session(new SessionOptions("fixture-id", "fixture-secret", "fixture-token", AssertAmazonClient.TestAwsRegion), config,
             new ProfileSessionReflection(profile));
         var failures = new List<string>();
@@ -154,15 +149,5 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
         }
 
         return clients;
-    }
-
-    private Profile WriteProfile(string body)
-    {
-        // The SDK treats the profile location as a credentials file and reads profile settings from the sibling config file.
-        string credentials = Path.Combine(_profileDirectory, "credentials");
-        File.WriteAllText(credentials, string.Empty);
-        File.WriteAllText(Path.Combine(_profileDirectory, "config"), "[profile p3]\n" + body + "\n");
-
-        return new Profile("p3", credentials);
     }
 }

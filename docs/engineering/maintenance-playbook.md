@@ -2,7 +2,7 @@
 
 Date: 2026-12-19
 
-This living procedure records the maintainer's preferred maintenance flow. Use it for a routine refresh or select the applicable steps for a focused repair. The order below is present guidance; the representative Git history at the end does not establish a universal historical sequence.
+This living procedure records the maintainer's preferred maintenance flow. Use it for a routine refresh or select the applicable steps for a focused repair.
 
 Current behavior remains owned by [client runtime](../architecture/client-runtime.md), [Extensions and composition](../architecture/extensions-and-composition.md), and [platform and packaging](../architecture/platform-and-packaging.md). Follow the [deviation protocol](deviation-protocol.md) when source, documentation, or a proposed support claim disagrees.
 
@@ -85,17 +85,3 @@ Keep a short record in the change or release discussion; links to existing run e
 - [ ] Commands and outcomes at each test layer; safe-command prerequisites checked under quality gates.
 - [ ] Independent package versions, changelog, README consistency if edited, and actual feed/channel verification.
 - [ ] Actual consumer dependencies discovered; rollout results and untested consumers recorded.
-
-## Representative history and remaining choices
-
-These are sampled accepted commits, not an exhaustive audit or proof of local edit/test/release order, download-based motives, runtime success, or package publication:
-
-| Example | What the patch illustrates |
-| --- | --- |
-| [a7c796bacf3d4f051cbe692860c2739796d97594](https://github.com/localstack-dotnet/localstack-dotnet-client/commit/a7c796bacf3d4f051cbe692860c2739796d97594) | Explicit Python-client provenance with catalog and construction-test updates. |
-| [53d6cb6a7706b4558dc55d086bf815227f10ffd5](https://github.com/localstack-dotnet/localstack-dotnet-client/commit/53d6cb6a7706b4558dc55d086bf815227f10ffd5) | Pipes mapping, central/project package references, and both construction paths; no Pipes API operation is tested by those cases. |
-| [31f95c1b288e92bb8d42739c9d99e1a511c7fd49](https://github.com/localstack-dotnet/localstack-dotnet-client/commit/31f95c1b288e92bb8d42739c9d99e1a511c7fd49) | Catalog, dependencies, image fixtures, and release metadata bundled together; inspect the patch rather than deriving completeness from its title. |
-| [05ffff1795f92171b744bcea63fd0b3d2de14848](https://github.com/localstack-dotnet/localstack-dotnet-client/commit/05ffff1795f92171b744bcea63fd0b3d2de14848) | A 3.8.0 message/fixture label accompanies a 3.7.1 image constant: owning inputs matter. |
-| [f539bf439cfccbff6992643c13d042da085a54b5](https://github.com/localstack-dotnet/localstack-dotnet-client/commit/f539bf439cfccbff6992643c13d042da085a54b5) | Extensions-only repair release preparation with Core's version unchanged. |
-
-The 3.0.0 implementation includes Native AOT support on `net10.0`/`net11.0`, qualified by the separate native test lane. Consult [platform and packaging](../architecture/platform-and-packaging.md) and its linked projects for the exact boundary, legacy JIT assets, and SDK pin; a target list or successful build does not establish native execution or package publication.

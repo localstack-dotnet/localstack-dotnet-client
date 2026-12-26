@@ -2,30 +2,19 @@
 
 Date: 2026-11-29
 
-Floci, a token-free AWS emulator, is a tested backend of this library: the shared functional matrix runs every common scenario against legacy LocalStack, current LocalStack and Floci, and any public support statement follows those results. The product code gets no Floci-specific code and no option that names an emulator. On the wire Floci presents the contract the library already uses, so the only thing that differs between backends is the container under test.
+Floci, an AWS emulator that needs no token, is a tested backend: every common functional scenario runs on it and on LocalStack. The product code has no Floci-specific code and no option that names an emulator. A client that knew the emulator would send nothing else, because Floci answers to LocalStack's client conventions ([migrating from LocalStack](https://floci.io/floci/getting-started/migrate-from-localstack/)) and accepts any non-empty credentials.
 
-## What "tested backend" means
-
-- Every common scenario runs on both AWS backends, including both the legacy and current [runtime profiles](../../GLOSSARY.md#emulators-and-backends) of LocalStack. Backend-specific behavior gets dedicated tests. Never relax a shared assertion to make a backend pass.
-- A public support claim reaches only as far as passing scenarios in CI. A Floci claim names the scenarios it rests on and links to the tests, and none is made before those scenarios pass in CI. Catalog membership and a green client-construction test are not operation coverage.
-- Backend-specific *test* code (a fixture, an image pin, a TLS setting) is expected and allowed. The prohibition covers the shipped packages only.
-
-## Why no vendor-specific code
-
-Floci copies LocalStack's client-facing conventions on the server side: edge port 4566, the `localhost.localstack.cloud` names, `/_localstack/health`, and translation of `LOCALSTACK_HOST`, `EDGE_PORT` and `USE_SSL` inside the container ([migrating from LocalStack](https://floci.io/floci/getting-started/migrate-from-localstack/)), and it accepts any non-empty credentials ([AWS setup](https://floci.io/floci/getting-started/aws-setup/)). Its own recommended SDK setup is the AWS-standard `AWS_ENDPOINT_URL`, which [ADR 0005](0005-endpoint-precedence-and-signing-region.md) decides the library honors. Nothing a client could learn from knowing the emulator would change what it sends.
+A public claim about a backend reaches as far as the scenarios that pass on it in CI. A shared assertion is never relaxed to make one backend pass; behavior that only one backend has gets its own test.
 
 ## Alternatives
 
-- **An emulator option** (for example `Emulator = Floci`). Rejected: it would only select defaults, such as credentials, that both emulators already accept, and it adds public API that cannot be removed without a break.
-- **Reading `FLOCI_*` variables.** Rejected: `FLOCI_BASE_URL` and `FLOCI_HOSTNAME` shape URLs the emulator returns and are container settings, and the endpoint variable Floci advertises to clients is `AWS_ENDPOINT_URL` itself.
-- **Emulator detection and readiness helpers.** Rejected for the library: Floci reports a service as `running` when it is enabled, not when it has started, so a generic helper would mislead; readiness belongs to the hosting integration, not to client construction.
-- **Support claims without a matrix, or per-backend relaxed assertions.** Rejected: they let a claim outrun its evidence, which is the failure this decision guards against.
+- **An option such as `Emulator = Floci`.** It would only select defaults that both emulators accept, and it is public API that cannot go without a break.
+- **Reading `FLOCI_*` variables.** They shape the URLs that the emulator returns. The variable that Floci names for clients is `AWS_ENDPOINT_URL`, which [endpoint precedence](0005-endpoint-precedence-and-signing-region.md) honors.
+- **Detection and readiness helpers.** Floci reports a service as `running` when it is enabled, not when it has started, so a general helper would mislead. Readiness belongs to the host that starts the emulator.
 
-## Trade-offs and limits
+## Consequences
 
-- **Default proxy mode relies on behavior Floci does not document.** The library's default sends absolute-form requests through the emulator as an HTTP forward proxy. It works on the tested Floci release and the tests pin that, but Floci's documented setup is the explicit endpoint, so a Floci release could change the proxy path without notice. The matrix is the safeguard, and the explicit-endpoint paths that [ADR 0005](0005-endpoint-precedence-and-signing-region.md) decides are the fallback. That fallback is a tested path: the shared scenarios also run with `LocalStack:Config:UseServiceUrl` on, against every tested backend.
-- **TLS is off by default on Floci**, so `UseSsl` must be false against a default instance and a presigned URL needs `Protocol = HTTP`. Signature validation is also off by default; with it on, credentials must match on any emulator.
-- **Cost.** The matrix multiplies container starts by backend and runtime profile, and a Floci release can fail the lane without any library change.
-- **Scope.** Only the AWS side is covered. Floci's Azure emulator is outside this library.
+- The default proxy mode relies on behavior that Floci does not document, so a Floci release can change it. The scenarios run in both modes, and the explicit endpoint is the way out.
+- A Floci release can turn CI red without a change here.
 
-The image selection and test runtime policy are owned by the [maintenance playbook](../engineering/maintenance-playbook.md) and the [quality gates](../engineering/quality-gates.md).
+The [quality gates](../engineering/quality-gates.md) own the test matrix, and the [maintenance playbook](../engineering/maintenance-playbook.md) owns the image versions.

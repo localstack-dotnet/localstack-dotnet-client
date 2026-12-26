@@ -36,9 +36,7 @@
 	<ItemGroup>
 		<!-- Compile only, see S3BucketRegion: the package does not depend on it. -->
 		<PackageReference Include="AWSSDK.S3" PrivateAssets="all" ExcludeAssets="runtime" />
-		<PackageReference Include="AWSSDK.Core">
-			<VersionOverride Condition="'$(AwsSetupTrack)' != 'latest'">4.0.102.6</VersionOverride>
-		</PackageReference>
+		<PackageReference Include="AWSSDK.Core" />
 		<PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="All" />
 		<ProjectReference Include="../LocalStack.Client.Generators/LocalStack.Client.Generators.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
 		<None Include="../LocalStack.Client.Generators/bin/$(Configuration)/$(LocalStackAnalyzerTargetFramework)/LocalStack.Client.Generators.dll"

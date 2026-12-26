@@ -15,6 +15,11 @@ on:
         - nuget
         - github
 
+# One release at a time. A second one waits, and nothing stops a push that has begun.
+concurrency:
+  group: publish-nuget
+  cancel-in-progress: false
+
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
   TESTINGPLATFORM_TELEMETRY_OPTOUT: 1

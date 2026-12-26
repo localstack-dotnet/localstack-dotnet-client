@@ -15,12 +15,23 @@ internal sealed class ReleasePackages(BuildContext context)
         foreach (string packageId in context.PackageIdProjMap.Keys)
         {
             XElement metadata = ReadMetadata(packageId, version);
+            CheckIdentity(packageId, version, metadata);
             CheckCommit(packageId, metadata, commit);
 
             if (string.Equals(packageId, BuildContext.LocalStackClientExtensionsProjName, StringComparison.Ordinal))
             {
                 CheckClientDependency(metadata, version);
             }
+        }
+    }
+
+    private static void CheckIdentity(string packageId, string version, XElement metadata)
+    {
+        string packed = $"{Descendant(metadata, "id")?.Value} {Descendant(metadata, "version")?.Value}";
+
+        if (!string.Equals(packed, $"{packageId} {version}", StringComparison.Ordinal))
+        {
+            throw new CakeException($"The file {packageId}.{version}.nupkg holds the package '{packed}'.");
         }
     }
 

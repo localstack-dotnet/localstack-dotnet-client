@@ -158,10 +158,10 @@ rather than projecting completeness onto it.
 
 ## 5. xUnit mechanics
 
-- Naming: `{Symbol}_Should_{Expected_Behavior}[_When_{Condition}]`. Symbol names stay intact as one
-  token (`SetClientRegion`, `NuGet`); every other word is underscore-separated and starts with a capital.
+- A new test is named `{Symbol}_Should_{Expected_Behavior}[_When_{Condition}]`; an existing one keeps its
+  name. Symbol names stay intact as one token (`SetClientRegion`, `NuGet`); every other word is underscore-separated and starts with a capital.
   Test classes are `{Sut}Tests`, one class per file; promote a SUT to a folder with per-area test
-  files only when it outgrows comfortable navigation. A published test keeps its name.
+  files only when it outgrows comfortable navigation.
 - xUnit creates a fresh instance per test: setup belongs in the constructor or `IAsyncLifetime`; no
   state carried between tests, no shared mutable fields.
 - Assertions state intent in the test body; behavior tests never snapshot.

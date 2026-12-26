@@ -49,6 +49,11 @@ never roll back the policy globally. A suppression of any kind follows the
   `dotnet list package --vulnerable --include-transitive` can report vulnerable packages and still exit
   with code 0: read the report.
 
+Accepted, and not in force yet: both format passes and the import order, the clone gate, the count of the
+suppressions, the size limit for a file, the compilation of the examples in the documents, `.globalconfig`,
+`AnalysisLevel`, `MA0053` and `VSTHRD111`, the time limit and hang dump of a test session, and the ban of the
+system clock. Until each one lands, a reviewer holds its rule.
+
 ## Completion gate
 
 "Builds" and "works" are different claims. A change is complete when the CI its pull request

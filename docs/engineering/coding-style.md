@@ -165,3 +165,6 @@ preferences.
 - **A line reads in one step.** A nested or awaited expression gets its own variable, an empty line
   stands before an `if`, and a `using` directive replaces a qualified type name, unless two types share
   the name.
+
+Some code is older than these rules: single lines of the last point, direct file access in the build, and
+long private workflows in `BuildContext`, `TestTask` and the source generator. New code does not add to it.

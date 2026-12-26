@@ -54,7 +54,7 @@ internal static class RegionEndpointRejection
         return rejects;
     }
 
-    internal static ClientConfig? TryCreateFresh(ClientConfig liveConfig, Func<ClientConfig?> createFresh)
+    private static ClientConfig? TryCreateFresh(ClientConfig liveConfig, Func<ClientConfig?> createFresh)
     {
         ClientConfig? probe;
         try

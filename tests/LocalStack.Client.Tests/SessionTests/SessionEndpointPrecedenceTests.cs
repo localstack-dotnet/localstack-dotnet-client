@@ -1,4 +1,3 @@
-using System.IO;
 using LocalStack.Client.Contracts;
 
 namespace LocalStack.Client.Tests.SessionTests;
@@ -9,10 +8,10 @@ namespace LocalStack.Client.Tests.SessionTests;
 /// </summary>
 /// <remarks>
 /// Each case reads a temporary shared-config file through the client configuration's <see cref="Profile" />. The class
-/// clears the variables that could override that file or move an endpoint or region, through <see cref="AwsEnvironmentScope" />,
-/// so it runs in a collection that never runs in parallel. The SDK reads the FIPS and dual-stack flags from the process environment and
-/// the default profile only, not from <see cref="ClientConfig.Profile" />, so the flag cases set them on the
-/// configuration the helper returns; the functional P11 cases exercise the environment variables. A row whose result
+/// clears the variables that could override that file or move an endpoint or region, through
+/// <see cref="ProcessEnvironmentScope" />, so it runs in a collection that never runs in parallel. The SDK reads the FIPS and
+/// dual-stack flags from the process environment and the default profile only, not from <see cref="ClientConfig.Profile" />, so
+/// the flag cases set them on the configuration the helper returns; the functional P11 cases exercise the environment variables. A row whose result
 /// does not depend on the setting runs in both modes; a row whose result does is a pair of tests, one per mode.
 /// </remarks>
 [Collection(nameof(ProcessEnvironmentCollectionDefinition))]
@@ -26,21 +25,16 @@ public sealed partial class SessionEndpointPrecedenceTests : IDisposable
     private static readonly Type MockServiceInterface = typeof(IMockAmazonService);
     private static readonly Type RegionRejectingInterface = typeof(IMockRegionRejectingService);
 
-    private readonly string _profileDirectory = Path.Combine(Path.GetTempPath(), "localstack-endpoint-precedence-" + Guid.NewGuid().ToString("N"));
+    private readonly TemporaryProfiles _profiles = new();
     private readonly MockAwsServiceEndpoint _endpoint = new();
-    private readonly AwsEnvironmentScope _environment = new();
-
-    public SessionEndpointPrecedenceTests()
-    {
-        Directory.CreateDirectory(_profileDirectory);
-    }
+    private readonly ProcessEnvironmentScope _environment = ProcessEnvironmentScope.ForEndpointTests();
 
     public static TheoryData<bool, bool> PathsAndModes => new() { { false, false }, { false, true }, { true, false }, { true, true } };
 
     public void Dispose()
     {
         _environment.Dispose();
-        Directory.Delete(_profileDirectory, recursive: true);
+        _profiles.Dispose();
     }
 
     [Theory, InlineData(false), InlineData(true)]
@@ -328,24 +322,12 @@ public sealed partial class SessionEndpointPrecedenceTests : IDisposable
 
     private Session CreateSession(string profileBody, bool serviceUrlSetting, string regionName, Action<ClientConfig>? configure)
     {
-        var reflection = new ProfileReflection(WriteProfile(profileBody), configure);
+        var reflection = new ProfileReflection(_profiles.Write(profileBody), configure);
         var config = new Mock<IConfig>(MockBehavior.Strict);
         config.Setup(c => c.GetAwsServiceEndpoint(MockServiceMetadata.MockServiceId)).Returns(_endpoint);
         config.Setup(c => c.GetConfigOptions())
               .Returns(new ConfigOptions(Constants.LocalStackHost, Constants.UseSsl, Constants.EdgePort, serviceUrlSetting));
         return new Session(new SessionOptions("fixture-id", "fixture-secret", "fixture-token", regionName), config.Object, reflection);
-    }
-
-    private Profile WriteProfile(string body)
-    {
-        // The SDK treats the profile location as a credentials file and reads profile settings from the sibling config file.
-        string directory = Path.Combine(_profileDirectory, Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(directory);
-        string credentials = Path.Combine(directory, "credentials");
-        File.WriteAllText(credentials, string.Empty);
-        File.WriteAllText(Path.Combine(directory, "config"), "[profile p3]\n" + body + "\n");
-
-        return new Profile("p3", credentials);
     }
 
     /// <summary>Returns the mock configurations with a profile, as an application's customized helper could.</summary>

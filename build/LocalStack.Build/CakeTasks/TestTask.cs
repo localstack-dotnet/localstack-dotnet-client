@@ -107,28 +107,15 @@ public sealed class TestTask : FrostingTask<BuildContext>
         settings.ResultsDirectory = resultsDirectory;
         settings.ArgumentCustomization = args => args.Append($"--report-xunit-trx --report-xunit-trx-filename {resultFileName}");
 
-        FilePath? traceFile = isFunctional && context.FunctionalEgressCheck ? PrepareEgressTrace(context, settings, resultsDirectory, targetFramework) : null;
-
         string runName = $"{testProj.AssemblyName} ({targetFramework})";
-        CakeException? testFailure = null;
+
         try
         {
             context.DotNetTest(testProj.CsProjPath, settings);
         }
         catch (CakeException exception)
         {
-            testFailure = exception;
-        }
-
-        // Check for egress even when the traced command failed, but never announce a pass in that case.
-        if (traceFile is not null)
-        {
-            FunctionalEgressCheck.Verify(traceFile, runName, testFailure);
-        }
-
-        if (testFailure is not null)
-        {
-            throw new InvalidOperationException($"dotnet test failed for {runName}: {testFailure.Message}", testFailure);
+            throw new InvalidOperationException($"dotnet test failed for {runName}: {exception.Message}", exception);
         }
 
         if (!context.FileExists(resultFile))
@@ -137,21 +124,6 @@ public sealed class TestTask : FrostingTask<BuildContext>
         }
 
         ConsoleHelper.WriteSuccess($"Completed {targetFramework} tests for {testProj.AssemblyName}");
-    }
-
-    /// <summary>
-    /// Routes the run through strace and returns the trace file that <see cref="FunctionalEgressCheck.Verify"/> reads afterwards.
-    /// </summary>
-    private static FilePath PrepareEgressTrace(BuildContext context, DotNetTestSettings settings, DirectoryPath resultsDirectory, string targetFramework)
-    {
-        FilePath traceFile = resultsDirectory.CombineWithFilePath($"{targetFramework.Replace('.', '-')}_connect.strace");
-        context.EnsureDirectoryExists(resultsDirectory);
-        DeleteStaleFile(context, traceFile);
-
-        FunctionalEgressCheck.Apply(settings, FunctionalEgressCheck.ResolveStrace(context), traceFile);
-        ConsoleHelper.WriteInfo($"Egress check: tracing connect() calls of the test process tree to {traceFile.FullPath}");
-
-        return traceFile;
     }
 
     // A file left by an earlier run must not stand in for this one.

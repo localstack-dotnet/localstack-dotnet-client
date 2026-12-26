@@ -1,3 +1,5 @@
+[assembly: AssemblyFixture(typeof(ProcessEnvironmentScope))]
+
 namespace LocalStack.Client.Integration.Tests.SdkContract;
 
 /// <summary>Runs tests that change process environment variables alone, never in parallel with any other test.</summary>

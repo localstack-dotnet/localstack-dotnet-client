@@ -205,5 +205,6 @@
 	<ItemGroup>
 		<ProjectReference Include="..\..\src\LocalStack.Client\LocalStack.Client.csproj" />
 		<ProjectReference Include="..\..\src\LocalStack.Client.Extensions\LocalStack.Client.Extensions.csproj" />
+		<ProjectReference Include="..\common\LocalStack.Tests.Common\LocalStack.Tests.Common.csproj" />
 	</ItemGroup>
 </Project>

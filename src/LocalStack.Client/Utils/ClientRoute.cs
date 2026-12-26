@@ -1,4 +1,5 @@
 #if !NETFRAMEWORK
+using System.Net;
 using SdkWebProxy = Amazon.Runtime.Internal.Util.WebProxy;
 
 #endif
@@ -62,6 +63,8 @@ internal static class ClientRoute
         // Read its own route, never invoke an application's IWebProxy implementation.
         var sdkProxy = proxy as SdkWebProxy;
         var proxyUri = sdkProxy?.ProxyUri?.OriginalString;
+        // The proxy of service-URL mode has no address. With one it would send the requests there.
+        var address = (proxy as WebProxy)?.Address;
         var factory = config.HttpClientFactory;
         var viaProxy = string.IsNullOrEmpty(config.ServiceURL);
 #endif
@@ -77,6 +80,7 @@ internal static class ClientRoute
 #else
         Check(true, ReferenceEquals(proxy, config.GetWebProxy()), nameof(config.SetWebProxy));
         Check(proxyUri, sdkProxy?.ProxyUri?.OriginalString, nameof(SdkWebProxy.ProxyUri));
+        Check(address, (proxy as WebProxy)?.Address, nameof(WebProxy.Address));
 
         if (viaProxy)
         {

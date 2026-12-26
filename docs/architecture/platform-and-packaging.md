@@ -27,6 +27,7 @@ The repository builds with one .NET SDK and one C# version for all targets. Shar
 | No `OverloadResolutionPriorityAttribute` | `netstandard2.0` | Extensions declares it, internal | As above. C# 13 callers on .NET 8 and 9 use this build |
 | No `ArgumentNullException.ThrowIfNull` and no range | `netstandard2.0`, `net472` | One spelling for every target: `if (x == null)` and `Substring` | A package such as Polyfill would put the source of others into both packages |
 | No collection expression for `ConditionalWeakTable` | `netstandard2.0`, `net472` | `new()` | The compiler refuses `[]` there (CS9174) |
+| No proxy without an address | `net472` | Service-URL mode leaves the choice to the default proxy of the machine | The SDK there keeps only the host and the port of a proxy |
 | No source generator and no Native AOT | below .NET 10 | Clients are created by reflection | `UnsafeAccessor` and the feature guard of the trimmer need a modern runtime |
 
 ## Minimum versions

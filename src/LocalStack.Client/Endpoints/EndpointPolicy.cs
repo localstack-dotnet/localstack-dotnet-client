@@ -49,7 +49,7 @@ internal sealed class EndpointPolicy(ClientEndpoint endpoint, bool useSsl, bool 
                 clientConfig.RegionEndpoint = region;
             }
 
-            // Only here, because the proxy setters cannot be undone on every target.
+            // Only here, because ProxyHost and ProxyPort cannot be undone on every target.
             clientConfig.ProxyHost = endpoint.Host;
             clientConfig.ProxyPort = endpoint.Port;
         }

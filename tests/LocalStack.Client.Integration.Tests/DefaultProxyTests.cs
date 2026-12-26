@@ -52,7 +52,9 @@ public sealed class DefaultProxyTests : IDisposable
         {
             // The SDK's cache would hand the connections of this proxy to a client of another test.
             clientConfig.CacheHttpClient = false;
+            // A second attempt would wait for a server that has answered already.
             clientConfig.MaxErrorRetry = 0;
+            clientConfig.MaxStaleConnectionRetries = 0;
         });
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var arrivals = Task.WhenAll(RefuseOneAsync(_emulator, stop.Token), RefuseOneAsync(_proxy, stop.Token));

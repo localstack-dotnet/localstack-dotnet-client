@@ -7,8 +7,8 @@ internal interface IServiceClientFactory
 
     ClientConfig CreateConfig();
 
-    /// <summary>Creates another configuration of the same type without the injected helper, or returns null when none can be created.</summary>
-    ClientConfig? CreateFreshConfig(ClientConfig clientConfig);
+    /// <summary>Creates a new configuration of the type without the injected helper, or returns null when none can be created.</summary>
+    ClientConfig? CreateFreshConfig(Type configType);
 
     void ForcePathStyle(ClientConfig clientConfig);
 

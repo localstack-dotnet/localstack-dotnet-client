@@ -36,6 +36,7 @@ internal sealed class EndpointPolicy(ClientEndpoint endpoint, bool useSsl, bool 
             if (standardEndpoint is not null)
             {
                 // An empty AWS_ENDPOINT_URL gives an empty ServiceURL, which the SDK's rules reject. Setting the region again clears it.
+                // There is a region here: the session refuses a blank one unless UseServiceUrl is on.
                 clientConfig.RegionEndpoint = region;
             }
 
@@ -45,7 +46,7 @@ internal sealed class EndpointPolicy(ClientEndpoint endpoint, bool useSsl, bool 
         }
 
         bool RejectsRegion() =>
-            region is not null && RegionEndpointRejection.Rejects(clientConfig, () => factory.CreateFreshConfig(clientConfig), region);
+            region is not null && RegionEndpointRejection.Rejects(clientConfig, () => factory.CreateFreshConfig(clientConfig.GetType()), region);
     }
 
     private RegionEndpoint? SetRegion(ClientConfig clientConfig)

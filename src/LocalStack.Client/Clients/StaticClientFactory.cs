@@ -10,7 +10,7 @@ internal sealed class StaticClientFactory<TClient> : IServiceClientFactory where
 
     public ClientConfig CreateConfig() => _clientConfig;
 
-    public ClientConfig CreateFreshConfig(ClientConfig clientConfig) => TClient.CreateDefaultClientConfig();
+    public ClientConfig CreateFreshConfig(Type configType) => TClient.CreateDefaultClientConfig();
 
     public void ForcePathStyle(ClientConfig clientConfig) => S3ForcePathStyle.TrySet(clientConfig, true);
 

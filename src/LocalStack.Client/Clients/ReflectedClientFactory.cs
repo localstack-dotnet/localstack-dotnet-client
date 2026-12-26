@@ -13,9 +13,8 @@ internal abstract class ReflectedClientFactory(Type clientType, ISessionReflecti
 
     public abstract AmazonServiceClient CreateClient(AWSCredentials credentials, ClientConfig clientConfig);
 
-    public ClientConfig? CreateFreshConfig(ClientConfig clientConfig)
+    public ClientConfig? CreateFreshConfig(Type configType)
     {
-        Type configType = clientConfig.GetType();
 #if NET10_0_OR_GREATER
         if (GeneratedClientRegistry.TryGetClient(ClientType, out GeneratedClientRegistry.ClientEntry? entry))
         {

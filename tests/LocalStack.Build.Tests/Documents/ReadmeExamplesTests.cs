@@ -24,6 +24,8 @@ public sealed partial class ReadmeExamplesTests
         string[] examples = [.. Example.Matches(readme.ReplaceLineEndings("\n")).Select(match => match.Groups["code"].Value)];
 
         Assert.NotEmpty(examples);
+        // A shorter example goes in before this place. Without the place it would fall out, and nobody would see it.
+        Assert.Equal(2, examples[0].Split("var app").Length);
         string[] errors = [.. examples.SelectMany(example => FindErrors(CompleteProgram(example, examples[0])).Select(error => $"{error}\n{example}"))];
         Assert.True(errors.Length == 0, string.Join('\n', errors));
     }

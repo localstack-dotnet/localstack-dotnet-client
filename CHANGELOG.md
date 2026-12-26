@@ -52,6 +52,7 @@
 ### Dependencies
 
 - The minimum versions of both packages are the ones of 3.0.0.
+- From 4.0 on, both packages are always released together, with the same version.
 
 ## [v3.0.0](https://github.com/localstack-dotnet/localstack-dotnet-client/releases/tag/v3.0.0)
 

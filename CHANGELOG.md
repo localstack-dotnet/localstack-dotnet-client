@@ -27,6 +27,7 @@
 - **FIPS, dual-stack and host prefixes are off for a client with a `ServiceURL`**, because the AWS SDK rejects or changes a custom endpoint with them.
 - **A custom `IConfig` that returns null from `GetAwsServiceEndpoint` no longer refuses the service.** The client uses the host of `GetConfigOptions()`. To refuse a service, throw there.
 - **`ISessionReflection.SetClientRegion` keeps the endpoint of a client with a `ServiceURL`** and changes only the signing region. In 3.0 the client lost its `ServiceURL`.
+- **Assigning `Config.RegionEndpoint` on a client with a `ServiceURL` sends its requests to real AWS.** The AWS SDK then clears `ServiceURL`. In 3.0 the proxy still carried such a request to the emulator; now the client has no proxy. Use `ISessionReflection.SetClientRegion`, or set `RegionName` before the client is created.
 
 ### Migrating from 3.0
 

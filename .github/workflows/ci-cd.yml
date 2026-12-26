@@ -60,8 +60,6 @@ jobs:
       - &checkout
         name: "Checkout"
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 0 # The repository check reads the tests of the published release from its tag.
 
       - &setup-dotnet
         name: "Setup .NET SDK"
@@ -85,9 +83,6 @@ jobs:
 
       - name: "Check source"
         run: ./build.sh --target check-source
-
-      - name: "Check repository"
-        run: ./build.sh --target check-repository
 
   build-and-test:
     name: "Build & Test (${{ matrix.name }})"

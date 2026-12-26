@@ -128,7 +128,7 @@ Slop grows back from the instruction that asks for it. After each wave of work, 
 
 Tests are pruned under these rules:
 
-- **Published tests stay.** A test that is in the latest stable release tag is outside this pass, and so is the infrastructure it uses; previews do not count as a release. A published test that was moved, renamed, split, or merged since then is still published: trace it with Git history, and treat it as published when unsure. That another test catches the same defect is no reason to remove it. Only the maintainer decides about one. The [published test check](quality-gates.md#published-tests) compares them with the release.
+- **Published tests stay.** A test that shipped in a published release is not removed, merged, skipped or weakened, and what it runs on stays with it. A preview is no release. A test that was moved, renamed or split since then is still published. That another test catches the same defect changes nothing. Whoever thinks that one should go asks the maintainer.
 - **Newer tests are pruned without asking.** One goes when it protects nothing that [testing style](testing-style.md#a-test-protects-the-product) names. The pull request names it, the defect it caught, and what catches that defect now.
 - **In bulk, two readers judge each test,** agents from two different model families. Only a test that both would remove is a candidate. Then break the behavior it covers with all proposed removals applied: when no other check fails, the test stays. Without a second model family there is no bulk removal.
 

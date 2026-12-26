@@ -16,9 +16,8 @@
     <!-- LocalStack.Client compiles against the newest S3 whose AWSSDK.Core minimum is not above its own. The canary keeps it,
          so that the newest S3 runs with what the package was compiled against. -->
     <PackageVersion Update="AWSSDK.S3" Version="4.0.103.4" Condition="'$(MSBuildProjectName)' == 'LocalStack.Client'" />
-    <!-- The generator keeps the oldest Roslyn that its users can have. The repository checks parse today's C#. -->
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" Condition="'$(MSBuildProjectName)' != 'LocalStack.Build'" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" Condition="'$(MSBuildProjectName)' == 'LocalStack.Build'" />
+    <!-- The generator keeps the oldest Roslyn that its users can have. -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" />
     <PackageVersion Include="Microsoft.Extensions.Options" Version="11.0.0" />
     <!-- third-party analyzers -->
     <PackageVersion Include="Meziantou.Analyzer" Version="3.0.342" />

@@ -1,6 +1,6 @@
 namespace LocalStack.Client.Tests.ConfigTests;
 
-public class ConfigOptionsTests
+public sealed class ConfigOptionsTests
 {
     [Fact]
     public void ConfigOptions_Should_Created_With_Default_Parameters_If_It_Created_By_Default_Constructor()

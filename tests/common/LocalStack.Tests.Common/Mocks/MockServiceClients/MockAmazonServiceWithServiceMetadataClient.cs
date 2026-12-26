@@ -2,7 +2,7 @@ using Amazon.Runtime.Credentials;
 
 namespace LocalStack.Tests.Common.Mocks.MockServiceClients;
 
-public class MockAmazonServiceWithServiceMetadataClient : AmazonServiceClient, IMockAmazonServiceWithServiceMetadata
+public sealed class MockAmazonServiceWithServiceMetadataClient : AmazonServiceClient, IMockAmazonServiceWithServiceMetadata
 {
     private static IServiceMetadata serviceMetadata = new MockServiceMetadata();
 

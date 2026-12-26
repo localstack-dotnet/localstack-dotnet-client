@@ -1,6 +1,6 @@
 namespace LocalStack.Client.Functional.Tests.Scenarios.DynamoDb.Entities;
 
-public class MovieEntity
+public sealed class MovieEntity
 {
     [DynamoDBHashKey]
     public Guid DirectorId { get; set; }

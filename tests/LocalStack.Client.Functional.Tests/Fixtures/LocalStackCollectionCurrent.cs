@@ -1,4 +1,4 @@
 namespace LocalStack.Client.Functional.Tests.Fixtures;
 
 [CollectionDefinition(nameof(LocalStackCollectionCurrent))]
-public class LocalStackCollectionCurrent : ICollectionFixture<LocalStackFixtureCurrent>;
+public sealed class LocalStackCollectionCurrent : ICollectionFixture<LocalStackFixtureCurrent>;

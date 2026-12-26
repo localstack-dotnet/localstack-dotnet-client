@@ -835,6 +835,5 @@ dotnet_diagnostic.IDE0072.severity = none
 dotnet_diagnostic.IDE1006.severity = none
 dotnet_diagnostic.MA0042.severity = none
 dotnet_diagnostic.MA0045.severity = none
-dotnet_diagnostic.MA0053.severity = none
 dotnet_diagnostic.MA0075.severity = none
 dotnet_diagnostic.MA0089.severity = none

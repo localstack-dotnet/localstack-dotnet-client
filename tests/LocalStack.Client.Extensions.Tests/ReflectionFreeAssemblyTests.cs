@@ -7,7 +7,7 @@ using System.Reflection.PortableExecutable;
 
 namespace LocalStack.Client.Extensions.Tests;
 
-public class ReflectionFreeAssemblyTests
+public sealed class ReflectionFreeAssemblyTests
 {
     [Fact]
     public void Libraries_Should_Call_Runtime_Reflection_Only_From_RequiresUnreferencedCode_Methods()

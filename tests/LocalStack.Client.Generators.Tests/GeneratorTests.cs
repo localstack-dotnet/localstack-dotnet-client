@@ -16,7 +16,7 @@ using Xunit;
 
 namespace LocalStack.Client.Generators.Tests;
 
-public class GeneratorTests
+public sealed class GeneratorTests
 {
     [Theory]
     [MemberData(nameof(RejectedSourceShapes))]

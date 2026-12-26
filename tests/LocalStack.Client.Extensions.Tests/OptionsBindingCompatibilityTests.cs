@@ -2,7 +2,7 @@ using System.ComponentModel;
 
 namespace LocalStack.Client.Extensions.Tests;
 
-public class OptionsBindingCompatibilityTests
+public sealed class OptionsBindingCompatibilityTests
 {
     [Fact]
     public void AddLocalStack_Should_Bind_Options_Lazily_And_Keep_Nested_Options_Independent()

@@ -1,6 +1,6 @@
 namespace LocalStack.Client.Extensions.Tests;
 
-public class ServiceCollectionExtensionsTests
+public sealed class ServiceCollectionExtensionsTests
 {
     [Fact]
     public void AddLocalStack_Should_Configure_LocalStackOptions_If_There_Is_Not_LocalStack_Section()

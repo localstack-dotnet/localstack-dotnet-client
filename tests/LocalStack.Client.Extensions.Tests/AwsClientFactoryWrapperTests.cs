@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace LocalStack.Client.Extensions.Tests;
 
-public class AwsClientFactoryWrapperTests
+public sealed class AwsClientFactoryWrapperTests
 {
     [Theory, InlineData(false), InlineData(true)]
     public void CreateServiceClient_Should_Use_Explicit_Options_Or_Provider_Defaults(bool explicitOptions)

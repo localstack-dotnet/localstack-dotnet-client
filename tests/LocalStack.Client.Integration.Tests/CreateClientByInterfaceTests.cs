@@ -1,6 +1,6 @@
 namespace LocalStack.Client.Integration.Tests;
 
-public class CreateClientByInterfaceTests
+public sealed class CreateClientByInterfaceTests
 {
     private static readonly ISession Session = SessionStandalone.Init()
                                                                 .WithSessionOptions(new SessionOptions(regionName: AssertAmazonClient.TestAwsRegion))

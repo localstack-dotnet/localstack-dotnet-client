@@ -1,6 +1,6 @@
 namespace LocalStack.Tests.Common.Mocks.MockServiceClients;
 
-public class MockServiceMetadata : IServiceMetadata
+public sealed class MockServiceMetadata : IServiceMetadata
 {
     public const string MockServiceId = "Mock Amazon Service";
 

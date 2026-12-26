@@ -1,6 +1,6 @@
 namespace LocalStack.Client.Tests.SessionTests;
 
-public class SessionOptionsTests
+public sealed class SessionOptionsTests
 {
     [Fact]
     public void SessionOptions_Should_Created_With_Default_Parameters_If_It_Created_By_Default_Constructor()

@@ -2,7 +2,7 @@ using LocalStack.Client.Contracts;
 
 namespace LocalStack.Client.Tests.SessionTests;
 
-public class SessionCompatibilityTests
+public sealed class SessionCompatibilityTests
 {
     private static readonly string[] ExpectedCalls = ["metadata", "config", "style"];
     [Theory]

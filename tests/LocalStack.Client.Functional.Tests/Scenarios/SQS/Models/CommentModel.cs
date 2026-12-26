@@ -1,6 +1,6 @@
 namespace LocalStack.Client.Functional.Tests.Scenarios.SQS.Models;
 
-public class CommentModel
+public sealed class CommentModel
 {
     public Guid MovieId { get; set; }
 

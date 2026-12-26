@@ -1,6 +1,6 @@
 namespace LocalStack.Client.Tests.SessionTests;
 
-public class SessionReflectionTests
+public sealed class SessionReflectionTests
 {
 #if NET10_0_OR_GREATER
     [Fact]

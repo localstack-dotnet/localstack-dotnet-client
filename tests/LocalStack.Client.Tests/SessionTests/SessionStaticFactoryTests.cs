@@ -1,7 +1,7 @@
 #if NET10_0_OR_GREATER
 namespace LocalStack.Client.Tests.SessionTests;
 
-public class SessionStaticFactoryTests
+public sealed class SessionStaticFactoryTests
 {
     [Fact]
     public void Configure_Callback_Should_Run_On_The_Resolved_Config_Before_The_Static_Factory()

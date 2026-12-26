@@ -1,6 +1,6 @@
 namespace LocalStack.Client.Tests.ConfigTests;
 
-public class ConfigurationTests
+public sealed class ConfigurationTests
 {
     [Fact]
     public void Every_Endpoint_Should_Use_The_Edge_Port()

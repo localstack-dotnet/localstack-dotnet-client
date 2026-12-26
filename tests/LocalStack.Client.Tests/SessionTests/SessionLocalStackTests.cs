@@ -1,6 +1,6 @@
 namespace LocalStack.Client.Tests.SessionTests;
 
-public class SessionLocalStackTests
+public sealed class SessionLocalStackTests
 {
     [Fact]
     public void CreateClientByImplementation_Should_Create_AmazonServiceClient_With_The_Configured_Endpoint_If_Given_ServiceId_Is_Not_In_The_Catalog()

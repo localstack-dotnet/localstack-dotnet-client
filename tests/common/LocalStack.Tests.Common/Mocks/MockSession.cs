@@ -1,6 +1,6 @@
 namespace LocalStack.Tests.Common.Mocks;
 
-public class MockSession : Session
+public sealed class MockSession : Session
 {
     private MockSession(Mock<ISessionOptions> sessionOptionsMock, Mock<IConfig> configMock, Mock<ISessionReflection> sessionReflectionMock) : base(
         sessionOptionsMock.Object, configMock.Object, sessionReflectionMock.Object)

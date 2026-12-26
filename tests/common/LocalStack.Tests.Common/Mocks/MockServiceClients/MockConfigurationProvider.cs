@@ -2,7 +2,7 @@ using Amazon;
 
 namespace LocalStack.Tests.Common.Mocks.MockServiceClients;
 
-public class MockConfigurationProvider : IDefaultConfigurationProvider
+public sealed class MockConfigurationProvider : IDefaultConfigurationProvider
 {
     public IDefaultConfiguration GetDefaultConfiguration(RegionEndpoint clientRegion, DefaultConfigurationMode? requestedConfigurationMode = null)
     {

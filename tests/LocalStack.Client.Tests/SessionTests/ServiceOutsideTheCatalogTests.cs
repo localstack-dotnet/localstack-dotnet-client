@@ -3,7 +3,7 @@ using LocalStack.Client.Contracts;
 namespace LocalStack.Client.Tests.SessionTests;
 
 /// <summary>A service that the catalog does not know reaches the configured emulator, on every creation path.</summary>
-public class ServiceOutsideTheCatalogTests
+public sealed class ServiceOutsideTheCatalogTests
 {
     private const string Host = "fixture-host";
     private const int EdgePort = 4321;

@@ -196,7 +196,7 @@ exports anything to make that true; the only exception is the LocalStack token, 
 current image.
 
 - **One environment policy.** `TestProcessEnvironment` in `tests/common/` is the assembly fixture of every test
-  project except the Native AOT one. It clears every variable that begins with `AWS_`, switches the EC2 metadata
+  project, the Native AOT one included, and the package consumer creates it in its first lines. It clears every variable that begins with `AWS_`, switches the EC2 metadata
   service off, pins the SDK's profile files to empty ones, skips the credential store of the SDK on Windows, and
   puts the developer's variables back at the end. A test that sets such a variable uses a `ProcessEnvironmentScope`
   of its own.

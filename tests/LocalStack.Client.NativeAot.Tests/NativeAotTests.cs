@@ -12,6 +12,7 @@ using LocalStack.Client.Enums;
 using LocalStack.Client.Extensions;
 using LocalStack.Client.Options;
 using LocalStack.Client.Utils;
+using LocalStack.Tests.Common;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -258,6 +259,7 @@ public sealed class NativeAotTests
 
         ConfigurationRoot configuration = LoadConfiguration();
         configuration["LocalStack:Config:LocalStackHost"] = host;
+        EmulatorEgressGuard.Allow(new UriBuilder(Uri.UriSchemeHttp, host, 4566).Uri);
         return configuration;
     }
 

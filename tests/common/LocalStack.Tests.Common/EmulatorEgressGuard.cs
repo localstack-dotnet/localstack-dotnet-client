@@ -22,7 +22,7 @@ namespace LocalStack.Tests.Common;
 /// <para>
 /// Installed through the SDK's public <see cref="RuntimePipelineCustomizerRegistry" />, which <c>AmazonServiceClient</c> applies
 /// to every client it builds, so no fixture or scenario can create an unguarded client. This is test code; the library
-/// itself has no such guard. Every test project except the Native AOT ones installs it with its environment, and the probe by itself.
+/// itself has no such guard. Every test project installs it with its environment, and the probe by itself.
 /// </para>
 /// <para>
 /// The proxy rule reads the proxy the SDK's own transport uses, <see cref="IClientConfig.GetWebProxy" />, not

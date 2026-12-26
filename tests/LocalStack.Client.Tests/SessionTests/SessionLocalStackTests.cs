@@ -35,10 +35,10 @@ public class SessionLocalStackTests
         mockSession.ConfigMock.Setup(config => config.GetConfigOptions()).Returns(() => new ConfigOptions());
 
         mockSession.SessionOptionsMock.SetupGet(options => options.RegionName).Returns((string)null!);
-        Assert.Throws<MisconfiguredClientException>(() => mockSession.CreateClientByImplementation<MockAmazonServiceClient>());
+        Assert.Throws<MisconfiguredClientException>(mockSession.CreateClientByImplementation<MockAmazonServiceClient>);
 
         mockSession.SessionOptionsMock.SetupGet(options => options.RegionName).Returns(string.Empty);
-        Assert.Throws<MisconfiguredClientException>(() => mockSession.CreateClientByImplementation<MockAmazonServiceClient>());
+        Assert.Throws<MisconfiguredClientException>(mockSession.CreateClientByImplementation<MockAmazonServiceClient>);
     }
 
     [Fact]
@@ -294,10 +294,10 @@ public class SessionLocalStackTests
         mockSession.ConfigMock.Setup(config => config.GetConfigOptions()).Returns(() => new ConfigOptions());
 
         mockSession.SessionOptionsMock.SetupGet(options => options.RegionName).Returns(default(string)!);
-        Assert.Throws<MisconfiguredClientException>(() => mockSession.CreateClientByInterface<IMockAmazonService>());
+        Assert.Throws<MisconfiguredClientException>(mockSession.CreateClientByInterface<IMockAmazonService>);
 
         mockSession.SessionOptionsMock.SetupGet(options => options.RegionName).Returns(string.Empty);
-        Assert.Throws<MisconfiguredClientException>(() => mockSession.CreateClientByInterface<IMockAmazonService>());
+        Assert.Throws<MisconfiguredClientException>(mockSession.CreateClientByInterface<IMockAmazonService>);
     }
 
     [Theory,

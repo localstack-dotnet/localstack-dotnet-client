@@ -6,15 +6,13 @@ internal sealed class InterfaceClientFactory(Type serviceInterfaceType, ISession
 {
     public override AmazonServiceClient CreateClient(AWSCredentials credentials, ClientConfig clientConfig)
     {
-        AmazonServiceClient? client = null;
-
 #if NET10_0_OR_GREATER
-        if (!TryCreateGenerated(credentials, clientConfig, out client) && ReflectionFallback.IsSupported)
+        if (!TryCreateGenerated(credentials, clientConfig, out var client) && ReflectionFallback.IsSupported)
         {
             client = CreateByReflection(ClientType, credentials, clientConfig);
         }
 #else
-        client = CreateByReflection(ClientType, credentials, clientConfig);
+        var client = CreateByReflection(ClientType, credentials, clientConfig);
 #endif
 
         return client ?? throw new AmazonClientException(

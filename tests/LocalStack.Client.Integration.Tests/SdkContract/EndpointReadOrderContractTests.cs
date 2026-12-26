@@ -136,7 +136,7 @@ public sealed class EndpointReadOrderContractTests : IDisposable
 
         var session = CreateSession(serviceUrlSetting: false, string.Empty, useSsl: true);
 
-        var exception = Assert.Throws<MisconfiguredClientException>(() => session.CreateClientByInterface<IAmazonS3>());
+        var exception = Assert.Throws<MisconfiguredClientException>(session.CreateClientByInterface<IAmazonS3>);
         Assert.Equal("RegionName must be set unless ConfigOptions.UseServiceUrl is true.", exception.Message);
     }
 

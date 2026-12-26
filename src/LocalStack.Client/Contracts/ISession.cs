@@ -11,16 +11,16 @@ namespace LocalStack.Client.Contracts;
 public interface ISession
 {
     /// <summary>Creates a client of the given implementation type.</summary>
-    TClient CreateClientByImplementation<TClient>() where TClient : AmazonServiceClient;
+    public TClient CreateClientByImplementation<TClient>() where TClient : AmazonServiceClient;
 
     /// <summary>Creates a client of the given implementation type.</summary>
     /// <param name="implType">The AWS SDK service client type.</param>
-    AmazonServiceClient CreateClientByImplementation(Type implType);
+    public AmazonServiceClient CreateClientByImplementation(Type implType);
 
     /// <summary>Creates the client that implements the given AWS service interface.</summary>
-    AmazonServiceClient CreateClientByInterface<TClient>() where TClient : IAmazonService;
+    public AmazonServiceClient CreateClientByInterface<TClient>() where TClient : IAmazonService;
 
     /// <summary>Creates the client that implements the given AWS service interface.</summary>
     /// <param name="serviceInterfaceType">The AWS SDK service interface type.</param>
-    AmazonServiceClient CreateClientByInterface(Type serviceInterfaceType);
+    public AmazonServiceClient CreateClientByInterface(Type serviceInterfaceType);
 }

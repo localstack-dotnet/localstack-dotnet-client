@@ -2,5 +2,5 @@ namespace LocalStack.Client.Functional.Tests.Fixtures;
 
 public interface IEmulatorFixture
 {
-    Uri HostEndpoint { get; }
+    public Uri HostEndpoint { get; }
 }

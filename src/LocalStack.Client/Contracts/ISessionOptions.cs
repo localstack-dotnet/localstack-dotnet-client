@@ -5,14 +5,14 @@ namespace LocalStack.Client.Contracts;
 public interface ISessionOptions
 {
     /// <summary>The access key ID.</summary>
-    string AwsAccessKeyId { get; }
+    public string AwsAccessKeyId { get; }
 
     /// <summary>The secret access key.</summary>
-    string AwsAccessKey { get; }
+    public string AwsAccessKey { get; }
 
     /// <summary>The session token.</summary>
-    string AwsSessionToken { get; }
+    public string AwsSessionToken { get; }
 
     /// <summary>The region, such as <c>eu-central-1</c>, in which clients create resources and for which they sign requests.</summary>
-    string RegionName { get; }
+    public string RegionName { get; }
 }

@@ -5,16 +5,16 @@ namespace LocalStack.Client.Contracts;
 public interface IConfig
 {
     /// <summary>Returns one endpoint for each service of <see cref="AwsServiceEndpointMetadata.All" />.</summary>
-    IEnumerable<AwsServiceEndpoint> GetAwsServiceEndpoints();
+    public IEnumerable<AwsServiceEndpoint> GetAwsServiceEndpoints();
 
     /// <summary>Returns the endpoint of a service, or null when the service is not in the list.</summary>
     /// <param name="awsService">The service.</param>
-    AwsServiceEndpoint? GetAwsServiceEndpoint(AwsService awsService);
+    public AwsServiceEndpoint? GetAwsServiceEndpoint(AwsService awsService);
 
     /// <summary>Returns the endpoint of a service, or null when the service is not in the list. A session then uses <see cref="GetConfigOptions" />.</summary>
     /// <param name="serviceId">The service ID of the AWS SDK, such as <c>DynamoDB</c>. It is matched exactly.</param>
-    AwsServiceEndpoint? GetAwsServiceEndpoint(string serviceId);
+    public AwsServiceEndpoint? GetAwsServiceEndpoint(string serviceId);
 
     /// <summary>Returns the options that the endpoints were made from.</summary>
-    IConfigOptions GetConfigOptions();
+    public IConfigOptions GetConfigOptions();
 }

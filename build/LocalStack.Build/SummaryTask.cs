@@ -40,7 +40,7 @@ public sealed class SummaryTask : FrostingTask<BuildContext>
 
         if (string.IsNullOrEmpty(context.PackageId))
         {
-            content.AppendLine(CultureInfo.InvariantCulture, $"[bold]📦 Packages Built:[/]");
+            content.AppendLine("[bold]📦 Packages Built:[/]");
 
             foreach (var packageId in context.PackageIdProjMap.Keys)
             {

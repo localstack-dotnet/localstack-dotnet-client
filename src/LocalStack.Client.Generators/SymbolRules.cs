@@ -38,8 +38,8 @@ internal static class SymbolRules
 
         var reference = compilation.GetMetadataReference(type.ContainingAssembly);
         return compilation.IsSymbolAccessibleWithin(type, compilation.Assembly) &&
-            (Same(type.ContainingAssembly, compilation.Assembly) || reference != null &&
-                (reference.Properties.Aliases.IsDefaultOrEmpty || reference.Properties.Aliases.Contains("global", StringComparer.Ordinal))) &&
+            (Same(type.ContainingAssembly, compilation.Assembly) || (reference != null &&
+                (reference.Properties.Aliases.IsDefaultOrEmpty || reference.Properties.Aliases.Contains("global", StringComparer.Ordinal)))) &&
             HasUniqueName(compilation, type);
     }
 
@@ -66,7 +66,7 @@ internal static class SymbolRules
     }
 
     internal static bool DerivesFrom(INamedTypeSymbol type, INamedTypeSymbol baseType) =>
-        Same(type, baseType) || Hierarchy(type, baseType).LastOrDefault()?.BaseType is INamedTypeSymbol last && Same(last, baseType);
+        Same(type, baseType) || (Hierarchy(type, baseType).LastOrDefault()?.BaseType is INamedTypeSymbol last && Same(last, baseType));
 
     internal static bool Same(ISymbol? first, ISymbol? second) => SymbolEqualityComparer.Default.Equals(first, second);
 

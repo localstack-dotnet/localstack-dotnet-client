@@ -53,7 +53,7 @@ public sealed class AwsSetupParityTests
         foreach (var method in Local)
         {
             var priority = method.GetCustomAttribute<OverloadResolutionPriorityAttribute>()?.Priority;
-            Assert.Equal(callbacks.Contains(method) ? -1 : (int?)null, priority);
+            Assert.Equal(callbacks.Contains(method) ? -1 : null, priority);
         }
     }
 

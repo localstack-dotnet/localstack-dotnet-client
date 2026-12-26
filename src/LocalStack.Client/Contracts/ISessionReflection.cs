@@ -7,14 +7,24 @@
 /// </remarks>
 public interface ISessionReflection
 {
+    /// <summary>Returns the metadata of a service client, with the service ID that <see cref="IConfig" /> looks up.</summary>
     IServiceMetadata ExtractServiceMetadata<TClient>() where TClient : AmazonServiceClient;
 
+    /// <summary>Returns the metadata of a service client, with the service ID that <see cref="IConfig" /> looks up.</summary>
+    /// <param name="clientType">The type of the service client, such as <c>AmazonS3Client</c>.</param>
     IServiceMetadata ExtractServiceMetadata(Type clientType);
 
+    /// <summary>Creates a new configuration of the type that a service client takes.</summary>
     ClientConfig CreateClientConfig<TClient>() where TClient : AmazonServiceClient;
 
+    /// <summary>Creates a new configuration of the type that a service client takes.</summary>
+    /// <param name="clientType">The type of the service client, such as <c>AmazonS3Client</c>.</param>
     ClientConfig CreateClientConfig(Type clientType);
 
+    /// <summary>Sets <c>ForcePathStyle</c>, which puts an S3 bucket into the path of the URL and not into the host name.</summary>
+    /// <param name="clientConfig">The configuration to change.</param>
+    /// <param name="value">The new value.</param>
+    /// <returns>False when the configuration has no such property.</returns>
     bool SetForcePathStyle(ClientConfig clientConfig, bool value = true);
 
     /// <summary>Changes the region of a client after it was created.</summary>

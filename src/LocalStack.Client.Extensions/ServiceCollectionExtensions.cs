@@ -1,9 +1,14 @@
 ﻿namespace LocalStack.Client.Extensions;
 
+/// <summary>Registers AWS service clients that go to the emulator or to AWS, as the configuration says.</summary>
 public static partial class ServiceCollectionExtensions
 {
     private const string LocalStackSectionName = "LocalStack";
 
+    /// <summary>Reads the <c>LocalStack</c> section and registers what the clients need.</summary>
+    /// <param name="collection">The collection to add to.</param>
+    /// <param name="configuration">The configuration that holds the <c>LocalStack</c> section.</param>
+    /// <returns>The same collection.</returns>
     public static IServiceCollection AddLocalStack(this IServiceCollection collection, IConfiguration configuration)
     {
         collection.Configure<LocalStackOptions>(options => LocalStackOptionsBinder.Bind(configuration.GetSection(LocalStackSectionName), options));

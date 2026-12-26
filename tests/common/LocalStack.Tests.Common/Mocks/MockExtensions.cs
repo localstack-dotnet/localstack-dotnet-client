@@ -1,10 +1,10 @@
-﻿namespace LocalStack.Tests.Common.Mocks;
+namespace LocalStack.Tests.Common.Mocks;
 
 public static class MockExtensions
 {
-    public static (string awsAccessKeyId, string awsAccessKey, string awsSessionToken, string regionName) SetupDefault(
+    public static (string awsAccessKeyId, string awsAccessKey, string awsSessionToken, string? regionName) SetupDefault(
         this Mock<ISessionOptions> mock, string awsAccessKeyId = "AwsAccessKeyId", string awsAccessKey = "AwsAccessKey", string awsSessionToken = "AwsSessionToken",
-        string regionName = "eu-central-1")
+        string? regionName = "eu-central-1")
     {
 #if NETFRAMEWORK
         if (mock == null)
@@ -18,7 +18,7 @@ public static class MockExtensions
         mock.SetupGet(options => options.AwsAccessKeyId).Returns(awsAccessKeyId);
         mock.SetupGet(options => options.AwsAccessKey).Returns(awsAccessKey);
         mock.SetupGet(options => options.AwsSessionToken).Returns(awsSessionToken);
-        mock.SetupGet(options => options.RegionName).Returns(regionName);
+        mock.SetupGet(options => options.RegionName).Returns(regionName!);
 
         return (awsAccessKeyId, awsAccessKey, awsSessionToken, regionName);
     }

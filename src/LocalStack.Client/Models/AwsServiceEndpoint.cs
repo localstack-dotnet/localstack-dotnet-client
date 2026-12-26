@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Models;
+namespace LocalStack.Client.Models;
 
 /// <summary>The address at which the emulator serves one AWS service.</summary>
 /// <param name="ServiceId">The service ID of the AWS SDK, such as <c>DynamoDB</c>.</param>

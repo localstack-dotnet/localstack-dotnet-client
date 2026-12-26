@@ -14,20 +14,20 @@ internal sealed class ServiceCatalogFiles(BuildContext context)
     /// <summary>Returns the content of each generated file by its path from the root of the repository.</summary>
     internal IReadOnlyDictionary<string, string> Generate()
     {
-        using JsonDocument lockFile = JsonDocument.Parse(Read(LockPath));
-        JsonElement pin = lockFile.RootElement;
+        using var lockFile = JsonDocument.Parse(Read(LockPath));
+        var pin = lockFile.RootElement;
         var source = $"{pin.GetProperty("repository").GetString()} {pin.GetProperty("tag").GetString()}";
-        string? expected = pin.GetProperty("files").GetProperty("ledger.json").GetString();
-        string actual = context.CalculateFileHash(_root.CombineWithFilePath(LedgerPath), HashAlgorithm.SHA256).ToHex();
+        var expected = pin.GetProperty("files").GetProperty("ledger.json").GetString();
+        var actual = context.CalculateFileHash(_root.CombineWithFilePath(LedgerPath), HashAlgorithm.SHA256).ToHex();
 
         if (!string.Equals(actual, expected, StringComparison.Ordinal))
         {
             throw new CakeException($"{LedgerPath} is not the file of {source}: its SHA-256 is {actual}. Download it again.");
         }
 
-        using JsonDocument ledger = JsonDocument.Parse(Read(LedgerPath));
-        string? pinnedSchema = pin.GetProperty("schemaVersion").GetString();
-        string? schema = ledger.RootElement.GetProperty("schemaVersion").GetString();
+        using var ledger = JsonDocument.Parse(Read(LedgerPath));
+        var pinnedSchema = pin.GetProperty("schemaVersion").GetString();
+        var schema = ledger.RootElement.GetProperty("schemaVersion").GetString();
 
         if (schema?.StartsWith("1.", StringComparison.Ordinal) != true || !string.Equals(schema, pinnedSchema, StringComparison.Ordinal))
         {

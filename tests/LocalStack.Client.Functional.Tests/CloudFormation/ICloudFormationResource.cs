@@ -1,20 +1,20 @@
-﻿namespace LocalStack.Client.Functional.Tests.CloudFormation;
+namespace LocalStack.Client.Functional.Tests.CloudFormation;
 
 internal interface ICloudFormationResource
 {
-    string TemplatePath { get; }
+    public string TemplatePath { get; }
 
-    void AddParameter(string parameterName, string parameterValue);
+    public void AddParameter(string parameterName, string parameterValue);
 
-    string? RoleArn { get; set; }
+    public string? RoleArn { get; set; }
 
-    int StackPollingInterval { get; set; }
+    public int StackPollingInterval { get; set; }
 
-    bool DisableDiffCheck { get; set; }
+    public bool DisableDiffCheck { get; set; }
 
-    IList<string> DisabledCapabilities { get; }
+    public IList<string> DisabledCapabilities { get; }
 
-    IAmazonCloudFormation? CloudFormationClient { get; set; }
+    public IAmazonCloudFormation? CloudFormationClient { get; set; }
 
-    IList<Output>? Outputs { get; }
+    public IList<Output>? Outputs { get; }
 }

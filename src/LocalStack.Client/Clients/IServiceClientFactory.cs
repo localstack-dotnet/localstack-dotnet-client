@@ -3,14 +3,14 @@ namespace LocalStack.Client.Clients;
 /// <summary>Configures and constructs the client of one AWS service. The session decides where that client sends its requests.</summary>
 internal interface IServiceClientFactory
 {
-    string ServiceId { get; }
+    public string ServiceId { get; }
 
-    ClientConfig CreateConfig();
+    public ClientConfig CreateConfig();
 
     /// <summary>Creates a new configuration of the type without the injected helper, or returns null when none can be created.</summary>
-    ClientConfig? CreateFreshConfig(Type configType);
+    public ClientConfig? CreateFreshConfig(Type configType);
 
-    void ForcePathStyle(ClientConfig clientConfig);
+    public void ForcePathStyle(ClientConfig clientConfig);
 
-    AmazonServiceClient CreateClient(AWSCredentials credentials, ClientConfig clientConfig);
+    public AmazonServiceClient CreateClient(AWSCredentials credentials, ClientConfig clientConfig);
 }

@@ -18,8 +18,6 @@ namespace LocalStack.Client.Functional.Tests.Scenarios;
 /// could not do.
 /// </para>
 /// </remarks>
-// slopwatch-ignore: SW002 Public xUnit scenarios inherit this base; remove if the test class hierarchy changes.
-[SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "Public xUnit scenarios inherit this base.")]
 public abstract class BaseScenario : IAsyncLifetime
 {
     private readonly List<CleanupRegistration> _cleanups = [];
@@ -29,10 +27,10 @@ public abstract class BaseScenario : IAsyncLifetime
     {
         ArgumentNullException.ThrowIfNull(emulatorFixture);
 
-        ConfigurationBuilder configurationBuilder = TestFixture.CreateConfigureAppConfiguration(configFile, emulatorFixture.HostEndpoint, useServiceUrl);
+        var configurationBuilder = TestFixture.CreateConfigureAppConfiguration(configFile, emulatorFixture.HostEndpoint, useServiceUrl);
         Configuration = configurationBuilder.Build();
 
-        IServiceCollection serviceCollection = TestFixture.CreateServiceCollection(Configuration);
+        var serviceCollection = TestFixture.CreateServiceCollection(Configuration);
 
         serviceCollection.AddAwsService<IAmazonS3>()
                          .AddAwsService<IAmazonDynamoDB>()
@@ -52,7 +50,7 @@ public abstract class BaseScenario : IAsyncLifetime
 
     protected TClient GetScenarioClient<TClient>() where TClient : class, IAmazonService
     {
-        TClient client = ServiceProvider.GetRequiredService<TClient>();
+        var client = ServiceProvider.GetRequiredService<TClient>();
         AssertRoutedToEmulator(client);
 
         return client;
@@ -93,16 +91,13 @@ public abstract class BaseScenario : IAsyncLifetime
     /// Cleanup failures are reported rather than swallowed - a leaked resource is a defect, and staying silent
     /// about it is what let the shared container drift in the first place.
     /// </remarks>
-    // slopwatch-ignore: SW002 Teardown aggregates and rethrows failures so one failed cleanup cannot leave the remaining resources behind.
-    [SuppressMessage("Design", "CA1031:Do not catch general exception types",
-                     Justification = "Teardown must attempt every registered resource and report all failures together; narrowing the catch would let one AWS service's error abandon the rest.")]
     public virtual async ValueTask DisposeAsync()
     {
         List<Exception>? failures = null;
 
-        for (int index = _cleanups.Count - 1; index >= 0; index--)
+        for (var index = _cleanups.Count - 1; index >= 0; index--)
         {
-            CleanupRegistration registration = _cleanups[index];
+            var registration = _cleanups[index];
 
             try
             {

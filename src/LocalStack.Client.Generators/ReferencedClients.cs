@@ -15,21 +15,21 @@ internal static class ReferencedClients
     internal static ReferenceContext Prepare(ConditionalWeakTable<MetadataReference, Dictionary<string, ReferenceModel>> cache, Compilation compilation,
         CancellationToken token)
     {
-        INamedTypeSymbol? clientBase = compilation.GetTypeByMetadataName("Amazon.Runtime.AmazonServiceClient");
-        INamedTypeSymbol? configBase = compilation.GetTypeByMetadataName("Amazon.Runtime.ClientConfig");
+        var clientBase = compilation.GetTypeByMetadataName("Amazon.Runtime.AmazonServiceClient");
+        var configBase = compilation.GetTypeByMetadataName("Amazon.Runtime.ClientConfig");
 
         if (clientBase == null || configBase == null)
         {
             return new ReferenceContext("", "");
         }
 
-        IAssemblySymbol[] assemblies = compilation.References.Select(compilation.GetAssemblyOrModuleSymbol).OfType<IAssemblySymbol>().ToArray();
+        var assemblies = compilation.References.Select(compilation.GetAssemblyOrModuleSymbol).OfType<IAssemblySymbol>().ToArray();
         var eligible = new HashSet<string>(StringComparer.Ordinal) { clientBase.ContainingAssembly.Name };
         bool changed;
         do
         {
             changed = false;
-            foreach (IAssemblySymbol assembly in assemblies.Where(assembly =>
+            foreach (var assembly in assemblies.Where(assembly =>
                 assembly.Modules.Any(module => module.ReferencedAssemblies.Any(dependency => eligible.Contains(dependency.Name)))))
             {
                 changed |= eligible.Add(assembly.Name);
@@ -37,21 +37,21 @@ internal static class ReferencedClients
         }
         while (changed);
 
-        string coreIdentity = clientBase.ContainingAssembly.Identity.GetDisplayName();
+        var coreIdentity = clientBase.ContainingAssembly.Identity.GetDisplayName();
         var identities = new StringBuilder("\n");
-        foreach (MetadataReference reference in compilation.References)
+        foreach (var reference in compilation.References)
         {
             if (compilation.GetAssemblyOrModuleSymbol(reference) is not IAssemblySymbol assembly || !eligible.Contains(assembly.Name))
             {
                 continue;
             }
 
-            Dictionary<string, ReferenceModel> models = cache.GetValue(reference, _ => new Dictionary<string, ReferenceModel>(StringComparer.Ordinal));
+            var models = cache.GetValue(reference, _ => [with(StringComparer.Ordinal)]);
             lock (models)
             {
                 if (!models.ContainsKey(coreIdentity))
                 {
-                    ReferenceModel model = Discover(assembly, clientBase, configBase, token);
+                    var model = Discover(assembly, clientBase, configBase, token);
                     models.Add(coreIdentity, model);
                 }
             }
@@ -65,11 +65,11 @@ internal static class ReferencedClients
     internal static ImmutableArray<ReferenceModel> Find(ConditionalWeakTable<MetadataReference, Dictionary<string, ReferenceModel>> cache,
         MetadataReference reference, ReferenceContext context)
     {
-        if (cache.TryGetValue(reference, out Dictionary<string, ReferenceModel>? models))
+        if (cache.TryGetValue(reference, out var models))
         {
             lock (models)
             {
-                if (models.TryGetValue(context.CoreIdentity, out ReferenceModel? model) &&
+                if (models.TryGetValue(context.CoreIdentity, out var model) &&
                     context.Assemblies.IndexOf("\n" + model.AssemblyIdentity + "\n", StringComparison.Ordinal) >= 0)
                 {
                     return ImmutableArray.Create(model);
@@ -96,7 +96,7 @@ internal static class ReferencedClients
             {
                 names.Add(SymbolRules.MetadataName(type));
             }
-            foreach (INamedTypeSymbol nested in type.GetTypeMembers())
+            foreach (var nested in type.GetTypeMembers())
             {
                 VisitType(nested);
             }
@@ -104,12 +104,12 @@ internal static class ReferencedClients
 
         void VisitNamespace(INamespaceSymbol space)
         {
-            foreach (INamespaceSymbol child in space.GetNamespaceMembers())
+            foreach (var child in space.GetNamespaceMembers())
             {
                 VisitNamespace(child);
             }
 
-            foreach (INamedTypeSymbol type in space.GetTypeMembers())
+            foreach (var type in space.GetTypeMembers())
             {
                 VisitType(type);
             }

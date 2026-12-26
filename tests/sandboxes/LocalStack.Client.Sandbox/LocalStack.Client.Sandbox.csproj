@@ -3,12 +3,6 @@
     <PropertyGroup>
         <OutputType>Exe</OutputType>
         <TargetFrameworks>$(LocalStackNetFrameworkAndModernTargetFrameworks)</TargetFrameworks>
-        <!-- slopwatch-ignore: SW005 CA1031: this interactive sample reports unexpected errors instead of terminating silently. -->
-        <NoWarn>$(NoWarn);CA1031</NoWarn>
-        <!-- slopwatch-ignore: SW005 CA1303: its console prompt is an English developer-facing example, not a localized resource. -->
-        <NoWarn>$(NoWarn);CA1303</NoWarn>
-        <!-- slopwatch-ignore: SW005 S125: the commented constructor calls illustrate optional custom configuration. -->
-        <NoWarn>$(NoWarn);S125</NoWarn>
     </PropertyGroup>
 
     <ItemGroup>

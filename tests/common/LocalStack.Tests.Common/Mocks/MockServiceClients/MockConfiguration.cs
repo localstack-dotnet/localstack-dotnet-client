@@ -1,6 +1,6 @@
-﻿namespace LocalStack.Tests.Common.Mocks.MockServiceClients;
+namespace LocalStack.Tests.Common.Mocks.MockServiceClients;
 
-public class MockConfiguration : IDefaultConfiguration
+public sealed class MockConfiguration : IDefaultConfiguration
 {
     public DefaultConfigurationMode Name { get; }
 

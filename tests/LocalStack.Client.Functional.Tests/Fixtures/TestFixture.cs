@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Functional.Tests.Fixtures;
+namespace LocalStack.Client.Functional.Tests.Fixtures;
 
 internal static class TestFixture
 {

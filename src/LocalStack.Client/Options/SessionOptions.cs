@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Options;
+namespace LocalStack.Client.Options;
 
 /// <summary>The credentials and the region of the clients, bound from <c>LocalStack:Session</c>.</summary>
 #if NET8_0_OR_GREATER
@@ -16,8 +16,6 @@ public class SessionOptions : ISessionOptions
     /// <param name="awsAccessKey">The secret access key.</param>
     /// <param name="awsSessionToken">The session token.</param>
     /// <param name="regionName">The region, such as <c>eu-central-1</c>.</param>
-    [SuppressMessage("Usage", "S3427: Method overloads with default parameter values should not overlap",
-                     Justification = "The default constructor need for ConfigureOptions")]
     public SessionOptions(string awsAccessKeyId = Constants.AwsAccessKeyId, string awsAccessKey = Constants.AwsAccessKey,
                           string awsSessionToken = Constants.AwsSessionToken, string regionName = Constants.RegionName)
     {

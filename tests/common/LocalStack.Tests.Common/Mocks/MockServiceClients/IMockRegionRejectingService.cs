@@ -4,11 +4,9 @@ namespace LocalStack.Tests.Common.Mocks.MockServiceClients;
 public interface IMockRegionRejectingService : IDisposable, IAmazonService
 {
 #if NET8_0_OR_GREATER
-#pragma warning disable CA1033
     static ClientConfig IAmazonService.CreateDefaultClientConfig() => new MockRegionRejectingClientConfig();
 
     static IAmazonService IAmazonService.CreateDefaultServiceClient(AWSCredentials awsCredentials, ClientConfig clientConfig) =>
         new MockRegionRejectingServiceClient(awsCredentials, (MockRegionRejectingClientConfig)clientConfig);
-#pragma warning restore CA1033
 #endif
 }

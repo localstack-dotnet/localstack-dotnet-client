@@ -6,5 +6,5 @@ internal static class ReflectionFallback
     [FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))]
 #endif
     internal static bool IsSupported { get; } =
-        !AppContext.TryGetSwitch("LocalStack.Client.ReflectionFallback.IsSupported", out bool enabled) || enabled;
+        !AppContext.TryGetSwitch("LocalStack.Client.ReflectionFallback.IsSupported", out var enabled) || enabled;
 }

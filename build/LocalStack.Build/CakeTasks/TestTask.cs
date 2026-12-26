@@ -1,24 +1,23 @@
-﻿using Cake.Common.Build;
-using Cake.Common.Build.GitHubActions;
 using System.Globalization;
+using Cake.Common.Build;
 
-namespace LocalStack.Build;
+namespace LocalStack.Build.CakeTasks;
 
+/// <summary>Runs every test project on every one of its target frameworks.</summary>
 [TaskName("tests"), IsDependentOn(typeof(BuildTask))]
-#pragma warning disable CA1515 // Cake Frosting discovers tasks using Assembly.GetExportedTypes().
 public sealed class TestTask : FrostingTask<BuildContext>
-#pragma warning restore CA1515
 {
+    /// <inheritdoc />
     public override void Run(BuildContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        IEnumerable<ProjMetadata> projMetadata = context.GetProjMetadata();
-        string netFrameworkTargetFramework = context.LocalStackNetFrameworkTargetFramework;
+        var projMetadata = context.GetProjMetadata();
+        var netFrameworkTargetFramework = context.LocalStackNetFrameworkTargetFramework;
         var failures = new List<string>();
 
-        foreach (ProjMetadata testProj in projMetadata)
+        foreach (var testProj in projMetadata)
         {
-            string targetFrameworks = string.Join(',', testProj.TargetFrameworks);
+            var targetFrameworks = string.Join(',', testProj.TargetFrameworks);
 
             ConsoleHelper.WriteInfo($"Target Frameworks: {targetFrameworks}");
 
@@ -29,7 +28,7 @@ public sealed class TestTask : FrostingTask<BuildContext>
                 continue;
             }
 
-            foreach (string targetFramework in testProj.TargetFrameworks)
+            foreach (var targetFramework in testProj.TargetFrameworks)
             {
                 if (context.SkipFunctionalTest && testProj.IsFunctional)
                 {
@@ -71,11 +70,11 @@ public sealed class TestTask : FrostingTask<BuildContext>
 
     private static void ReportOnRunPage(BuildContext context, List<string> failures)
     {
-        IGitHubActionsProvider gitHub = context.GitHubActions();
+        var gitHub = context.GitHubActions();
 
         if (gitHub.IsRunningOnGitHubActions)
         {
-            string list = string.Join('\n', failures.Select(failure => $"- {failure}"));
+            var list = string.Join('\n', failures.Select(failure => $"- {failure}"));
             gitHub.Commands.SetStepSummary($"### Failed test runs\n\n{list}\n");
         }
     }

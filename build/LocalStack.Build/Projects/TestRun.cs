@@ -12,8 +12,8 @@ internal sealed class TestRun(BuildContext context, ProjMetadata project, string
     {
         var name = $"{project.AssemblyName} ({targetFramework})";
         var resultFileName = $"{targetFramework.Replace('.', '-')}_results.trx";
-        DirectoryPath resultsDirectory = project.CsProjPath.GetDirectory().Combine("TestResults");
-        FilePath resultFile = resultsDirectory.CombineWithFilePath(resultFileName);
+        var resultsDirectory = project.CsProjPath.GetDirectory().Combine("TestResults");
+        var resultFile = resultsDirectory.CombineWithFilePath(resultFileName);
 
         // A file of an earlier run must not stand in for this one.
         if (context.FileExists(resultFile))
@@ -21,7 +21,7 @@ internal sealed class TestRun(BuildContext context, ProjMetadata project, string
             context.DeleteFile(resultFile);
         }
 
-        DotNetTestSettings settings = CreateSettings();
+        var settings = CreateSettings();
         settings.ResultsDirectory = resultsDirectory;
         settings.ArgumentCustomization = args => args.Append($"--report-xunit-trx --report-xunit-trx-filename {resultFileName}");
 

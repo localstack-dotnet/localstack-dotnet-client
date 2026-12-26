@@ -1,6 +1,6 @@
-﻿namespace LocalStack.Client.Tests;
+namespace LocalStack.Client.Tests;
 
-public class ConstantsTests
+public sealed class ConstantsTests
 {
     [Fact]
     public void All_Constants_Should_Be_Equal_Appropriate_Defaults()

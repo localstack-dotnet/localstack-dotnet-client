@@ -8,7 +8,7 @@ namespace LocalStack.Tests.Common.Mocks.MockServiceClients;
 /// <see cref="ClientConfig.RegionEndpoint" /> and requires a <see cref="ClientConfig.ServiceURL" />. It is not in the library's
 /// catalog of known services, so detecting it proves that no service list is involved.
 /// </summary>
-public class MockRegionRejectingClientConfig : ClientConfig
+public sealed class MockRegionRejectingClientConfig : ClientConfig
 {
     public MockRegionRejectingClientConfig() : base(new MockConfigurationProvider())
     {

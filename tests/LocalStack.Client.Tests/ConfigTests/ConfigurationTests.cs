@@ -1,6 +1,6 @@
-﻿namespace LocalStack.Client.Tests.ConfigTests;
+namespace LocalStack.Client.Tests.ConfigTests;
 
-public class ConfigurationTests
+public sealed class ConfigurationTests
 {
     [Fact]
     public void Every_Endpoint_Should_Use_The_Edge_Port()
@@ -12,7 +12,7 @@ public class ConfigurationTests
 
         Assert.All(AwsServiceEndpointMetadata.All, metadata =>
         {
-            AwsServiceEndpoint? endpoint = config.GetAwsServiceEndpoint(metadata.Enum);
+            var endpoint = config.GetAwsServiceEndpoint(metadata.Enum);
 
             Assert.NotNull(endpoint);
             Assert.Equal(edgePort, endpoint.Port);
@@ -23,7 +23,7 @@ public class ConfigurationTests
     [Fact]
     public void GetServiceUrl_Should_Use_The_Default_Edge_Port_When_The_Port_Is_Null()
     {
-        Uri url = AwsServiceEndpointMetadata.S3.GetServiceUrl("http", "fixture-host");
+        var url = AwsServiceEndpointMetadata.S3.GetServiceUrl("http", "fixture-host");
 
         Assert.Equal("http://fixture-host:4566/", url.AbsoluteUri);
     }
@@ -34,7 +34,7 @@ public class ConfigurationTests
         const string localStackHost = "myLocalHost";
 
         var config = new Config(new ConfigOptions(localStackHost));
-        AwsServiceEndpoint? awsServiceEndpoint = config.GetAwsServiceEndpoint(AwsService.ApiGateway);
+        var awsServiceEndpoint = config.GetAwsServiceEndpoint(AwsService.ApiGateway);
 
         Assert.NotNull(awsServiceEndpoint);
         Assert.Equal(localStackHost, awsServiceEndpoint.Host);
@@ -51,7 +51,7 @@ public class ConfigurationTests
         const string localStackHost = "myLocalHost";
 
         var config = new Config(new ConfigOptions(localStackHost));
-        IList<AwsServiceEndpoint> awsServiceEndpoints = config.GetAwsServiceEndpoints().ToList();
+        IList<AwsServiceEndpoint> awsServiceEndpoints = [.. config.GetAwsServiceEndpoints()];
 
         Assert.NotNull(awsServiceEndpoints);
         Assert.NotEmpty(awsServiceEndpoints);
@@ -63,7 +63,7 @@ public class ConfigurationTests
             bool useSsl, string expectedProtocol)
     {
         var config = new Config(new ConfigOptions(useSsl: useSsl));
-        AwsServiceEndpoint? awsServiceEndpoint = config.GetAwsServiceEndpoint(AwsService.ApiGateway);
+        var awsServiceEndpoint = config.GetAwsServiceEndpoint(AwsService.ApiGateway);
 
         Assert.NotNull(awsServiceEndpoint);
         Assert.NotNull(awsServiceEndpoint.ServiceUrl.Scheme);
@@ -82,7 +82,7 @@ public class ConfigurationTests
             bool useSsl, string expectedProtocol)
     {
         var config = new Config(new ConfigOptions(useSsl: useSsl));
-        IList<AwsServiceEndpoint> awsServiceEndpoints = config.GetAwsServiceEndpoints().ToList();
+        IList<AwsServiceEndpoint> awsServiceEndpoints = [.. config.GetAwsServiceEndpoints()];
 
         Assert.NotNull(awsServiceEndpoints);
         Assert.NotEmpty(awsServiceEndpoints);
@@ -95,7 +95,7 @@ public class ConfigurationTests
         const int edgePort = 1234;
 
         var config = new Config(new ConfigOptions(edgePort: edgePort));
-        AwsServiceEndpoint? awsServiceEndpoint = config.GetAwsServiceEndpoint(AwsService.ApiGateway);
+        var awsServiceEndpoint = config.GetAwsServiceEndpoint(AwsService.ApiGateway);
 
         Assert.NotNull(awsServiceEndpoint);
         Assert.Equal(edgePort, awsServiceEndpoint.Port);
@@ -114,11 +114,11 @@ public class ConfigurationTests
     public void GetAwsServiceEndpoint_Should_Return_AwsServiceEndpoint_That_ServiceUrl_Property_Equals_To_Combination_Of_Host_Protocol_And_Port(bool useSsl, string localStackHost, int edgePort, string expectedScheme)
     {
         var config = new Config(new ConfigOptions(localStackHost, useSsl, edgePort));
-        AwsServiceEndpoint? awsServiceEndpoint = config.GetAwsServiceEndpoint(AwsService.ApiGatewayV2);
+        var awsServiceEndpoint = config.GetAwsServiceEndpoint(AwsService.ApiGatewayV2);
 
         Assert.NotNull(awsServiceEndpoint);
 
-        Uri expectedUrl = new UriBuilder(expectedScheme, localStackHost, edgePort).Uri;
+        var expectedUrl = new UriBuilder(expectedScheme, localStackHost, edgePort).Uri;
 
         Assert.Equal(expectedUrl, awsServiceEndpoint.ServiceUrl);
 
@@ -137,11 +137,11 @@ public class ConfigurationTests
     {
         var config = new Config(new ConfigOptions(localStackHost, useSsl, edgePort));
 
-        IList<AwsServiceEndpoint> awsServiceEndpoints = config.GetAwsServiceEndpoints().ToList();
+        IList<AwsServiceEndpoint> awsServiceEndpoints = [.. config.GetAwsServiceEndpoints()];
 
         Assert.NotNull(awsServiceEndpoints);
         Assert.NotEmpty(awsServiceEndpoints);
-        Uri expectedUrl = new UriBuilder(expectedScheme, localStackHost, edgePort).Uri;
+        var expectedUrl = new UriBuilder(expectedScheme, localStackHost, edgePort).Uri;
         Assert.All(awsServiceEndpoints, endpoint => Assert.Equal(expectedUrl, endpoint.ServiceUrl));
     }
 
@@ -152,7 +152,7 @@ public class ConfigurationTests
 
         var config = new Config(new ConfigOptions(edgePort: edgePort));
 
-        IList<AwsServiceEndpoint> awsServiceEndpoints = config.GetAwsServiceEndpoints().ToList();
+        IList<AwsServiceEndpoint> awsServiceEndpoints = [.. config.GetAwsServiceEndpoints()];
 
         Assert.NotNull(awsServiceEndpoints);
         Assert.NotEmpty(awsServiceEndpoints);

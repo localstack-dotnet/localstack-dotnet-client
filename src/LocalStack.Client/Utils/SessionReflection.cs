@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Utils;
+namespace LocalStack.Client.Utils;
 
 /// <summary>Uses the code that the source generator wrote for the application, and reflection where there is none.</summary>
 public class SessionReflection : ISessionReflection
@@ -6,7 +6,7 @@ public class SessionReflection : ISessionReflection
     /// <inheritdoc />
     public IServiceMetadata ExtractServiceMetadata<TClient>() where TClient : AmazonServiceClient
     {
-        Type clientType = typeof(TClient);
+        var clientType = typeof(TClient);
 
         return ExtractServiceMetadata(clientType);
     }
@@ -20,7 +20,7 @@ public class SessionReflection : ISessionReflection
         }
 
 #if NET10_0_OR_GREATER
-        if (GeneratedClientRegistry.TryGetClient(clientType, out GeneratedClientRegistry.ClientEntry? entry))
+        if (GeneratedClientRegistry.TryGetClient(clientType, out var entry))
         {
             return entry.Metadata();
         }
@@ -43,10 +43,8 @@ public class SessionReflection : ISessionReflection
 #endif
     private static IServiceMetadata ExtractLegacyServiceMetadata(Type clientType)
     {
-#pragma warning disable S3011 // The legacy fallback requires the SDK client's private serviceMetadata field.
-        FieldInfo serviceMetadataField = clientType.GetField("serviceMetadata", BindingFlags.Static | BindingFlags.NonPublic) ??
+        var serviceMetadataField = clientType.GetField("serviceMetadata", BindingFlags.Static | BindingFlags.NonPublic) ??
                                          throw new InvalidOperationException($"Invalid service type {clientType}");
-#pragma warning restore S3011
 
         return (IServiceMetadata)(serviceMetadataField.GetValue(null) ??
                                   throw new InvalidOperationException($"Service metadata is null for service type {clientType}"));
@@ -55,7 +53,7 @@ public class SessionReflection : ISessionReflection
     /// <inheritdoc />
     public ClientConfig CreateClientConfig<TClient>() where TClient : AmazonServiceClient
     {
-        Type clientType = typeof(TClient);
+        var clientType = typeof(TClient);
 
         return CreateClientConfig(clientType);
     }
@@ -69,7 +67,7 @@ public class SessionReflection : ISessionReflection
         }
 
 #if NET10_0_OR_GREATER
-        if (GeneratedClientRegistry.TryGetClient(clientType, out GeneratedClientRegistry.ClientEntry? entry))
+        if (GeneratedClientRegistry.TryGetClient(clientType, out var entry))
         {
             return entry.CreateConfig();
         }
@@ -92,8 +90,8 @@ public class SessionReflection : ISessionReflection
 #endif
     private static ClientConfig CreateLegacyClientConfig(Type clientType)
     {
-        ConstructorInfo clientConstructorInfo = FindConstructorWithCredentialsAndClientConfig(clientType);
-        ParameterInfo clientConfigParam = clientConstructorInfo.GetParameters()[1];
+        var clientConstructorInfo = FindConstructorWithCredentialsAndClientConfig(clientType);
+        var clientConfigParam = clientConstructorInfo.GetParameters()[1];
 
         return (ClientConfig)(Activator.CreateInstance(clientConfigParam.ParameterType) ??
                               throw new InvalidOperationException($"Cannot create client configuration type {clientConfigParam.ParameterType}"));
@@ -121,7 +119,7 @@ public class SessionReflection : ISessionReflection
 
 #if NET10_0_OR_GREATER
         if (amazonServiceClient.Config is ClientConfig clientConfig &&
-            GeneratedClientRegistry.TryGetConfig(clientConfig.GetType(), out GeneratedClientRegistry.ConfigEntry? entry) && entry.PlainRegion)
+            GeneratedClientRegistry.TryGetConfig(clientConfig.GetType(), out var entry) && entry.PlainRegion)
         {
             SetPlainClientRegion(clientConfig, systemName);
             return;
@@ -153,10 +151,10 @@ public class SessionReflection : ISessionReflection
         }
     }
 
-    // As in 3.0: the generated and the plain path wrap the SDK's exception, and the reflection path does not.
+    /// <summary>As in 3.0: the generated and the plain path wrap the SDK's exception, and the reflection path does not.</summary>
     private static bool WrapsRegionErrors(ClientConfig clientConfig)
     {
-        bool isPlain = GeneratedClientRegistry.TryGetConfig(clientConfig.GetType(), out GeneratedClientRegistry.ConfigEntry? entry) && entry.PlainRegion;
+        var isPlain = GeneratedClientRegistry.TryGetConfig(clientConfig.GetType(), out var entry) && entry.PlainRegion;
 
         return isPlain || !ReflectionFallback.IsSupported;
     }
@@ -177,7 +175,7 @@ public class SessionReflection : ISessionReflection
 #endif
     private static void SetLegacyClientRegion(AmazonServiceClient amazonServiceClient, string systemName)
     {
-        PropertyInfo? regionEndpointProperty = amazonServiceClient.Config.GetType()
+        var regionEndpointProperty = amazonServiceClient.Config.GetType()
                                                                   .GetProperty(nameof(amazonServiceClient.Config.RegionEndpoint),
                                                                                BindingFlags.Public | BindingFlags.Instance);
         regionEndpointProperty?.SetValue(amazonServiceClient.Config, RegionEndpoint.GetBySystemName(systemName));
@@ -197,7 +195,7 @@ public class SessionReflection : ISessionReflection
             return true;
         }
 
-        if (GeneratedClientRegistry.TryGetConfig(clientConfig.GetType(), out GeneratedClientRegistry.ConfigEntry? entry) && entry.Style != null)
+        if (GeneratedClientRegistry.TryGetConfig(clientConfig.GetType(), out var entry) && entry.Style != null)
         {
             return entry.Style(clientConfig, value);
         }
@@ -218,7 +216,7 @@ public class SessionReflection : ISessionReflection
 #endif
     private static bool SetLegacyForcePathStyle(ClientConfig clientConfig, bool value)
     {
-        PropertyInfo? forcePathStyleProperty = clientConfig.GetType().GetProperty("ForcePathStyle", BindingFlags.Public | BindingFlags.Instance);
+        var forcePathStyleProperty = clientConfig.GetType().GetProperty("ForcePathStyle", BindingFlags.Public | BindingFlags.Instance);
 
         if (forcePathStyleProperty == null)
         {
@@ -238,15 +236,15 @@ public class SessionReflection : ISessionReflection
         return clientType.GetConstructors(BindingFlags.Instance | BindingFlags.Public)
                          .Single(info =>
                          {
-                             ParameterInfo[] parameterInfos = info.GetParameters();
+                             var parameterInfos = info.GetParameters();
 
                              if (parameterInfos.Length != 2)
                              {
                                  return false;
                              }
 
-                             ParameterInfo credentialsParameter = parameterInfos[0];
-                             ParameterInfo clientConfigParameter = parameterInfos[1];
+                             var credentialsParameter = parameterInfos[0];
+                             var clientConfigParameter = parameterInfos[1];
 
                              return string.Equals(credentialsParameter.Name, "credentials", StringComparison.Ordinal) &&
                                     credentialsParameter.ParameterType == typeof(AWSCredentials) &&

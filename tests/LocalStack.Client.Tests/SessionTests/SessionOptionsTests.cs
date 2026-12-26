@@ -1,6 +1,6 @@
-﻿namespace LocalStack.Client.Tests.SessionTests;
+namespace LocalStack.Client.Tests.SessionTests;
 
-public class SessionOptionsTests
+public sealed class SessionOptionsTests
 {
     [Fact]
     public void SessionOptions_Should_Created_With_Default_Parameters_If_It_Created_By_Default_Constructor()
@@ -16,11 +16,11 @@ public class SessionOptionsTests
     [Fact]
     public void SessionOptions_Should_Created_With_Default_Parameters_If_It_Created_By_Parameterized_Constructor_And_Non_Of_The_Parameters_Has_Set()
     {
-        ConstructorInfo? constructor = typeof(SessionOptions).GetConstructor(new[] { typeof(string), typeof(string), typeof(string), typeof(string) });
+        var constructor = typeof(SessionOptions).GetConstructor([typeof(string), typeof(string), typeof(string), typeof(string)]);
 
         Assert.NotNull(constructor);
 
-        var sessionOptions = (SessionOptions)constructor.Invoke(new[] { Type.Missing, Type.Missing, Type.Missing, Type.Missing });
+        var sessionOptions = (SessionOptions)constructor.Invoke([Type.Missing, Type.Missing, Type.Missing, Type.Missing]);
 
         Assert.Equal(Constants.AwsAccessKeyId, sessionOptions.AwsAccessKeyId);
         Assert.Equal(Constants.AwsAccessKey, sessionOptions.AwsAccessKey);

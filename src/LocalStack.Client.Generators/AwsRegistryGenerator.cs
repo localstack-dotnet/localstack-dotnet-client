@@ -17,7 +17,7 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
     /// <inheritdoc />
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
-        IncrementalValuesProvider<string> declarations = context.SyntaxProvider.CreateSyntaxProvider(
+        var declarations = context.SyntaxProvider.CreateSyntaxProvider(
             static (node, _) => node is ClassDeclarationSyntax { BaseList: not null },
             static (syntax, token) => syntax.SemanticModel.GetDeclaredSymbol((ClassDeclarationSyntax)syntax.Node, token) is INamedTypeSymbol type
                 ? SymbolRules.MetadataName(type) : "");
@@ -28,7 +28,7 @@ public sealed class AwsRegistryGenerator : IIncrementalGenerator
         var references = context.MetadataReferencesProvider.Combine(referenceContext)
             .SelectMany(static (input, _) => ReferencedClients.Find(References, input.Left, input.Right))
             .WithTrackingName("ReferenceDiscovery");
-        IncrementalValueProvider<string> source = declarations.Collect().Combine(references.Collect()).Combine(context.CompilationProvider)
+        var source = declarations.Collect().Combine(references.Collect()).Combine(context.CompilationProvider)
             .Select(static (input, token) => RegistryPlanner.Create(input.Right, input.Left.Left, input.Left.Right, token) is { } plan ? RegistryEmitter.Emit(plan) : "")
             .WithComparer(StringComparer.Ordinal).WithTrackingName("RegistryPlan");
         context.RegisterSourceOutput(source, static (output, text) =>

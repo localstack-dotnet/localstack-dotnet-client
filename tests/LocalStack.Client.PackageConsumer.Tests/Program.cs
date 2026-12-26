@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 if (RuntimeFeature.IsDynamicCodeSupported)
 {
-    Console.Error.WriteLine("Expected a Native AOT executable.");
+    await Console.Error.WriteLineAsync("Expected a Native AOT executable.");
     return 1;
 }
 
@@ -39,13 +39,13 @@ using var configured = ((IConfigurableSession)session).CreateClientByInterface<I
 
 if (configured.Config.Timeout != TimeSpan.FromSeconds(17))
 {
-    Console.Error.WriteLine("Expected the configured timeout to be preserved.");
+    await Console.Error.WriteLineAsync("Expected the configured timeout to be preserved.");
     return 1;
 }
 
 if (!((AmazonS3Config)configured.Config).ForcePathStyle)
 {
-    Console.Error.WriteLine("Expected session-owned S3 path style to be reapplied.");
+    await Console.Error.WriteLineAsync("Expected session-owned S3 path style to be reapplied.");
     return 1;
 }
 using var sqs = (IAmazonSQS)session.CreateClientByInterface(typeof(IAmazonSQS));
@@ -53,7 +53,7 @@ string serviceId = provider.GetRequiredService<ISessionReflection>().ExtractServ
 
 if (!((AmazonS3Config)s3.Config).ForcePathStyle || serviceId != "SQS" || sqs.Config.ProxyPort != 4566)
 {
-    Console.Error.WriteLine($"Unexpected configuration: pathStyle={((AmazonS3Config)s3.Config).ForcePathStyle} serviceId={serviceId} sqsPort={sqs.Config.ProxyPort}");
+    await Console.Error.WriteLineAsync($"Unexpected configuration: pathStyle={((AmazonS3Config)s3.Config).ForcePathStyle} serviceId={serviceId} sqsPort={sqs.Config.ProxyPort}");
     return 1;
 }
 

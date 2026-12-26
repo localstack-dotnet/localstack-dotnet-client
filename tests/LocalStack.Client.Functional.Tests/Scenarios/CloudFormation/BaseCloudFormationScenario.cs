@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Functional.Tests.Scenarios.CloudFormation;
+namespace LocalStack.Client.Functional.Tests.Scenarios.CloudFormation;
 
 public abstract class BaseCloudFormationScenario : BaseScenario
 {
@@ -27,7 +27,7 @@ public abstract class BaseCloudFormationScenario : BaseScenario
     public async Task DescribeStacks_Should_Recognize_The_Backends_Missing_Stack_Response()
     {
         var request = new DescribeStacksRequest { StackName = $"missing-{Guid.NewGuid():N}" };
-        AmazonCloudFormationException failure = await Assert.ThrowsAsync<AmazonCloudFormationException>(
+        var failure = await Assert.ThrowsAsync<AmazonCloudFormationException>(
             () => AmazonCloudFormation.DescribeStacksAsync(request, TestContext.Current.CancellationToken));
 
         Assert.Equal("ValidationError", failure.ErrorCode);
@@ -50,25 +50,25 @@ public abstract class BaseCloudFormationScenario : BaseScenario
 
         await CloudFormationProvisioner.ConfigureCloudFormationAsync(cloudFormationResource, TestContext.Current.CancellationToken);
 
-        DescribeStacksResponse response = await AmazonCloudFormation.DescribeStacksAsync(new DescribeStacksRequest() { StackName = stackName }, TestContext.Current.CancellationToken);
-        Stack? stack = response.Stacks[0];
+        var response = await AmazonCloudFormation.DescribeStacksAsync(new DescribeStacksRequest() { StackName = stackName }, TestContext.Current.CancellationToken);
+        var stack = response.Stacks[0];
 
         Assert.NotNull(stack);
         Assert.NotNull(cloudFormationResource.Outputs);
         Assert.NotEmpty(cloudFormationResource.Outputs);
         Assert.Equal(2, cloudFormationResource.Outputs.Count);
 
-        string queueUrl = cloudFormationResource.Outputs.Single(output => string.Equals(output.OutputKey, "ChatMessagesQueueUrl", StringComparison.Ordinal)).OutputValue;
-        string snsArn = cloudFormationResource.Outputs.Single(output => string.Equals(output.OutputKey, "ChatTopicArn", StringComparison.Ordinal)).OutputValue;
+        var queueUrl = cloudFormationResource.Outputs.Single(output => string.Equals(output.OutputKey, "ChatMessagesQueueUrl", StringComparison.Ordinal)).OutputValue;
+        var snsArn = cloudFormationResource.Outputs.Single(output => string.Equals(output.OutputKey, "ChatTopicArn", StringComparison.Ordinal)).OutputValue;
 
-        GetTopicAttributesResponse topicAttResponse = await AmazonSns.GetTopicAttributesAsync(snsArn, TestContext.Current.CancellationToken);
+        var topicAttResponse = await AmazonSns.GetTopicAttributesAsync(snsArn, TestContext.Current.CancellationToken);
 
         if (topicAttResponse.HttpStatusCode == HttpStatusCode.OK)
         {
             Assert.Equal(snsArn, topicAttResponse.Attributes["TopicArn"]);
         }
 
-        GetQueueAttributesResponse queueAttResponse = await AmazonSqs.GetQueueAttributesAsync(queueUrl, ["QueueArn"], TestContext.Current.CancellationToken);
+        var queueAttResponse = await AmazonSqs.GetQueueAttributesAsync(queueUrl, ["QueueArn"], TestContext.Current.CancellationToken);
 
         if (queueAttResponse.HttpStatusCode == HttpStatusCode.OK)
         {
@@ -98,10 +98,10 @@ public abstract class BaseCloudFormationScenario : BaseScenario
             {
                 try
                 {
-                    DescribeStacksResponse response =
+                    var response =
                         await client.DescribeStacksAsync(new DescribeStacksRequest { StackName = stackName }, token).ConfigureAwait(false);
 
-                    Stack? stack = response.Stacks?.FirstOrDefault();
+                    var stack = response.Stacks?.FirstOrDefault();
 
                     if (stack is null || stack.StackStatus == StackStatus.DELETE_COMPLETE)
                     {

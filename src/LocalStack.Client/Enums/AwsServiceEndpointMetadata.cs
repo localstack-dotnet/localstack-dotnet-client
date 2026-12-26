@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Enums;
+namespace LocalStack.Client.Enums;
 
 /// <summary>How the AWS SDK and the AWS CLI name one service of the list.</summary>
 public partial class AwsServiceEndpointMetadata
@@ -65,7 +65,7 @@ public partial class AwsServiceEndpointMetadata
             throw new ArgumentNullException(nameof(host));
         }
 
-        string uriString = string.Format(CultureInfo.CurrentCulture, pattern, proto, host, port);
+        var uriString = string.Format(CultureInfo.CurrentCulture, pattern, proto, host, port);
 
         return new Uri(uriString);
     }

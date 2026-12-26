@@ -1,12 +1,12 @@
 using LocalStack.Build.ServiceCatalog;
 
-namespace LocalStack.Build;
+namespace LocalStack.Build.CakeTasks;
 
+/// <summary>Fails when a generated file of the service list differs from the pinned ledger.</summary>
 [TaskName("check-catalog")]
-#pragma warning disable CA1515 // Cake Frosting discovers tasks using Assembly.GetExportedTypes().
 public sealed class CheckCatalogTask : FrostingTask<BuildContext>
-#pragma warning restore CA1515
 {
+    /// <inheritdoc />
     public override void Run(BuildContext context)
     {
         ArgumentNullException.ThrowIfNull(context);

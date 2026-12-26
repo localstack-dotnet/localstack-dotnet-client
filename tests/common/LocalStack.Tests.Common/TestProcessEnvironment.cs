@@ -40,13 +40,15 @@ internal sealed class TestProcessEnvironment : IDisposable
         Directory.Delete(_profiles, recursive: true);
     }
 
-    // SharedCredentialsFile caches both default paths for the process, so they are set before any test uses the SDK. They are
-    // cleared again, because with AWS_CONFIG_FILE set the SDK would not read the config file beside a profile of a single test.
+    /// <summary>
+    /// SharedCredentialsFile caches both default paths for the process, so they are set before any test uses the SDK. They are
+    /// cleared again, because with AWS_CONFIG_FILE set the SDK would not read the config file beside a profile of a single test.
+    /// </summary>
     private void PinProfileDefaults()
     {
         Directory.CreateDirectory(_profiles);
-        string config = Path.Combine(_profiles, "config");
-        string credentials = Path.Combine(_profiles, "credentials");
+        var config = Path.Combine(_profiles, "config");
+        var credentials = Path.Combine(_profiles, "credentials");
         File.WriteAllText(config, string.Empty);
         File.WriteAllText(credentials, string.Empty);
 

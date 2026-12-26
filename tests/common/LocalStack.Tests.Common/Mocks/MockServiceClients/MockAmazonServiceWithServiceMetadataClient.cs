@@ -1,15 +1,9 @@
-﻿using System.Diagnostics.CodeAnalysis;
-
 using Amazon.Runtime.Credentials;
 
 namespace LocalStack.Tests.Common.Mocks.MockServiceClients;
 
-public class MockAmazonServiceWithServiceMetadataClient : AmazonServiceClient, IMockAmazonServiceWithServiceMetadata
+public sealed class MockAmazonServiceWithServiceMetadataClient : AmazonServiceClient, IMockAmazonServiceWithServiceMetadata
 {
-    // slopwatch-ignore: SW002 The legacy metadata test reads this SDK-shaped field by reflection; remove when that fallback is retired.
-    [SuppressMessage("CodeQuality", "S1144:Unused private types or members should be removed", Justification = "SessionReflection reads this SDK-shaped field by name in the legacy fallback.")]
-    // slopwatch-ignore: SW002 The legacy metadata test reads this SDK-shaped field by reflection; remove when that fallback is retired.
-    [SuppressMessage("Performance", "CA1823:Avoid unused private fields", Justification = "SessionReflection reads this SDK-shaped field by name in the legacy fallback.")]
     private static IServiceMetadata serviceMetadata = new MockServiceMetadata();
 
     public MockAmazonServiceWithServiceMetadataClient() : base(DefaultAWSCredentialsIdentityResolver.GetCredentials(), MockClientConfig.CreateDefaultMockClientConfig())

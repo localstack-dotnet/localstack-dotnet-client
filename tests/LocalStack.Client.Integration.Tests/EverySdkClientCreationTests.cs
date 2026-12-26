@@ -1,9 +1,9 @@
-using Type = System.Type;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using LocalStack.Client.Enums;
 using LocalStack.Client.Integration.Tests.SdkContract;
-using System.Linq;
+using Type = System.Type;
 
 namespace LocalStack.Client.Integration.Tests;
 
@@ -21,8 +21,8 @@ public sealed class EverySdkClientCreationTests : IDisposable
 {
     private const string StandardEndpoint = "http://b-host:4566/";
 
-    // Written out independently of the library's detection.
-    private static readonly HashSet<string> RegionRejectingServiceIds = new(StringComparer.Ordinal) { "IoT Data Plane", "IoT Jobs Data Plane", "MediaStore Data" };
+    /// <summary>Written out independently of the library's detection.</summary>
+    private static readonly HashSet<string> RegionRejectingServiceIds = [with(StringComparer.Ordinal), "IoT Data Plane", "IoT Jobs Data Plane", "MediaStore Data"];
 
     private readonly RegionTestEnvironment _environment = new();
 
@@ -31,7 +31,7 @@ public sealed class EverySdkClientCreationTests : IDisposable
         get
         {
             var scenarios = new TheoryData<string, bool, bool, bool>();
-            foreach (string path in new[] { CreationPath.Interface, CreationPath.InterfaceType, CreationPath.ImplementationType })
+            foreach (var path in new[] { CreationPath.Interface, CreationPath.InterfaceType, CreationPath.ImplementationType })
             {
                 scenarios.Add(path, false, false, false);
                 scenarios.Add(path, false, false, true);
@@ -56,12 +56,12 @@ public sealed class EverySdkClientCreationTests : IDisposable
 
         var session = new Session(new SessionOptions("fixture-id", "fixture-secret", "fixture-token", AssertAmazonClient.TestAwsRegion),
             new Config(new ConfigOptions(Constants.LocalStackHost, useSsl, Constants.EdgePort, serviceUrlSetting)), new Utils.SessionReflection());
-        List<Type> clientTypes = SdkClientTypes();
+        var clientTypes = SdkClientTypes();
         var failures = new List<string>();
 
-        foreach (Type clientType in clientTypes)
+        foreach (var clientType in clientTypes)
         {
-            string? failure = Check(session, path, clientType, serviceUrlSetting, standardEndpoint, useSsl);
+            var failure = Check(session, path, clientType, serviceUrlSetting, standardEndpoint, useSsl);
 
             if (failure is not null)
             {
@@ -79,32 +79,38 @@ public sealed class EverySdkClientCreationTests : IDisposable
         ];
 
         Assert.Empty(withoutClient);
-        Assert.True(failures.Count == 0, $"{failures.Count} of {clientTypes.Count} clients broke the precedence:\n" + string.Join("\n", failures));
+        Assert.True(failures.Count == 0, $"{failures.Count} of {clientTypes.Count} clients broke the precedence:\n" + string.Join(Environment.NewLine, failures));
     }
 
     private static string? Check(Session session, string path, Type clientType, bool serviceUrlSetting, bool standardEndpoint, bool useSsl)
     {
         AmazonServiceClient? created = null;
-        Exception? failure = Record.Exception(() => created = Create(session, path, clientType));
+        var failure = Record.Exception(() => created = Create(session, path, clientType));
 
         if (created is null)
         {
             return $"creation failed: {failure?.GetBaseException().Message}";
         }
 
-        using AmazonServiceClient client = created;
+        using var client = created;
+
+        return CheckForm(client, clientType, useSsl) ?? CheckRoute((ClientConfig)client.Config, serviceUrlSetting, standardEndpoint, useSsl);
+    }
+
+    private static string? CheckForm(AmazonServiceClient client, Type clientType, bool useSsl)
+    {
         var clientConfig = (ClientConfig)client.Config;
-        string observed = $"{client.GetType().Name} with ServiceURL={clientConfig.ServiceURL ?? "<null>"}, UseHttp={clientConfig.UseHttp}, " +
-                          $"Proxy={clientConfig.ProxyHost ?? "<null>"}:{clientConfig.ProxyPort}, RegionEndpoint={clientConfig.RegionEndpoint?.SystemName ?? "<null>"}, " +
-                          $"AuthenticationRegion={clientConfig.AuthenticationRegion ?? "<null>"}";
-        bool pathStyle = clientConfig.GetType().GetProperty("ForcePathStyle")?.GetValue(clientConfig) is null or true;
+        var pathStyle = clientConfig.GetType().GetProperty("ForcePathStyle")?.GetValue(clientConfig) is null or true;
 
-        if (client.GetType() != clientType || clientConfig.UseHttp == useSsl || !pathStyle)
-        {
-            return $"expected {clientType.Name}, UseHttp={!useSsl} and path style where the client has it; observed {observed}, path style {pathStyle}";
-        }
+        return client.GetType() == clientType && clientConfig.UseHttp != useSsl && pathStyle
+            ? null
+            : $"expected {clientType.Name}, UseHttp={!useSsl} and path style where the client has it; " +
+              $"observed {client.GetType().Name} with {Describe(clientConfig)}, path style {pathStyle}";
+    }
 
-        bool rejecting = RegionRejectingServiceIds.Contains(clientConfig.ServiceId);
+    private static string? CheckRoute(ClientConfig clientConfig, bool serviceUrlSetting, bool standardEndpoint, bool useSsl)
+    {
+        var rejecting = RegionRejectingServiceIds.Contains(clientConfig.ServiceId);
 
         if (!standardEndpoint && !serviceUrlSetting && !useSsl && !rejecting)
         {
@@ -112,19 +118,25 @@ public sealed class EverySdkClientCreationTests : IDisposable
                    clientConfig.ProxyPort == Constants.EdgePort &&
                    string.Equals(clientConfig.RegionEndpoint?.SystemName, AssertAmazonClient.TestAwsRegion, StringComparison.Ordinal)
                 ? null
-                : "expected the proxy and RegionEndpoint; observed " + observed;
+                : "expected the proxy and RegionEndpoint; observed " + Describe(clientConfig);
         }
 
-        string scheme = useSsl ? "https" : "http";
-        string expectedUrl = standardEndpoint ? StandardEndpoint : $"{scheme}://{Constants.LocalStackHost}:{Constants.EdgePort}/";
+        var scheme = useSsl ? "https" : "http";
+        var expectedUrl = standardEndpoint ? StandardEndpoint : $"{scheme}://{Constants.LocalStackHost}:{Constants.EdgePort}/";
         // An AWS-standard endpoint keeps RegionEndpoint on clients that accept it. Assigning a service URL clears it.
-        string? expectedRegionEndpoint = standardEndpoint && !rejecting ? AssertAmazonClient.TestAwsRegion : null;
-        bool matches = string.Equals(clientConfig.ServiceURL, expectedUrl, StringComparison.Ordinal) && string.IsNullOrEmpty(clientConfig.ProxyHost) &&
-                       string.Equals(clientConfig.AuthenticationRegion, AssertAmazonClient.TestAwsRegion, StringComparison.Ordinal) &&
-                       string.Equals(clientConfig.RegionEndpoint?.SystemName, expectedRegionEndpoint, StringComparison.Ordinal);
+        var expectedRegionEndpoint = standardEndpoint && !rejecting ? AssertAmazonClient.TestAwsRegion : null;
+        var matches = string.Equals(clientConfig.ServiceURL, expectedUrl, StringComparison.Ordinal) && string.IsNullOrEmpty(clientConfig.ProxyHost) &&
+                      string.Equals(clientConfig.AuthenticationRegion, AssertAmazonClient.TestAwsRegion, StringComparison.Ordinal) &&
+                      string.Equals(clientConfig.RegionEndpoint?.SystemName, expectedRegionEndpoint, StringComparison.Ordinal);
 
-        return matches ? null : $"expected ServiceURL {expectedUrl}, no proxy, RegionEndpoint {expectedRegionEndpoint ?? "<null>"}; observed {observed}";
+        return matches
+            ? null
+            : $"expected ServiceURL {expectedUrl}, no proxy, RegionEndpoint {expectedRegionEndpoint ?? "<null>"}; observed {Describe(clientConfig)}";
     }
+
+    private static string Describe(ClientConfig clientConfig) =>
+        $"ServiceURL={clientConfig.ServiceURL ?? "<null>"}, UseHttp={clientConfig.UseHttp}, Proxy={clientConfig.ProxyHost ?? "<null>"}:{clientConfig.ProxyPort}, " +
+        $"RegionEndpoint={clientConfig.RegionEndpoint?.SystemName ?? "<null>"}, AuthenticationRegion={clientConfig.AuthenticationRegion ?? "<null>"}";
 
     private static AmazonServiceClient Create(Session session, string path, Type clientType)
     {
@@ -133,23 +145,22 @@ public sealed class EverySdkClientCreationTests : IDisposable
             return session.CreateClientByImplementation(clientType);
         }
 
-        Type serviceInterface = clientType.GetInterfaces().Single(type => type != typeof(IAmazonService) && typeof(IAmazonService).IsAssignableFrom(type));
+        var serviceInterface = clientType.GetInterfaces().Single(type => type != typeof(IAmazonService) && typeof(IAmazonService).IsAssignableFrom(type));
 
         if (string.Equals(path, CreationPath.InterfaceType, StringComparison.Ordinal))
         {
             return session.CreateClientByInterface(serviceInterface);
         }
 
-        MethodInfo generic = typeof(Session).GetMethods().Single(method => method is { Name: nameof(Session.CreateClientByInterface), IsGenericMethodDefinition: true } &&
+        var generic = typeof(Session).GetMethods().Single(method => method is { Name: nameof(Session.CreateClientByInterface), IsGenericMethodDefinition: true } &&
                                                                             method.GetParameters().Length == 0);
         return (AmazonServiceClient)generic.MakeGenericMethod(serviceInterface).Invoke(session, null)!;
     }
 
     private static List<Type> SdkClientTypes() =>
-        Directory.EnumerateFiles(AppContext.BaseDirectory, "AWSSDK.*.dll")
+        [.. Directory.EnumerateFiles(AppContext.BaseDirectory, "AWSSDK.*.dll")
                  .SelectMany(file => Assembly.Load(AssemblyName.GetAssemblyName(file)).GetExportedTypes())
-                 .Where(type => !type.IsAbstract && typeof(AmazonServiceClient).IsAssignableFrom(type))
-                 .ToList();
+                 .Where(type => !type.IsAbstract && typeof(AmazonServiceClient).IsAssignableFrom(type))];
 
     /// <summary>The library creation path a row uses.</summary>
     private static class CreationPath

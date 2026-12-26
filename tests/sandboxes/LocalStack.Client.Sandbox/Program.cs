@@ -1,4 +1,4 @@
-﻿/*
+/*
  * ==== Default Values ====
  * AwsAccessKeyId: accessKey (It doesn't matter to LocalStack)
  * AwsAccessKey: secretKey (It doesn't matter to LocalStack)
@@ -20,7 +20,7 @@ var sessionOptions = new SessionOptions();
  */
 var configOptions = new ConfigOptions();
 
-ISession session = SessionStandalone.Init().WithSessionOptions(sessionOptions).WithConfigurationOptions(configOptions).Create();
+var session = SessionStandalone.Init().WithSessionOptions(sessionOptions).WithConfigurationOptions(configOptions).Create();
 
 var amazonS3Client = session.CreateClientByImplementation<AmazonS3Client>();
 
@@ -43,7 +43,7 @@ static async Task CreateBucketAndUploadFileAsync(IAmazonS3 s3Client, string buck
         Console.WriteLine("The bucket {0} created", bucketName);
 
         // Retrieve the bucket location.
-        string bucketLocation = await FindBucketLocationAsync(s3Client, bucketName).ConfigureAwait(false);
+        var bucketLocation = await FindBucketLocationAsync(s3Client, bucketName).ConfigureAwait(false);
         Console.WriteLine("The bucket's location: {0}", bucketLocation);
 
         using var fileTransferUtility = new TransferUtility(s3Client);
@@ -65,7 +65,7 @@ static async Task CreateBucketAndUploadFileAsync(IAmazonS3 s3Client, string buck
 static async Task<string> FindBucketLocationAsync(IAmazonS3 client, string bucketName)
 {
     var request = new GetBucketLocationRequest() { BucketName = bucketName };
-    GetBucketLocationResponse response = await client.GetBucketLocationAsync(request).ConfigureAwait(false);
+    var response = await client.GetBucketLocationAsync(request).ConfigureAwait(false);
     var bucketLocation = response.Location.Value;
 
     return bucketLocation;

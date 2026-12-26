@@ -1,10 +1,10 @@
-﻿namespace LocalStack.Build;
+namespace LocalStack.Build.CakeTasks;
 
+/// <summary>Shows which .NET SDK builds.</summary>
 [TaskName("init")]
-#pragma warning disable CA1515 // Cake Frosting discovers tasks using Assembly.GetExportedTypes().
 public sealed class InitTask : FrostingTask<BuildContext>
-#pragma warning restore CA1515
 {
+    /// <inheritdoc />
     public override void Run(BuildContext context)
     {
         ArgumentNullException.ThrowIfNull(context);

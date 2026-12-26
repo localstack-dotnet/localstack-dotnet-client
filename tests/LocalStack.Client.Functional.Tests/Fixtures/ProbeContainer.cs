@@ -17,7 +17,7 @@ internal static class ProbeContainer
         string[] command = [$"/probe/{probeName}.dll", .. arguments, successMessage];
 
         // Copy only the test build's assemblies and runtime metadata, not its working directory or environment.
-        ContainerBuilder builder = new ContainerBuilder($"mcr.microsoft.com/dotnet/runtime:{Environment.Version.Major}.0")
+        var builder = new ContainerBuilder($"mcr.microsoft.com/dotnet/runtime:{Environment.Version.Major}.0")
             .WithNetwork(probeNetwork.Network)
             .WithEntrypoint("dotnet")
             .WithCommand(command)
@@ -26,12 +26,12 @@ internal static class ProbeContainer
                 new UntilExited(), options => options.WithMode(WaitStrategyMode.OneShot).WithTimeout(TimeSpan.FromMinutes(3))))
             .WithCleanUp(true);
 
-        IEnumerable<string> files = Directory.EnumerateFiles(AppContext.BaseDirectory, "*.dll")
+        var files = Directory.EnumerateFiles(AppContext.BaseDirectory, "*.dll")
             .Concat([
                 Path.Combine(AppContext.BaseDirectory, $"{probeName}.runtimeconfig.json"),
                 Path.Combine(AppContext.BaseDirectory, $"{probeName}.deps.json"),
             ]);
-        foreach (string file in files)
+        foreach (var file in files)
         {
             builder = builder.WithResourceMapping(new FileInfo(file), new FileInfo($"/probe/{Path.GetFileName(file)}"));
         }
@@ -44,14 +44,14 @@ internal static class ProbeContainer
     {
         ArgumentNullException.ThrowIfNull(builder);
 
-        IContainer probe = builder.Build();
+        var probe = builder.Build();
         await using (probe.ConfigureAwait(true))
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeout.CancelAfter(TimeSpan.FromMinutes(4));
             await StartWithDiagnosticsAsync(probe, timeout.Token).ConfigureAwait(true);
-            long exitCode = await probe.GetExitCodeAsync(timeout.Token).ConfigureAwait(true);
-            (string stdout, string stderr) = await probe.GetLogsAsync(ct: timeout.Token).ConfigureAwait(true);
+            var exitCode = await probe.GetExitCodeAsync(timeout.Token).ConfigureAwait(true);
+            (var stdout, var stderr) = await probe.GetLogsAsync(ct: timeout.Token).ConfigureAwait(true);
             Assert.True(exitCode == 0 && stdout.Contains(successMessage, StringComparison.Ordinal), $"Probe exited {exitCode}.\n{stdout}\n{stderr}");
         }
     }

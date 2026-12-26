@@ -1,7 +1,5 @@
 namespace LocalStack.Client.Functional.Tests.Fixtures;
 
-// slopwatch-ignore: SW002 xUnit discovers only public test classes.
-[SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "xUnit requires public test classes for discovery.")]
 [Collection(nameof(FixtureEnvironmentCollectionDefinition))]
 public sealed class FixtureConfigurationTests
 {
@@ -19,12 +17,12 @@ public sealed class FixtureConfigurationTests
             ["LocalStack__Session__AwsSessionToken"] = "ambient-token",
             ["LocalStack__Session__RegionName"] = "us-west-2",
         };
-        Dictionary<string, string?> previous = overrides.Keys.ToDictionary(
+        var previous = overrides.Keys.ToDictionary(
             key => key, Environment.GetEnvironmentVariable, StringComparer.Ordinal);
 
         try
         {
-            foreach (KeyValuePair<string, string> item in overrides)
+            foreach (var item in overrides)
             {
                 Environment.SetEnvironmentVariable(item.Key, item.Value);
             }
@@ -43,7 +41,7 @@ public sealed class FixtureConfigurationTests
         }
         finally
         {
-            foreach (KeyValuePair<string, string?> item in previous)
+            foreach (var item in previous)
             {
                 Environment.SetEnvironmentVariable(item.Key, item.Value);
             }

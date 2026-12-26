@@ -40,7 +40,6 @@
     <PackageReference Include="Newtonsoft.Json" />
 
     <PackageReference Include="AutoFixture" />
-    <PackageReference Include="Moq" />
     <PackageReference Include="Testcontainers" />
     <PackageReference Include="Testcontainers.LocalStack" />
     <PackageReference Include="xunit.v3" />

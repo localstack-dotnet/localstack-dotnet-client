@@ -84,7 +84,7 @@ public abstract class BaseCloudFormationScenario : BaseScenario
     /// owns only disappear once deletion completes, so returning early would leave them in the shared container
     /// for whichever test runs next.
     /// </remarks>
-    internal static async Task DeleteStackAndWaitAsync(
+    private static async Task DeleteStackAndWaitAsync(
         IAmazonCloudFormation client, string stackName, TimeSpan pollInterval, TimeSpan timeout, CancellationToken cancellationToken)
     {
         using var deadline = new CloudFormationPollingDeadline(stackName, "DELETE_COMPLETE or stack removal", "not yet observed", timeout, cancellationToken);

@@ -23,7 +23,14 @@ public abstract class LocalStackFixtureBase : IAsyncLifetime, IEmulatorFixture
 
     public async ValueTask DisposeAsync()
     {
-        await LocalStackContainer.DisposeAsync().ConfigureAwait(false);
+        try
+        {
+            await SaveLogAsync().ConfigureAwait(false);
+        }
+        finally
+        {
+            await LocalStackContainer.DisposeAsync().ConfigureAwait(false);
+        }
 
         if (_probeNetwork is not null)
         {
@@ -32,6 +39,9 @@ public abstract class LocalStackFixtureBase : IAsyncLifetime, IEmulatorFixture
 
         GC.SuppressFinalize(this);
     }
+
+    /// <summary>Keeps the log of the container. Nothing here, because an emulator that got the auth token may have written it down.</summary>
+    protected virtual Task SaveLogAsync() => Task.CompletedTask;
 
     internal async Task<ProbeNetwork> GetProbeNetworkAsync()
     {

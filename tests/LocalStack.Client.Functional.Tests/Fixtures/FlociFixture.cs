@@ -25,7 +25,14 @@ public sealed class FlociFixture : IAsyncLifetime, IEmulatorFixture
 
     public async ValueTask DisposeAsync()
     {
-        await _container.DisposeAsync().ConfigureAwait(false);
+        try
+        {
+            await TestContainers.SaveLogAsync(_container).ConfigureAwait(false);
+        }
+        finally
+        {
+            await _container.DisposeAsync().ConfigureAwait(false);
+        }
 
         if (_probeNetwork is not null)
         {

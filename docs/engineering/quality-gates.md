@@ -75,7 +75,6 @@ Accepted, and not in force yet. Until each one lands, a reviewer holds its rule:
 
 - **Size:** the lines of test infrastructure have a ceiling that only falls.
 - **Tests:** a time limit and a hang dump for a test session, and the ban of the system clock.
-- **Documents:** the C# examples compile in CI.
 
 ## Completion gate
 
@@ -147,7 +146,7 @@ The [main workflow](../../.github/workflows/ci-cd.yml) runs these jobs for a pus
 
 | Job | What it does |
 |---|---|
-| Changes | Says whether a pull request changes anything except Markdown and `LICENSE`. If not, only CI result follows |
+| Changes | Says whether a pull request changes anything except Markdown and `LICENSE`; the root `README.md` counts, because a test compiles its examples. If not, only CI result follows |
 | Lint | Builds with the analyzers, then runs `check-source` (Slopwatch, the source rules and the format), `check-catalog` and `check-clones` |
 | Build & Test, for Windows, Linux and macOS | Builds without the analyzers, runs the tests and uploads the results. Only Linux runs the functional tests |
 | Native AOT Tests | Publishes and runs the Native AOT executables, then the consumer of the packed packages, on Windows and Linux |

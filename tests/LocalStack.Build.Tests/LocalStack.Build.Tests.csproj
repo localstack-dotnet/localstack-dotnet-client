@@ -7,6 +7,13 @@
     <ProjectReference Include="../../build/LocalStack.Build/LocalStack.Build.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- What the examples of the README need. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../src/LocalStack.Client.Extensions/LocalStack.Client.Extensions.csproj" />
+    <PackageReference Include="AWSSDK.S3" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Cake.Testing" />
     <PackageReference Include="Moq" />
     <PackageReference Include="xunit.v3" />

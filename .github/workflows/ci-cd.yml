@@ -47,7 +47,8 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
         run: |
-          if [ "$EVENT" = pull_request ] && git diff --quiet HEAD^1 HEAD -- . ':(exclude)*.md' ':(exclude)LICENSE'; then
+          # The README of the root is code too: both packages ship it, and a test compiles its examples.
+          if [ "$EVENT" = pull_request ] && git diff --quiet HEAD^1 HEAD -- . ':(exclude)*.md' ':(exclude)LICENSE' && git diff --quiet HEAD^1 HEAD -- README.md; then
             echo "build=false" >> "$GITHUB_OUTPUT"
           else
             echo "build=true" >> "$GITHUB_OUTPUT"

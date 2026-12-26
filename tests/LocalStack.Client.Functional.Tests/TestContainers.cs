@@ -1,3 +1,5 @@
+using DotNet.Testcontainers.Containers;
+
 namespace LocalStack.Client.Functional.Tests;
 
 internal static class TestContainers
@@ -18,5 +20,21 @@ internal static class TestContainers
         }
 
         return builder;
+    }
+
+    /// <summary>Writes the log of an emulator beside the test report, so that a test that failed in CI can be read from both sides.</summary>
+    /// <remarks>Never for a container that got the auth token: CI publishes the file, and nobody can promise that no form of the token stands in it.</remarks>
+    public static async Task SaveLogAsync(IContainer container)
+    {
+        if (container.State == TestcontainersStates.Undefined)
+        {
+            return;
+        }
+
+        (var output, var errors) = await container.GetLogsAsync().ConfigureAwait(false);
+        // The program runs in bin/<configuration>/<framework> of its project, and CI uploads TestResults of each project.
+        var results = Path.GetFullPath("../../../TestResults", AppContext.BaseDirectory);
+        Directory.CreateDirectory(results);
+        await File.WriteAllTextAsync(Path.Combine(results, $"{container.Name.TrimStart('/')}.log"), output + errors).ConfigureAwait(false);
     }
 }

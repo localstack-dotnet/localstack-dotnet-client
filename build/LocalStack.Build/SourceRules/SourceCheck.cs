@@ -8,6 +8,9 @@ internal sealed class SourceCheck(BuildContext context)
     private static readonly string[] Folders = ["src", "build", "tests"];
     private static readonly string[] Kinds = ["*.cs", "*.csproj", "*.props", "*.targets"];
 
+    /// <summary>The endings by which the compiler takes a file for generated.</summary>
+    private static readonly string[] GeneratedNames = [".g.cs", ".g.i.cs", ".generated.cs", ".designer.cs"];
+
     /// <summary>The two files that may set an analyzer.</summary>
     private static readonly string[] Settings = [".editorconfig", ".globalconfig"];
 
@@ -49,7 +52,7 @@ internal sealed class SourceCheck(BuildContext context)
             return [];
         }
 
-        if (path.EndsWith(".g.cs", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".designer.cs", StringComparison.OrdinalIgnoreCase))
+        if (GeneratedNames.Any(name => path.EndsWith(name, StringComparison.OrdinalIgnoreCase)))
         {
             return [$"{path}: with this name no analyzer reads the file. Give it another one."];
         }

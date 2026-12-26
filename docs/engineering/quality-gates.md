@@ -45,14 +45,16 @@ never roll back the policy globally. A suppression of any kind follows the
   The check is there for a mistake in good faith. Whoever wants to get around it can, and the reviewer sees it.
 - No C# file is longer than 800 lines. Three files of published tests are longer; each has its own limit, which
   only falls ([`FileSizeRule`](../../build/LocalStack.Build/SourceRules/FileSizeRule.cs)).
-- `check-clones` runs the pinned jscpd over the hand-written C#, with a minimum of 50 tokens. It fails on a copy
+- `check-clones` runs the pinned jscpd over the hand-written C#, from 50 tokens and five lines on. It fails on a copy
   that the committed list of the folder does not hold (`build/jscpd/*.baseline.json`), on an entry of the list
   whose copy is gone, and above the ceiling of `build/` or `tests/`, which only falls. When a copy is right,
   `--accept-clones true` writes the lists; the pull request says why.
 - The public API of both packages stands as text in `PublicAPI/` of each project. The build refuses a public
   member that the text does not name, and a line whose member is gone or different, on every target framework.
   An addition goes into `PublicAPI.Unshipped.txt`:
-  `dotnet format analyzers <project> --no-restore --severity warn --diagnostics RS0016` writes it.
+  `dotnet format analyzers <project> --no-restore --include-generated --severity warn --diagnostics RS0016` writes it.
+  The command does not know the target: a member that only .NET 10 and later have belongs into
+  `PublicAPI.Shipped.Modern.txt`, so move its line there.
 - `AnalysisLevel` is a number, because `latest` means another set of rules with each .NET SDK.
 - `LangVersion=15.0` is a deliberate numeric pin. Never replace it with `latest`.
 - C# 15 on net472 and netstandard2.0 is unsupported by the platform documentation but deliberate

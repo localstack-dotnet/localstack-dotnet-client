@@ -7,7 +7,7 @@ internal static partial class SuppressionRule
     [GeneratedRegex(@"^#\s*(pragma\s+warning|nullable\s+disable)\b|\b(Unconditional)?SuppressMessage(Attribute)?\b|\bGeneratedCode(Attribute)?\b", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
     private static partial Regex InCode { get; }
 
-    [GeneratedRegex(@"<(NoWarn|WarningsNotAsErrors|MSBuildWarningsAsMessages|CodeAnalysisRuleSet|GlobalAnalyzerConfigFiles|EditorConfigFiles)\b|<(Analyzer|PackageReference)\s+Remove\b|<(TreatWarningsAsErrors|MSBuildTreatWarningsAsErrors|CodeAnalysisTreatWarningsAsErrors|RunAnalyzers|RunAnalyzersDuringBuild|EnableNETAnalyzers|EnforceCodeStyleInBuild|GenerateDocumentationFile|EnablePackageValidation)\b[^>]*>\s*false\b|<AnalysisMode\w*\b[^>]*>\s*(?!All\b)|<Nullable\b[^>]*>\s*(?!enable\b)", RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
+    [GeneratedRegex(@"<(NoWarn|WarningsNotAsErrors|MSBuildWarningsAsMessages|CodeAnalysisRuleSet|GlobalAnalyzerConfigFiles|EditorConfigFiles)\b|<(Analyzer|PackageReference)\s+Remove\b|<(TreatWarningsAsErrors|MSBuildTreatWarningsAsErrors|CodeAnalysisTreatWarningsAsErrors|RunAnalyzers|RunAnalyzersDuringBuild|EnableNETAnalyzers|EnforceCodeStyleInBuild|GenerateDocumentationFile|EnablePackageValidation)\b[^>]*>\s*false\b|<AnalysisMode\w*\b[^>]*>(?!\s*All\b)|<Nullable\b[^>]*>(?!\s*enable\b)", RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
     private static partial Regex InProject { get; }
 
     [GeneratedRegex("\"(\\\\.|[^\"\\\\])*\"", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]

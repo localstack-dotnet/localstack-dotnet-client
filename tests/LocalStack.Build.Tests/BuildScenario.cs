@@ -8,7 +8,7 @@ using Path = System.IO.Path;
 
 namespace LocalStack.Build.Tests;
 
-/// <summary>A repository on Cake's own disk in memory, and the build that looks at it. Nothing reaches the real disk or starts a program.</summary>
+/// <summary>A repository on Cake's own disk in memory, and the build that looks at it. Nothing writes to the real disk or starts a program.</summary>
 internal sealed class BuildScenario
 {
     private const string Root = "/repo";

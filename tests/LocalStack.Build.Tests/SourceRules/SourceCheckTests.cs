@@ -46,6 +46,7 @@ public sealed class SourceCheckTests
 
     [Theory]
     [InlineData("src/A/B.g.cs")]
+    [InlineData("src/A/B.generated.cs")]
     [InlineData("tests/A/B.Designer.cs")]
     public void Check_Should_Refuse_A_Name_That_No_Analyzer_Reads(string path) =>
         Assert.StartsWith($"{path}: with this name", Assert.Single(new SourceCheck(_scenario.With(path, "namespace A;\n").Context).Find()), StringComparison.Ordinal);

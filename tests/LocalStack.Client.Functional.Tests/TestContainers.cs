@@ -31,9 +31,9 @@ internal static class TestContainers
             return;
         }
 
-        (string output, string errors) = await container.GetLogsAsync().ConfigureAwait(false);
+        (var output, var errors) = await container.GetLogsAsync().ConfigureAwait(false);
         // The program runs in bin/<configuration>/<framework> of its project, and CI uploads TestResults of each project.
-        string results = Path.GetFullPath("../../../TestResults", AppContext.BaseDirectory);
+        var results = Path.GetFullPath("../../../TestResults", AppContext.BaseDirectory);
         Directory.CreateDirectory(results);
         await File.WriteAllTextAsync(Path.Combine(results, $"{container.Name.TrimStart('/')}.log"), output + errors).ConfigureAwait(false);
     }

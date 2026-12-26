@@ -19,7 +19,7 @@ review your changes yourself before you submit them, and be ready to explain the
    branch for you.
 2. **Change one thing.** A pull request that does one thing is reviewed sooner.
 3. **Run the check that applies.**
-   - A change to only Markdown files or `LICENSE` needs no local check.
+   - A change to only Markdown files or `LICENSE` needs no local check, except the root `README.md`: a test compiles its examples.
    - Any other change needs the local check: see [Build and test](#build-and-test).
 4. **Open the pull request against the current integration branch, `release/4.0`.** `master` holds the
    last release. Fill in the [pull request template](PULL_REQUEST_TEMPLATE.md): what changed and why, the linked issue, and
@@ -28,7 +28,7 @@ review your changes yourself before you submit them, and be ready to explain the
 Then:
 
 - **CI.** Your pull request shows the `CI result` check. A code change runs on Windows, Linux and macOS.
-  A pull request that changes only Markdown or `LICENSE` skips the build and the tests.
+  A pull request that changes only Markdown (without the root `README.md`) or `LICENSE` skips the build and the tests.
 - **Review.** The maintainer reviews the change. We aim to respond within 48 hours.
 - **Merge.** When its `CI result` check is green and the review found nothing blocking, the pull request
   can merge. [Commits and CI](../docs/engineering/workflow.md#commits-and-ci) has the exact rules. The

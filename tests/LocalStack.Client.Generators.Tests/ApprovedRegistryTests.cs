@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Xunit;
@@ -10,7 +11,7 @@ namespace LocalStack.Client.Generators.Tests;
 /// <summary>Shows what the generator writes, for one small application. The text is code in every application that uses the library.</summary>
 public sealed class ApprovedRegistryTests
 {
-    // Each class shows one form: with metadata and path style, without metadata, with a choice of configurations, and with none that fits.
+    /// <summary>Each class shows one form: with metadata and path style, without metadata, with a choice of configurations, and with none that fits.</summary>
     private const string Application = """
         namespace Shop {
             using Amazon.Runtime;
@@ -37,14 +38,15 @@ public sealed class ApprovedRegistryTests
         """;
 
     [Fact]
-    public void Generator_Should_Write_The_Approved_Registry()
+    public async Task Generator_Should_Write_The_Approved_Registry()
     {
-        string written = WithLineFeeds(Generate());
+        var written = WithLineFeeds(Generate());
 
         // After an intended change, copy this file over ApprovedRegistry.txt and read the difference before the commit.
-        File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "WrittenRegistry.txt"), written);
+        await File.WriteAllTextAsync(Path.Combine(AppContext.BaseDirectory, "WrittenRegistry.txt"), written, TestContext.Current.CancellationToken);
+        var approved = await ReadApprovedAsync();
 
-        Assert.Equal(ReadApproved(), written);
+        Assert.Equal(approved, written);
     }
 
     private static string Generate()
@@ -59,14 +61,14 @@ public sealed class ApprovedRegistryTests
         return CSharpGeneratorDriver.Create(new AwsRegistryGenerator()).RunGenerators(application).GetRunResult().GeneratedTrees.Single().ToString();
     }
 
-    private static string ReadApproved()
+    private static async Task<string> ReadApprovedAsync()
     {
-        using Stream approved = typeof(ApprovedRegistryTests).Assembly.GetManifestResourceStream("ApprovedRegistry.txt")!;
-        using var reader = new StreamReader(approved);
+        using var reader = new StreamReader(typeof(ApprovedRegistryTests).Assembly.GetManifestResourceStream("ApprovedRegistry.txt")!);
+        var approved = await reader.ReadToEndAsync(TestContext.Current.CancellationToken);
 
-        return WithLineFeeds(reader.ReadToEnd());
+        return WithLineFeeds(approved);
     }
 
-    // The generator ends a line as the system that builds does.
+    /// <summary>The generator ends a line as the system that builds does.</summary>
     private static string WithLineFeeds(string text) => text.Replace("\r\n", "\n", StringComparison.Ordinal);
 }

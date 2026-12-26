@@ -1,7 +1,5 @@
 #if NET10_0_OR_GREATER
 using System.Threading.Tasks;
-using LocalStack.Client.Utils;
-using LocalStack.Tests.Common.Mocks.MockServiceClients;
 
 namespace LocalStack.Client.Tests;
 

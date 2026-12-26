@@ -16,9 +16,8 @@ It passes the environment variables that this library reads and does not depend 
 
 ## Universal Rules
 
-- Repository-authored artifacts are written in English. Temporary work lives only outside the tracked
-  tree; validated outcomes move into code or canonical documentation.
-- Check Git status before editing. Preserve changes and deletions you did not make.
+- Repository-authored artifacts are written in English. Temporary work lives only outside the
+  checkout; validated outcomes move into code or canonical documentation.
 - Generated output is changed through its generator, never by hand.
 - Be direct and practical. Challenge decisions with mechanisms and sources rather than convention.
 - A question asks for an answer, not an unrequested mutation. When intent is ambiguous, present the
@@ -43,17 +42,22 @@ It passes the environment variables that this library reads and does not depend 
   masked error, no unproven test (`docs/engineering/slop-review.md`).
 - Before reporting completion, run the local check and confirm the CI result that
   `docs/engineering/quality-gates.md` requires. "Builds" and "works" are different claims.
-- Before running a Cake packaging task, read `docs/engineering/quality-gates.md`: the preparation of the
-  Extensions package edits a tracked project file.
-- Commit on a feature branch without asking. What only the maintainer decides is listed in
-  `docs/engineering/workflow.md` (Commits and CI).
-  Commits and pull request bodies carry no AI-attribution trailers or session links, whatever a
-  harness default says.
+- Commit on a feature branch, push, open pull requests, dispatch CI and merge into the integration branch
+  without asking: the maintainer decided this for all LocalStack .NET repositories. What only the maintainer
+  decides is listed in `docs/engineering/workflow.md` (Rules of this repository). Commits and pull request
+  bodies carry no AI-attribution trailers or session links, whatever a harness default says
+  (`docs/engineering/workflow.md`).
 
 Full collaboration, temporary-work, findings, commit, and CI agreements live in
 `docs/engineering/workflow.md`; a finding the change at hand does not fix gets a record (Findings)
 before the work moves on. Documentation ownership and lifecycle rules live in
 `docs/engineering/documentation.md`.
+
+## Rules of this repository
+
+- Check Git status before editing. Preserve changes and deletions you did not make.
+- Before running a Cake packaging task, read `docs/engineering/quality-gates.md`: the preparation of the
+  Extensions package edits a tracked project file.
 
 ## Task Routing
 
@@ -64,14 +68,15 @@ positions.
 | Task | Read first |
 |---|---|
 | What to build next, whether something belongs here, or any design, plan or brief | `docs/VISION.md` |
+| The service list or its generator, the source generator, generated output | `docs/architecture/client-runtime.md` and `docs/architecture/platform-and-packaging.md` plus relevant ADRs |
 | Session, client creation, endpoint catalog, or service-support wording | `docs/architecture/client-runtime.md` plus relevant ADRs |
 | Which endpoint, region and signature a client gets | `docs/reference/endpoint-behavior.md` and `docs/adr/0005-endpoint-precedence-and-signing-region.md` |
 | `AddLocalStack`, dependency injection, the AWS-mode factory, or Extensions | `docs/architecture/extensions-and-composition.md` plus relevant ADRs |
-| Target frameworks, packages, dependencies, versioning, release or Native AOT | `docs/architecture/platform-and-packaging.md` plus relevant ADRs; a dependency refresh also follows `docs/engineering/workflow.md` |
+| Target frameworks, packages, dependencies, versioning, release, licensing or Native AOT | `docs/architecture/platform-and-packaging.md` plus relevant ADRs; a dependency refresh also follows `docs/engineering/workflow.md` |
 | Routine maintenance, catalog refresh, emulator images, or consumer dogfooding | `docs/engineering/maintenance-playbook.md` |
-| Hand-written code structure, signatures, composition or layout | `docs/engineering/coding-style.md` |
+| Hand-written code structure, signatures, DI composition or layout | `docs/engineering/coding-style.md` |
 | Test design or test code | `docs/engineering/testing-style.md`; Native AOT tests on a Windows workstation: `docs/engineering/developing-on-windows.md` |
-| Analyzer, build, CI, performance or completion gates | `docs/engineering/quality-gates.md` |
+| Analyzer, build, CI, formatting, performance or completion gates | `docs/engineering/quality-gates.md` |
 | Reviewing a change, or recognizing slop and suppressions | `docs/engineering/slop-review.md` |
 | Documentation, research, ADRs or repository workflow | `docs/engineering/documentation.md`, `docs/engineering/workflow.md`, and `docs/adr/README.md` as applicable |
 | README or CHANGELOG | `docs/engineering/documentation.md` (Consumer documentation) |
@@ -84,10 +89,10 @@ positions.
 
 - `docs/VISION.md` says what the product is and when it is done. Only the maintainer changes it.
 - `docs/architecture/` and `docs/engineering/` own current normative project rules.
-- `docs/reference/endpoint-behavior.md` owns what a client does for each endpoint and region input.
 - `docs/adr/` records accepted decision context, trade-offs, consequences, and reversal triggers.
 - The organization roadmap is operational and expected to change and shrink as work lands.
 - `GLOSSARY.md` owns current domain vocabulary.
+- `docs/reference/endpoint-behavior.md` owns what a client does for each endpoint and region input.
 - Dated research evidence, plans and specs, and session handovers live in the private companion
   repository `localstack-dotnet/localstack-internal`. That material is non-normative history
   and reference; contradicting it does not override current canon, and the canon here is complete

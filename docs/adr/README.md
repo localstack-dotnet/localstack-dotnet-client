@@ -12,10 +12,10 @@ and reversal triggers where they exist. Dated evidence lives in the private comp
 and is cited inline as prose, not promoted into current policy. [`AGENTS.md`](../../AGENTS.md) routes each task to
 the relevant canon.
 
-The current rule and its ADR must agree. If they appear to diverge, stop and use the
-[deviation protocol](../engineering/deviation-protocol.md) rather than choosing one silently. A material decision reversal updates the current canon
-and either revises the existing record deliberately or supersedes it with a new ADR; git and dated
-research retain the historical chain.
+The current rule and its ADR must agree. If they appear to diverge, stop and use the [deviation
+protocol](../engineering/deviation-protocol.md) rather than choosing one silently. A material decision
+reversal updates the current canon and either revises the existing record deliberately or supersedes it with a
+new ADR; git and dated research retain the historical chain.
 
 ## When to write an ADR
 

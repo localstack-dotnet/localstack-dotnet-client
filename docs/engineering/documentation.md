@@ -22,7 +22,8 @@ maintenance.
 | Security support | `.github/SECURITY.md` | Which releases receive security patches, and how to report a vulnerability |
 
 Dated research evidence and session operations live in a private companion repository
-(`localstack-dotnet/localstack-internal`); the canonical documentation here is complete without it.
+(`localstack-dotnet/localstack-internal`); the canonical documentation here is complete
+without it.
 
 Repository files and current canonical documents beat memory, dated research, transient plans, and
 handoffs. If two current canonical sources appear to disagree, do not pick a winner silently; use
@@ -54,49 +55,60 @@ Every hand-written document under `docs/` carries a `Date:` line.
 - Where a `Date:` records a historical snapshot rather than a current state, an editorial
   correction does not rewrite it.
 
-A sentence that must change when a task completes belongs in the organization roadmap or a temporary
+A sentence that must change when a task completes belongs in the roadmap or a temporary
 handoff, not in evergreen architecture or engineering canon. Keep affected documentation current in
-the same change as code; documentation is not follow-up work. A change that makes the roadmap untrue
-corrects it there, in the same working session.
+the same change as code; documentation is not follow-up work.
 
 ## References
 
 References point one way: documentation may cite code, but code artifacts never cite documentation.
-Comments in source, project files, workflows, and generated files explain the status quo locally; they
-do not point to movable prose or narrate decision history. One exception: code and tests may name a row
-id of the [endpoint behavior reference](../reference/endpoint-behavior.md).
+Comments in source, project files, workflows, and generated files explain the
+status quo locally; they do not point to movable prose or narrate decision history.
+Tests that name a row id of the [endpoint behavior reference](../reference/endpoint-behavior.md) are open debt.
 
 Canonical documents — architecture, engineering, ADRs, and `GLOSSARY.md` — never point at the
 private companion repository's paths or numbering (research-log questions, sessions, document
 numbers) or at the roadmap's content, which moves as work lands. Dated evidence is cited inline
 by date and title, for example: internal research, 2026-11-29, "Endpoint precedence
-design". Naming the roadmap as the home of operational state, as the table above and `AGENTS.md` do, is
-routing, not a reference.
+design". Naming the roadmap as the home of operational state, as the table above and `AGENTS.md`
+do, is routing, not a reference.
 
 Audience decides placement. Knowledge for consumers of the packages belongs in the consumer
 documentation; knowledge shared by maintainers and agents belongs in architecture, engineering,
 ADR, domain, or operational documents; guidance needed only by coding agents belongs in
 `AGENTS.md` or the private companion repository.
 
-ADRs are created lazily under the criteria in the [ADR guide](../adr/README.md). Handovers are consumed against live
-Git and GitHub, then deleted when the follow-up ships or a newer handoff supersedes them.
+ADRs are created lazily under the criteria in the [ADR guide](../adr/README.md). Handovers are consumed against
+live Git and GitHub, then deleted when the follow-up ships or a newer handoff supersedes them.
 
 ## Consumer documentation
 
 `README.md` and `CHANGELOG.md` speak to people using the packages.
 
-- A change that alters what a consumer sees updates the README section that describes it, in the same
-  pull request. Both packages ship the README: the copies in `src/LocalStack.Client/` and
-  `src/LocalStack.Client.Extensions/` stay byte for byte equal to the one at the root.
+- A change that alters what a consumer sees updates the README section that describes it,
+  in the same pull request.
+- Every `csharp` fence in `README.md` is a complete example that compiles, except a deliberate fragment, which
+  carries `<!-- snippet: fragment -->` on the line directly above its fence; use it only where no complete form
+  exists.
 - `CHANGELOG.md` gets an entry under "Unreleased" for every user-facing change, in the same pull
   request. A released section is the delta from the previous published package: it states the
   status quo a consumer upgrading from that package meets, never the order of intermediate commits
   or previews. A break stands under "Breaking changes" and nowhere else.
-- The README shows the project's status through BadgeSmith (`api.localstackfor.net`): one test-result
-  badge per CI operating system, and one nuget.org badge and one GitHub Packages badge per package a
-  consumer installs. CI posts each operating system's test counts from `master` pushes, and a failed
-  post never fails CI; the workflow's comments own the mechanics. Each badge URL is checked live before
-  it is committed. Check the actual package feed before claiming that a version is published.
-- Consumer documentation names the AWS SDK or an emulator where its behaviour matters, but never sends
-  a reader to upstream's code, issues or documentation to learn how this library behaves; what a
-  consumer needs is stated here.
+- The README shows the project's status through BadgeSmith
+  (`api.localstackfor.net`): one test-result badge per CI operating system, and one nuget.org badge
+  and one GitHub Packages badge per package a consumer installs, each with `?prerelease=true` while
+  its feed carries only prereleases. CI posts each operating system's test counts from `master`
+  pushes through BadgeSmith's pinned `update-test-badge` action, and a failed post never fails CI;
+  the workflow's comments own the mechanics. Each badge URL is checked live before it is committed.
+- Consumer documentation names upstream where its behaviour matters, but never sends a
+  reader to upstream's code, issues or documentation to learn how this package behaves; what a consumer
+  needs is stated here.
+
+## Rules of this repository
+
+- Both packages ship the README: the copies in `src/LocalStack.Client/` and `src/LocalStack.Client.Extensions/`
+  stay byte for byte equal to the one at the root.
+- A change that makes the roadmap untrue corrects it there, in the same working session. The roadmap is in
+  another repository, so it cannot move in the same pull request.
+- A merged change is not a published package. Check the actual package feed before claiming that a version is
+  published.

@@ -24,7 +24,8 @@ public sealed partial class ReadmeExamplesTests
         string[] examples = [.. Example.Matches(readme.ReplaceLineEndings("\n")).Select(match => match.Groups["code"].Value)];
 
         Assert.NotEmpty(examples);
-        Assert.All(examples, example => Assert.Empty(FindErrors(CompleteProgram(example, examples[0]))));
+        string[] errors = [.. examples.SelectMany(example => FindErrors(CompleteProgram(example, examples[0])).Select(error => $"{error}\n{example}"))];
+        Assert.True(errors.Length == 0, string.Join('\n', errors));
     }
 
     /// <summary>An example without <c>using</c> lines goes on with the program of the quick start.</summary>

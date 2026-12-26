@@ -82,6 +82,8 @@ public class Session : IConfigurableSession
         var credentials = new SessionAWSCredentials(_sessionOptions.AwsAccessKeyId, _sessionOptions.AwsAccessKey, _sessionOptions.AwsSessionToken);
 
         ClientConfig clientConfig = factory.CreateConfig();
+        // Without a provider the SDK takes a token from the environment or the developer's sign-in, and prefers it to the credentials.
+        clientConfig.AWSTokenProvider = new AWSTokenProviderChain();
         factory.ForcePathStyle(clientConfig);
         new EndpointPolicy(endpoint, options.UseSsl, useServiceUrl, _sessionOptions.RegionName).Apply(clientConfig, factory);
 

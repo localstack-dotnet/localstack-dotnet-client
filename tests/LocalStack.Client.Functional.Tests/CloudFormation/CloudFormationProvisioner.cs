@@ -22,9 +22,9 @@ internal sealed partial class CloudFormationProvisioner
         try
         {
             var request = new DescribeStacksRequest { StackName = resource.Name };
-            DescribeStacksResponse? response = await _amazonCloudFormation.DescribeStacksAsync(request, cancellationToken).ConfigureAwait(false);
+            var response = await _amazonCloudFormation.DescribeStacksAsync(request, cancellationToken).ConfigureAwait(false);
 
-            Stack? stack = response.Stacks?.FirstOrDefault();
+            var stack = response.Stacks?.FirstOrDefault();
 
             // Capture the CloudFormation stack output parameters on to the Aspire CloudFormation resource. This
             // allows projects that have a reference to the stack have the output parameters applied to the
@@ -48,7 +48,7 @@ internal sealed partial class CloudFormationProvisioner
     private async Task ProcessCloudFormationTemplateResourceAsync(CloudFormationResource resource, CancellationToken cancellationToken = default)
     {
         var executor = new CloudFormationStackExecutor(_amazonCloudFormation, resource, _logger);
-        Stack? stack = await executor.ExecuteTemplateAsync(cancellationToken).ConfigureAwait(false);
+        var stack = await executor.ExecuteTemplateAsync(cancellationToken).ConfigureAwait(false);
 
         if (stack != null)
         {
@@ -56,7 +56,7 @@ internal sealed partial class CloudFormationProvisioner
 
             if (_logger.IsEnabled(LogLevel.Information))
             {
-                foreach (Output? output in stack.Outputs)
+                foreach (var output in stack.Outputs)
                 {
                     LogOutput(_logger, output.OutputKey, output.OutputValue);
                 }

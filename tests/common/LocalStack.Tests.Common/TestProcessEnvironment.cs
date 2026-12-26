@@ -45,8 +45,8 @@ internal sealed class TestProcessEnvironment : IDisposable
     private void PinProfileDefaults()
     {
         Directory.CreateDirectory(_profiles);
-        string config = Path.Combine(_profiles, "config");
-        string credentials = Path.Combine(_profiles, "credentials");
+        var config = Path.Combine(_profiles, "config");
+        var credentials = Path.Combine(_profiles, "credentials");
         File.WriteAllText(config, string.Empty);
         File.WriteAllText(credentials, string.Empty);
 

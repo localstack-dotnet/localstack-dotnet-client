@@ -54,7 +54,7 @@ internal sealed class InterfaceClientFactory(Type serviceInterfaceType, ISession
 #endif
     private static AmazonServiceClient? CreateByReflection(Type clientType, AWSCredentials credentials, ClientConfig clientConfig)
     {
-        ConstructorInfo? constructor = clientType.GetConstructor(new[] { typeof(AWSCredentials), clientConfig.GetType() });
+        var constructor = clientType.GetConstructor(new[] { typeof(AWSCredentials), clientConfig.GetType() });
 
         return (AmazonServiceClient?)constructor?.Invoke(new object[] { credentials, clientConfig });
     }

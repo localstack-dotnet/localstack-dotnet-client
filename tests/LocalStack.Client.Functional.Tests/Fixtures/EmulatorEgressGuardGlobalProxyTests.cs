@@ -13,8 +13,8 @@ public sealed class EmulatorEgressGuardGlobalProxyTests
     public void Global_Proxy_Settings_Should_Not_Count_As_The_Transport_Proxy()
     {
         EmulatorEgressGuard.Allow(new Uri("http://emulator-a:4566/"));
-        string? host = AWSConfigs.ProxyConfig.Host;
-        int? port = AWSConfigs.ProxyConfig.Port;
+        var host = AWSConfigs.ProxyConfig.Host;
+        var port = AWSConfigs.ProxyConfig.Port;
         try
         {
             AWSConfigs.ProxyConfig.Host = "emulator-a";

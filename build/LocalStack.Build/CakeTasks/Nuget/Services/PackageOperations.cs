@@ -18,8 +18,8 @@ internal static partial class PackageOperations
     /// <param name="packageId">The package identifier</param>
     public static void PackSinglePackage(BuildContext context, string packageId)
     {
-        string effectiveVersion = context.EffectivePackageVersion;
-        string packageTargetFrameworks = context.GetPackageTargetFrameworks(packageId);
+        var effectiveVersion = context.EffectivePackageVersion;
+        var packageTargetFrameworks = context.GetPackageTargetFrameworks(packageId);
 
         ConsoleHelper.WritePackageInfoTable(packageId, effectiveVersion, packageTargetFrameworks, context.BuildConfiguration, context.PackageSource);
 
@@ -43,8 +43,8 @@ internal static partial class PackageOperations
     /// <param name="packageId">The package identifier</param>
     public static void PublishSinglePackage(BuildContext context, string packageId)
     {
-        string effectiveVersion = context.EffectivePackageVersion;
-        string packageTargetFrameworks = context.GetPackageTargetFrameworks(packageId);
+        var effectiveVersion = context.EffectivePackageVersion;
+        var packageTargetFrameworks = context.GetPackageTargetFrameworks(packageId);
 
         ValidatePublishInputs(context, packageId);
 
@@ -82,7 +82,7 @@ internal static partial class PackageOperations
     {
         context.EnsureDirectoryExists(context.ArtifactOutput);
 
-        if (!context.PackageIdProjMap.TryGetValue(packageId, out FilePath? packageCsProj) || packageCsProj == null)
+        if (!context.PackageIdProjMap.TryGetValue(packageId, out var packageCsProj) || packageCsProj == null)
         {
             throw new ArgumentException($"Unknown package ID: {packageId}", nameof(packageId));
         }
@@ -102,15 +102,15 @@ internal static partial class PackageOperations
 
     private static void PublishPackage(BuildContext context, string packageId, string version)
     {
-        ConvertableFilePath packageFile = context.ArtifactOutput + context.File($"{packageId}.{version}.nupkg");
+        var packageFile = context.ArtifactOutput + context.File($"{packageId}.{version}.nupkg");
 
         if (!context.FileExists(packageFile))
         {
             throw new FileNotFoundException($"The specified {packageFile.Path} package file does not exist", packageFile.Path.FullPath);
         }
 
-        string? packageSecret = context.PackageSecret;
-        string packageSource = context.PackageSourceMap[context.PackageSource];
+        var packageSecret = context.PackageSecret;
+        var packageSource = context.PackageSourceMap[context.PackageSource];
 
         ConsoleHelper.WriteUpload($"Publishing {packageId} to {context.PackageSource}...");
 
@@ -151,7 +151,7 @@ internal static partial class PackageOperations
 
     private static void ValidatePackageVersion(BuildContext context, string packageId, string version)
     {
-        Match match = PackageVersionPattern.Match(version);
+        var match = PackageVersionPattern.Match(version);
 
         if (!match.Success)
         {
@@ -166,13 +166,13 @@ internal static partial class PackageOperations
 
         try
         {
-            string packageSource = context.PackageSourceMap[context.PackageSource];
+            var packageSource = context.PackageSourceMap[context.PackageSource];
             var nuGetListSettings = new NuGetListSettings { AllVersions = false, Source = [packageSource] };
-            NuGetListItem nuGetListItem = context.NuGetList(packageId, nuGetListSettings).Single(item => string.Equals(item.Name, packageId, StringComparison.Ordinal));
-            string latestPackVersionStr = nuGetListItem.Version;
+            var nuGetListItem = context.NuGetList(packageId, nuGetListSettings).Single(item => string.Equals(item.Name, packageId, StringComparison.Ordinal));
+            var latestPackVersionStr = nuGetListItem.Version;
 
-            Version packageVersion = Version.Parse(version);
-            Version latestPackVersion = Version.Parse(latestPackVersionStr);
+            var packageVersion = Version.Parse(version);
+            var latestPackVersion = Version.Parse(latestPackVersionStr);
 
             if (packageVersion <= latestPackVersion)
             {
@@ -191,7 +191,7 @@ internal static partial class PackageOperations
     /// <summary>Gives the later steps of a GitHub Actions job the version.</summary>
     private static void OutputVersionToGitHubActions(BuildContext context, string version)
     {
-        IGitHubActionsProvider gitHub = context.GitHubActions();
+        var gitHub = context.GitHubActions();
 
         if (gitHub.IsRunningOnGitHubActions)
         {

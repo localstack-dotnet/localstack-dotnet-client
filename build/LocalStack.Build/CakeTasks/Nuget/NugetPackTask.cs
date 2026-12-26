@@ -27,7 +27,7 @@ public sealed class NugetPackTask : FrostingTask<BuildContext>
 
     private static void PackAllPackages(BuildContext context)
     {
-        foreach (string packageId in context.PackageIdProjMap.Keys)
+        foreach (var packageId in context.PackageIdProjMap.Keys)
         {
             ConsoleHelper.WriteInfo($"Creating package: {packageId}");
             PackageOperations.PackSinglePackage(context, packageId);

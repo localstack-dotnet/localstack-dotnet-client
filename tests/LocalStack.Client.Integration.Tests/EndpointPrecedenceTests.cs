@@ -18,7 +18,7 @@ public sealed class EndpointPrecedenceTests : IDisposable
     [Theory, InlineData(false), InlineData(true)]
     public void Service_Specific_Profile_Endpoint_Should_Move_Only_That_Service(bool serviceUrlSetting)
     {
-        Profile profile = _profiles.Write("services = svc\n[services svc]\ns3 =\n  endpoint_url = http://b-host:4566");
+        var profile = _profiles.Write("services = svc\n[services svc]\ns3 =\n  endpoint_url = http://b-host:4566");
         var config = new Config(serviceUrlSetting ? AssertAmazonClient.ServiceUrlSettingOptions() : new ConfigOptions(useSsl: AssertAmazonClient.UseSsl));
         var session = new Session(new SessionOptions("fixture-id", "fixture-secret", "fixture-token", AssertAmazonClient.TestAwsRegion), config,
             new ProfileSessionReflection(profile));

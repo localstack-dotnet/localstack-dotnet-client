@@ -7,7 +7,7 @@ internal static class SigningRegion
 {
     internal static string Normalize(string systemName)
     {
-        RegionEndpoint region = RegionEndpoint.GetBySystemName(systemName);
+        var region = RegionEndpoint.GetBySystemName(systemName);
         var probe = new Probe { RegionEndpoint = region };
 
         return probe.RegionEndpoint.SystemName;

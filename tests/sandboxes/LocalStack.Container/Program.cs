@@ -1,8 +1,8 @@
 ﻿Console.WriteLine("Press any key to start LocalStack container");
 Console.ReadLine();
 
-string containerId = Guid.NewGuid().ToString().ToUpperInvariant();
-LocalStackBuilder localStackBuilder = new LocalStackBuilder("localstack/localstack:4.14.0")
+var containerId = Guid.NewGuid().ToString().ToUpperInvariant();
+var localStackBuilder = new LocalStackBuilder("localstack/localstack:4.14.0")
                                                              .WithName($"localStack-latest-{containerId}")
                                                              .WithEnvironment("DOCKER_HOST", "unix:///var/run/docker.sock")
                                                              .WithEnvironment("DEBUG", "1")
@@ -10,7 +10,7 @@ LocalStackBuilder localStackBuilder = new LocalStackBuilder("localstack/localsta
                                                              .WithPortBinding(4566, 4566)
                                                              .WithCleanUp(true);
 
-LocalStackContainer container = localStackBuilder.Build();
+var container = localStackBuilder.Build();
 
 Console.WriteLine("Starting LocalStack Container");
 await container.StartAsync().ConfigureAwait(false);

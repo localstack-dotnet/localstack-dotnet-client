@@ -12,7 +12,7 @@ public sealed class GenerateCatalogTask : FrostingTask<BuildContext>
         ArgumentNullException.ThrowIfNull(context);
         var catalog = new ServiceCatalogFiles(context);
 
-        foreach ((string path, string content) in catalog.Generate())
+        foreach ((var path, var content) in catalog.Generate())
         {
             catalog.Write(path, content);
             context.Information($"Wrote {path}");

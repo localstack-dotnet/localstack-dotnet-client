@@ -141,7 +141,7 @@ public sealed class BuildContext : FrostingContext
     internal IEnumerable<ProjMetadata> GetProjMetadata()
     {
         DirectoryPath testsRoot = this.Directory(TestsPath);
-        IEnumerable<FilePath> projects = this.GetFiles($"{testsRoot}/**/*.csproj").Where(file => file.FullPath.EndsWith("Tests.csproj", StringComparison.Ordinal));
+        var projects = this.GetFiles($"{testsRoot}/**/*.csproj").Where(file => file.FullPath.EndsWith("Tests.csproj", StringComparison.Ordinal));
 
         return [.. projects.Select(_projects.ReadTestProject)];
     }
@@ -153,12 +153,12 @@ public sealed class BuildContext : FrostingContext
     /// <returns>Comma-separated target frameworks</returns>
     internal string GetPackageTargetFrameworks(string packageId)
     {
-        if (!PackageIdProjMap.TryGetValue(packageId, out FilePath? projectFile) || projectFile == null)
+        if (!PackageIdProjMap.TryGetValue(packageId, out var projectFile) || projectFile == null)
         {
             throw new ArgumentException($"Unknown package ID: {packageId}", nameof(packageId));
         }
 
-        IReadOnlyList<string> frameworks = _projects.GetTargetFrameworks(projectFile);
+        var frameworks = _projects.GetTargetFrameworks(projectFile);
 
         return string.Join(", ", frameworks);
     }
@@ -169,8 +169,8 @@ public sealed class BuildContext : FrostingContext
         // An empty branch gives the label "g", which NuGet accepts.
         ValidateArgument("branch-name", BranchName);
 
-        string label = DevelopmentVersion.GetLabel(BranchName, DefaultBranch);
-        string commitSha = new GitCommit(this).ReadShortSha();
+        var label = DevelopmentVersion.GetLabel(BranchName, DefaultBranch);
+        var commitSha = new GitCommit(this).ReadShortSha();
 
         return DevelopmentVersion.Create(DeclaredPackageVersion, label, DateTime.UtcNow, commitSha);
     }

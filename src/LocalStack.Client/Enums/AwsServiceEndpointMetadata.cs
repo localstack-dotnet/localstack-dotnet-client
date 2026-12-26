@@ -65,7 +65,7 @@ public partial class AwsServiceEndpointMetadata
             throw new ArgumentNullException(nameof(host));
         }
 
-        string uriString = string.Format(CultureInfo.CurrentCulture, pattern, proto, host, port);
+        var uriString = string.Format(CultureInfo.CurrentCulture, pattern, proto, host, port);
 
         return new Uri(uriString);
     }

@@ -42,15 +42,15 @@ public sealed class SummaryTask : FrostingTask<BuildContext>
         {
             content.AppendLine(CultureInfo.InvariantCulture, $"[bold]📦 Packages Built:[/]");
 
-            foreach (string packageId in context.PackageIdProjMap.Keys)
+            foreach (var packageId in context.PackageIdProjMap.Keys)
             {
-                string version = context.EffectivePackageVersion;
+                var version = context.EffectivePackageVersion;
                 content.AppendLine(CultureInfo.InvariantCulture, $"  • [cyan]{packageId}[/] [yellow]v{version}[/]");
             }
         }
         else
         {
-            string version = context.EffectivePackageVersion;
+            var version = context.EffectivePackageVersion;
             content.AppendLine(CultureInfo.InvariantCulture, $"[bold]📦 Package:[/] [cyan]{context.PackageId}[/]");
             content.AppendLine(CultureInfo.InvariantCulture, $"[bold]🏷️  Version:[/] [yellow]{version}[/]");
             content.AppendLine(CultureInfo.InvariantCulture, $"[bold]🎯 Target:[/] [blue]{context.PackageSource}[/]");
@@ -90,15 +90,15 @@ public sealed class SummaryTask : FrostingTask<BuildContext>
 
         if (string.IsNullOrEmpty(context.PackageId))
         {
-            foreach (string packageId in context.PackageIdProjMap.Keys)
+            foreach (var packageId in context.PackageIdProjMap.Keys)
             {
-                string version = context.EffectivePackageVersion;
+                var version = context.EffectivePackageVersion;
                 content.AppendLine(GetInstallCommand(packageId, version, context.PackageSource));
             }
         }
         else
         {
-            string version = context.EffectivePackageVersion;
+            var version = context.EffectivePackageVersion;
             content.AppendLine(GetInstallCommand(context.PackageId, version, context.PackageSource));
         }
 
@@ -107,7 +107,7 @@ public sealed class SummaryTask : FrostingTask<BuildContext>
 
     private static string GetInstallCommand(string packageId, string version, string packageSource)
     {
-        string sourceFlag = string.Equals(packageSource, BuildContext.GitHubPackageSource, StringComparison.Ordinal) ? " --source github-localstack" : "";
+        var sourceFlag = string.Equals(packageSource, BuildContext.GitHubPackageSource, StringComparison.Ordinal) ? " --source github-localstack" : "";
         return $"[grey]dotnet add package {packageId} --version {version}{sourceFlag}[/]";
     }
 
@@ -137,11 +137,11 @@ public sealed class SummaryTask : FrostingTask<BuildContext>
 
         if (!string.IsNullOrEmpty(context.PackageId))
         {
-            string targetFrameworks = context.GetPackageTargetFrameworks(context.PackageId);
+            var targetFrameworks = context.GetPackageTargetFrameworks(context.PackageId);
             table.AddRow("Target Frameworks", targetFrameworks);
 
-            string version = context.EffectivePackageVersion;
-            string downloadUrl = PackageOperations.GetDownloadUrl(context.PackageSource, context.PackageId, version);
+            var version = context.EffectivePackageVersion;
+            var downloadUrl = PackageOperations.GetDownloadUrl(context.PackageSource, context.PackageId, version);
             table.AddRow("Download URL", downloadUrl);
         }
 

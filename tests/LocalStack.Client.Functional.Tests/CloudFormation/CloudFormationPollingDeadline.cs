@@ -31,7 +31,7 @@ internal sealed class CloudFormationPollingDeadline : IDisposable
         try
         {
             _linked.Token.ThrowIfCancellationRequested();
-            T result = await operation(_linked.Token).ConfigureAwait(false);
+            var result = await operation(_linked.Token).ConfigureAwait(false);
             _linked.Token.ThrowIfCancellationRequested();
             return result;
         }

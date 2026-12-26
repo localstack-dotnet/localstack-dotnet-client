@@ -22,10 +22,10 @@ public sealed class EmulatorEgressGuardTests
     {
         // Known limit KL-1: a direct assignment clears ServiceURL, so without the guard the request would leave the emulator.
         // Resolved offline; nothing is sent.
-        using AmazonServiceClient client = CreateSnsClient(useServiceUrl: true, port: 9);
+        using var client = CreateSnsClient(useServiceUrl: true, port: 9);
         ((ClientConfig)client.Config).RegionEndpoint = RegionEndpoint.APSoutheast1;
 
-        Amazon.Runtime.Endpoints.Endpoint endpoint = client.Config.DetermineServiceOperationEndpoint(new ServiceOperationEndpointParameters(new CreateTopicRequest { Name = "egress" }));
+        var endpoint = client.Config.DetermineServiceOperationEndpoint(new ServiceOperationEndpointParameters(new CreateTopicRequest { Name = "egress" }));
 
         Assert.Null(client.Config.ServiceURL);
         Assert.True(string.IsNullOrEmpty(client.Config.ProxyHost));
@@ -35,13 +35,13 @@ public sealed class EmulatorEgressGuardTests
     [Fact]
     public async Task Guard_Should_Stop_A_Request_To_A_Non_Emulator_Host_Before_Sending()
     {
-        using AmazonServiceClient client = CreateSnsClient(useServiceUrl: true, port: 9);
+        using var client = CreateSnsClient(useServiceUrl: true, port: 9);
         ((ClientConfig)client.Config).RegionEndpoint = RegionEndpoint.APSoutheast1;
         using var transport = new RecordingHttpClientFactory();
         ((ClientConfig)client.Config).HttpClientFactory = transport;
         var sns = (IAmazonSimpleNotificationService)client;
 
-        EgressBlockedException blocked = await Assert.ThrowsAsync<EgressBlockedException>(
+        var blocked = await Assert.ThrowsAsync<EgressBlockedException>(
             () => sns.CreateTopicAsync("egress", TestContext.Current.CancellationToken));
 
         Assert.Equal(0, transport.Requests);
@@ -53,12 +53,12 @@ public sealed class EmulatorEgressGuardTests
     [Fact]
     public async Task Guard_Should_Let_A_Loopback_Request_Reach_The_Transport()
     {
-        using AmazonServiceClient client = CreateSnsClient(useServiceUrl: true, port: 9);
+        using var client = CreateSnsClient(useServiceUrl: true, port: 9);
         using var transport = new RecordingHttpClientFactory();
         ((ClientConfig)client.Config).HttpClientFactory = transport;
         var sns = (IAmazonSimpleNotificationService)client;
 
-        NotSupportedException reached = await Assert.ThrowsAsync<NotSupportedException>(() => sns.CreateTopicAsync("egress", TestContext.Current.CancellationToken));
+        var reached = await Assert.ThrowsAsync<NotSupportedException>(() => sns.CreateTopicAsync("egress", TestContext.Current.CancellationToken));
 
         Assert.Equal(StubHandler.ReachedMessage, reached.Message);
         Assert.Equal(1, transport.Requests);
@@ -70,10 +70,10 @@ public sealed class EmulatorEgressGuardTests
         // The real SDK transport sends the request for the AWS host to the proxy, here a loopback stub registered as an emulator.
         using var emulator = new LoopbackServer((_, _) => (404, null));
         EmulatorEgressGuard.Allow(emulator.Endpoint);
-        using AmazonServiceClient client = CreateSnsClient(useServiceUrl: false, port: emulator.Endpoint.Port);
+        using var client = CreateSnsClient(useServiceUrl: false, port: emulator.Endpoint.Port);
         var sns = (IAmazonSimpleNotificationService)client;
 
-        Exception failure = await Assert.ThrowsAnyAsync<Exception>(() => sns.CreateTopicAsync("egress", TestContext.Current.CancellationToken));
+        var failure = await Assert.ThrowsAnyAsync<Exception>(() => sns.CreateTopicAsync("egress", TestContext.Current.CancellationToken));
 
         Assert.IsNotType<EgressBlockedException>(failure);
         Assert.NotEmpty(emulator.RequestLines);
@@ -89,7 +89,7 @@ public sealed class EmulatorEgressGuardTests
             ? (200, null)
             : (307, $"http://{RedirectHost}:{self.Port.ToString(CultureInfo.InvariantCulture)}/redirected"));
         Assert.Throws<EgressBlockedException>(() => Decide(new AmazonSimpleNotificationServiceConfig(), new Uri($"http://{RedirectHost}:{stub.Endpoint.Port}/")));
-        using AmazonServiceClient client = CreateSnsClient(useServiceUrl: true, port: stub.Endpoint.Port);
+        using var client = CreateSnsClient(useServiceUrl: true, port: stub.Endpoint.Port);
         var sns = (IAmazonSimpleNotificationService)client;
 
         await Assert.ThrowsAnyAsync<Exception>(() => sns.CreateTopicAsync("egress", TestContext.Current.CancellationToken));
@@ -236,11 +236,11 @@ public sealed class EmulatorEgressGuardTests
             try
             {
                 // Read until the request line is complete; TCP may deliver it in more than one segment.
-                int read = 0;
+                var read = 0;
                 int end;
                 while ((end = Encoding.ASCII.GetString(buffer, 0, read).IndexOf("\r\n", StringComparison.Ordinal)) < 0 && read < buffer.Length)
                 {
-                    int received = await stream.ReadAsync(buffer.AsMemory(read), _stop.Token).ConfigureAwait(false);
+                    var received = await stream.ReadAsync(buffer.AsMemory(read), _stop.Token).ConfigureAwait(false);
 
                     if (received == 0)
                     {
@@ -250,16 +250,16 @@ public sealed class EmulatorEgressGuardTests
                     read += received;
                 }
 
-                string requestLine = end < 0 ? Encoding.ASCII.GetString(buffer, 0, read) : Encoding.ASCII.GetString(buffer, 0, end);
+                var requestLine = end < 0 ? Encoding.ASCII.GetString(buffer, 0, read) : Encoding.ASCII.GetString(buffer, 0, end);
                 lock (_requestLines)
                 {
                     _requestLines.Add(requestLine);
                 }
 
-                string[] parts = requestLine.Split(' ');
-                string path = parts.Length > 1 && Uri.TryCreate(parts[1], UriKind.Absolute, out Uri? absolute) ? absolute.AbsolutePath : parts.ElementAtOrDefault(1) ?? "/";
-                (int status, string? location) = _respond(path, Endpoint);
-                string response = $"HTTP/1.1 {status.ToString(CultureInfo.InvariantCulture)} Stub\r\n" + (location is null ? string.Empty : $"Location: {location}\r\n") +
+                var parts = requestLine.Split(' ');
+                var path = parts.Length > 1 && Uri.TryCreate(parts[1], UriKind.Absolute, out var absolute) ? absolute.AbsolutePath : parts.ElementAtOrDefault(1) ?? "/";
+                (var status, var location) = _respond(path, Endpoint);
+                var response = $"HTTP/1.1 {status.ToString(CultureInfo.InvariantCulture)} Stub\r\n" + (location is null ? string.Empty : $"Location: {location}\r\n") +
                                   "Content-Length: 0\r\nConnection: close\r\n\r\n";
                 await stream.WriteAsync(Encoding.ASCII.GetBytes(response).AsMemory(), _stop.Token).ConfigureAwait(false);
             }

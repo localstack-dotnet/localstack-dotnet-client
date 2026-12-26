@@ -12,13 +12,13 @@ public sealed class TestTask : FrostingTask<BuildContext>
     public override void Run(BuildContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        IEnumerable<ProjMetadata> projMetadata = context.GetProjMetadata();
-        string netFrameworkTargetFramework = context.LocalStackNetFrameworkTargetFramework;
+        var projMetadata = context.GetProjMetadata();
+        var netFrameworkTargetFramework = context.LocalStackNetFrameworkTargetFramework;
         var failures = new List<string>();
 
-        foreach (ProjMetadata testProj in projMetadata)
+        foreach (var testProj in projMetadata)
         {
-            string targetFrameworks = string.Join(',', testProj.TargetFrameworks);
+            var targetFrameworks = string.Join(',', testProj.TargetFrameworks);
 
             ConsoleHelper.WriteInfo($"Target Frameworks: {targetFrameworks}");
 
@@ -29,7 +29,7 @@ public sealed class TestTask : FrostingTask<BuildContext>
                 continue;
             }
 
-            foreach (string targetFramework in testProj.TargetFrameworks)
+            foreach (var targetFramework in testProj.TargetFrameworks)
             {
                 if (context.SkipFunctionalTest && testProj.IsFunctional)
                 {
@@ -71,11 +71,11 @@ public sealed class TestTask : FrostingTask<BuildContext>
 
     private static void ReportOnRunPage(BuildContext context, List<string> failures)
     {
-        IGitHubActionsProvider gitHub = context.GitHubActions();
+        var gitHub = context.GitHubActions();
 
         if (gitHub.IsRunningOnGitHubActions)
         {
-            string list = string.Join('\n', failures.Select(failure => $"- {failure}"));
+            var list = string.Join('\n', failures.Select(failure => $"- {failure}"));
             gitHub.Commands.SetStepSummary($"### Failed test runs\n\n{list}\n");
         }
     }

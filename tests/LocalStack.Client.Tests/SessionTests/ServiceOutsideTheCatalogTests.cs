@@ -28,10 +28,10 @@ public class ServiceOutsideTheCatalogTests
     private static void AssertConfiguredEndpoint(Func<ISession, AmazonServiceClient> create, bool useSsl, bool useServiceUrl)
     {
         var options = new ConfigOptions(Host, useSsl, EdgePort, useServiceUrl);
-        ISession session = SessionStandalone.Init().WithSessionOptions(new SessionOptions(regionName: "eu-central-1")).WithConfigurationOptions(options).Create();
+        var session = SessionStandalone.Init().WithSessionOptions(new SessionOptions(regionName: "eu-central-1")).WithConfigurationOptions(options).Create();
         Assert.Null(new Config(options).GetAwsServiceEndpoint(MockServiceMetadata.MockServiceId));
 
-        using AmazonServiceClient client = create(session);
+        using var client = create(session);
 
         Assert.Equal(!useSsl, client.Config.UseHttp);
 

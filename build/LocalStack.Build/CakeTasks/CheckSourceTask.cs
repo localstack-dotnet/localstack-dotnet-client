@@ -10,7 +10,7 @@ public sealed class CheckSourceTask : FrostingTask<BuildContext>
     public override void Run(BuildContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        DirectoryPath root = context.MakeAbsolute(context.SolutionRoot);
+        var root = context.MakeAbsolute(context.SolutionRoot);
         context.DotNetToolRestore(new DotNetToolRestoreSettings { WorkingDirectory = root });
         // CI restores third-party packages under the checkout; scan repository source, not those packages or build outputs.
         context.DotNetToolRun("slopwatch", "analyze --fail-on warning --exclude .nuget/**,artifacts/**,**/bin/**,**/obj/**,**/.vs/**,**/.git/**",

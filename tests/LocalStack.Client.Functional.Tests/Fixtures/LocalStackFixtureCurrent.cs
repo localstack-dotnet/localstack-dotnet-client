@@ -8,7 +8,7 @@ public sealed class LocalStackFixtureCurrent : LocalStackFixtureBase
 
     private static string GetAuthToken()
     {
-        string? authToken = Environment.GetEnvironmentVariable(TestConstants.LocalStackAuthTokenVariable);
+        var authToken = Environment.GetEnvironmentVariable(TestConstants.LocalStackAuthTokenVariable);
 
         if (string.IsNullOrWhiteSpace(authToken))
         {

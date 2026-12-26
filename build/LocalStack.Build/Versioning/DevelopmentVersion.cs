@@ -10,12 +10,12 @@ internal static class DevelopmentVersion
 
     public static string Create(string baseVersion, string label, DateTime buildDate, string commitSha)
     {
-        string date = buildDate.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
+        var date = buildDate.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
         var version = $"{baseVersion}-{label}.{date}.{commitSha}";
 
         // NuGet consumes this string, so NuGet judges it: here, with the value in the message, and not at 'dotnet pack'.
         // The base version is judged alone too: '4.0.0-' becomes valid when a label follows it.
-        return NuGetVersion.TryParse(baseVersion, out NuGetVersion? _) && NuGetVersion.TryParse(version, out NuGetVersion? _)
+        return NuGetVersion.TryParse(baseVersion, out var _) && NuGetVersion.TryParse(version, out var _)
             ? version
             : throw new InvalidOperationException($"The base version '{baseVersion}' and the package version '{version}' must both be valid NuGet versions.");
     }
@@ -40,13 +40,13 @@ internal static class DevelopmentVersion
     {
         var builder = new StringBuilder(text.Length);
 
-        foreach (char character in text)
+        foreach (var character in text)
         {
             builder.Append(char.IsAsciiLetterOrDigit(character) || character == '-' ? character : '-');
         }
 
         var identifier = builder.ToString();
 
-        return NuGetVersion.TryParse($"0.0.0-{identifier}", out NuGetVersion? _) ? identifier : $"g{identifier}";
+        return NuGetVersion.TryParse($"0.0.0-{identifier}", out var _) ? identifier : $"g{identifier}";
     }
 }

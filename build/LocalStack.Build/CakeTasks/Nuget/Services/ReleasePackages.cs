@@ -12,9 +12,9 @@ internal sealed class ReleasePackages(BuildContext context)
         CheckDeclaredVersion(version);
         CheckFiles(version);
 
-        foreach (string packageId in context.PackageIdProjMap.Keys)
+        foreach (var packageId in context.PackageIdProjMap.Keys)
         {
-            XElement metadata = ReadMetadata(packageId, version);
+            var metadata = ReadMetadata(packageId, version);
             CheckIdentity(packageId, version, metadata);
             CheckCommit(packageId, metadata, commit);
 
@@ -27,7 +27,7 @@ internal sealed class ReleasePackages(BuildContext context)
 
     private static void CheckIdentity(string packageId, string version, XElement metadata)
     {
-        string packed = $"{Descendant(metadata, "id")?.Value} {Descendant(metadata, "version")?.Value}";
+        var packed = $"{Descendant(metadata, "id")?.Value} {Descendant(metadata, "version")?.Value}";
 
         if (!string.Equals(packed, $"{packageId} {version}", StringComparison.Ordinal))
         {
@@ -37,7 +37,7 @@ internal sealed class ReleasePackages(BuildContext context)
 
     private static void CheckCommit(string packageId, XElement metadata, string commit)
     {
-        string? packed = Descendant(metadata, "repository")?.Attribute("commit")?.Value;
+        var packed = Descendant(metadata, "repository")?.Attribute("commit")?.Value;
 
         if (!string.Equals(packed, commit, StringComparison.Ordinal))
         {
@@ -65,8 +65,8 @@ internal sealed class ReleasePackages(BuildContext context)
 
     private void CheckDeclaredVersion(string version)
     {
-        string release = version.Split('-')[0];
-        string declared = context.DeclaredPackageVersion;
+        var release = version.Split('-')[0];
+        var declared = context.DeclaredPackageVersion;
 
         if (!string.Equals(declared, release, StringComparison.Ordinal))
         {
@@ -87,11 +87,11 @@ internal sealed class ReleasePackages(BuildContext context)
 
     private XElement ReadMetadata(string packageId, string version)
     {
-        IFile package = context.FileSystem.GetFile(Output.CombineWithFilePath($"{packageId}.{version}.nupkg"));
-        using Stream stream = package.OpenRead();
+        var package = context.FileSystem.GetFile(Output.CombineWithFilePath($"{packageId}.{version}.nupkg"));
+        using var stream = package.OpenRead();
         using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
-        ZipArchiveEntry manifest = archive.GetEntry($"{packageId}.nuspec") ?? throw new CakeException($"{package.Path} has no manifest for {packageId}.");
-        using Stream content = manifest.Open();
+        var manifest = archive.GetEntry($"{packageId}.nuspec") ?? throw new CakeException($"{package.Path} has no manifest for {packageId}.");
+        using var content = manifest.Open();
 
         return XDocument.Load(content).Root!;
     }

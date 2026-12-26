@@ -13,8 +13,8 @@ internal sealed class EndpointPolicy(ClientEndpoint endpoint, bool useSsl, bool 
     internal void Apply(ClientConfig clientConfig, IServiceClientFactory factory)
     {
         clientConfig.UseHttp = !useSsl;
-        RegionEndpoint? region = SetRegion(clientConfig);
-        string? standardEndpoint = clientConfig.ServiceURL;
+        var region = SetRegion(clientConfig);
+        var standardEndpoint = clientConfig.ServiceURL;
 
         if (!string.IsNullOrEmpty(standardEndpoint))
         {

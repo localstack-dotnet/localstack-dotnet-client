@@ -41,7 +41,7 @@ internal static class S3BucketRegion
         // The name keeps the S3 types out of the pipelines of other clients. AddHandler puts the handler ahead of the SDK's own.
         public void Customize(Type type, RuntimePipeline pipeline)
         {
-            for (Type? current = type; current is not null; current = current.BaseType)
+            for (var current = type; current is not null; current = current.BaseType)
             {
                 if (string.Equals(current.FullName, "Amazon.S3.AmazonS3Client", StringComparison.Ordinal))
                 {
@@ -68,7 +68,7 @@ internal static class S3BucketRegion
 
         private static void SetRegion(IRequestContext context)
         {
-            string? region = context.ClientConfig.AuthenticationRegion;
+            var region = context.ClientConfig.AuthenticationRegion;
 
             if (string.IsNullOrEmpty(region) || !Tracked.TryGetValue(context.ClientConfig, out _))
             {

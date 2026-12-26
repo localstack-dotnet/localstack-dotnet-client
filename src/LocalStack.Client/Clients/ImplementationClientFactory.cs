@@ -6,7 +6,7 @@ internal sealed class ImplementationClientFactory(Type implType, ISessionReflect
     public override AmazonServiceClient CreateClient(AWSCredentials credentials, ClientConfig clientConfig)
     {
 #if NET10_0_OR_GREATER
-        if (TryCreateGenerated(credentials, clientConfig, out AmazonServiceClient? client))
+        if (TryCreateGenerated(credentials, clientConfig, out var client))
         {
             return client ?? throw new MissingMethodException($"Constructor on type '{ClientType.FullName}' not found.");
         }

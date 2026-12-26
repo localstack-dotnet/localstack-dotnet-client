@@ -36,7 +36,7 @@ public sealed class RegionRejectionProbeTests : IDisposable
             new Config(new ConfigOptions("library-endpoint", useSsl: false, edgePort: 4566, useServiceUrl: serviceUrlSetting)),
             new ProfileSessionReflection(_environment.EmptyProfile()));
 
-        using AmazonServiceClient library = session.CreateClientByInterface<IAmazonS3>();
+        using var library = session.CreateClientByInterface<IAmazonS3>();
 
         var plainConfig = (AmazonS3Config)plain.Config;
         var libraryConfig = (AmazonS3Config)library.Config;
@@ -49,7 +49,7 @@ public sealed class RegionRejectionProbeTests : IDisposable
     public void Configuration_With_A_Required_Constructor_Argument_Should_Still_Create_The_Client()
     {
         var config = new ArgumentS3Config(_environment.EmptyProfile());
-        using AmazonS3Client client = CreateClient(config, RejectedRegion);
+        using var client = CreateClient(config, RejectedRegion);
 
         Assert.Same(config, client.Config);
         Assert.Equal(RejectedRegion, client.Config.RegionEndpoint?.SystemName);
@@ -62,7 +62,7 @@ public sealed class RegionRejectionProbeTests : IDisposable
         const string endpoint = "http://region-fallback:4566/";
         RegionTestEnvironment.Set("AWS_ENDPOINT_URL_S3", endpoint);
         var config = new ArgumentS3Config(_environment.EmptyProfile());
-        using AmazonS3Client client = CreateClient(config, RejectedRegion);
+        using var client = CreateClient(config, RejectedRegion);
 
         new Utils.SessionReflection().SetClientRegion(client, fipsRegion);
 
@@ -90,7 +90,7 @@ public sealed class RegionRejectionProbeTests : IDisposable
 
     private void AssertProxyClient<TConfig>(string region) where TConfig : AmazonS3Config, new()
     {
-        using AmazonS3Client client = CreateClient(new TConfig { Profile = _environment.EmptyProfile() }, region);
+        using var client = CreateClient(new TConfig { Profile = _environment.EmptyProfile() }, region);
 
         Assert.Equal(region, client.Config.RegionEndpoint?.SystemName);
         Assert.Equal(EmulatedHost, client.Config.ProxyHost);
@@ -99,7 +99,7 @@ public sealed class RegionRejectionProbeTests : IDisposable
 
     private void AssertServiceUrlClient<TConfig>(string region) where TConfig : AmazonS3Config, new()
     {
-        using AmazonS3Client client = CreateClient(new TConfig { Profile = _environment.EmptyProfile() }, region);
+        using var client = CreateClient(new TConfig { Profile = _environment.EmptyProfile() }, region);
 
         Assert.Equal($"http://{EmulatedHost}:4566/", client.Config.ServiceURL);
         Assert.Equal(region, client.Config.AuthenticationRegion);

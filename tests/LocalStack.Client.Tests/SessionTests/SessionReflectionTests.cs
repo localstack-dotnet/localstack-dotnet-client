@@ -6,15 +6,15 @@ public class SessionReflectionTests
     [Fact]
     public void SessionReflection_Should_Return_Private_Field_Metadata_And_Apply_Config_Effects_For_Registered_Clients()
     {
-        Type clientType = typeof(MetadataClient);
-        Assert.True(GeneratedClientRegistry.TryGetClient(clientType, out GeneratedClientRegistry.ClientEntry? entry));
+        var clientType = typeof(MetadataClient);
+        Assert.True(GeneratedClientRegistry.TryGetClient(clientType, out var entry));
         Assert.Same(MetadataClient.MetadataValue, entry.Metadata());
         var reflection = new SessionReflection();
         Assert.Same(MetadataClient.MetadataValue, reflection.ExtractServiceMetadata<MetadataClient>());
         Assert.Same(MetadataClient.MetadataValue, reflection.ExtractServiceMetadata(clientType));
         var config = Assert.IsType<StyleConfig>(reflection.CreateClientConfig<MetadataClient>());
         Assert.IsType<StyleConfig>(reflection.CreateClientConfig(clientType));
-        Assert.True(GeneratedClientRegistry.TryGetConfig(typeof(StyleConfig), out GeneratedClientRegistry.ConfigEntry? configEntry));
+        Assert.True(GeneratedClientRegistry.TryGetConfig(typeof(StyleConfig), out var configEntry));
         Assert.NotNull(configEntry.Style);
         Assert.True(configEntry.PlainRegion);
         Assert.False(config.ForcePathStyle);
@@ -40,14 +40,14 @@ public class SessionReflectionTests
     [InlineData(false)]
     public void CreateClientByInterface_Should_Keep_Injected_Config_Identity_And_Error_Order_With_Generated_Operations(bool byInterface)
     {
-        Assert.True(GeneratedClientRegistry.TryGetClient(typeof(MockAmazonServiceClient), out GeneratedClientRegistry.ClientEntry? entry));
+        Assert.True(GeneratedClientRegistry.TryGetClient(typeof(MockAmazonServiceClient), out var entry));
         Assert.NotNull(entry.CreateConfig);
         var config = new StyleConfig();
         var calls = new List<string>();
         var metadata = new Mock<IServiceMetadata>();
         metadata.SetupGet(value => value.ServiceId).Returns("SQS");
         var reflection = new Mock<Contracts.ISessionReflection>(MockBehavior.Strict);
-        Type expectedType = typeof(MockAmazonServiceClient);
+        var expectedType = typeof(MockAmazonServiceClient);
         reflection.Setup(helper => helper.ExtractServiceMetadata(expectedType))
             .Returns(() =>
             {
@@ -68,7 +68,7 @@ public class SessionReflectionTests
                 return true;
             });
         var session = new Session(new SessionOptions(regionName: "eu-west-2"), new Config(new ConfigOptions()), reflection.Object);
-        using AmazonServiceClient client = byInterface
+        using var client = byInterface
             ? session.CreateClientByInterface<IMockAmazonService>()
             : session.CreateClientByImplementation<MockAmazonServiceClient>();
         Assert.IsType<MockAmazonServiceClient>(client);
@@ -117,7 +117,7 @@ public class SessionReflectionTests
 
         using var client = new NullMetadataClient();
         Assert.Null(NullMetadataClient.ResetServiceMetadata());
-        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(
+        var exception = Assert.Throws<InvalidOperationException>(
             () => sessionReflection.ExtractServiceMetadata(client.GetType()));
         Assert.Equal($"Service metadata is null for service type {typeof(NullMetadataClient)}", exception.Message);
     }
@@ -127,7 +127,7 @@ public class SessionReflectionTests
     {
         var sessionReflection = new SessionReflection();
 
-        IServiceMetadata serviceMetadata = sessionReflection.ExtractServiceMetadata<MockAmazonServiceWithServiceMetadataClient>();
+        var serviceMetadata = sessionReflection.ExtractServiceMetadata<MockAmazonServiceWithServiceMetadataClient>();
 
         Assert.NotNull(serviceMetadata);
         Assert.Equal(MockServiceMetadata.MockServiceId, serviceMetadata.ServiceId);
@@ -138,7 +138,7 @@ public class SessionReflectionTests
     {
         var sessionReflection = new SessionReflection();
 
-        ClientConfig clientConfig = sessionReflection.CreateClientConfig<MockAmazonServiceClient>();
+        var clientConfig = sessionReflection.CreateClientConfig<MockAmazonServiceClient>();
 
         Assert.NotNull(clientConfig);
         Assert.IsType<MockClientConfig>(clientConfig);
@@ -150,7 +150,7 @@ public class SessionReflectionTests
         var sessionReflection = new SessionReflection();
         var mockClientConfig = MockClientConfig.CreateDefaultMockClientConfig();
 
-        bool set = sessionReflection.SetForcePathStyle(mockClientConfig, true);
+        var set = sessionReflection.SetForcePathStyle(mockClientConfig, true);
 
         Assert.False(set);
     }
@@ -163,7 +163,7 @@ public class SessionReflectionTests
 
         Assert.False(clientConfig.ForcePathStyle);
 
-        bool set = sessionReflection.SetForcePathStyle(clientConfig, true);
+        var set = sessionReflection.SetForcePathStyle(clientConfig, true);
 
         Assert.True(set);
         Assert.True(clientConfig.ForcePathStyle);
@@ -197,7 +197,7 @@ public class SessionReflectionTests
     {
         var sessionReflection = new SessionReflection();
         using var mockAmazonServiceClient = new MockAmazonServiceClient();
-        string? serviceUrl = mockAmazonServiceClient.Config.ServiceURL;
+        var serviceUrl = mockAmazonServiceClient.Config.ServiceURL;
         Assert.False(string.IsNullOrEmpty(serviceUrl));
 
         sessionReflection.SetClientRegion(mockAmazonServiceClient, systemName);

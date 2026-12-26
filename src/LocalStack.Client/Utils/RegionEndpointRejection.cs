@@ -24,15 +24,15 @@ internal static class RegionEndpointRejection
     /// <param name="region">The region to set on the fresh instance.</param>
     internal static bool Rejects(ClientConfig liveConfig, Func<ClientConfig?> createFresh, RegionEndpoint region)
     {
-        Type type = liveConfig.GetType();
-        ConcurrentDictionary<string, bool> regionAnswers = Answers.GetValue(type, static _ => new(StringComparer.Ordinal));
+        var type = liveConfig.GetType();
+        var regionAnswers = Answers.GetValue(type, static _ => new(StringComparer.Ordinal));
 
-        if (regionAnswers.TryGetValue(region.SystemName, out bool known))
+        if (regionAnswers.TryGetValue(region.SystemName, out var known))
         {
             return known;
         }
 
-        ClientConfig? probe = TryCreateFresh(liveConfig, createFresh);
+        var probe = TryCreateFresh(liveConfig, createFresh);
 
         if (probe is null)
         {

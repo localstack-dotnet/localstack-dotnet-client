@@ -7,9 +7,9 @@ internal sealed record CatalogService(string Name, int Number, string ServiceId,
 {
     internal static CatalogService Read(JsonElement row)
     {
-        JsonElement member = row.GetProperty("enum");
-        JsonElement listings = row.GetProperty("listings");
-        string? state = row.GetProperty("lifecycle").GetProperty("state").GetString();
+        var member = row.GetProperty("enum");
+        var listings = row.GetProperty("listings");
+        var state = row.GetProperty("lifecycle").GetProperty("state").GetString();
 
         return new CatalogService(
             member.GetProperty("name").GetString()!,

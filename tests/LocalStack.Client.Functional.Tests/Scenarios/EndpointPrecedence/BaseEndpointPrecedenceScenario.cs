@@ -29,7 +29,7 @@ public abstract class BaseEndpointPrecedenceScenario
         get
         {
             var cases = new TheoryData<string, string>();
-            foreach (string caseName in CaseNames)
+            foreach (var caseName in CaseNames)
             {
                 cases.Add(caseName, "di");
                 cases.Add(caseName, "standalone");
@@ -43,17 +43,17 @@ public abstract class BaseEndpointPrecedenceScenario
     [MemberData(nameof(Cases))]
     public async Task Endpoint_Precedence_Case_Should_Reach_The_Expected_Emulator_And_Sign_With_RegionName(string caseName, string factory)
     {
-        ProbeNetwork probeNetwork = await _getNetwork().ConfigureAwait(true);
+        var probeNetwork = await _getNetwork().ConfigureAwait(true);
         await _emulatorB.ConnectAsync(probeNetwork).ConfigureAwait(true);
-        string hostA = probeNetwork.Emulator.Name.TrimStart('/');
-        string endpointA = $"http://{hostA}:4566";
-        string endpointB = $"http://{_emulatorB.Host}:4566";
+        var hostA = probeNetwork.Emulator.Name.TrimStart('/');
+        var endpointA = $"http://{hostA}:4566";
+        var endpointB = $"http://{_emulatorB.Host}:4566";
 
         // Outside the identical cases, a region that differs from the Client's RegionName, so a request signed with it is visible.
-        bool isIdentical = caseName is "identical" or "identical-service";
-        string ambientRegion = isIdentical ? "eu-central-1" : "us-west-2";
+        var isIdentical = caseName is "identical" or "identical-service";
+        var ambientRegion = isIdentical ? "eu-central-1" : "us-west-2";
 
-        ContainerBuilder builder = ProbeContainer.Create(probeNetwork, "LocalStack.Client.EndpointPrecedenceProbe", SuccessMessage,
+        var builder = ProbeContainer.Create(probeNetwork, "LocalStack.Client.EndpointPrecedenceProbe", SuccessMessage,
                 caseName, factory, Guid.NewGuid().ToString("N"))
             .WithEnvironment("HOME", "/tmp")
             .WithEnvironment("AWS_EC2_METADATA_DISABLED", "true")

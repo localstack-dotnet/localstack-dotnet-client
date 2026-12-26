@@ -13,8 +13,8 @@ internal sealed class GitCommit(ICakeContext context)
 
         try
         {
-            int exitCode = context.StartProcess("git", settings, out IEnumerable<string> output);
-            string commitSha = string.Concat(output).Trim();
+            var exitCode = context.StartProcess("git", settings, out var output);
+            var commitSha = string.Concat(output).Trim();
 
             if (exitCode == 0 && commitSha.Length > 0)
             {

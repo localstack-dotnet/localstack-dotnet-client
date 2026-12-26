@@ -21,7 +21,7 @@ internal sealed class ProfileSessionReflection : ISessionReflection
 
     public ClientConfig CreateClientConfig(System.Type clientType)
     {
-        ClientConfig config = _inner.CreateClientConfig(clientType);
+        var config = _inner.CreateClientConfig(clientType);
         config.Profile = _profile;
 
         return config;

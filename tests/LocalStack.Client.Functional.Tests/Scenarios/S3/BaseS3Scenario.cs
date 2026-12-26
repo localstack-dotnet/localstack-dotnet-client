@@ -18,7 +18,7 @@ public abstract class BaseS3Scenario : BaseScenario
     public async Task S3Service_Should_Create_A_Bucket_Async()
     {
         var bucketName = Guid.NewGuid().ToString();
-        PutBucketResponse putBucketResponse = await CreateTestBucketAsync(bucketName, TestContext.Current.CancellationToken);
+        var putBucketResponse = await CreateTestBucketAsync(bucketName, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, putBucketResponse.HttpStatusCode);
     }
@@ -27,11 +27,11 @@ public abstract class BaseS3Scenario : BaseScenario
     public async Task S3Service_Should_Delete_A_Bucket_Async()
     {
         var bucketName = Guid.NewGuid().ToString();
-        PutBucketResponse putBucketResponse = await CreateTestBucketAsync(bucketName, TestContext.Current.CancellationToken);
+        var putBucketResponse = await CreateTestBucketAsync(bucketName, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, putBucketResponse.HttpStatusCode);
 
-        DeleteBucketResponse deleteBucketResponse = await DeleteTestBucketAsync(bucketName, TestContext.Current.CancellationToken);
+        var deleteBucketResponse = await DeleteTestBucketAsync(bucketName, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.NoContent, deleteBucketResponse.HttpStatusCode);
     }
 
@@ -42,7 +42,7 @@ public abstract class BaseS3Scenario : BaseScenario
         await CreateTestBucketAsync(bucketName, TestContext.Current.CancellationToken);
         await UploadTestFileAsync(key: Key, bucketName: bucketName, cancellationToken: TestContext.Current.CancellationToken);
 
-        GetObjectResponse getObjectResponse = await AmazonS3.GetObjectAsync(bucketName, Key, TestContext.Current.CancellationToken);
+        var getObjectResponse = await AmazonS3.GetObjectAsync(bucketName, Key, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, getObjectResponse.HttpStatusCode);
     }
@@ -54,7 +54,7 @@ public abstract class BaseS3Scenario : BaseScenario
         await CreateTestBucketAsync(bucketName, TestContext.Current.CancellationToken);
         await UploadTestFileAsync(key: Key, bucketName: bucketName, cancellationToken: TestContext.Current.CancellationToken);
 
-        DeleteObjectResponse deleteObjectResponse = await AmazonS3.DeleteObjectAsync(bucketName, Key, TestContext.Current.CancellationToken);
+        var deleteObjectResponse = await AmazonS3.DeleteObjectAsync(bucketName, Key, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NoContent, deleteObjectResponse.HttpStatusCode);
     }
@@ -76,8 +76,8 @@ public abstract class BaseS3Scenario : BaseScenario
             fileNames[i] = fileName;
         }
 
-        ListObjectsResponse listObjectsResponse = await AmazonS3.ListObjectsAsync(bucketName, TestContext.Current.CancellationToken);
-        List<S3Object> s3Objects = listObjectsResponse.S3Objects;
+        var listObjectsResponse = await AmazonS3.ListObjectsAsync(bucketName, TestContext.Current.CancellationToken);
+        var s3Objects = listObjectsResponse.S3Objects;
 
         Assert.Equal(uploadCount, s3Objects.Count);
         Assert.All(fileNames, s => Assert.NotNull(s3Objects.Find(o => string.Equals(o.Key, s, StringComparison.Ordinal))));
@@ -85,10 +85,10 @@ public abstract class BaseS3Scenario : BaseScenario
 
     protected async Task<PutBucketResponse> CreateTestBucketAsync(string? bucketName = null, CancellationToken cancellationToken = default)
     {
-        string effectiveBucketName = bucketName ?? BucketName;
+        var effectiveBucketName = bucketName ?? BucketName;
         var putBucketRequest = new PutBucketRequest { BucketName = effectiveBucketName, UseClientRegion = true };
 
-        PutBucketResponse putBucketResponse = await AmazonS3.PutBucketAsync(putBucketRequest, cancellationToken).ConfigureAwait(false);
+        var putBucketResponse = await AmazonS3.PutBucketAsync(putBucketRequest, cancellationToken).ConfigureAwait(false);
 
         // S3 refuses to drop a non-empty bucket, and these scenarios upload into it, so the objects go first.
         // Teardown runs after a cancelled test too, so it does not take the test's token.
@@ -99,10 +99,10 @@ public abstract class BaseS3Scenario : BaseScenario
 
     protected async Task<DeleteBucketResponse> DeleteTestBucketAsync(string? bucketName = null, CancellationToken cancellationToken = default)
     {
-        string effectiveBucketName = bucketName ?? BucketName;
+        var effectiveBucketName = bucketName ?? BucketName;
         var deleteBucketRequest = new DeleteBucketRequest { BucketName = effectiveBucketName, UseClientRegion = true };
 
-        DeleteBucketResponse deleteBucketResponse = await AmazonS3.DeleteBucketAsync(deleteBucketRequest, cancellationToken).ConfigureAwait(false);
+        var deleteBucketResponse = await AmazonS3.DeleteBucketAsync(deleteBucketRequest, cancellationToken).ConfigureAwait(false);
 
         UntrackCleanup(effectiveBucketName);
 

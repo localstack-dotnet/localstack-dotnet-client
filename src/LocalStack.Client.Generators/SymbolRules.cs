@@ -11,7 +11,7 @@ internal static class SymbolRules
 {
     internal static bool CanUseConfig(Compilation compilation, INamedTypeSymbol config)
     {
-        IMethodSymbol? constructor = config.InstanceConstructors.FirstOrDefault(ctor => ctor.DeclaredAccessibility == Accessibility.Public && ctor.Parameters.Length == 0);
+        var constructor = config.InstanceConstructors.FirstOrDefault(ctor => ctor.DeclaredAccessibility == Accessibility.Public && ctor.Parameters.Length == 0);
         return CanName(compilation, config) && (constructor == null || CanConstruct(config, constructor));
     }
 
@@ -28,7 +28,7 @@ internal static class SymbolRules
             return false;
         }
 
-        for (INamedTypeSymbol? current = type; current != null; current = current.ContainingType)
+        for (var current = type; current != null; current = current.ContainingType)
         {
             if (current.IsGenericType || current.IsFileLocal || current.DeclaredAccessibility is not (Accessibility.Public or Accessibility.Internal))
             {
@@ -36,7 +36,7 @@ internal static class SymbolRules
             }
         }
 
-        MetadataReference? reference = compilation.GetMetadataReference(type.ContainingAssembly);
+        var reference = compilation.GetMetadataReference(type.ContainingAssembly);
         return compilation.IsSymbolAccessibleWithin(type, compilation.Assembly) &&
             (Same(type.ContainingAssembly, compilation.Assembly) || reference != null &&
                 (reference.Properties.Aliases.IsDefaultOrEmpty || reference.Properties.Aliases.Contains("global", StringComparer.Ordinal))) &&
@@ -45,7 +45,7 @@ internal static class SymbolRules
 
     internal static bool HasDiagnosticAttribute(ISymbol symbol)
     {
-        for (ISymbol? current = symbol; current != null; current = current.ContainingType)
+        for (var current = symbol; current != null; current = current.ContainingType)
         {
             if (current.GetAttributes().Any(attribute => attribute.AttributeClass?.ToDisplayString() is
                 "System.ObsoleteAttribute" or "System.Diagnostics.CodeAnalysis.ExperimentalAttribute"))
@@ -59,7 +59,7 @@ internal static class SymbolRules
 
     internal static IEnumerable<INamedTypeSymbol> Hierarchy(INamedTypeSymbol type, INamedTypeSymbol? stop)
     {
-        for (INamedTypeSymbol? current = type; current != null && !Same(current, stop); current = current.BaseType)
+        for (var current = type; current != null && !Same(current, stop); current = current.BaseType)
         {
             yield return current;
         }
@@ -76,7 +76,7 @@ internal static class SymbolRules
 
     internal static string MetadataName(INamedTypeSymbol type)
     {
-        string prefix = type.ContainingNamespace.IsGlobalNamespace ? "" : type.ContainingNamespace.ToDisplayString() + ".";
+        var prefix = type.ContainingNamespace.IsGlobalNamespace ? "" : type.ContainingNamespace.ToDisplayString() + ".";
         return type.ContainingType != null ? MetadataName(type.ContainingType) + "+" + type.MetadataName : prefix + type.MetadataName;
     }
 
@@ -88,15 +88,15 @@ internal static class SymbolRules
         }
 
         var names = new Stack<string>();
-        for (INamespaceSymbol space = type.ContainingNamespace; !space.IsGlobalNamespace; space = space.ContainingNamespace)
+        for (var space = type.ContainingNamespace; !space.IsGlobalNamespace; space = space.ContainingNamespace)
         {
             names.Push(space.Name);
         }
 
-        INamespaceSymbol current = compilation.GlobalNamespace;
+        var current = compilation.GlobalNamespace;
         while (names.Count != 0)
         {
-            INamespaceOrTypeSymbol[] members = current.GetMembers(names.Pop()).ToArray();
+            var members = current.GetMembers(names.Pop()).ToArray();
 
             if (members.Length != 1 || members[0] is not INamespaceSymbol next)
             {
@@ -106,7 +106,7 @@ internal static class SymbolRules
             current = next;
         }
 
-        ImmutableArray<INamedTypeSymbol> types = current.GetTypeMembers(type.Name, type.Arity);
+        var types = current.GetTypeMembers(type.Name, type.Arity);
         return types.Length == 1 && Same(types[0], type);
     }
 }

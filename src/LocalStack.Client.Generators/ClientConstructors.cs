@@ -11,7 +11,7 @@ internal sealed class ClientConstructors(Compilation compilation, INamedTypeSymb
     /// <summary>Returns null when generated code could choose another constructor than reflection does. The most derived configuration is first.</summary>
     internal ImmutableArray<IMethodSymbol>? Find(INamedTypeSymbol client)
     {
-        IMethodSymbol[] constructors = client.InstanceConstructors.Where(constructor => constructor.DeclaredAccessibility == Accessibility.Public).ToArray();
+        var constructors = client.InstanceConstructors.Where(constructor => constructor.DeclaredAccessibility == Accessibility.Public).ToArray();
 
         // The compiler could bind the generated call to one of these.
         if (constructors.Any(constructor => HasParams(constructor) || HasOptionalTail(constructor) || AlsoTakesTheArguments(constructor)))
@@ -19,9 +19,9 @@ internal sealed class ClientConstructors(Compilation compilation, INamedTypeSymb
             return null;
         }
 
-        IMethodSymbol[] candidates = constructors.Where(TakesCredentialsAndConfiguration).ToArray();
-        bool areCallable = candidates.All(constructor => IsCallable(client, constructor));
-        bool areOrdered = candidates.All(first => candidates.All(second => AreRelated(ConfigOf(first), ConfigOf(second))));
+        var candidates = constructors.Where(TakesCredentialsAndConfiguration).ToArray();
+        var areCallable = candidates.All(constructor => IsCallable(client, constructor));
+        var areOrdered = candidates.All(first => candidates.All(second => AreRelated(ConfigOf(first), ConfigOf(second))));
 
         return areCallable && areOrdered
             ? candidates.OrderByDescending(constructor => Hierarchy(ConfigOf(constructor), configBase).Count()).ToImmutableArray()

@@ -15,30 +15,30 @@ internal sealed class ProjectEvaluator(ICakeContext context)
     public string GetProperty(FilePath project, string name)
     {
         // With one property MSBuild prints the bare value.
-        string value = Evaluate(project, [name]).Trim();
+        var value = Evaluate(project, [name]).Trim();
 
         return value.Length > 0 ? value : throw new InvalidOperationException($"{project} has no value for {name}.");
     }
 
     public IReadOnlyList<string> GetTargetFrameworks(FilePath project)
     {
-        Dictionary<string, string> properties = GetProperties(project, [TargetFrameworks, TargetFramework]);
+        var properties = GetProperties(project, [TargetFrameworks, TargetFramework]);
 
         return SplitFrameworks(properties);
     }
 
     public ProjMetadata ReadTestProject(FilePath project)
     {
-        Dictionary<string, string> properties = GetProperties(project, [TargetFrameworks, TargetFramework, AssemblyName, RunsAsPublishedExecutable]);
-        bool runsAsPublishedExecutable = string.Equals(properties[RunsAsPublishedExecutable], "true", StringComparison.OrdinalIgnoreCase);
+        var properties = GetProperties(project, [TargetFrameworks, TargetFramework, AssemblyName, RunsAsPublishedExecutable]);
+        var runsAsPublishedExecutable = string.Equals(properties[RunsAsPublishedExecutable], "true", StringComparison.OrdinalIgnoreCase);
 
         return new ProjMetadata(project, SplitFrameworks(properties), properties[AssemblyName], runsAsPublishedExecutable);
     }
 
     private static string[] SplitFrameworks(Dictionary<string, string> properties)
     {
-        string several = properties[TargetFrameworks];
-        string frameworks = string.IsNullOrWhiteSpace(several) ? properties[TargetFramework] : several;
+        var several = properties[TargetFrameworks];
+        var frameworks = string.IsNullOrWhiteSpace(several) ? properties[TargetFramework] : several;
 
         return frameworks.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     }
@@ -46,9 +46,9 @@ internal sealed class ProjectEvaluator(ICakeContext context)
     private Dictionary<string, string> GetProperties(FilePath project, string[] names)
     {
         // With several properties MSBuild prints JSON.
-        string output = Evaluate(project, names);
-        using JsonDocument document = JsonDocument.Parse(output);
-        JsonElement properties = document.RootElement.GetProperty("Properties");
+        var output = Evaluate(project, names);
+        using var document = JsonDocument.Parse(output);
+        var properties = document.RootElement.GetProperty("Properties");
 
         return names.ToDictionary(name => name, name => properties.GetProperty(name).GetString() ?? string.Empty, StringComparer.Ordinal);
     }
@@ -57,12 +57,12 @@ internal sealed class ProjectEvaluator(ICakeContext context)
     {
         var settings = new DotNetMSBuildSettings();
 
-        foreach (string name in names)
+        foreach (var name in names)
         {
             settings.WithGetProperty(name);
         }
 
-        string output = string.Empty;
+        var output = string.Empty;
         context.DotNetMSBuild(project.FullPath, settings, lines => output = string.Join('\n', lines));
 
         return output;

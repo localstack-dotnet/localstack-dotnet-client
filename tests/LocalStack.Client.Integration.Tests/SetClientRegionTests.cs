@@ -37,11 +37,11 @@ public sealed class SetClientRegionTests : IDisposable
     public async Task SetClientRegion_Should_Keep_The_Endpoint_And_Sign_With_The_New_Region_Async(string mode)
     {
         using var capture = new RequestCapture();
-        using AmazonServiceClient client = CreateClient<IAmazonSimpleNotificationService>(mode);
-        string? endpoint = client.Config.ServiceURL;
+        using var client = CreateClient<IAmazonSimpleNotificationService>(mode);
+        var endpoint = client.Config.ServiceURL;
 
         new Utils.SessionReflection().SetClientRegion(client, NewRegion);
-        CapturedRequest request = await capture.CaptureAsync(() => ((IAmazonSimpleNotificationService)client).CreateTopicAsync("region", TestContext.Current.CancellationToken));
+        var request = await capture.CaptureAsync(() => ((IAmazonSimpleNotificationService)client).CreateTopicAsync("region", TestContext.Current.CancellationToken));
 
         Assert.Equal(endpoint, client.Config.ServiceURL);
         Assert.Equal(NewRegion, client.Config.AuthenticationRegion);
@@ -53,12 +53,12 @@ public sealed class SetClientRegionTests : IDisposable
     public async Task SetClientRegion_Should_Keep_The_Automatic_Service_Url_Of_A_Client_That_Rejects_RegionEndpoint_Async()
     {
         using var capture = new RequestCapture();
-        using AmazonServiceClient client = CreateClient<IAmazonIotData>(Mode.Proxy);
-        string? endpoint = client.Config.ServiceURL;
+        using var client = CreateClient<IAmazonIotData>(Mode.Proxy);
+        var endpoint = client.Config.ServiceURL;
         Assert.False(string.IsNullOrEmpty(endpoint));
 
         new Utils.SessionReflection().SetClientRegion(client, NewRegion);
-        CapturedRequest request = await capture.CaptureAsync(() =>
+        var request = await capture.CaptureAsync(() =>
             ((IAmazonIotData)client).PublishAsync(new PublishRequest { Topic = "region" }, TestContext.Current.CancellationToken));
 
         Assert.Equal(endpoint, client.Config.ServiceURL);
@@ -72,10 +72,10 @@ public sealed class SetClientRegionTests : IDisposable
     public async Task SetClientRegion_Should_Move_A_Proxy_Mode_Client_Through_The_Proxy_Async()
     {
         using var capture = new RequestCapture();
-        using AmazonServiceClient client = CreateClient<IAmazonSimpleNotificationService>(Mode.Proxy);
+        using var client = CreateClient<IAmazonSimpleNotificationService>(Mode.Proxy);
 
         new Utils.SessionReflection().SetClientRegion(client, NewRegion);
-        CapturedRequest request = await capture.CaptureAsync(() => ((IAmazonSimpleNotificationService)client).CreateTopicAsync("region", TestContext.Current.CancellationToken));
+        var request = await capture.CaptureAsync(() => ((IAmazonSimpleNotificationService)client).CreateTopicAsync("region", TestContext.Current.CancellationToken));
 
         Assert.Null(client.Config.ServiceURL);
         Assert.Equal(NewRegion, client.Config.RegionEndpoint?.SystemName);
@@ -87,7 +87,7 @@ public sealed class SetClientRegionTests : IDisposable
     [Fact]
     public void SetClientRegion_Should_Sign_With_The_Base_Region_Of_A_Fips_Pseudo_Region_And_Keep_Fips_Off()
     {
-        using AmazonServiceClient client = CreateClient<IAmazonSimpleNotificationService>(Mode.ServiceUrlSetting);
+        using var client = CreateClient<IAmazonSimpleNotificationService>(Mode.ServiceUrlSetting);
 
         new Utils.SessionReflection().SetClientRegion(client, "fips-us-east-1");
 
@@ -101,7 +101,7 @@ public sealed class SetClientRegionTests : IDisposable
         get
         {
             var cases = new TheoryData<string, bool, bool>();
-            foreach (string region in new[] { "fips-us-east-1", "us-gov-west-1-fips", "bedrock-fips-ca-central-1", "eu-central-1" })
+            foreach (var region in new[] { "fips-us-east-1", "us-gov-west-1-fips", "bedrock-fips-ca-central-1", "eu-central-1" })
             {
                 cases.Add(region, true, true);
                 cases.Add(region, true, false);
@@ -124,9 +124,9 @@ public sealed class SetClientRegionTests : IDisposable
 
         var config = new Config(new ConfigOptions(EmulatorHost, useSsl: false, edgePort: 4566, useServiceUrl: useServiceUrl));
         var reflection = new Utils.SessionReflection();
-        using AmazonServiceClient created = Create(region);
-        using AmazonServiceClient changed = Create(NewRegion);
-        string? originalRegion = changed.Config.RegionEndpoint?.SystemName;
+        using var created = Create(region);
+        using var changed = Create(NewRegion);
+        var originalRegion = changed.Config.RegionEndpoint?.SystemName;
 
         reflection.SetClientRegion(changed, region);
 
@@ -148,13 +148,13 @@ public sealed class SetClientRegionTests : IDisposable
     [Theory, InlineData(Mode.Proxy), InlineData(Mode.ServiceUrlSetting)]
     public void SetClientRegion_Should_Reject_A_Region_That_Is_Not_A_Host_Label_In_Every_Mode(string mode)
     {
-        using AmazonServiceClient client = CreateClient<IAmazonSimpleNotificationService>(mode);
-        string? endpoint = client.Config.ServiceURL;
+        using var client = CreateClient<IAmazonSimpleNotificationService>(mode);
+        var endpoint = client.Config.ServiceURL;
 
-        Exception failure = Assert.ThrowsAny<Exception>(() => new Utils.SessionReflection().SetClientRegion(client, "bad_region"));
+        var failure = Assert.ThrowsAny<Exception>(() => new Utils.SessionReflection().SetClientRegion(client, "bad_region"));
 
         // The shape differs by framework (see the next test); the SDK's exception is the same on every one.
-        AmazonClientException sdkFailure = Assert.IsType<AmazonClientException>(failure is TargetInvocationException { InnerException: { } inner } ? inner : failure);
+        var sdkFailure = Assert.IsType<AmazonClientException>(failure is TargetInvocationException { InnerException: { } inner } ? inner : failure);
         Assert.Contains("'bad_region'", sdkFailure.Message, StringComparison.Ordinal);
         Assert.Equal(endpoint, client.Config.ServiceURL);
     }
@@ -165,9 +165,9 @@ public sealed class SetClientRegionTests : IDisposable
         // A known limit since 3.0.0: the generated path on net10+ wraps the SDK's AmazonClientException in a
         // TargetInvocationException, while the reflection path on net472 and netstandard2.0 lets it through. 4.0 keeps both
         // shapes, and every mode within one framework throws the same one; unifying them would be a deliberate change here.
-        using AmazonServiceClient client = CreateClient<IAmazonSimpleNotificationService>(mode);
+        using var client = CreateClient<IAmazonSimpleNotificationService>(mode);
 
-        Exception failure = Assert.ThrowsAny<Exception>(() => new Utils.SessionReflection().SetClientRegion(client, "bad_region"));
+        var failure = Assert.ThrowsAny<Exception>(() => new Utils.SessionReflection().SetClientRegion(client, "bad_region"));
 
 #if NETFRAMEWORK
         Assert.IsType<AmazonClientException>(failure);
@@ -180,10 +180,10 @@ public sealed class SetClientRegionTests : IDisposable
     public async Task SetClientRegion_Should_Give_S3_Buckets_The_New_Region_Async(string regionName)
     {
         using var capture = new RequestCapture();
-        using AmazonServiceClient client = CreateClient<IAmazonS3>(Mode.ServiceUrlSetting, regionName);
+        using var client = CreateClient<IAmazonS3>(Mode.ServiceUrlSetting, regionName);
 
         new Utils.SessionReflection().SetClientRegion(client, NewRegion);
-        CapturedRequest put = await capture.CaptureAsync(() => ((IAmazonS3)client).PutBucketAsync(new PutBucketRequest { BucketName = "region-bucket" },
+        var put = await capture.CaptureAsync(() => ((IAmazonS3)client).PutBucketAsync(new PutBucketRequest { BucketName = "region-bucket" },
             TestContext.Current.CancellationToken));
 
         Assert.Equal(EmulatorHost, new Uri(put.Url).Host);
@@ -196,10 +196,10 @@ public sealed class SetClientRegionTests : IDisposable
     {
         // KL-1: the SDK's RegionEndpoint setter clears ServiceURL, so the request names the regional AWS host and has no proxy.
         using var capture = new RequestCapture();
-        using AmazonServiceClient client = CreateClient<IAmazonSimpleNotificationService>(mode);
+        using var client = CreateClient<IAmazonSimpleNotificationService>(mode);
 
         ((ClientConfig)client.Config).RegionEndpoint = RegionEndpoint.GetBySystemName(NewRegion);
-        CapturedRequest request = await capture.CaptureAsync(() => ((IAmazonSimpleNotificationService)client).CreateTopicAsync("region", TestContext.Current.CancellationToken));
+        var request = await capture.CaptureAsync(() => ((IAmazonSimpleNotificationService)client).CreateTopicAsync("region", TestContext.Current.CancellationToken));
 
         Assert.Null(client.Config.ServiceURL);
         Assert.True(string.IsNullOrEmpty(client.Config.ProxyHost));
@@ -211,10 +211,10 @@ public sealed class SetClientRegionTests : IDisposable
     {
         // KL-1 for the automatic service URL: the SDK clears ServiceURL, and the endpoint rules name the regional AWS host.
         using var capture = new RequestCapture();
-        using AmazonServiceClient client = CreateClient<IAmazonIotData>(Mode.Proxy);
+        using var client = CreateClient<IAmazonIotData>(Mode.Proxy);
 
         ((ClientConfig)client.Config).RegionEndpoint = RegionEndpoint.GetBySystemName(NewRegion);
-        CapturedRequest request = await capture.CaptureAsync(() =>
+        var request = await capture.CaptureAsync(() =>
             ((IAmazonIotData)client).PublishAsync(new PublishRequest { Topic = "region" }, TestContext.Current.CancellationToken));
 
         Assert.Null(client.Config.ServiceURL);
@@ -228,7 +228,7 @@ public sealed class SetClientRegionTests : IDisposable
             RegionTestEnvironment.Set("AWS_ENDPOINT_URL", Emulator);
         }
 
-        string host = string.Equals(mode, Mode.AwsStandardEndpoint, StringComparison.Ordinal) ? "library-endpoint" : EmulatorHost;
+        var host = string.Equals(mode, Mode.AwsStandardEndpoint, StringComparison.Ordinal) ? "library-endpoint" : EmulatorHost;
         var config = new Config(new ConfigOptions(host, useSsl: false, edgePort: 4566,
             useServiceUrl: string.Equals(mode, Mode.ServiceUrlSetting, StringComparison.Ordinal)));
         var session = new Session(new SessionOptions("region-id", "region-secret", "region-token", regionName), config,

@@ -25,7 +25,7 @@ internal static class GeneratedClientRegistry
     public static void RegisterConfig(Type type, Func<ClientConfig, bool, bool>? style, bool plainRegion) =>
         Configs.TryAdd(type, new ConfigEntry(style, plainRegion));
 
-    public static Type? FindClient(Assembly assembly, string name) => ClientNames.TryGetValue((assembly, name), out Type? type) ? type : null;
+    public static Type? FindClient(Assembly assembly, string name) => ClientNames.TryGetValue((assembly, name), out var type) ? type : null;
 
     public static bool TryGetClient(Type type, [NotNullWhen(true)] out ClientEntry? entry)
     {

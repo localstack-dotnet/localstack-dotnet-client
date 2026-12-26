@@ -11,7 +11,7 @@ Terms:
 - **Auto-detected**: a data-plane client whose configuration rejects `RegionEndpoint` (IoT Data Plane, IoT Jobs Data Plane, MediaStore Data) gets service-URL mode without the setting.
 - **AWS-standard endpoint**: `AWS_ENDPOINT_URL_<SERVICE>`, `AWS_ENDPOINT_URL` or a profile `endpoint_url`, resolved by the AWS SDK.
 - **Explicit endpoint**: a client's `ServiceURL`, supplied by the library or an AWS-standard endpoint.
-- **No proxy**: the library sets none. .NET's default proxy (`HTTP_PROXY`, `NO_PROXY`, the settings of the machine) still applies.
+- **No proxy**: in service-URL mode the client connects directly, whatever proxy the machine has. .NET Framework is the exception: there the machine's proxy gets a request to any host except `localhost` and `127.0.0.1`. An AWS-standard endpoint always keeps .NET's default proxy.
 - In the table, **A** is the configured emulator and **B** is a different AWS-standard endpoint.
 - A row id with a suffix (`B4/blank-region`) is a variant of its row. A `KL` row is a known limit. An id never changes its meaning, because the rows name each other.
 - `p1-global` and the like are the names of the [functional endpoint cases](../../tests/LocalStack.Client.Functional.Tests/Scenarios/EndpointPrecedence/BaseEndpointPrecedenceScenario.cs).

@@ -233,6 +233,8 @@ On `net10.0` and `net11.0`, both packages support Native AOT and trimming withou
 
 **Which .NET.** Both packages have a build of their own for .NET 10 and .NET 11, and `LocalStack.Client` has one for .NET Framework 4.7.2 and later. Every other application takes the `netstandard2.0` build: .NET 8 and .NET 9, and .NET Framework with `LocalStack.Client.Extensions`. The calls are the same there, without Native AOT.
 
+**When a .NET version comes and goes.** A new .NET version gets a build of its own in the first minor version of the packages after its release. When [Microsoft ends the support](https://dotnet.microsoft.com/platform/support/policy) of a .NET version, its build stays until the next major version of the packages. After that your application goes on with the `netstandard2.0` build.
+
 If you pin AWS packages yourself, use at least `AWSSDK.Core` 4.0.102.6 with Core and 4.0.102.11 with Extensions, and `AWSSDK.Extensions.NETCore.Setup` 4.0.102.4; lower pins fail restore with `NU1605`.
 
 ## Known issues

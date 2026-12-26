@@ -173,23 +173,4 @@ internal static class ConsoleHelper
         AnsiConsole.Write(table);
         AnsiConsole.WriteLine();
     }
-
-    /// <summary>
-    /// Generates a download URL based on package source
-    /// </summary>
-    /// <param name="packageSource">The package source (github, nuget, myget)</param>
-    /// <param name="packageId">The package identifier</param>
-    /// <param name="version">The package version</param>
-    /// <param name="repositoryOwner">The repository owner (for GitHub packages)</param>
-    /// <returns>The download URL</returns>
-    public static string GetDownloadUrl(string packageSource, string packageId, string version, string repositoryOwner = "localstack-dotnet")
-    {
-        return packageSource?.ToUpperInvariant() switch
-        {
-            "GITHUB" => $"https://github.com/{repositoryOwner}/localstack-dotnet-client/packages",
-            "NUGET" => $"https://www.nuget.org/packages/{packageId}/{version}",
-            "MYGET" => $"https://www.myget.org/packages/{packageId}",
-            _ => "Package published successfully",
-        };
-    }
 }

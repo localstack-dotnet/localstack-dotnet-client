@@ -1,5 +1,6 @@
 ﻿using Cake.Common.Build;
 using Cake.Common.Build.GitHubActions;
+using System.Globalization;
 
 namespace LocalStack.Build;
 
@@ -8,8 +9,6 @@ namespace LocalStack.Build;
 public sealed class TestTask : FrostingTask<BuildContext>
 #pragma warning restore CA1515
 {
-    private const string FunctionalTestsAssemblyName = "LocalStack.Client.Functional.Tests";
-
     public override void Run(BuildContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -32,15 +31,14 @@ public sealed class TestTask : FrostingTask<BuildContext>
 
             foreach (string targetFramework in testProj.TargetFrameworks)
             {
-
-                if (context.SkipFunctionalTest && string.Equals(testProj.AssemblyName, FunctionalTestsAssemblyName, StringComparison.Ordinal))
+                if (context.SkipFunctionalTest && testProj.IsFunctional)
                 {
                     ConsoleHelper.WriteWarning("Skipping Functional Tests");
 
                     continue;
                 }
 
-                ConsoleHelper.WriteRule($"Running {targetFramework.ToUpper(System.Globalization.CultureInfo.CurrentCulture)} tests for {testProj.AssemblyName}");
+                ConsoleHelper.WriteRule($"Running {targetFramework.ToUpper(CultureInfo.InvariantCulture)} tests for {testProj.AssemblyName}");
 
                 // The .NET 11 SDK's test platform runs .NET Framework tests on Windows only; Mono is no longer supported.
                 if (string.Equals(targetFramework, netFrameworkTargetFramework, StringComparison.Ordinal) && !context.IsRunningOnWindows())
@@ -53,7 +51,7 @@ public sealed class TestTask : FrostingTask<BuildContext>
                 // One failing project must not hide what the others find.
                 try
                 {
-                    RunTests(context, testProj, targetFramework);
+                    new TestRun(context, testProj, targetFramework).Complete();
                 }
                 catch (InvalidOperationException exception)
                 {
@@ -67,86 +65,18 @@ public sealed class TestTask : FrostingTask<BuildContext>
         {
             ReportOnRunPage(context, failures);
 
-            throw new InvalidOperationException(string.Join(System.Environment.NewLine, failures));
+            throw new InvalidOperationException(string.Join(Environment.NewLine, failures));
         }
     }
 
     private static void ReportOnRunPage(BuildContext context, List<string> failures)
     {
         IGitHubActionsProvider gitHub = context.GitHubActions();
+
         if (gitHub.IsRunningOnGitHubActions)
         {
-            gitHub.Commands.SetStepSummary($"### Failed test runs\n\n{string.Join('\n', failures.Select(failure => $"- {failure}"))}\n");
+            string list = string.Join('\n', failures.Select(failure => $"- {failure}"));
+            gitHub.Commands.SetStepSummary($"### Failed test runs\n\n{list}\n");
         }
-    }
-
-    /// <summary>
-    /// Runs one test project for one target framework and throws when it fails or leaves no result file.
-    /// </summary>
-    /// <remarks>
-    /// Microsoft.Testing.Platform already fails an unbuilt tree, a missing assembly or a run that selects no test.
-    /// The result-file check covers a run that exits 0 without writing results, so a missing file fails the task.
-    /// </remarks>
-    private static void RunTests(BuildContext context, ProjMetadata testProj, string targetFramework)
-    {
-        DotNetTestSettings settings = CreateTestSettings(context);
-        settings.Framework = targetFramework;
-        bool isFunctional = string.Equals(testProj.AssemblyName, FunctionalTestsAssemblyName, StringComparison.Ordinal);
-
-        if (isFunctional && context.SkipAuthenticatedFunctionalTest)
-        {
-            settings.Filter = "LocalStackAuth!=Required";
-            ConsoleHelper.WriteWarning("Skipping functional tests that need LOCALSTACK_AUTH_TOKEN (trait LocalStackAuth=Required)");
-        }
-
-        string resultFileName = $"{targetFramework.Replace('.', '-')}_results.trx";
-        DirectoryPath resultsDirectory = context.Directory(testProj.DirectoryPath).Path.Combine("TestResults");
-        FilePath resultFile = resultsDirectory.CombineWithFilePath(resultFileName);
-        DeleteStaleFile(context, resultFile);
-
-        settings.ResultsDirectory = resultsDirectory;
-        settings.ArgumentCustomization = args => args.Append($"--report-xunit-trx --report-xunit-trx-filename {resultFileName}");
-
-        string runName = $"{testProj.AssemblyName} ({targetFramework})";
-
-        try
-        {
-            context.DotNetTest(testProj.CsProjPath, settings);
-        }
-        catch (CakeException exception)
-        {
-            throw new InvalidOperationException($"dotnet test failed for {runName}: {exception.Message}", exception);
-        }
-
-        if (!context.FileExists(resultFile))
-        {
-            throw new InvalidOperationException($"{runName} produced no test result file at {resultFile.FullPath}, so it cannot be shown to have run.");
-        }
-
-        ConsoleHelper.WriteSuccess($"Completed {targetFramework} tests for {testProj.AssemblyName}");
-    }
-
-    // A file left by an earlier run must not stand in for this one.
-    private static void DeleteStaleFile(BuildContext context, FilePath file)
-    {
-        if (context.FileExists(file))
-        {
-            context.DeleteFile(file);
-        }
-    }
-
-    private static DotNetTestSettings CreateTestSettings(BuildContext context)
-    {
-        return new DotNetTestSettings
-        {
-            // global.json selects Microsoft.Testing.Platform, whose dotnet test takes the project through --project.
-            PathType = DotNetTestPathType.Project,
-            NoRestore = !context.ForceRestore,
-            NoBuild = !context.ForceBuild,
-            Configuration = context.BuildConfiguration,
-            // Must match the track the solution was built with, otherwise dotnet test re-evaluates
-            // the project with a different AWSSDK.Extensions.NETCore.Setup version than was compiled.
-            MSBuildSettings = new DotNetMSBuildSettings().WithProperty("AwsSetupTrack", context.AwsSetupTrack),
-        };
     }
 }

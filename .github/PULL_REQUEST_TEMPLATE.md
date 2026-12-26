@@ -47,7 +47,7 @@ Write "none", or name each test, the defect it caught, and what catches that def
 ## 📚 Documentation
 
 - [ ] XML documentation comments added/updated for public APIs
-- [ ] `README.md` updated (if needed), and its two copies under `src/` are equal to it
+- [ ] `README.md` updated (if needed)
 - [ ] `CHANGELOG.md` entry added for user-facing changes
 - [ ] Breaking changes documented with impact and migration path
 

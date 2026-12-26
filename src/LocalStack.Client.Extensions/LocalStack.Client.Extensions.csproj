@@ -50,20 +50,14 @@
         <ItemGroup>
             <LicenseFile Include="../../LICENSE" />
         </ItemGroup>
-        <ItemGroup>
-            <ReadmeFile Include="../../README.md" />
-        </ItemGroup>
         <Copy SourceFiles="@(LicenseFile)" DestinationFiles="@(LicenseFile->'./LICENSE.txt')" SkipUnchangedFiles="true" />
-        <Copy SourceFiles="@(ReadmeFile)" DestinationFiles="@(ReadmeFile->'./README.md')" SkipUnchangedFiles="true" />
     </Target>
 
     <ItemGroup>
         <None Include="LICENSE.txt" Pack="true" PackagePath="">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
-        <None Include="README.md" Pack="true" PackagePath="">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-        </None>
+        <None Include="../../README.md" Pack="true" PackagePath="" />
         <None Include="../../assets/localstack-dotnet-square.png" Pack="true" PackagePath="" />
     </ItemGroup>
 

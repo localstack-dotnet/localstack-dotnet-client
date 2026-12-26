@@ -1,0 +1,13 @@
+<Project>
+    <!-- The public API of a package as text: a member that is not in it, or is gone, fails the build on every target framework. -->
+    <ItemGroup Condition="'$(EnablePackageValidation)' == 'true'">
+        <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <AdditionalFiles Include="PublicAPI/PublicAPI.Shipped.txt" />
+        <AdditionalFiles Include="PublicAPI/PublicAPI.Unshipped.txt" />
+        <!-- What only .NET 10 and later have. -->
+        <AdditionalFiles Include="PublicAPI/PublicAPI.Shipped.Modern.txt" Condition="'$(IsLocalStackModernTarget)' == 'true' And Exists('PublicAPI/PublicAPI.Shipped.Modern.txt')" />
+    </ItemGroup>
+</Project>

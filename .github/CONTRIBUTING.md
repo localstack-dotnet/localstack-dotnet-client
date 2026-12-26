@@ -56,6 +56,7 @@ You need:
 - the .NET SDK that [`global.json`](../global.json) pins, and the latest .NET 10 runtime patch for
   the `net10.0` tests (the .NET 10 SDK carries it);
 - [Docker](https://docs.docker.com/get-docker/), for the functional tests only;
+- [Node.js](https://nodejs.org/), for the check for copied code only;
 - Git.
 
 In your clone:

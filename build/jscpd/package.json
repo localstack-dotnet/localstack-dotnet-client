@@ -1,0 +1,7 @@
+{
+  "name": "localstack-clone-detector",
+  "private": true,
+  "dependencies": {
+    "jscpd": "5.4.1"
+  }
+}

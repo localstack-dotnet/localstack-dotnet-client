@@ -56,6 +56,7 @@ You need:
 - the .NET SDK that [`global.json`](../global.json) pins, and the latest .NET 10 runtime patch for
   the `net10.0` tests (the .NET 10 SDK carries it);
 - [Docker](https://docs.docker.com/get-docker/), for the functional tests only;
+- [Node.js](https://nodejs.org/), for the check for copied code only;
 - Git.
 
 In your clone:
@@ -123,8 +124,8 @@ When a rule fires:
    and a small example. The maintainer decides. The answer is a narrow exception for that one rule
    that names its reason.
 3. **Do not silence the rule yourself.** A suppression of any kind (`#pragma warning disable`,
-   `[SuppressMessage]`, `<NoWarn>`) needs the maintainer's approval and is named in the pull request
-   description.
+   `[SuppressMessage]`, `<NoWarn>`) fails `check-source`. An approved exception stands in the last section
+   of `.editorconfig`, with its reason.
 
 Two failures that are not analyzers:
 

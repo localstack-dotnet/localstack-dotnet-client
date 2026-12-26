@@ -183,12 +183,9 @@ A suppression silences a gate, so it is rare and visible:
 
 - **It names the rule and its reason,** and the reason is true for the code beside it.
 - **It has the maintainer's approval.** A new suppression is called out in the pull request body.
-- **One channel per rule per file.** The channels are:
-  - `slopwatch-ignore`;
-  - `#pragma warning disable`;
-  - `[SuppressMessage]`;
-  - `<NoWarn>` in a project file or a shared build file;
-  - `.editorconfig` severities and `.globalconfig`.
+- **It stands in one place.** For an analyzer that is the last section of `.editorconfig`, and `check-source`
+  refuses any other. For Slopwatch, which does not read that file, it is a `slopwatch-ignore` comment beside
+  the code.
 - **A best-effort swallow** is a failure the caller cannot act on, such as cleanup after the
   outcome is already decided. It uses a reason-bearing `slopwatch-ignore: SW003` comment that
   says where the failure is observed. A discarded `Try…` result is not a substitute.

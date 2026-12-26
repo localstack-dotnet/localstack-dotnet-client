@@ -93,6 +93,11 @@ jobs:
       - name: "Check the service list"
         run: ./build.sh --target check-catalog
 
+      - name: "Check for copied code"
+        run: |
+          npm ci --prefix build/jscpd --ignore-scripts
+          ./build.sh --target check-clones
+
   build-and-test:
     name: "Build & Test (${{ matrix.name }})"
     needs: changes

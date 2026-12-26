@@ -701,13 +701,14 @@ dotnet_diagnostic.CS1591.severity = error
 # SECTION 14: GENERATED CODE
 # =============================================================================
 # The service list (*.g.cs) comes from the target generate-catalog, and check-catalog compares it.
-# None of this exempts compiler diagnostics - generated code must compile clean.
+# None of this exempts compiler diagnostics - generated code must compile clean. Winner: the generator.
 [*.{g.cs,generated.cs,designer.cs}]
 generated_code = true
 
 # =============================================================================
 # SECTION 15: TEST PROJECT OVERRIDES
 # =============================================================================
+# Winner: the tests. Nobody outside calls them, their names say what they prove, and the runner has no context to return to.
 [tests/**/*.cs]
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CS1591.severity = none
@@ -730,7 +731,7 @@ dotnet_diagnostic.MA0191.severity = none
 # The names of published tests stay
 dotnet_diagnostic.VSTHRD200.severity = none
 
-# Outside the packages the texts are for developers, and what they print are whole positive numbers
+# Outside the packages the texts are for developers, and what they print are whole positive numbers. Winner: the short text.
 [{tests,build}/**/*.cs]
 dotnet_diagnostic.MA0076.severity = none
 
@@ -765,14 +766,16 @@ dotnet_diagnostic.S3011.severity = none
 [src/{LocalStack.Client/Exceptions/LocalStackClientException,LocalStack.Client/Exceptions/MisconfiguredClientException,LocalStack.Client.Extensions/Exceptions/LocalStackClientConfigurationException}.cs]
 dotnet_diagnostic.S1133.severity = none
 
-# netstandard2.0 and net472 have neither ArgumentNullException.ThrowIfNull nor a range, and the
-# file compiles for them too. Winner: one source for every target.
+# netstandard2.0 and net472 have no ArgumentNullException.ThrowIfNull, and the file compiles for
+# them too. Winner: one source for every target.
 [src/LocalStack.Client/{Config,Session,Clients/InterfaceClientFactory,Enums/AwsServiceEndpointMetadata,Utils/SessionReflection}.cs]
 dotnet_diagnostic.CA1510.severity = none
 
+# The same winner: neither target has a range.
 [src/LocalStack.Client/Clients/InterfaceClientFactory.cs]
 dotnet_diagnostic.IDE0057.severity = none
 
+# The same winner: netstandard2.0 has no ArgumentNullException.ThrowIfNull.
 [src/LocalStack.Client.Extensions/ServiceCollectionExtensions.Registrations.cs]
 dotnet_diagnostic.CA1510.severity = none
 
@@ -818,19 +821,19 @@ dotnet_diagnostic.CA1031.severity = none
 dotnet_diagnostic.CA2263.severity = none
 
 # These tests stood in 3.0.0 and keep their form. Winner: the published test.
-# NativeAotTests: MA0042 would give the two live tests of that release another Dispose.
-# ReflectionFreeAssemblyTests: MA0045 would make the test asynchronous. IDE0072 asks for each of the more than 200 operation
-# codes, and the helper names those that have an operand.
+# MA0042 would give the two live tests of that release another Dispose.
 [tests/LocalStack.Client.NativeAot.Tests/NativeAotTests.cs]
 dotnet_diagnostic.MA0042.severity = none
 
+# The same winner: MA0045 would make the test asynchronous. IDE0072 asks for each of the more than
+# 200 operation codes, and the helper names those that have an operand.
 [tests/LocalStack.Client.Extensions.Tests/ReflectionFreeAssemblyTests.cs]
 dotnet_diagnostic.MA0045.severity = none
 dotnet_diagnostic.IDE0072.severity = none
 
 # A sample is read by people: its texts are English, its lines are short, and it shows every error.
 # Winner: the reader.
-[tests/sandboxes/**.cs]
+[tests/sandboxes/**/*.cs]
 dotnet_diagnostic.CA1031.severity = none
 dotnet_diagnostic.CA1303.severity = none
 dotnet_diagnostic.CA1848.severity = none

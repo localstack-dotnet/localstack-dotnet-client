@@ -1,0 +1,526 @@
+#nullable enable
+LocalStack.Client.Config
+LocalStack.Client.Config.Config() -> void
+LocalStack.Client.Config.Config(LocalStack.Client.Contracts.IConfigOptions! configOptions) -> void
+LocalStack.Client.Config.GetAwsServiceEndpoint(LocalStack.Client.Enums.AwsService awsService) -> LocalStack.Client.Models.AwsServiceEndpoint?
+LocalStack.Client.Config.GetAwsServiceEndpoint(string! serviceId) -> LocalStack.Client.Models.AwsServiceEndpoint?
+LocalStack.Client.Config.GetAwsServiceEndpoints() -> System.Collections.Generic.IEnumerable<LocalStack.Client.Models.AwsServiceEndpoint!>!
+LocalStack.Client.Config.GetConfigOptions() -> LocalStack.Client.Contracts.IConfigOptions!
+LocalStack.Client.Contracts.IConfig
+LocalStack.Client.Contracts.IConfig.GetAwsServiceEndpoint(LocalStack.Client.Enums.AwsService awsService) -> LocalStack.Client.Models.AwsServiceEndpoint?
+LocalStack.Client.Contracts.IConfig.GetAwsServiceEndpoint(string! serviceId) -> LocalStack.Client.Models.AwsServiceEndpoint?
+LocalStack.Client.Contracts.IConfig.GetAwsServiceEndpoints() -> System.Collections.Generic.IEnumerable<LocalStack.Client.Models.AwsServiceEndpoint!>!
+LocalStack.Client.Contracts.IConfig.GetConfigOptions() -> LocalStack.Client.Contracts.IConfigOptions!
+LocalStack.Client.Contracts.IConfigOptions
+LocalStack.Client.Contracts.IConfigOptions.EdgePort.get -> int
+LocalStack.Client.Contracts.IConfigOptions.LocalStackHost.get -> string!
+LocalStack.Client.Contracts.IConfigOptions.UseSsl.get -> bool
+LocalStack.Client.Contracts.IConfigurableSession
+LocalStack.Client.Contracts.IConfigurableSession.CreateClientByImplementation(System.Type! implType, System.Action<Amazon.Runtime.ClientConfig!>! configureClient) -> Amazon.Runtime.AmazonServiceClient!
+LocalStack.Client.Contracts.IConfigurableSession.CreateClientByImplementation<TClient>(System.Action<Amazon.Runtime.ClientConfig!>! configureClient) -> TClient!
+LocalStack.Client.Contracts.IConfigurableSession.CreateClientByInterface(System.Type! serviceInterfaceType, System.Action<Amazon.Runtime.ClientConfig!>! configureClient) -> Amazon.Runtime.AmazonServiceClient!
+LocalStack.Client.Contracts.IConfigurableSession.CreateClientByInterface<TClient>(System.Action<Amazon.Runtime.ClientConfig!>! configureClient) -> Amazon.Runtime.AmazonServiceClient!
+LocalStack.Client.Contracts.ILocalStackOptions
+LocalStack.Client.Contracts.ILocalStackOptions.Config.get -> LocalStack.Client.Options.ConfigOptions!
+LocalStack.Client.Contracts.ILocalStackOptions.Session.get -> LocalStack.Client.Options.SessionOptions!
+LocalStack.Client.Contracts.ILocalStackOptions.UseLocalStack.get -> bool
+LocalStack.Client.Contracts.ISession
+LocalStack.Client.Contracts.ISession.CreateClientByImplementation(System.Type! implType) -> Amazon.Runtime.AmazonServiceClient!
+LocalStack.Client.Contracts.ISession.CreateClientByImplementation<TClient>() -> TClient!
+LocalStack.Client.Contracts.ISession.CreateClientByInterface(System.Type! serviceInterfaceType) -> Amazon.Runtime.AmazonServiceClient!
+LocalStack.Client.Contracts.ISession.CreateClientByInterface<TClient>() -> Amazon.Runtime.AmazonServiceClient!
+LocalStack.Client.Contracts.ISessionOptions
+LocalStack.Client.Contracts.ISessionOptions.AwsAccessKey.get -> string!
+LocalStack.Client.Contracts.ISessionOptions.AwsAccessKeyId.get -> string!
+LocalStack.Client.Contracts.ISessionOptions.AwsSessionToken.get -> string!
+LocalStack.Client.Contracts.ISessionOptions.RegionName.get -> string!
+LocalStack.Client.Contracts.ISessionReflection
+LocalStack.Client.Contracts.ISessionReflection.CreateClientConfig(System.Type! clientType) -> Amazon.Runtime.ClientConfig!
+LocalStack.Client.Contracts.ISessionReflection.CreateClientConfig<TClient>() -> Amazon.Runtime.ClientConfig!
+LocalStack.Client.Contracts.ISessionReflection.ExtractServiceMetadata(System.Type! clientType) -> Amazon.Runtime.Internal.IServiceMetadata!
+LocalStack.Client.Contracts.ISessionReflection.ExtractServiceMetadata<TClient>() -> Amazon.Runtime.Internal.IServiceMetadata!
+LocalStack.Client.Contracts.ISessionReflection.SetClientRegion(Amazon.Runtime.AmazonServiceClient! amazonServiceClient, string! systemName) -> void
+LocalStack.Client.Contracts.ISessionReflection.SetForcePathStyle(Amazon.Runtime.ClientConfig! clientConfig, bool value = true) -> bool
+LocalStack.Client.Contracts.ISessionStandalone
+LocalStack.Client.Contracts.ISessionStandalone.Create() -> LocalStack.Client.Contracts.ISession!
+LocalStack.Client.Contracts.ISessionStandalone.WithConfigurationOptions(LocalStack.Client.Contracts.IConfigOptions! configOptions) -> LocalStack.Client.Contracts.ISessionStandalone!
+LocalStack.Client.Contracts.ISessionStandalone.WithSessionOptions(LocalStack.Client.Contracts.ISessionOptions! sessionOptions) -> LocalStack.Client.Contracts.ISessionStandalone!
+LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.ACMPCA = 111 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.AccessAnalyzer = 133 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Account = 110 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Acm = 68 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Amp = 134 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Amplify = 72 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.ApiGateway = 0 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.ApiGatewayManagementApi = 75 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.ApiGatewayV2 = 1 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.AppConfig = 85 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.AppConfigData = 107 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.AppIntegrations = 135 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.AppSync = 51 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Appflow = 103 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.ApplicationAutoscaling = 73 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Athena = 53 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.AutoScaling = 64 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Backup = 91 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Batch = 62 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.BcmDataExports = 136 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.BcmPricingCalculator = 137 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Bedrock = 112 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.BedrockAgentCore = 138 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.BedrockAgentCoreControl = 139 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.BedrockRuntime = 124 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Budgets = 140 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.CloudControl = 113 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.CloudFormation = 20 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.CloudFront = 52 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.CloudFrontKeyValueStore = 141 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.CloudHSMV2 = 142 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.CloudSearch = 41 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.CloudTrail = 60 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.CloudWatch = 21 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.CodeArtifact = 125 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.CodeBuild = 114 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.CodeCommit = 69 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.CodeConnections = 115 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.CodeDeploy = 116 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.CodeGuruReviewer = 143 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.CodePipeline = 117 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.CodeStarConnections = 144 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.CognitoIdentity = 36 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.CognitoIdp = 35 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Comprehend = 145 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.ConfigService = 95 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Connect = 146 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.ControlCatalog = 147 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.ControlTower = 148 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.CostAndUsageReportService = 149 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.CostExplorer = 86 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.DataSync = 150 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.DatabaseMigrationService = 126 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Detective = 151 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Dlm = 152 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.DocDb = 82 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Dsql = 122 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.DynamoDb = 3 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.DynamoDbStreams = 4 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Ec2 = 43 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Ec2InstanceConnect = 153 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Ecr = 57 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Ecs = 47 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Efs = 90 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Eks = 48 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.EksAuth = 154 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.ElastiCache = 44 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.ElasticBeanstalk = 50 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.ElasticSearch = 5 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.ElasticTranscoder = 118 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Elb = 27 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.ElbV2 = 79 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Emr = 46 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.EmrServerless = 102 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Es = 14 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.EventBridge = 97 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.EventBridgeV2 = 155 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Events = 26 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Firehose = 8 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Fis = 98 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Glacier = 61 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.GlobalAccelerator = 156 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Glue = 54 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.GuardDuty = 157 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Iam = 38 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.IdentityStore = 127 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Inspector2 = 158 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.IoTAnalytics = 29 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.IoTDataPlane = 33 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.IoTEvents = 30 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.IoTEventsData = 31 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.IoTJobsDataPlane = 34 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.IoTWireless = 32 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Iot = 28 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Kafka = 74 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Keyspaces = 104 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Kinesis = 2 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.KinesisAnalytics = 70 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.KinesisAnalyticsV2 = 71 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Kms = 45 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.LakeFormation = 92 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Lambda = 9 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.LambdaCore = 159 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.LambdaMicrovms = 160 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.LambdaWeb = 131 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Lightsail = 161 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Logs = 25 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Macie2 = 162 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.ManagedBlockchain = 128 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.MarketplaceAgreement = 163 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.MarketplaceCatalog = 164 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.MarketplaceDeployment = 165 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.MarketplaceDiscovery = 166 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.MarketplaceEntitlementService = 167 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.MarketplaceMetering = 99 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.MarketplaceReporting = 168 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.MediaConvert = 87 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.MediaStore = 65 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.MediaStoreData = 66 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.MemoryDb = 119 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Mq = 101 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Mwaa = 96 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Neptune = 81 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.NetworkFirewall = 169 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Oam = 170 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.OpenSearch = 6 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Organizations = 63 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.PaymentCryptography = 171 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.PaymentCryptographyData = 172 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Pinpoint = 108 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Pipes = 109 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Pricing = 173 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Qldb = 58 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.QldbSession = 59 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.QuickSight = 174 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Ram = 106 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Rds = 39 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.RdsData = 40 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Redshift = 12 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.RedshiftData = 13 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.RedshiftServerless = 175 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Rekognition = 176 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.ResourceExplorer2 = 177 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.ResourceGroups = 89 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.ResourceGroupsTaggingApi = 88 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Route53 = 17 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Route53Domains = 19 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Route53Resolver = 18 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Rum = 178 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.S3 = 7 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.S3Control = 78 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.S3Files = 132 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.S3Tables = 123 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.S3Vectors = 179 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.SageMaker = 55 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.SageMakerRuntime = 56 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Scheduler = 105 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.SecretsManager = 23 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.SecurityHub = 180 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.ServerlessApplicationRepository = 84 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.ServiceCatalog = 181 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.ServiceDiscovery = 83 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.ServiceQuotas = 182 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Ses = 15 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Sesv2 = 16 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Shield = 120 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Signer = 183 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Signin = 184 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Sns = 10 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Sqs = 11 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Ssm = 22 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Sso = 185 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.SsoAdmin = 129 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.SsoOidc = 186 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.StepFunctions = 24 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Sts = 37 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Support = 80 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Swf = 42 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Textract = 130 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.TimeStreamQuery = 76 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.TimeStreamWrite = 77 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.TimestreamInfluxDB = 187 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Transcribe = 100 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Transfer = 67 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Translate = 188 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.VerifiedPermissions = 121 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.Waf = 93 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.WafV2 = 94 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsService.XRay = 49 -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsServiceEndpointMetadata
+LocalStack.Client.Enums.AwsServiceEndpointMetadata.CliName.get -> string!
+LocalStack.Client.Enums.AwsServiceEndpointMetadata.EndPointPattern.get -> string!
+LocalStack.Client.Enums.AwsServiceEndpointMetadata.Enum.get -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Enums.AwsServiceEndpointMetadata.GetServiceUrl(string! proto, string! host, int? port = null) -> System.Uri!
+LocalStack.Client.Enums.AwsServiceEndpointMetadata.Lifecycle.get -> LocalStack.Client.Enums.AwsServiceLifecycle
+LocalStack.Client.Enums.AwsServiceEndpointMetadata.ServiceId.get -> string!
+LocalStack.Client.Enums.AwsServiceLifecycle
+LocalStack.Client.Enums.AwsServiceLifecycle.Active = 0 -> LocalStack.Client.Enums.AwsServiceLifecycle
+LocalStack.Client.Enums.AwsServiceLifecycle.RemovedFromAwsSdk = 1 -> LocalStack.Client.Enums.AwsServiceLifecycle
+LocalStack.Client.Exceptions.LocalStackClientException
+LocalStack.Client.Exceptions.LocalStackClientException.LocalStackClientException() -> void
+LocalStack.Client.Exceptions.LocalStackClientException.LocalStackClientException(System.Runtime.Serialization.SerializationInfo! serializationInfo, System.Runtime.Serialization.StreamingContext streamingContext) -> void
+LocalStack.Client.Exceptions.LocalStackClientException.LocalStackClientException(string! message) -> void
+LocalStack.Client.Exceptions.LocalStackClientException.LocalStackClientException(string! message, System.Exception! exception) -> void
+LocalStack.Client.Exceptions.MisconfiguredClientException
+LocalStack.Client.Exceptions.MisconfiguredClientException.MisconfiguredClientException() -> void
+LocalStack.Client.Exceptions.MisconfiguredClientException.MisconfiguredClientException(System.Runtime.Serialization.SerializationInfo! serializationInfo, System.Runtime.Serialization.StreamingContext streamingContext) -> void
+LocalStack.Client.Exceptions.MisconfiguredClientException.MisconfiguredClientException(string! message) -> void
+LocalStack.Client.Exceptions.MisconfiguredClientException.MisconfiguredClientException(string! message, System.Exception! exception) -> void
+LocalStack.Client.Models.AwsServiceEndpoint
+LocalStack.Client.Models.AwsServiceEndpoint.AwsService.get -> LocalStack.Client.Enums.AwsService
+LocalStack.Client.Models.AwsServiceEndpoint.AwsService.init -> void
+LocalStack.Client.Models.AwsServiceEndpoint.AwsServiceEndpoint(LocalStack.Client.Models.AwsServiceEndpoint! original) -> void
+LocalStack.Client.Models.AwsServiceEndpoint.AwsServiceEndpoint(string! ServiceId, string! CliName, LocalStack.Client.Enums.AwsService AwsService, int Port, string! Host, System.Uri! ServiceUrl) -> void
+LocalStack.Client.Models.AwsServiceEndpoint.CliName.get -> string!
+LocalStack.Client.Models.AwsServiceEndpoint.CliName.init -> void
+LocalStack.Client.Models.AwsServiceEndpoint.Deconstruct(out string! ServiceId, out string! CliName, out LocalStack.Client.Enums.AwsService AwsService, out int Port, out string! Host, out System.Uri! ServiceUrl) -> void
+LocalStack.Client.Models.AwsServiceEndpoint.Host.get -> string!
+LocalStack.Client.Models.AwsServiceEndpoint.Host.init -> void
+LocalStack.Client.Models.AwsServiceEndpoint.Port.get -> int
+LocalStack.Client.Models.AwsServiceEndpoint.Port.init -> void
+LocalStack.Client.Models.AwsServiceEndpoint.ServiceId.get -> string!
+LocalStack.Client.Models.AwsServiceEndpoint.ServiceId.init -> void
+LocalStack.Client.Models.AwsServiceEndpoint.ServiceUrl.get -> System.Uri!
+LocalStack.Client.Models.AwsServiceEndpoint.ServiceUrl.init -> void
+LocalStack.Client.Models.Constants
+LocalStack.Client.Options.ConfigOptions
+LocalStack.Client.Options.ConfigOptions.ConfigOptions() -> void
+LocalStack.Client.Options.ConfigOptions.ConfigOptions(string! localStackHost = "localhost.localstack.cloud", bool useSsl = false, int edgePort = 4566, bool useServiceUrl = false) -> void
+LocalStack.Client.Options.ConfigOptions.EdgePort.get -> int
+LocalStack.Client.Options.ConfigOptions.LocalStackHost.get -> string!
+LocalStack.Client.Options.ConfigOptions.UseServiceUrl.get -> bool
+LocalStack.Client.Options.ConfigOptions.UseSsl.get -> bool
+LocalStack.Client.Options.LocalStackOptions
+LocalStack.Client.Options.LocalStackOptions.Config.get -> LocalStack.Client.Options.ConfigOptions!
+LocalStack.Client.Options.LocalStackOptions.LocalStackOptions() -> void
+LocalStack.Client.Options.LocalStackOptions.LocalStackOptions(bool useLocalStack, LocalStack.Client.Options.SessionOptions! sessionOptions, LocalStack.Client.Options.ConfigOptions! configOptions) -> void
+LocalStack.Client.Options.LocalStackOptions.Session.get -> LocalStack.Client.Options.SessionOptions!
+LocalStack.Client.Options.LocalStackOptions.UseLocalStack.get -> bool
+LocalStack.Client.Options.SessionOptions
+LocalStack.Client.Options.SessionOptions.AwsAccessKey.get -> string!
+LocalStack.Client.Options.SessionOptions.AwsAccessKeyId.get -> string!
+LocalStack.Client.Options.SessionOptions.AwsSessionToken.get -> string!
+LocalStack.Client.Options.SessionOptions.RegionName.get -> string!
+LocalStack.Client.Options.SessionOptions.SessionOptions() -> void
+LocalStack.Client.Options.SessionOptions.SessionOptions(string! awsAccessKeyId = "accessKey", string! awsAccessKey = "secretKey", string! awsSessionToken = "token", string! regionName = "us-east-1") -> void
+LocalStack.Client.Session
+LocalStack.Client.Session.CreateClientByImplementation(System.Type! implType) -> Amazon.Runtime.AmazonServiceClient!
+LocalStack.Client.Session.CreateClientByImplementation(System.Type! implType, System.Action<Amazon.Runtime.ClientConfig!>! configureClient) -> Amazon.Runtime.AmazonServiceClient!
+LocalStack.Client.Session.CreateClientByImplementation<TClient>() -> TClient!
+LocalStack.Client.Session.CreateClientByImplementation<TClient>(System.Action<Amazon.Runtime.ClientConfig!>! configureClient) -> TClient!
+LocalStack.Client.Session.CreateClientByInterface(System.Type! serviceInterfaceType) -> Amazon.Runtime.AmazonServiceClient!
+LocalStack.Client.Session.CreateClientByInterface(System.Type! serviceInterfaceType, System.Action<Amazon.Runtime.ClientConfig!>! configureClient) -> Amazon.Runtime.AmazonServiceClient!
+LocalStack.Client.Session.CreateClientByInterface<TClient>() -> Amazon.Runtime.AmazonServiceClient!
+LocalStack.Client.Session.CreateClientByInterface<TClient>(System.Action<Amazon.Runtime.ClientConfig!>! configureClient) -> Amazon.Runtime.AmazonServiceClient!
+LocalStack.Client.Session.Session(LocalStack.Client.Contracts.ISessionOptions! sessionOptions, LocalStack.Client.Contracts.IConfig! config, LocalStack.Client.Contracts.ISessionReflection! sessionReflection) -> void
+LocalStack.Client.SessionStandalone
+LocalStack.Client.SessionStandalone.Create() -> LocalStack.Client.Contracts.ISession!
+LocalStack.Client.SessionStandalone.WithConfigurationOptions(LocalStack.Client.Contracts.IConfigOptions! configOptions) -> LocalStack.Client.Contracts.ISessionStandalone!
+LocalStack.Client.SessionStandalone.WithSessionOptions(LocalStack.Client.Contracts.ISessionOptions! sessionOptions) -> LocalStack.Client.Contracts.ISessionStandalone!
+LocalStack.Client.Utils.SessionReflection
+LocalStack.Client.Utils.SessionReflection.CreateClientConfig(System.Type! clientType) -> Amazon.Runtime.ClientConfig!
+LocalStack.Client.Utils.SessionReflection.CreateClientConfig<TClient>() -> Amazon.Runtime.ClientConfig!
+LocalStack.Client.Utils.SessionReflection.ExtractServiceMetadata(System.Type! clientType) -> Amazon.Runtime.Internal.IServiceMetadata!
+LocalStack.Client.Utils.SessionReflection.ExtractServiceMetadata<TClient>() -> Amazon.Runtime.Internal.IServiceMetadata!
+LocalStack.Client.Utils.SessionReflection.SessionReflection() -> void
+LocalStack.Client.Utils.SessionReflection.SetClientRegion(Amazon.Runtime.AmazonServiceClient! amazonServiceClient, string! systemName) -> void
+LocalStack.Client.Utils.SessionReflection.SetForcePathStyle(Amazon.Runtime.ClientConfig! clientConfig, bool value = true) -> bool
+const LocalStack.Client.Models.Constants.AwsAccessKey = "secretKey" -> string!
+const LocalStack.Client.Models.Constants.AwsAccessKeyId = "accessKey" -> string!
+const LocalStack.Client.Models.Constants.AwsSessionToken = "token" -> string!
+const LocalStack.Client.Models.Constants.EdgePort = 4566 -> int
+const LocalStack.Client.Models.Constants.LocalStackHost = "localhost.localstack.cloud" -> string!
+const LocalStack.Client.Models.Constants.RegionName = "us-east-1" -> string!
+const LocalStack.Client.Models.Constants.UseSsl = false -> bool
+override LocalStack.Client.Enums.AwsServiceEndpointMetadata.ToString() -> string!
+override LocalStack.Client.Models.AwsServiceEndpoint.Equals(object? obj) -> bool
+override LocalStack.Client.Models.AwsServiceEndpoint.GetHashCode() -> int
+override LocalStack.Client.Models.AwsServiceEndpoint.ToString() -> string!
+static LocalStack.Client.Enums.AwsServiceEndpointMetadata.ByEnum(LocalStack.Client.Enums.AwsService enum) -> LocalStack.Client.Enums.AwsServiceEndpointMetadata?
+static LocalStack.Client.Enums.AwsServiceEndpointMetadata.ByName(string! name) -> LocalStack.Client.Enums.AwsServiceEndpointMetadata?
+static LocalStack.Client.Models.AwsServiceEndpoint.operator !=(LocalStack.Client.Models.AwsServiceEndpoint? left, LocalStack.Client.Models.AwsServiceEndpoint? right) -> bool
+static LocalStack.Client.Models.AwsServiceEndpoint.operator ==(LocalStack.Client.Models.AwsServiceEndpoint? left, LocalStack.Client.Models.AwsServiceEndpoint? right) -> bool
+static LocalStack.Client.SessionStandalone.Init() -> LocalStack.Client.Contracts.ISessionStandalone!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.ACMPCA -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.AccessAnalyzer -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Account -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Acm -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.All -> LocalStack.Client.Enums.AwsServiceEndpointMetadata![]!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Amp -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Amplify -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.ApiGateway -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.ApiGatewayManagementApi -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.ApiGatewayV2 -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.AppConfig -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.AppConfigData -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.AppIntegrations -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.AppSync -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Appflow -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.ApplicationAutoscaling -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Athena -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.AutoScaling -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Backup -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Batch -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.BcmDataExports -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.BcmPricingCalculator -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Bedrock -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.BedrockAgentCore -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.BedrockAgentCoreControl -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.BedrockRuntime -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Budgets -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.CloudControl -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.CloudFormation -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.CloudFront -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.CloudFrontKeyValueStore -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.CloudHSMV2 -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.CloudSearch -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.CloudTrail -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.CloudWatch -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.CodeArtifact -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.CodeBuild -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.CodeCommit -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.CodeConnections -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.CodeDeploy -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.CodeGuruReviewer -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.CodePipeline -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.CodeStarConnections -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.CognitoIdentity -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.CognitoIdp -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Comprehend -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.ConfigService -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Connect -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.ControlCatalog -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.ControlTower -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.CostAndUsageReportService -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.CostExplorer -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.DataSync -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.DatabaseMigrationService -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Detective -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Dlm -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.DocDb -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Dsql -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.DynamoDb -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.DynamoDbStreams -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Ec2 -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Ec2InstanceConnect -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Ecr -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Ecs -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Efs -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Eks -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.EksAuth -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.ElastiCache -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.ElasticBeanstalk -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.ElasticSearch -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.ElasticTranscoder -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Elb -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.ElbV2 -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Emr -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.EmrServerless -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Es -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.EventBridge -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.EventBridgeV2 -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Events -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Firehose -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Fis -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Glacier -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.GlobalAccelerator -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Glue -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.GuardDuty -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Iam -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.IdentityStore -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Inspector2 -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.IoTAnalytics -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.IoTDataPlane -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.IoTEvents -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.IoTEventsData -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.IoTJobsDataPlane -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.IoTWireless -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Iot -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Kafka -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Keyspaces -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Kinesis -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.KinesisAnalytics -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.KinesisAnalyticsV2 -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Kms -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.LakeFormation -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Lambda -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.LambdaCore -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.LambdaMicrovms -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.LambdaWeb -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Lightsail -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Logs -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Macie2 -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.ManagedBlockchain -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.MarketplaceAgreement -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.MarketplaceCatalog -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.MarketplaceDeployment -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.MarketplaceDiscovery -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.MarketplaceEntitlementService -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.MarketplaceMetering -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.MarketplaceReporting -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.MediaConvert -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.MediaStore -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.MediaStoreData -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.MemoryDb -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Mq -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Mwaa -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Neptune -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.NetworkFirewall -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Oam -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.OpenSearch -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Organizations -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.PaymentCryptography -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.PaymentCryptographyData -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Pinpoint -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Pipes -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Pricing -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Qldb -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.QldbSession -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.QuickSight -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Ram -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Rds -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.RdsData -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Redshift -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.RedshiftData -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.RedshiftServerless -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Rekognition -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.ResourceExplorer2 -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.ResourceGroups -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.ResourceGroupsTaggingApi -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Route53 -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Route53Domains -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Route53Resolver -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Rum -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.S3 -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.S3Control -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.S3Files -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.S3Tables -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.S3Vectors -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.SageMaker -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.SageMakerRuntime -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Scheduler -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.SecretsManager -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.SecurityHub -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.ServerlessApplicationRepository -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.ServiceCatalog -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.ServiceDiscovery -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.ServiceQuotas -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Ses -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Sesv2 -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Shield -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Signer -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Signin -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Sns -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Sqs -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Ssm -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Sso -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.SsoAdmin -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.SsoOidc -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.StepFunctions -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Sts -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Support -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Swf -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Textract -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.TimeStreamQuery -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.TimeStreamWrite -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.TimestreamInfluxDB -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Transcribe -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Transfer -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Translate -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.VerifiedPermissions -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.Waf -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.WafV2 -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+static readonly LocalStack.Client.Enums.AwsServiceEndpointMetadata.XRay -> LocalStack.Client.Enums.AwsServiceEndpointMetadata!
+virtual LocalStack.Client.Models.AwsServiceEndpoint.<Clone>$() -> LocalStack.Client.Models.AwsServiceEndpoint!
+virtual LocalStack.Client.Models.AwsServiceEndpoint.EqualityContract.get -> System.Type!
+virtual LocalStack.Client.Models.AwsServiceEndpoint.Equals(LocalStack.Client.Models.AwsServiceEndpoint? other) -> bool
+virtual LocalStack.Client.Models.AwsServiceEndpoint.PrintMembers(System.Text.StringBuilder! builder) -> bool

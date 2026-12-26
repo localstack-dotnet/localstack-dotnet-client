@@ -8,6 +8,11 @@ internal sealed class ServiceCatalogFiles(BuildContext context)
 {
     private const string LedgerPath = "catalog/ledger.json";
     private const string LockPath = "catalog/catalog.lock.json";
+    private const string EnumPath = "src/LocalStack.Client/Enums/AwsService.g.cs";
+    private const string MetadataPath = "src/LocalStack.Client/Enums/AwsServiceEndpointMetadata.g.cs";
+
+    /// <summary>The files that come from the ledger. No other file of the source may look generated.</summary>
+    internal static readonly string[] GeneratedPaths = [EnumPath, MetadataPath];
 
     private readonly DirectoryPath _root = context.MakeAbsolute(context.SolutionRoot);
 
@@ -38,8 +43,8 @@ internal sealed class ServiceCatalogFiles(BuildContext context)
 
         return new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["src/LocalStack.Client/Enums/AwsService.g.cs"] = ServiceCatalogCode.WriteEnum(services, source),
-            ["src/LocalStack.Client/Enums/AwsServiceEndpointMetadata.g.cs"] = ServiceCatalogCode.WriteMetadata(services, source),
+            [EnumPath] = ServiceCatalogCode.WriteEnum(services, source),
+            [MetadataPath] = ServiceCatalogCode.WriteMetadata(services, source),
         };
     }
 

@@ -16,8 +16,6 @@ public class ConfigOptions : IConfigOptions
     /// <param name="useSsl">Whether clients use HTTPS.</param>
     /// <param name="edgePort">The port of the emulator.</param>
     /// <param name="useServiceUrl">Whether clients get an explicit <c>ServiceURL</c> in place of the proxy.</param>
-    [SuppressMessage("Usage", "S3427: Method overloads with default parameter values should not overlap",
-                     Justification = "The default constructor need for ConfigureOptions")]
     public ConfigOptions(string localStackHost = Constants.LocalStackHost, bool useSsl = Constants.UseSsl,
                          int edgePort = Constants.EdgePort, bool useServiceUrl = false)
     {

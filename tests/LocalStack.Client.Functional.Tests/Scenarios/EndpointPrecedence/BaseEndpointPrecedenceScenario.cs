@@ -5,8 +5,6 @@ namespace LocalStack.Client.Functional.Tests.Scenarios.EndpointPrecedence;
 /// emulator B is what the AWS-standard endpoint settings name, with an ambient <c>AWS_REGION</c> that must not sign. In the
 /// identical cases the environment names A and the Client's region, as Aspire Hosting 17.0 does, and a plain SDK client agrees.
 /// </summary>
-// slopwatch-ignore: SW002 Public xUnit scenarios inherit this shared test.
-[SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "Public xUnit scenarios inherit this test.")]
 public abstract class BaseEndpointPrecedenceScenario
 {
     private const string SuccessMessage = "Endpoint precedence probe passed";

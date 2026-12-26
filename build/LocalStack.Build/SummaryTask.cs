@@ -4,9 +4,7 @@ using LocalStack.Build.CakeTasks.Nuget.Services;
 namespace LocalStack.Build;
 
 [TaskName("workflow-summary")]
-#pragma warning disable CA1515 // Cake Frosting discovers tasks using Assembly.GetExportedTypes().
 public sealed class SummaryTask : FrostingTask<BuildContext>
-#pragma warning restore CA1515
 {
     private const string GitHubOwner = "localstack-dotnet";
 

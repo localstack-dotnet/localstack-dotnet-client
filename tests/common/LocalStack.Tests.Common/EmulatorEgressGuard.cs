@@ -27,7 +27,7 @@ namespace LocalStack.Tests.Common;
 /// <para>
 /// The proxy rule reads the proxy the SDK's own transport uses, <see cref="IClientConfig.GetWebProxy" />, not
 /// <c>ProxyHost</c>/<c>ProxyPort</c>: those can name a host while the transport has no proxy. A client with a custom
-/// <see cref="IClientConfig.HttpClientFactory" /> gets no proxy allowance, because the guard cannot see what that factory
+/// <c>IClientConfig.HttpClientFactory</c> gets no proxy allowance, because the guard cannot see what that factory
 /// does; it may still reach a loopback host or a registered emulator directly. The guard also turns off the transport's
 /// automatic redirects, so that a redirect comes back through the pipeline (S3 re-issues its own) instead of being followed
 /// below the guard.

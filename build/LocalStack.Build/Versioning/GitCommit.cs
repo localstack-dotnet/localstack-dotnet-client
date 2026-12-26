@@ -8,9 +8,6 @@ namespace LocalStack.Build.Versioning;
 internal sealed class GitCommit(ICakeContext context)
 {
     /// <summary>Returns the short SHA, or the time of day when git gives none, which it warns about.</summary>
-    // slopwatch-ignore: SW002 Developer and CI Git installations have different paths; the build uses the git executable selected by the runner.
-    [SuppressMessage("Security", "S4036:Use an absolute path for this command",
-                     Justification = "Build tooling deliberately resolves git from PATH; the absolute location differs per developer machine and CI image.")]
     public string ReadShortSha()
     {
         try

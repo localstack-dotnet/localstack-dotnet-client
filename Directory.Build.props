@@ -11,8 +11,12 @@
         <SymbolPackageFormat>snupkg</SymbolPackageFormat>
         <LangVersion>15.0</LangVersion>
         <TargetLatestRuntimePatch>true</TargetLatestRuntimePatch>
-        <AnalysisLevel>latest</AnalysisLevel>
+        <!-- A number, because "latest" means another set of rules with each .NET SDK. -->
+        <AnalysisLevel>11.0</AnalysisLevel>
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <MSBuildTreatWarningsAsErrors>true</MSBuildTreatWarningsAsErrors>
+        <!-- For every project: without it a build in the shell does not report an unused using (IDE0005). -->
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <!-- Audit transitive dependencies consistently across all frameworks and build tools. -->
         <NuGetAuditMode Condition="'$(NuGetAuditMode)' == ''">all</NuGetAuditMode>
         <RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>
@@ -20,12 +24,6 @@
         <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
         <CodeAnalysisTreatWarningsAsErrors>true</CodeAnalysisTreatWarningsAsErrors>
         <Nullable>enable</Nullable>
-        <NoWarn>
-        $(NoWarn);
-        </NoWarn>
-        <NoError>
-        $(NoError);
-        </NoError>
         <ReportAnalyzer>true</ReportAnalyzer>
         <AnalysisMode>All</AnalysisMode>
         <Features>strict</Features>

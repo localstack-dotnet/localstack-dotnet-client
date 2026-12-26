@@ -3,9 +3,7 @@ using LocalStack.Build.ServiceCatalog;
 namespace LocalStack.Build;
 
 [TaskName("check-catalog")]
-#pragma warning disable CA1515 // Cake Frosting discovers tasks using Assembly.GetExportedTypes().
 public sealed class CheckCatalogTask : FrostingTask<BuildContext>
-#pragma warning restore CA1515
 {
     public override void Run(BuildContext context)
     {

@@ -43,10 +43,8 @@ public class SessionReflection : ISessionReflection
 #endif
     private static IServiceMetadata ExtractLegacyServiceMetadata(Type clientType)
     {
-#pragma warning disable S3011 // The legacy fallback requires the SDK client's private serviceMetadata field.
         FieldInfo serviceMetadataField = clientType.GetField("serviceMetadata", BindingFlags.Static | BindingFlags.NonPublic) ??
                                          throw new InvalidOperationException($"Invalid service type {clientType}");
-#pragma warning restore S3011
 
         return (IServiceMetadata)(serviceMetadataField.GetValue(null) ??
                                   throw new InvalidOperationException($"Service metadata is null for service type {clientType}"));

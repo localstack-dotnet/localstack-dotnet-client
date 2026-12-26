@@ -18,12 +18,9 @@
         <PackageValidationBaselineVersion>$(LocalStackPackageValidationBaselineVersion)</PackageValidationBaselineVersion>
         <PublishRepositoryUrl>true</PublishRepositoryUrl>
         <EmbedUntrackedSources>true</EmbedUntrackedSources>
-        <GenerateDocumentationFile>true</GenerateDocumentationFile>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(IsLocalStackModernTarget)' == 'true'">
-        <!-- slopwatch-ignore: SW005 The shared registration guard also compiles on netstandard2.0, which lacks ThrowIfNull. Remove CA1510 when the legacy target is dropped. -->
-        <NoWarn>$(NoWarn);CA1510</NoWarn>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">

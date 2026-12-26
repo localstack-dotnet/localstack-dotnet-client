@@ -3,7 +3,6 @@ namespace LocalStack.Tests.Common.Mocks.MockServiceClients;
 
 public interface IMockFactoryAmazonService : IAmazonService
 {
-#pragma warning disable CA1033
     static ClientConfig IAmazonService.CreateDefaultClientConfig() => MockClientConfig.CreateDefaultMockClientConfig();
 
     static IAmazonService IAmazonService.CreateDefaultServiceClient(AWSCredentials awsCredentials, ClientConfig clientConfig)
@@ -11,6 +10,5 @@ public interface IMockFactoryAmazonService : IAmazonService
         FactoryCreatedMockClient.RecordedConfig = clientConfig;
         return new FactoryCreatedMockClient(awsCredentials, (MockClientConfig)clientConfig);
     }
-#pragma warning restore CA1033
 }
 #endif

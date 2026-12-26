@@ -175,11 +175,11 @@ public sealed class SetClientRegionTests : IDisposable
 #endif
     }
 
-    [Fact]
-    public async Task SetClientRegion_Should_Give_S3_Buckets_The_New_Region_Async()
+    [Theory, InlineData(Region), InlineData("")]
+    public async Task SetClientRegion_Should_Give_S3_Buckets_The_New_Region_Async(string regionName)
     {
         using var capture = new RequestCapture();
-        using AmazonServiceClient client = CreateClient<IAmazonS3>(Mode.ServiceUrlSetting);
+        using AmazonServiceClient client = CreateClient<IAmazonS3>(Mode.ServiceUrlSetting, regionName);
 
         new Utils.SessionReflection().SetClientRegion(client, NewRegion);
         CapturedRequest put = await capture.CaptureAsync(() => ((IAmazonS3)client).PutBucketAsync(new PutBucketRequest { BucketName = "region-bucket" },
@@ -220,7 +220,7 @@ public sealed class SetClientRegionTests : IDisposable
         Assert.EndsWith($".{NewRegion}.amazonaws.com", new Uri(request.Url).Host, StringComparison.Ordinal);
     }
 
-    private AmazonServiceClient CreateClient<TClient>(string mode) where TClient : IAmazonService
+    private AmazonServiceClient CreateClient<TClient>(string mode, string regionName = Region) where TClient : IAmazonService
     {
         if (string.Equals(mode, Mode.AwsStandardEndpoint, StringComparison.Ordinal))
         {
@@ -230,7 +230,7 @@ public sealed class SetClientRegionTests : IDisposable
         string host = string.Equals(mode, Mode.AwsStandardEndpoint, StringComparison.Ordinal) ? "library-endpoint" : EmulatorHost;
         var config = new Config(new ConfigOptions(host, useSsl: false, edgePort: 4566,
             useServiceUrl: string.Equals(mode, Mode.ServiceUrlSetting, StringComparison.Ordinal)));
-        var session = new Session(new SessionOptions("region-id", "region-secret", "region-token", Region), config,
+        var session = new Session(new SessionOptions("region-id", "region-secret", "region-token", regionName), config,
             new ProfileSessionReflection(_environment.EmptyProfile()));
 
         return session.CreateClientByInterface<TClient>();

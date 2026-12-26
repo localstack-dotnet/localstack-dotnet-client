@@ -275,9 +275,11 @@ public class Session : IConfigurableSession
         if (region is not null)
         {
             clientConfig.AuthenticationRegion = region.SystemName;
-            // S3 takes the bucket region from the endpoint host or the environment instead; the handler gives it this one.
-            S3BucketRegion.Track(clientConfig);
         }
+
+        // S3 takes the bucket region from the endpoint host or the environment; the handler gives it the signing region, which
+        // SetClientRegion can set later when RegionName is blank.
+        S3BucketRegion.Track(clientConfig);
 
         // A host prefix would change the configured host, and AWS's endpoint rules reject FIPS or dual-stack with a custom endpoint.
         clientConfig.DisableHostPrefixInjection = true;

@@ -25,7 +25,7 @@ internal static class S3BucketRegion
         return true;
     });
 
-    /// <summary>Marks an S3 configuration that has an explicit endpoint and an <c>AuthenticationRegion</c> from the library.</summary>
+    /// <summary>Marks an S3 configuration to which the library gave an explicit endpoint.</summary>
     internal static void Track(ClientConfig clientConfig)
     {
         if (string.Equals(clientConfig.ServiceId, AwsServiceEndpointMetadata.S3.ServiceId, StringComparison.Ordinal) && Registration.Value)

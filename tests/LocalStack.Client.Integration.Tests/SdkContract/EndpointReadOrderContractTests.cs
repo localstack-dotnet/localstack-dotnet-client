@@ -18,7 +18,7 @@ namespace LocalStack.Client.Integration.Tests.SdkContract;
 /// The SDK resolves <c>AWS_ENDPOINT_URL*</c> or a profile <c>endpoint_url</c> lazily, at the first <c>ServiceURL</c> read, and
 /// only once. On a fresh configuration with no explicit region, reading <c>ServiceURL</c> before the constructor resolves the
 /// endpoint, and the constructor's region probe then sets <c>RegionEndpoint</c>, whose setter clears it again (row B).
-/// <c>Session.ApplyEndpoint</c> depends on the safe order: it sets <c>RegionEndpoint</c> first, or with a blank
+/// <c>EndpointPolicy.Apply</c> depends on the safe order: it sets <c>RegionEndpoint</c> first, or with a blank
 /// <c>RegionName</c> sets <c>ServiceURL = null</c>, which stops the probe, and only then reads <c>ServiceURL</c>. The plain-SDK
 /// rows tell us when the SDK changes; the library rows assert the endpoint each creation path's client resolves for a request.
 /// </para>
@@ -187,7 +187,7 @@ public sealed class EndpointReadOrderContractTests : IDisposable
     public void B_Reading_ServiceURL_Before_The_Constructor_Should_Still_Lose_The_Standard_Endpoint(string source)
     {
         // The SDK behavior the library must avoid. If this row fails, the SDK no longer drops the endpoint: review the
-        // read-order note in Session.ApplyEndpoint and ADR 0005.
+        // read-order note in EndpointPolicy.Apply and ADR 0005.
         UseStandardEndpoint(source, ambientRegion: true);
         var config = new AmazonS3Config { ForcePathStyle = true };
         Assert.Equal(StandardEndpoint + "/", config.ServiceURL);
@@ -201,7 +201,7 @@ public sealed class EndpointReadOrderContractTests : IDisposable
     [Theory, MemberData(nameof(Sources))]
     public void C_Setting_RegionEndpoint_Before_The_Read_Should_Keep_The_Standard_Endpoint(string source)
     {
-        // The order Session.ApplyEndpoint uses with a RegionName.
+        // The order EndpointPolicy.Apply uses with a RegionName.
         UseStandardEndpoint(source, ambientRegion: true);
         var config = new AmazonS3Config { ForcePathStyle = true, RegionEndpoint = RegionEndpoint.EUCentral1 };
         Assert.Equal(StandardEndpoint + "/", config.ServiceURL);
@@ -234,7 +234,7 @@ public sealed class EndpointReadOrderContractTests : IDisposable
     [Theory, MemberData(nameof(Sources))]
     public void Blank_Region_Order_Should_Keep_The_Standard_Endpoint(string source)
     {
-        // The order Session.ApplyEndpoint uses with a blank RegionName: ServiceURL = null stops the region probe first.
+        // The order EndpointPolicy.Apply uses with a blank RegionName: ServiceURL = null stops the region probe first.
         UseStandardEndpoint(source, ambientRegion: true);
         var config = new AmazonS3Config { ForcePathStyle = true, ServiceURL = null };
         Assert.Equal(StandardEndpoint + "/", config.ServiceURL);

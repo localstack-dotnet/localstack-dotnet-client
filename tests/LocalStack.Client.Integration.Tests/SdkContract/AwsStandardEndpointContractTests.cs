@@ -163,7 +163,7 @@ public sealed class AwsStandardEndpointContractTests : IDisposable
     {
         using var culture = new CultureScope();
         // If this fails because the SDK now treats an empty value as unset, the empty-ServiceURL reapply (A1) in
-        // Session.ApplyEndpoint may be removable; see ADR 0005, step 6.
+        // EndpointPolicy.Apply may be removable; see ADR 0005, step 6.
         Environment.SetEnvironmentVariable(GlobalVariable, string.Empty);
         if (Environment.GetEnvironmentVariable(GlobalVariable) is null)
         {

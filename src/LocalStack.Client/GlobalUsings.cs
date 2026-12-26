@@ -10,7 +10,9 @@ global using Amazon;
 global using Amazon.Runtime;
 global using Amazon.Runtime.Internal;
 
+global using LocalStack.Client.Clients;
 global using LocalStack.Client.Contracts;
+global using LocalStack.Client.Endpoints;
 global using LocalStack.Client.Enums;
 global using LocalStack.Client.Exceptions;
 global using LocalStack.Client.Models;

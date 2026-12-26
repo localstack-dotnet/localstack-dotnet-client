@@ -31,13 +31,16 @@
         <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
         <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
         <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
 
         <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="All" />
     </ItemGroup>
 
     <ItemGroup Condition="'$(IsLocalStackModernTarget)' == 'true'">
         <PackageReference Include="Microsoft.Extensions.Options" />
+        <!-- Not on netstandard2.0: .NET 8 and 9 use that build, and there Setup requires 8.0.0. NuGet takes the version that is
+             named nearest to the application, so a lower one here fails their restore (NU1605). Setup and
+             Options.ConfigurationExtensions bring the package, and NuGet takes the higher of the two. -->
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
     </ItemGroup>
 
     <Target Name="PreBuild" AfterTargets="PreBuildEvent">

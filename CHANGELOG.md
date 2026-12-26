@@ -48,10 +48,11 @@
 ### Fixed
 
 - A client type that is read by reflection and whose private `serviceMetadata` field is null gives an `InvalidOperationException` that names the type. 3.0 returned null.
+- `LocalStack.Client.Extensions` installs on .NET 8 and .NET 9 again. With 3.0.0 the restore of an application that did not name a newer `Microsoft.Extensions.DependencyInjection.Abstractions` itself failed with `NU1605` ([#144](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/144)).
 
 ### Dependencies
 
-- The minimum versions of both packages are the ones of 3.0.0.
+- The minimum versions of both packages are the ones of 3.0.0. On .NET 8 and .NET 9, `Microsoft.Extensions.DependencyInjection.Abstractions` is at least 8.0.0, as the AWS SDK's own package requires there.
 - From 4.0 on, both packages are always released together, with the same version.
 
 ## [v3.0.0](https://github.com/localstack-dotnet/localstack-dotnet-client/releases/tag/v3.0.0)

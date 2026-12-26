@@ -4,4 +4,8 @@
 # Shell scripts must keep LF line endings to run on Unix.
 *.sh text eol=lf
 
+# The ledger is checked byte for byte, and both come from another place: a reviewer can skip them.
+catalog/ledger.json text eol=lf linguist-generated
+*.g.cs text eol=lf linguist-generated
+
 *.png binary

@@ -18,30 +18,21 @@ When the AWS canary reports registration drift in `AwsSetupParityTests`, mirror 
 - Keep the normal pinned dependency track distinct from the floating AWS SDK canary. Inspect [aws-sdk-canary.yml](../../.github/workflows/aws-sdk-canary.yml) and the central-version conditions before interpreting its result. A canary detects upstream drift; it neither selects the release baseline nor proves publication or functional coverage.
 - Record exact resolved versions for reproducibility. Framework or SDK upgrades that exceed the refresh's scope can remain separate work.
 
-## 2. Reconcile the service catalog and its tests
+## 2. Refresh the service catalog
 
-This procedure covers the hand-maintained catalog. [ADR 0009](../adr/0009-service-catalog.md) describes the pending move to generated metadata. Once generation lands, the verified AWS Service Ledger release will own identities and vendor listings. Keep historical comparisons with the Python client separate from membership decisions. A new catalog pin will not require an emulator image change in this repository or in Hosting.
+The service list comes from a release of the [AWS Service Ledger](https://github.com/localstack-dotnet/aws-service-ledger). [ADR 0009](../adr/0009-service-catalog.md) says why. A wrong name or a missing service is corrected in the ledger, never here.
 
-Inspect the official [LocalStack Python client](https://github.com/localstack/localstack-python-client) at a recorded commit. Compare its catalog with this library and the selected AWS SDK; record relevant additions, removals, renames, and intentional differences. Do not copy an upstream name without checking its meaning.
+1. Resolve the release tag of the ledger to its full commit, and download `ledger.json` and `SHA256SUMS` of that release.
+2. Replace [`catalog/ledger.json`](../../catalog/ledger.json) byte for byte. Write tag, commit, schema version and the SHA-256 from `SHA256SUMS` to [`catalog/catalog.lock.json`](../../catalog/catalog.lock.json).
+3. Run `./build.sh --target generate-catalog`. It refuses a ledger that is not the one of the lock file. Never edit a `.g.cs` file by hand.
+4. Read the difference: a released enum name, number or service ID never changes. Package validation fails on a changed enum member.
+5. Name the ledger release and the added services in [CHANGELOG.md](../../CHANGELOG.md).
 
-A client for a service without a catalog entry can already be created. A refresh adds its metadata and an enum member.
+CI runs `check-catalog`, which fails when the list and the ledger differ. A new catalog pin needs no emulator image change in this repository or in Hosting.
 
-Record the inspected Python client commit and the added services in [CHANGELOG.md](../../CHANGELOG.md).
+The test over every referenced AWS SDK package creates a client on each creation path, so a new service needs a test of its own only when its client behaves differently. A new service package goes to [Directory.Packages.props](../../Directory.Packages.props) and to the [integration tests](../../tests/LocalStack.Client.Integration.Tests/LocalStack.Client.Integration.Tests.csproj).
 
-For each applicable mapping change, review these locations together:
-
-| Concern | Source to review |
-| --- | --- |
-| Catalog enum | [src/LocalStack.Client/Enums/AwsService.cs](../../src/LocalStack.Client/Enums/AwsService.cs) |
-| SDK service ID, CLI name, catalog key, endpoint metadata, and `All` membership | [src/LocalStack.Client/Enums/AwsServiceEndpointMetadata.cs](../../src/LocalStack.Client/Enums/AwsServiceEndpointMetadata.cs) |
-| Central AWS service-package versions | [Directory.Packages.props](../../Directory.Packages.props) |
-| Integration package references and test imports | [tests/LocalStack.Client.Integration.Tests/LocalStack.Client.Integration.Tests.csproj](../../tests/LocalStack.Client.Integration.Tests/LocalStack.Client.Integration.Tests.csproj), [GlobalUsings.cs](../../tests/LocalStack.Client.Integration.Tests/GlobalUsings.cs) |
-| Interface and concrete client construction | [CreateClientByInterfaceTests.cs](../../tests/LocalStack.Client.Integration.Tests/CreateClientByInterfaceTests.cs), [CreateClientByImplementationTests.cs](../../tests/LocalStack.Client.Integration.Tests/CreateClientByImplementationTests.cs) |
-| Relevant emulator operations | [tests/LocalStack.Client.Functional.Tests/Scenarios/](../../tests/LocalStack.Client.Functional.Tests/Scenarios/) and its fixtures/configuration |
-
-Reconcile spelling with the AWS SDK's actual service metadata: service IDs are exact matches and are not interchangeable with CLI names or enum names. Review compatibility effects before removing or renaming public catalog entries. Update both construction suites for applicable clients, plus relevant functional scenarios when operation behavior changes or needs evidence. Check existing gaps rather than assuming every catalog member already has complete test coverage.
-
-Keep three evidence layers explicit: a Python mapping informs the comparison; a .NET mapping and construction test establish client configuration; a functional scenario exercises named operations on a particular emulator. None alone establishes comprehensive LocalStack service support. See [client runtime](../architecture/client-runtime.md) for the mapping contract.
+Keep three kinds of evidence apart: an entry in the list, a client that can be created, and an operation that a functional scenario ran on a particular emulator. None alone establishes that an emulator supports a service. See [client runtime](../architecture/client-runtime.md).
 
 ## 3. Select the image and authentication matrix
 
@@ -88,8 +79,8 @@ Use current compatible published packages in the intended channel. Update consum
 
 Keep a short record in the change or release discussion; links to existing run evidence are enough:
 
-- [ ] Base/change revision, dependency candidates and selected versions, Core selection rationale, Python-client revision and catalog differences.
-- [ ] Applicable enum/metadata/`All`/package-reference changes, both construction suites, functional scenarios, and known coverage gaps.
+- [ ] Base/change revision, dependency candidates and selected versions, Core selection rationale, ledger release and catalog differences.
+- [ ] Generated service list, package-reference changes, functional scenarios, and known coverage gaps.
 - [ ] Chosen image matrix and auth/entitlement decision where applicable; exact tested scope and any omitted legs.
 - [ ] Commands and outcomes at each test layer; safe-command prerequisites checked under quality gates.
 - [ ] Independent package versions, changelog, README consistency if edited, and actual feed/channel verification.

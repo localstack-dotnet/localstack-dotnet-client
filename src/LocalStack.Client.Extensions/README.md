@@ -67,6 +67,8 @@ See the official [auth-token documentation](https://docs.localstack.cloud/aws/ge
 
 CI runs [shared functional scenarios](https://github.com/localstack-dotnet/localstack-dotnet-client/tree/master/tests/LocalStack.Client.Functional.Tests/Scenarios) against current and legacy LocalStack and Floci for AWS. They cover selected S3, SQS, SNS, DynamoDB, SNS-to-SQS and CloudFormation operations.
 
+A client can be created for every AWS service. The [service matrix](https://github.com/localstack-dotnet/aws-service-ledger/blob/v1.1.0/generated/service-catalog.md) shows which services LocalStack and Floci list. "Listed" does not mean that every operation works.
+
 For Floci, keep `LocalStack:UseLocalStack` enabled and supply the emulator address using [configuration](#configuration) or the [AWS-standard endpoint](#endpoint-precedence). No vendor selector or LocalStack activation token is needed for Floci. Use the host and port reachable from the application. `UseLocalStack=false` selects ordinary AWS client creation; it does not select Floci.
 
 ## Quick start

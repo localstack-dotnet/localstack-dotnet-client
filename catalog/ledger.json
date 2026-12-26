@@ -1,0 +1,5682 @@
+{
+  "schemaVersion": "1.0",
+  "sourcesLockSha256": "029d1fb600921d833ecec6a530ae6d91416e8f6515609a577de44eb9f8673f38",
+  "vendors": {
+    "floci": {
+      "product": "Floci",
+      "sourceKind": "registry-source",
+      "version": "2.5.0",
+      "imageReference": "floci/floci:2.5.0",
+      "sourceUrl": "https://raw.githubusercontent.com/floci-io/floci/53ebf2a18cc384337d4c7762c3bf1fc0faa3e5fd/src/main/java/io/floci/aws/core/common/ResolvedServiceCatalog.java",
+      "gitTag": "2.5.0",
+      "gitCommit": "53ebf2a18cc384337d4c7762c3bf1fc0faa3e5fd",
+      "capturedAt": "2026-11-30",
+      "membershipSource": true
+    },
+    "localstack-current": {
+      "product": "LocalStack for AWS",
+      "sourceKind": "coverage-index",
+      "version": "b80c165f1e991aed008b06b59ab83eb409f46f9f",
+      "sourceUrl": "https://docs.localstack.cloud/api-coverage/v1/index.json",
+      "contentSha256": "3a14224523911e752f75f462ede9c2ad5a9e44ffbdaf18a97740c0e95fd3a65d",
+      "generatedAt": "2026-11-30T11:38:28.201Z",
+      "capturedAt": "2026-11-30",
+      "membershipSource": true
+    },
+    "localstack-legacy": {
+      "product": "LocalStack for AWS",
+      "sourceKind": "health-snapshot",
+      "version": "4.14.0",
+      "imageReference": "localstack/localstack:4.14.0",
+      "capturedAt": "2026-11-29",
+      "membershipSource": false
+    }
+  },
+  "services": [
+    {
+      "serviceId": "API Gateway",
+      "enum": {
+        "name": "ApiGateway",
+        "ordinal": 0
+      },
+      "cliName": "apigateway",
+      "botocoreName": "apigateway",
+      "smithySlug": "apigateway",
+      "sdkPackage": "AWSSDK.APIGateway",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "apigateway"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/apigateway"
+        },
+        "localstack-current": {
+          "keys": [
+            "apigateway"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby",
+            "Base"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "apigateway"
+          ],
+          "via": "rule"
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/apigateway"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "ApiGatewayV2",
+      "enum": {
+        "name": "ApiGatewayV2",
+        "ordinal": 1
+      },
+      "cliName": "apigatewayv2",
+      "botocoreName": "apigatewayv2",
+      "smithySlug": "apigatewayv2",
+      "sdkPackage": "AWSSDK.ApiGatewayV2",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "apigatewayv2"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/apigatewayv2"
+        },
+        "localstack-current": {
+          "keys": [
+            "apigatewayv2"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby",
+            "Base"
+          ]
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/apigatewayv2"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Kinesis",
+      "enum": {
+        "name": "Kinesis",
+        "ordinal": 2
+      },
+      "cliName": "kinesis",
+      "botocoreName": "kinesis",
+      "smithySlug": "kinesis",
+      "sdkPackage": "AWSSDK.Kinesis",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "kinesis"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "kinesis"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "kinesis"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "DynamoDB",
+      "enum": {
+        "name": "DynamoDb",
+        "ordinal": 3
+      },
+      "cliName": "dynamodb",
+      "botocoreName": "dynamodb",
+      "smithySlug": "dynamodb",
+      "sdkPackage": "AWSSDK.DynamoDBv2",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "dynamodb"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/dynamodb"
+        },
+        "localstack-current": {
+          "keys": [
+            "dynamodb"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "dynamodb"
+          ],
+          "via": "rule"
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/dynamodb"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "DynamoDB Streams",
+      "enum": {
+        "name": "DynamoDbStreams",
+        "ordinal": 4
+      },
+      "cliName": "dynamodbstreams",
+      "botocoreName": "dynamodbstreams",
+      "smithySlug": "streams.dynamodb",
+      "sdkPackage": "AWSSDK.DynamoDBStreams",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "dynamodb"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/dynamodb"
+        },
+        "localstack-current": {
+          "keys": [
+            "dynamodbstreams"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "dynamodbstreams"
+          ],
+          "via": "rule"
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/dynamodb"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Elasticsearch Service",
+      "enum": {
+        "name": "ElasticSearch",
+        "ordinal": 5
+      },
+      "cliName": "es",
+      "botocoreName": "es",
+      "smithySlug": "es",
+      "sdkPackage": "AWSSDK.Elasticsearch",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "localstack-current": {
+          "keys": [
+            "es"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "es"
+          ],
+          "via": "rule"
+        }
+      },
+      "aliases": [
+        "cliName/Elasticsearch Service"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "OpenSearch",
+      "enum": {
+        "name": "OpenSearch",
+        "ordinal": 6
+      },
+      "cliName": "opensearch",
+      "botocoreName": "opensearch",
+      "smithySlug": "opensearch",
+      "sdkPackage": "AWSSDK.OpenSearchService",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "es"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/es",
+          "configKey": "opensearch"
+        },
+        "localstack-current": {
+          "keys": [
+            "opensearch"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "opensearch"
+          ],
+          "via": "rule"
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/es"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "S3",
+      "enum": {
+        "name": "S3",
+        "ordinal": 7
+      },
+      "cliName": "s3",
+      "botocoreName": "s3",
+      "smithySlug": "s3",
+      "sdkPackage": "AWSSDK.S3",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "s3"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "s3"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "s3"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Firehose",
+      "enum": {
+        "name": "Firehose",
+        "ordinal": 8
+      },
+      "cliName": "firehose",
+      "botocoreName": "firehose",
+      "smithySlug": "firehose",
+      "sdkPackage": "AWSSDK.KinesisFirehose",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "firehose"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "firehose"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "firehose"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Lambda",
+      "enum": {
+        "name": "Lambda",
+        "ordinal": 9
+      },
+      "cliName": "lambda",
+      "botocoreName": "lambda",
+      "smithySlug": "lambda",
+      "sdkPackage": "AWSSDK.Lambda",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "lambda"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/lambda"
+        },
+        "localstack-current": {
+          "keys": [
+            "lambda"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "lambda"
+          ],
+          "via": "rule"
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/lambda"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "SNS",
+      "enum": {
+        "name": "Sns",
+        "ordinal": 10
+      },
+      "cliName": "sns",
+      "botocoreName": "sns",
+      "smithySlug": "sns",
+      "sdkPackage": "AWSSDK.SimpleNotificationService",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "sns"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "sns"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "sns"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "SQS",
+      "enum": {
+        "name": "Sqs",
+        "ordinal": 11
+      },
+      "cliName": "sqs",
+      "botocoreName": "sqs",
+      "smithySlug": "sqs",
+      "sdkPackage": "AWSSDK.SQS",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "sqs"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "sqs"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "sqs"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Redshift",
+      "enum": {
+        "name": "Redshift",
+        "ordinal": 12
+      },
+      "cliName": "redshift",
+      "botocoreName": "redshift",
+      "smithySlug": "redshift",
+      "sdkPackage": "AWSSDK.Redshift",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "redshift"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "redshift"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby",
+            "Ultimate"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "redshift"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Redshift Data",
+      "enum": {
+        "name": "RedshiftData",
+        "ordinal": 13
+      },
+      "cliName": "redshift-data",
+      "botocoreName": "redshift-data",
+      "smithySlug": "redshift-data",
+      "sdkPackage": "AWSSDK.RedshiftDataAPIService",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "redshift-data"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "redshift-data"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby",
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "ES",
+      "enum": {
+        "name": "Es",
+        "ordinal": 14
+      },
+      "cliName": "es",
+      "lifecycle": {
+        "state": "removedFromAwsSdk",
+        "note": "ES is an unmatched shipped identity; no SDK removal tag or package is known."
+      },
+      "listings": {},
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "SES",
+      "enum": {
+        "name": "Ses",
+        "ordinal": 15
+      },
+      "cliName": "ses",
+      "botocoreName": "ses",
+      "smithySlug": "email",
+      "sdkPackage": "AWSSDK.SimpleEmail",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "email"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/email",
+          "configKey": "ses"
+        },
+        "localstack-current": {
+          "keys": [
+            "ses"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby",
+            "Base"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "ses"
+          ],
+          "via": "rule"
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/email"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "SESv2",
+      "enum": {
+        "name": "Sesv2",
+        "ordinal": 16
+      },
+      "cliName": "sesv2",
+      "botocoreName": "sesv2",
+      "smithySlug": "sesv2",
+      "sdkPackage": "AWSSDK.SimpleEmailV2",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "email"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/email",
+          "configKey": "ses"
+        },
+        "localstack-current": {
+          "keys": [
+            "sesv2"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby",
+            "Base"
+          ]
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/email"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Route 53",
+      "enum": {
+        "name": "Route53",
+        "ordinal": 17
+      },
+      "cliName": "route53",
+      "botocoreName": "route53",
+      "smithySlug": "route53",
+      "sdkPackage": "AWSSDK.Route53",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "route53"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "route53"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "route53"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Route53Resolver",
+      "enum": {
+        "name": "Route53Resolver",
+        "ordinal": 18
+      },
+      "cliName": "route53resolver",
+      "botocoreName": "route53resolver",
+      "smithySlug": "route53resolver",
+      "sdkPackage": "AWSSDK.Route53Resolver",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "route53resolver"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "route53resolver"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "route53resolver"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Route 53 Domains",
+      "enum": {
+        "name": "Route53Domains",
+        "ordinal": 19
+      },
+      "cliName": "route53domains",
+      "botocoreName": "route53domains",
+      "smithySlug": "route53domains",
+      "sdkPackage": "AWSSDK.Route53Domains",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {},
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "CloudFormation",
+      "enum": {
+        "name": "CloudFormation",
+        "ordinal": 20
+      },
+      "cliName": "cloudformation",
+      "botocoreName": "cloudformation",
+      "smithySlug": "cloudformation",
+      "sdkPackage": "AWSSDK.CloudFormation",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "cloudformation"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "cloudformation"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "cloudformation"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "CloudWatch",
+      "enum": {
+        "name": "CloudWatch",
+        "ordinal": 21
+      },
+      "cliName": "cloudwatch",
+      "botocoreName": "cloudwatch",
+      "smithySlug": "monitoring",
+      "sdkPackage": "AWSSDK.CloudWatch",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "monitoring"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/monitoring",
+          "configKey": "cloudwatchmetrics"
+        },
+        "localstack-current": {
+          "keys": [
+            "cloudwatch"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "cloudwatch"
+          ],
+          "via": "rule"
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/monitoring"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "SSM",
+      "enum": {
+        "name": "Ssm",
+        "ordinal": 22
+      },
+      "cliName": "ssm",
+      "botocoreName": "ssm",
+      "smithySlug": "ssm",
+      "sdkPackage": "AWSSDK.SimpleSystemsManagement",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "ssm"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "ssm"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "ssm"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Secrets Manager",
+      "enum": {
+        "name": "SecretsManager",
+        "ordinal": 23
+      },
+      "cliName": "secretsmanager",
+      "botocoreName": "secretsmanager",
+      "smithySlug": "secretsmanager",
+      "sdkPackage": "AWSSDK.SecretsManager",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "secretsmanager"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "secretsmanager"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "secretsmanager"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "SFN",
+      "enum": {
+        "name": "StepFunctions",
+        "ordinal": 24
+      },
+      "cliName": "stepfunctions",
+      "botocoreName": "stepfunctions",
+      "smithySlug": "states",
+      "sdkPackage": "AWSSDK.StepFunctions",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "states"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/states",
+          "configKey": "stepfunctions"
+        },
+        "localstack-current": {
+          "keys": [
+            "stepfunctions"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "stepfunctions"
+          ],
+          "via": "rule"
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/states"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "CloudWatch Logs",
+      "enum": {
+        "name": "Logs",
+        "ordinal": 25
+      },
+      "cliName": "logs",
+      "botocoreName": "logs",
+      "smithySlug": "logs",
+      "sdkPackage": "AWSSDK.CloudWatchLogs",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "logs"
+          ],
+          "via": "rule",
+          "configKey": "cloudwatchlogs"
+        },
+        "localstack-current": {
+          "keys": [
+            "logs"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "logs"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "CloudWatch Events",
+      "enum": {
+        "name": "Events",
+        "ordinal": 26
+      },
+      "cliName": "events",
+      "smithySlug": "events",
+      "sdkPackage": "AWSSDK.CloudWatchEvents",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "events"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/events",
+          "configKey": "eventbridge"
+        },
+        "localstack-current": {
+          "keys": [
+            "events"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/localstack-current/events",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "events"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/localstack-legacy/events"
+        }
+      },
+      "aliases": [
+        "cliName/CloudWatch Events",
+        "vendorKeys/floci/events",
+        "vendorKeys/localstack-current/events",
+        "vendorKeys/localstack-legacy/events"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Elastic Load Balancing",
+      "enum": {
+        "name": "Elb",
+        "ordinal": 27
+      },
+      "cliName": "elb",
+      "botocoreName": "elb",
+      "smithySlug": "elasticloadbalancing",
+      "sdkPackage": "AWSSDK.ElasticLoadBalancing",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "elb"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/elb"
+        },
+        "localstack-current": {
+          "keys": [
+            "elb"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Base"
+          ]
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/elb"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "IoT",
+      "enum": {
+        "name": "Iot",
+        "ordinal": 28
+      },
+      "cliName": "iot",
+      "botocoreName": "iot",
+      "smithySlug": "iot",
+      "sdkPackage": "AWSSDK.IoT",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "iot"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/iot"
+        },
+        "localstack-current": {
+          "keys": [
+            "iot"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Base"
+          ]
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/iot"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "IoTAnalytics",
+      "enum": {
+        "name": "IoTAnalytics",
+        "ordinal": 29
+      },
+      "cliName": "iotanalytics",
+      "sdkPackage": "AWSSDK.IoTAnalytics",
+      "lifecycle": {
+        "state": "removedFromAwsSdk",
+        "note": "Last published NuGet package: AWSSDK.IoTAnalytics 4.0.2.15. The first AWS SDK for .NET tag without this client was not established."
+      },
+      "listings": {},
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "IoT Events",
+      "enum": {
+        "name": "IoTEvents",
+        "ordinal": 30
+      },
+      "cliName": "iotevents",
+      "sdkPackage": "AWSSDK.IoTEvents",
+      "lifecycle": {
+        "state": "removedFromAwsSdk",
+        "note": "Last published NuGet package: AWSSDK.IoTEvents 4.0.3.5. The first AWS SDK for .NET tag without this client was not established."
+      },
+      "listings": {},
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "IoT Events Data",
+      "enum": {
+        "name": "IoTEventsData",
+        "ordinal": 31
+      },
+      "cliName": "iotevents-data",
+      "sdkPackage": "AWSSDK.IoTEventsData",
+      "lifecycle": {
+        "state": "removedFromAwsSdk",
+        "note": "Last published NuGet package: AWSSDK.IoTEventsData 4.0.3.6. The first AWS SDK for .NET tag without this client was not established."
+      },
+      "listings": {},
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "IoT Wireless",
+      "enum": {
+        "name": "IoTWireless",
+        "ordinal": 32
+      },
+      "cliName": "iotwireless",
+      "botocoreName": "iotwireless",
+      "smithySlug": "iotwireless",
+      "sdkPackage": "AWSSDK.IoTWireless",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "localstack-current": {
+          "keys": [
+            "iotwireless"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "IoT Data Plane",
+      "enum": {
+        "name": "IoTDataPlane",
+        "ordinal": 33
+      },
+      "cliName": "iot-data",
+      "botocoreName": "iot-data",
+      "smithySlug": "iot-data",
+      "sdkPackage": "AWSSDK.IotData",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "iotdata"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/iotdata"
+        },
+        "localstack-current": {
+          "keys": [
+            "iot-data"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/iotdata"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "IoT Jobs Data Plane",
+      "enum": {
+        "name": "IoTJobsDataPlane",
+        "ordinal": 34
+      },
+      "cliName": "iot-jobs-data",
+      "botocoreName": "iot-jobs-data",
+      "smithySlug": "iot-jobs-data",
+      "sdkPackage": "AWSSDK.IoTJobsDataPlane",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "iot"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/iot"
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/iot"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Cognito Identity Provider",
+      "enum": {
+        "name": "CognitoIdp",
+        "ordinal": 35
+      },
+      "cliName": "cognito-idp",
+      "botocoreName": "cognito-idp",
+      "smithySlug": "cognito-idp",
+      "sdkPackage": "AWSSDK.CognitoIdentityProvider",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "cognito-idp"
+          ],
+          "via": "rule",
+          "configKey": "cognito"
+        },
+        "localstack-current": {
+          "keys": [
+            "cognito-idp"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Base"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Cognito Identity",
+      "enum": {
+        "name": "CognitoIdentity",
+        "ordinal": 36
+      },
+      "cliName": "cognito-identity",
+      "botocoreName": "cognito-identity",
+      "smithySlug": "cognito-identity",
+      "sdkPackage": "AWSSDK.CognitoIdentity",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "cognito-identity"
+          ],
+          "via": "rule",
+          "configKey": "cognitoidentity"
+        },
+        "localstack-current": {
+          "keys": [
+            "cognito-identity"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Base"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "STS",
+      "enum": {
+        "name": "Sts",
+        "ordinal": 37
+      },
+      "cliName": "sts",
+      "botocoreName": "sts",
+      "smithySlug": "sts",
+      "sdkPackage": "AWSSDK.SecurityToken",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "sts"
+          ],
+          "via": "rule",
+          "configKey": "iam"
+        },
+        "localstack-current": {
+          "keys": [
+            "sts"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "sts"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "IAM",
+      "enum": {
+        "name": "Iam",
+        "ordinal": 38
+      },
+      "cliName": "iam",
+      "botocoreName": "iam",
+      "smithySlug": "iam",
+      "sdkPackage": "AWSSDK.IdentityManagement",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "iam"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "iam"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "iam"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "RDS",
+      "enum": {
+        "name": "Rds",
+        "ordinal": 39
+      },
+      "cliName": "rds",
+      "botocoreName": "rds",
+      "smithySlug": "rds",
+      "sdkPackage": "AWSSDK.RDS",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "rds"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/rds"
+        },
+        "localstack-current": {
+          "keys": [
+            "rds"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Base"
+          ]
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/rds"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "RDS Data",
+      "enum": {
+        "name": "RdsData",
+        "ordinal": 40
+      },
+      "cliName": "rds-data",
+      "botocoreName": "rds-data",
+      "smithySlug": "rds-data",
+      "sdkPackage": "AWSSDK.RDSDataService",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "rds-data"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "rds-data"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Base"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "CloudSearch",
+      "enum": {
+        "name": "CloudSearch",
+        "ordinal": 41
+      },
+      "cliName": "cloudsearch",
+      "botocoreName": "cloudsearch",
+      "smithySlug": "cloudsearch",
+      "sdkPackage": "AWSSDK.CloudSearch",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {},
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "SWF",
+      "enum": {
+        "name": "Swf",
+        "ordinal": 42
+      },
+      "cliName": "swf",
+      "botocoreName": "swf",
+      "smithySlug": "swf",
+      "sdkPackage": "AWSSDK.SimpleWorkflow",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "swf"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "swf"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "swf"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "EC2",
+      "enum": {
+        "name": "Ec2",
+        "ordinal": 43
+      },
+      "cliName": "ec2",
+      "botocoreName": "ec2",
+      "smithySlug": "ec2",
+      "sdkPackage": "AWSSDK.EC2",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "ec2"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "ec2"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "ec2"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "ElastiCache",
+      "enum": {
+        "name": "ElastiCache",
+        "ordinal": 44
+      },
+      "cliName": "elasticache",
+      "botocoreName": "elasticache",
+      "smithySlug": "elasticache",
+      "sdkPackage": "AWSSDK.ElastiCache",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "elasticache"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "elasticache"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Base"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "KMS",
+      "enum": {
+        "name": "Kms",
+        "ordinal": 45
+      },
+      "cliName": "kms",
+      "botocoreName": "kms",
+      "smithySlug": "kms",
+      "sdkPackage": "AWSSDK.KeyManagementService",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "kms"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "kms"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "kms"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "EMR",
+      "enum": {
+        "name": "Emr",
+        "ordinal": 46
+      },
+      "cliName": "emr",
+      "botocoreName": "emr",
+      "smithySlug": "elasticmapreduce",
+      "sdkPackage": "AWSSDK.ElasticMapReduce",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "elasticmapreduce"
+          ],
+          "via": "rule",
+          "configKey": "emr"
+        },
+        "localstack-current": {
+          "keys": [
+            "emr"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "ECS",
+      "enum": {
+        "name": "Ecs",
+        "ordinal": 47
+      },
+      "cliName": "ecs",
+      "botocoreName": "ecs",
+      "smithySlug": "ecs",
+      "sdkPackage": "AWSSDK.ECS",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "ecs"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "ecs"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Base"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "EKS",
+      "enum": {
+        "name": "Eks",
+        "ordinal": 48
+      },
+      "cliName": "eks",
+      "botocoreName": "eks",
+      "smithySlug": "eks",
+      "sdkPackage": "AWSSDK.EKS",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "eks"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "eks"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "XRay",
+      "enum": {
+        "name": "XRay",
+        "ordinal": 49
+      },
+      "cliName": "xray",
+      "botocoreName": "xray",
+      "smithySlug": "xray",
+      "sdkPackage": "AWSSDK.XRay",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "xray"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "xray"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Elastic Beanstalk",
+      "enum": {
+        "name": "ElasticBeanstalk",
+        "ordinal": 50
+      },
+      "cliName": "elasticbeanstalk",
+      "botocoreName": "elasticbeanstalk",
+      "smithySlug": "elasticbeanstalk",
+      "sdkPackage": "AWSSDK.ElasticBeanstalk",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "elasticbeanstalk"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "elasticbeanstalk"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "AppSync",
+      "enum": {
+        "name": "AppSync",
+        "ordinal": 51
+      },
+      "cliName": "appsync",
+      "botocoreName": "appsync",
+      "smithySlug": "appsync",
+      "sdkPackage": "AWSSDK.AppSync",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "appsync"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "appsync"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "CloudFront",
+      "enum": {
+        "name": "CloudFront",
+        "ordinal": 52
+      },
+      "cliName": "cloudfront",
+      "botocoreName": "cloudfront",
+      "smithySlug": "cloudfront",
+      "sdkPackage": "AWSSDK.CloudFront",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "cloudfront"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "cloudfront"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Base",
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Athena",
+      "enum": {
+        "name": "Athena",
+        "ordinal": 53
+      },
+      "cliName": "athena",
+      "botocoreName": "athena",
+      "smithySlug": "athena",
+      "sdkPackage": "AWSSDK.Athena",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "athena"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "athena"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Glue",
+      "enum": {
+        "name": "Glue",
+        "ordinal": 54
+      },
+      "cliName": "glue",
+      "botocoreName": "glue",
+      "smithySlug": "glue",
+      "sdkPackage": "AWSSDK.Glue",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "glue"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "glue"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "SageMaker",
+      "enum": {
+        "name": "SageMaker",
+        "ordinal": 55
+      },
+      "cliName": "sagemaker",
+      "botocoreName": "sagemaker",
+      "smithySlug": "sagemaker",
+      "sdkPackage": "AWSSDK.SageMaker",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "sagemaker"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/sagemaker"
+        },
+        "localstack-current": {
+          "keys": [
+            "sagemaker"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/sagemaker"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "SageMaker Runtime",
+      "enum": {
+        "name": "SageMakerRuntime",
+        "ordinal": 56
+      },
+      "cliName": "sagemaker-runtime",
+      "botocoreName": "sagemaker-runtime",
+      "smithySlug": "runtime.sagemaker",
+      "sdkPackage": "AWSSDK.SageMakerRuntime",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "sagemaker"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/sagemaker"
+        },
+        "localstack-current": {
+          "keys": [
+            "sagemaker-runtime"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/sagemaker"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "ECR",
+      "enum": {
+        "name": "Ecr",
+        "ordinal": 57
+      },
+      "cliName": "ecr",
+      "botocoreName": "ecr",
+      "smithySlug": "ecr",
+      "sdkPackage": "AWSSDK.ECR",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "ecr"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "ecr"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Base"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "QLDB",
+      "enum": {
+        "name": "Qldb",
+        "ordinal": 58
+      },
+      "cliName": "qldb",
+      "sdkPackage": "AWSSDK.QLDB",
+      "lifecycle": {
+        "state": "removedFromAwsSdk",
+        "note": "Last published NuGet package: AWSSDK.QLDB 4.0.2.2. The first AWS SDK for .NET tag without this client was not established."
+      },
+      "listings": {},
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "QLDB Session",
+      "enum": {
+        "name": "QldbSession",
+        "ordinal": 59
+      },
+      "cliName": "qldb-session",
+      "sdkPackage": "AWSSDK.QLDBSession",
+      "lifecycle": {
+        "state": "removedFromAwsSdk",
+        "note": "Last published NuGet package: AWSSDK.QLDBSession 4.0.2.2. The first AWS SDK for .NET tag without this client was not established."
+      },
+      "listings": {},
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "CloudTrail",
+      "enum": {
+        "name": "CloudTrail",
+        "ordinal": 60
+      },
+      "cliName": "cloudtrail",
+      "botocoreName": "cloudtrail",
+      "smithySlug": "cloudtrail",
+      "sdkPackage": "AWSSDK.CloudTrail",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "cloudtrail"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "cloudtrail"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Glacier",
+      "enum": {
+        "name": "Glacier",
+        "ordinal": 61
+      },
+      "cliName": "glacier",
+      "botocoreName": "glacier",
+      "smithySlug": "glacier",
+      "sdkPackage": "AWSSDK.Glacier",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "localstack-current": {
+          "keys": [
+            "glacier"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Batch",
+      "enum": {
+        "name": "Batch",
+        "ordinal": 62
+      },
+      "cliName": "batch",
+      "botocoreName": "batch",
+      "smithySlug": "batch",
+      "sdkPackage": "AWSSDK.Batch",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "batch"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "batch"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Organizations",
+      "enum": {
+        "name": "Organizations",
+        "ordinal": 63
+      },
+      "cliName": "organizations",
+      "botocoreName": "organizations",
+      "smithySlug": "organizations",
+      "sdkPackage": "AWSSDK.Organizations",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "organizations"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "organizations"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Auto Scaling",
+      "enum": {
+        "name": "AutoScaling",
+        "ordinal": 64
+      },
+      "cliName": "autoscaling",
+      "botocoreName": "autoscaling",
+      "smithySlug": "autoscaling",
+      "sdkPackage": "AWSSDK.AutoScaling",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "autoscaling"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "autoscaling"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Base"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "MediaStore",
+      "enum": {
+        "name": "MediaStore",
+        "ordinal": 65
+      },
+      "cliName": "mediastore",
+      "botocoreName": "mediastore",
+      "smithySlug": "mediastore",
+      "sdkPackage": "AWSSDK.MediaStore",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {},
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "MediaStore Data",
+      "enum": {
+        "name": "MediaStoreData",
+        "ordinal": 66
+      },
+      "cliName": "mediastore-data",
+      "botocoreName": "mediastore-data",
+      "smithySlug": "mediastore-data",
+      "sdkPackage": "AWSSDK.MediaStoreData",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {},
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Transfer",
+      "enum": {
+        "name": "Transfer",
+        "ordinal": 67
+      },
+      "cliName": "transfer",
+      "botocoreName": "transfer",
+      "smithySlug": "transfer",
+      "sdkPackage": "AWSSDK.Transfer",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "transfer"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "transfer"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "ACM",
+      "enum": {
+        "name": "Acm",
+        "ordinal": 68
+      },
+      "cliName": "acm",
+      "botocoreName": "acm",
+      "smithySlug": "acm",
+      "sdkPackage": "AWSSDK.CertificateManager",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "acm"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "acm"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "acm"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "CodeCommit",
+      "enum": {
+        "name": "CodeCommit",
+        "ordinal": 69
+      },
+      "cliName": "codecommit",
+      "botocoreName": "codecommit",
+      "smithySlug": "codecommit",
+      "sdkPackage": "AWSSDK.CodeCommit",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "localstack-current": {
+          "keys": [
+            "codecommit"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Base"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Kinesis Analytics",
+      "enum": {
+        "name": "KinesisAnalytics",
+        "ordinal": 70
+      },
+      "cliName": "kinesisanalytics",
+      "botocoreName": "kinesisanalytics",
+      "smithySlug": "kinesisanalytics",
+      "sdkPackage": "AWSSDK.KinesisAnalytics",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "localstack-current": {
+          "keys": [
+            "kinesisanalytics"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Kinesis Analytics V2",
+      "enum": {
+        "name": "KinesisAnalyticsV2",
+        "ordinal": 71
+      },
+      "cliName": "kinesisanalyticsv2",
+      "botocoreName": "kinesisanalyticsv2",
+      "smithySlug": "kinesisanalyticsv2",
+      "sdkPackage": "AWSSDK.KinesisAnalyticsV2",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "kinesisanalytics"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/kinesisanalytics"
+        },
+        "localstack-current": {
+          "keys": [
+            "kinesisanalyticsv2"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/kinesisanalytics"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Amplify",
+      "enum": {
+        "name": "Amplify",
+        "ordinal": 72
+      },
+      "cliName": "amplify",
+      "botocoreName": "amplify",
+      "smithySlug": "amplify",
+      "sdkPackage": "AWSSDK.Amplify",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "localstack-current": {
+          "keys": [
+            "amplify"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Application Auto Scaling",
+      "enum": {
+        "name": "ApplicationAutoscaling",
+        "ordinal": 73
+      },
+      "cliName": "application-autoscaling",
+      "botocoreName": "application-autoscaling",
+      "smithySlug": "application-autoscaling",
+      "sdkPackage": "AWSSDK.ApplicationAutoScaling",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "application-autoscaling"
+          ],
+          "via": "rule",
+          "configKey": "applicationautoscaling"
+        },
+        "localstack-current": {
+          "keys": [
+            "application-autoscaling"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Base"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Kafka",
+      "enum": {
+        "name": "Kafka",
+        "ordinal": 74
+      },
+      "cliName": "kafka",
+      "botocoreName": "kafka",
+      "smithySlug": "kafka",
+      "sdkPackage": "AWSSDK.Kafka",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "kafka"
+          ],
+          "via": "rule",
+          "configKey": "msk"
+        },
+        "localstack-current": {
+          "keys": [
+            "kafka"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "ApiGatewayManagementApi",
+      "enum": {
+        "name": "ApiGatewayManagementApi",
+        "ordinal": 75
+      },
+      "cliName": "apigatewaymanagementapi",
+      "botocoreName": "apigatewaymanagementapi",
+      "smithySlug": "apigatewaymanagementapi",
+      "sdkPackage": "AWSSDK.ApiGatewayManagementApi",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "apigatewayv2"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/apigatewayv2"
+        },
+        "localstack-current": {
+          "keys": [
+            "apigatewaymanagementapi"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby",
+            "Base"
+          ]
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/apigatewayv2"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Timestream Query",
+      "enum": {
+        "name": "TimeStreamQuery",
+        "ordinal": 76
+      },
+      "cliName": "timestream-query",
+      "botocoreName": "timestream-query",
+      "smithySlug": "timestream-query",
+      "sdkPackage": "AWSSDK.TimestreamQuery",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "localstack-current": {
+          "keys": [
+            "timestream-query"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Timestream Write",
+      "enum": {
+        "name": "TimeStreamWrite",
+        "ordinal": 77
+      },
+      "cliName": "timestream-write",
+      "botocoreName": "timestream-write",
+      "smithySlug": "timestream-write",
+      "sdkPackage": "AWSSDK.TimestreamWrite",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "localstack-current": {
+          "keys": [
+            "timestream-write"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "S3 Control",
+      "enum": {
+        "name": "S3Control",
+        "ordinal": 78
+      },
+      "cliName": "s3control",
+      "botocoreName": "s3control",
+      "smithySlug": "s3control",
+      "sdkPackage": "AWSSDK.S3Control",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "localstack-current": {
+          "keys": [
+            "s3control"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "s3control"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Elastic Load Balancing v2",
+      "enum": {
+        "name": "ElbV2",
+        "ordinal": 79
+      },
+      "cliName": "elbv2",
+      "botocoreName": "elbv2",
+      "smithySlug": "elasticloadbalancingv2",
+      "sdkPackage": "AWSSDK.ElasticLoadBalancingV2",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "elasticloadbalancing"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/elasticloadbalancing",
+          "configKey": "elbv2"
+        },
+        "localstack-current": {
+          "keys": [
+            "elbv2"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Base"
+          ]
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/elasticloadbalancing"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Support",
+      "enum": {
+        "name": "Support",
+        "ordinal": 80
+      },
+      "cliName": "support",
+      "botocoreName": "support",
+      "smithySlug": "support",
+      "sdkPackage": "AWSSDK.AWSSupport",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "localstack-current": {
+          "keys": [
+            "support"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "support"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Neptune",
+      "enum": {
+        "name": "Neptune",
+        "ordinal": 81
+      },
+      "cliName": "neptune",
+      "botocoreName": "neptune",
+      "smithySlug": "neptune",
+      "sdkPackage": "AWSSDK.Neptune",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "neptune"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/neptune"
+        },
+        "localstack-current": {
+          "keys": [
+            "neptune"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/neptune"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "DocDB",
+      "enum": {
+        "name": "DocDb",
+        "ordinal": 82
+      },
+      "cliName": "docdb",
+      "botocoreName": "docdb",
+      "smithySlug": "docdb",
+      "sdkPackage": "AWSSDK.DocDB",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "docdb"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/docdb"
+        },
+        "localstack-current": {
+          "keys": [
+            "docdb"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/docdb"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "ServiceDiscovery",
+      "enum": {
+        "name": "ServiceDiscovery",
+        "ordinal": 83
+      },
+      "cliName": "servicediscovery",
+      "botocoreName": "servicediscovery",
+      "smithySlug": "servicediscovery",
+      "sdkPackage": "AWSSDK.ServiceDiscovery",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "servicediscovery"
+          ],
+          "via": "rule",
+          "configKey": "cloudmap"
+        },
+        "localstack-current": {
+          "keys": [
+            "servicediscovery"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "ServerlessApplicationRepository",
+      "enum": {
+        "name": "ServerlessApplicationRepository",
+        "ordinal": 84
+      },
+      "cliName": "serverlessrepo",
+      "botocoreName": "serverlessrepo",
+      "smithySlug": "serverlessrepo",
+      "sdkPackage": "AWSSDK.ServerlessApplicationRepository",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "localstack-current": {
+          "keys": [
+            "serverlessrepo"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "AppConfig",
+      "enum": {
+        "name": "AppConfig",
+        "ordinal": 85
+      },
+      "cliName": "appconfig",
+      "botocoreName": "appconfig",
+      "smithySlug": "appconfig",
+      "sdkPackage": "AWSSDK.AppConfig",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "appconfig"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "appconfig"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Base"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Cost Explorer",
+      "enum": {
+        "name": "CostExplorer",
+        "ordinal": 86
+      },
+      "cliName": "ce",
+      "botocoreName": "ce",
+      "smithySlug": "ce",
+      "sdkPackage": "AWSSDK.CostExplorer",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "ce"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "ce"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "MediaConvert",
+      "enum": {
+        "name": "MediaConvert",
+        "ordinal": 87
+      },
+      "cliName": "mediaconvert",
+      "botocoreName": "mediaconvert",
+      "smithySlug": "mediaconvert",
+      "sdkPackage": "AWSSDK.MediaConvert",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "localstack-current": {
+          "keys": [
+            "mediaconvert"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Resource Groups Tagging API",
+      "enum": {
+        "name": "ResourceGroupsTaggingApi",
+        "ordinal": 88
+      },
+      "cliName": "resourcegroupstaggingapi",
+      "botocoreName": "resourcegroupstaggingapi",
+      "smithySlug": "resourcegroupstaggingapi",
+      "sdkPackage": "AWSSDK.ResourceGroupsTaggingAPI",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "tagging"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "resourcegroupstaggingapi"
+          ],
+          "via": "rule"
+        },
+        "localstack-legacy": {
+          "keys": [
+            "resourcegroupstaggingapi"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Resource Groups",
+      "enum": {
+        "name": "ResourceGroups",
+        "ordinal": 89
+      },
+      "cliName": "resource-groups",
+      "botocoreName": "resource-groups",
+      "smithySlug": "resource-groups",
+      "sdkPackage": "AWSSDK.ResourceGroups",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "resource-groups"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "resource-groups"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "resource-groups"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "EFS",
+      "enum": {
+        "name": "Efs",
+        "ordinal": 90
+      },
+      "cliName": "efs",
+      "botocoreName": "efs",
+      "smithySlug": "elasticfilesystem",
+      "sdkPackage": "AWSSDK.ElasticFileSystem",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "efs"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "efs"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Backup",
+      "enum": {
+        "name": "Backup",
+        "ordinal": 91
+      },
+      "cliName": "backup",
+      "botocoreName": "backup",
+      "smithySlug": "backup",
+      "sdkPackage": "AWSSDK.Backup",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "backup"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "backup"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "LakeFormation",
+      "enum": {
+        "name": "LakeFormation",
+        "ordinal": 92
+      },
+      "cliName": "lakeformation",
+      "botocoreName": "lakeformation",
+      "smithySlug": "lakeformation",
+      "sdkPackage": "AWSSDK.LakeFormation",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "lakeformation"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "lakeformation"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "WAF",
+      "enum": {
+        "name": "Waf",
+        "ordinal": 93
+      },
+      "cliName": "waf",
+      "botocoreName": "waf",
+      "smithySlug": "waf",
+      "sdkPackage": "AWSSDK.WAF",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {},
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "WAFV2",
+      "enum": {
+        "name": "WafV2",
+        "ordinal": 94
+      },
+      "cliName": "wafv2",
+      "botocoreName": "wafv2",
+      "smithySlug": "wafv2",
+      "sdkPackage": "AWSSDK.WAFV2",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "wafv2"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "wafv2"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Config Service",
+      "enum": {
+        "name": "ConfigService",
+        "ordinal": 95
+      },
+      "cliName": "config",
+      "botocoreName": "config",
+      "smithySlug": "config",
+      "sdkPackage": "AWSSDK.ConfigService",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "config"
+          ],
+          "via": "rule",
+          "configKey": "configservice"
+        },
+        "localstack-current": {
+          "keys": [
+            "config"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "config"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "MWAA",
+      "enum": {
+        "name": "Mwaa",
+        "ordinal": 96
+      },
+      "cliName": "mwaa",
+      "botocoreName": "mwaa",
+      "smithySlug": "mwaa",
+      "sdkPackage": "AWSSDK.MWAA",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "mwaa"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "mwaa"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "EventBridge",
+      "enum": {
+        "name": "EventBridge",
+        "ordinal": 97
+      },
+      "cliName": "events",
+      "botocoreName": "events",
+      "smithySlug": "eventbridge",
+      "sdkPackage": "AWSSDK.EventBridge",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "events"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/events",
+          "configKey": "eventbridge"
+        },
+        "localstack-current": {
+          "keys": [
+            "events"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/localstack-current/events",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "events"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/localstack-legacy/events"
+        }
+      },
+      "aliases": [
+        "cliName/EventBridge",
+        "vendorKeys/floci/events",
+        "vendorKeys/localstack-current/events",
+        "vendorKeys/localstack-legacy/events"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "fis",
+      "enum": {
+        "name": "Fis",
+        "ordinal": 98
+      },
+      "cliName": "fis",
+      "botocoreName": "fis",
+      "smithySlug": "fis",
+      "sdkPackage": "AWSSDK.FIS",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "fis"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "fis"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Marketplace Metering",
+      "enum": {
+        "name": "MarketplaceMetering",
+        "ordinal": 99
+      },
+      "cliName": "meteringmarketplace",
+      "botocoreName": "meteringmarketplace",
+      "smithySlug": "meteringmarketplace",
+      "sdkPackage": "AWSSDK.AWSMarketplaceMetering",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "marketplace"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/marketplace"
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/marketplace"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Transcribe",
+      "enum": {
+        "name": "Transcribe",
+        "ordinal": 100
+      },
+      "cliName": "transcribe",
+      "botocoreName": "transcribe",
+      "smithySlug": "transcribe",
+      "sdkPackage": "AWSSDK.TranscribeService",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "transcribe"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/transcribe"
+        },
+        "localstack-current": {
+          "keys": [
+            "transcribe"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "transcribe"
+          ],
+          "via": "rule"
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/transcribe"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "mq",
+      "enum": {
+        "name": "Mq",
+        "ordinal": 101
+      },
+      "cliName": "mq",
+      "botocoreName": "mq",
+      "smithySlug": "mq",
+      "sdkPackage": "AWSSDK.MQ",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "mq"
+          ],
+          "via": "rule",
+          "configKey": "amazonmq"
+        },
+        "localstack-current": {
+          "keys": [
+            "mq"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Base"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "EMR Serverless",
+      "enum": {
+        "name": "EmrServerless",
+        "ordinal": 102
+      },
+      "cliName": "emr-serverless",
+      "botocoreName": "emr-serverless",
+      "smithySlug": "emr-serverless",
+      "sdkPackage": "AWSSDK.EMRServerless",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "emr-serverless"
+          ],
+          "via": "rule",
+          "configKey": "emrserverless"
+        },
+        "localstack-current": {
+          "keys": [
+            "emr-serverless"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Appflow",
+      "enum": {
+        "name": "Appflow",
+        "ordinal": 103
+      },
+      "cliName": "appflow",
+      "botocoreName": "appflow",
+      "smithySlug": "appflow",
+      "sdkPackage": "AWSSDK.Appflow",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {},
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Keyspaces",
+      "enum": {
+        "name": "Keyspaces",
+        "ordinal": 104
+      },
+      "cliName": "keyspaces",
+      "botocoreName": "keyspaces",
+      "smithySlug": "keyspaces",
+      "sdkPackage": "AWSSDK.Keyspaces",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {},
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Scheduler",
+      "enum": {
+        "name": "Scheduler",
+        "ordinal": 105
+      },
+      "cliName": "scheduler",
+      "botocoreName": "scheduler",
+      "smithySlug": "scheduler",
+      "sdkPackage": "AWSSDK.Scheduler",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "scheduler"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "scheduler"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        },
+        "localstack-legacy": {
+          "keys": [
+            "scheduler"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "RAM",
+      "enum": {
+        "name": "Ram",
+        "ordinal": 106
+      },
+      "cliName": "ram",
+      "botocoreName": "ram",
+      "smithySlug": "ram",
+      "sdkPackage": "AWSSDK.RAM",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "ram"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "ram"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "AppConfigData",
+      "enum": {
+        "name": "AppConfigData",
+        "ordinal": 107
+      },
+      "cliName": "appconfigdata",
+      "botocoreName": "appconfigdata",
+      "smithySlug": "appconfigdata",
+      "sdkPackage": "AWSSDK.AppConfigData",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "appconfigdata"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "appconfigdata"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Base"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Pinpoint",
+      "enum": {
+        "name": "Pinpoint",
+        "ordinal": 108
+      },
+      "cliName": "pinpoint",
+      "botocoreName": "pinpoint",
+      "smithySlug": "pinpoint",
+      "sdkPackage": "AWSSDK.Pinpoint",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {},
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Pipes",
+      "enum": {
+        "name": "Pipes",
+        "ordinal": 109
+      },
+      "cliName": "pipes",
+      "botocoreName": "pipes",
+      "smithySlug": "pipes",
+      "sdkPackage": "AWSSDK.Pipes",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "pipes"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "pipes"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Account",
+      "enum": {
+        "name": "Account",
+        "ordinal": 110
+      },
+      "cliName": "account",
+      "botocoreName": "account",
+      "smithySlug": "account",
+      "sdkPackage": "AWSSDK.Account",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "account"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "account"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "ACM PCA",
+      "enum": {
+        "name": "ACMPCA",
+        "ordinal": 111
+      },
+      "cliName": "acm-pca",
+      "botocoreName": "acm-pca",
+      "smithySlug": "acm-pca",
+      "sdkPackage": "AWSSDK.ACMPCA",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "localstack-current": {
+          "keys": [
+            "acm-pca"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Bedrock",
+      "enum": {
+        "name": "Bedrock",
+        "ordinal": 112
+      },
+      "cliName": "bedrock",
+      "botocoreName": "bedrock",
+      "smithySlug": "bedrock",
+      "sdkPackage": "AWSSDK.Bedrock",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "bedrock"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "bedrock"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "CloudControl",
+      "enum": {
+        "name": "CloudControl",
+        "ordinal": 113
+      },
+      "cliName": "cloudcontrol",
+      "botocoreName": "cloudcontrol",
+      "smithySlug": "cloudcontrol",
+      "sdkPackage": "AWSSDK.CloudControlApi",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "cloudcontrol"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "cloudcontrol"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "CodeBuild",
+      "enum": {
+        "name": "CodeBuild",
+        "ordinal": 114
+      },
+      "cliName": "codebuild",
+      "botocoreName": "codebuild",
+      "smithySlug": "codebuild",
+      "sdkPackage": "AWSSDK.CodeBuild",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "codebuild"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "codebuild"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Base"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "CodeConnections",
+      "enum": {
+        "name": "CodeConnections",
+        "ordinal": 115
+      },
+      "cliName": "codeconnections",
+      "botocoreName": "codeconnections",
+      "smithySlug": "codeconnections",
+      "sdkPackage": "AWSSDK.CodeConnections",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "localstack-current": {
+          "keys": [
+            "codeconnections"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Base"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "CodeDeploy",
+      "enum": {
+        "name": "CodeDeploy",
+        "ordinal": 116
+      },
+      "cliName": "codedeploy",
+      "botocoreName": "codedeploy",
+      "smithySlug": "codedeploy",
+      "sdkPackage": "AWSSDK.CodeDeploy",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "codedeploy"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "codedeploy"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "CodePipeline",
+      "enum": {
+        "name": "CodePipeline",
+        "ordinal": 117
+      },
+      "cliName": "codepipeline",
+      "botocoreName": "codepipeline",
+      "smithySlug": "codepipeline",
+      "sdkPackage": "AWSSDK.CodePipeline",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "codepipeline"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "codepipeline"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Elastic Transcoder",
+      "enum": {
+        "name": "ElasticTranscoder",
+        "ordinal": 118
+      },
+      "cliName": "elastictranscoder",
+      "sdkPackage": "AWSSDK.ElasticTranscoder",
+      "lifecycle": {
+        "state": "removedFromAwsSdk",
+        "note": "Last published NuGet package: AWSSDK.ElasticTranscoder 4.0.2.8. The first AWS SDK for .NET tag without this client was not established."
+      },
+      "listings": {
+        "localstack-current": {
+          "keys": [
+            "elastictranscoder"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/localstack-current/elastictranscoder"
+        }
+      },
+      "aliases": [
+        "vendorKeys/localstack-current/elastictranscoder"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "MemoryDB",
+      "enum": {
+        "name": "MemoryDb",
+        "ordinal": 119
+      },
+      "cliName": "memorydb",
+      "botocoreName": "memorydb",
+      "smithySlug": "memorydb",
+      "sdkPackage": "AWSSDK.MemoryDB",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "memorydb"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "memorydb"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Shield",
+      "enum": {
+        "name": "Shield",
+        "ordinal": 120
+      },
+      "cliName": "shield",
+      "botocoreName": "shield",
+      "smithySlug": "shield",
+      "sdkPackage": "AWSSDK.Shield",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "localstack-current": {
+          "keys": [
+            "shield"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "VerifiedPermissions",
+      "enum": {
+        "name": "VerifiedPermissions",
+        "ordinal": 121
+      },
+      "cliName": "verifiedpermissions",
+      "botocoreName": "verifiedpermissions",
+      "smithySlug": "verifiedpermissions",
+      "sdkPackage": "AWSSDK.VerifiedPermissions",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "verifiedpermissions"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "verifiedpermissions"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "DSQL",
+      "enum": {
+        "name": "Dsql",
+        "ordinal": 122
+      },
+      "cliName": "dsql",
+      "botocoreName": "dsql",
+      "smithySlug": "dsql",
+      "sdkPackage": "AWSSDK.DSQL",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "dsql"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "dsql"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "S3Tables",
+      "enum": {
+        "name": "S3Tables",
+        "ordinal": 123
+      },
+      "cliName": "s3tables",
+      "botocoreName": "s3tables",
+      "smithySlug": "s3tables",
+      "sdkPackage": "AWSSDK.S3Tables",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "s3tables"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "s3tables"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Bedrock Runtime",
+      "enum": {
+        "name": "BedrockRuntime",
+        "ordinal": 124
+      },
+      "cliName": "bedrock-runtime",
+      "botocoreName": "bedrock-runtime",
+      "smithySlug": "bedrock-runtime",
+      "sdkPackage": "AWSSDK.BedrockRuntime",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "bedrock-runtime"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "bedrock-runtime"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "codeartifact",
+      "enum": {
+        "name": "CodeArtifact",
+        "ordinal": 125
+      },
+      "cliName": "codeartifact",
+      "botocoreName": "codeartifact",
+      "smithySlug": "codeartifact",
+      "sdkPackage": "AWSSDK.CodeArtifact",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "codeartifact"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "codeartifact"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Base"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Database Migration Service",
+      "enum": {
+        "name": "DatabaseMigrationService",
+        "ordinal": 126
+      },
+      "cliName": "dms",
+      "botocoreName": "dms",
+      "smithySlug": "dms",
+      "sdkPackage": "AWSSDK.DatabaseMigrationService",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "dms"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "dms"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "identitystore",
+      "enum": {
+        "name": "IdentityStore",
+        "ordinal": 127
+      },
+      "cliName": "identitystore",
+      "botocoreName": "identitystore",
+      "smithySlug": "identitystore",
+      "sdkPackage": "AWSSDK.IdentityStore",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "identitystore"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "identitystore"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "ManagedBlockchain",
+      "enum": {
+        "name": "ManagedBlockchain",
+        "ordinal": 128
+      },
+      "cliName": "managedblockchain",
+      "botocoreName": "managedblockchain",
+      "smithySlug": "managedblockchain",
+      "sdkPackage": "AWSSDK.ManagedBlockchain",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "localstack-current": {
+          "keys": [
+            "managedblockchain"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "SSO Admin",
+      "enum": {
+        "name": "SsoAdmin",
+        "ordinal": 129
+      },
+      "cliName": "sso-admin",
+      "botocoreName": "sso-admin",
+      "smithySlug": "sso-admin",
+      "sdkPackage": "AWSSDK.SSOAdmin",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "sso"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/sso",
+          "configKey": "ssoadmin"
+        },
+        "localstack-current": {
+          "keys": [
+            "sso-admin"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/sso"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Textract",
+      "enum": {
+        "name": "Textract",
+        "ordinal": 130
+      },
+      "cliName": "textract",
+      "botocoreName": "textract",
+      "smithySlug": "textract",
+      "sdkPackage": "AWSSDK.Textract",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "textract"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "textract"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "Lambda Web",
+      "enum": {
+        "name": "LambdaWeb",
+        "ordinal": 131
+      },
+      "cliName": "lambda-web",
+      "botocoreName": "lambda-web",
+      "smithySlug": "lambda-web",
+      "sdkPackage": "AWSSDK.LambdaWeb",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "lambda"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/lambda"
+        },
+        "localstack-current": {
+          "keys": [
+            "lambda-web"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/lambda"
+      ],
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "S3Files",
+      "enum": {
+        "name": "S3Files",
+        "ordinal": 132
+      },
+      "cliName": "s3files",
+      "botocoreName": "s3files",
+      "smithySlug": "s3files",
+      "sdkPackage": "AWSSDK.S3Files",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "localstack-current": {
+          "keys": [
+            "s3files"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "addedIn": "1.0.0"
+    },
+    {
+      "serviceId": "AccessAnalyzer",
+      "enum": {
+        "name": "AccessAnalyzer",
+        "ordinal": 133
+      },
+      "cliName": "accessanalyzer",
+      "botocoreName": "accessanalyzer",
+      "smithySlug": "accessanalyzer",
+      "sdkPackage": "AWSSDK.AccessAnalyzer",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "access-analyzer"
+          ],
+          "via": "rule",
+          "configKey": "accessanalyzer"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "amp",
+      "enum": {
+        "name": "Amp",
+        "ordinal": 134
+      },
+      "cliName": "amp",
+      "botocoreName": "amp",
+      "smithySlug": "amp",
+      "sdkPackage": "AWSSDK.PrometheusService",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "aps"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "AppIntegrations",
+      "enum": {
+        "name": "AppIntegrations",
+        "ordinal": 135
+      },
+      "cliName": "appintegrations",
+      "botocoreName": "appintegrations",
+      "smithySlug": "appintegrations",
+      "sdkPackage": "AWSSDK.AppIntegrationsService",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "app-integrations"
+          ],
+          "via": "rule",
+          "configKey": "appintegrations"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "BCM Data Exports",
+      "enum": {
+        "name": "BcmDataExports",
+        "ordinal": 136
+      },
+      "cliName": "bcm-data-exports",
+      "botocoreName": "bcm-data-exports",
+      "smithySlug": "bcm-data-exports",
+      "sdkPackage": "AWSSDK.BCMDataExports",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "bcm-data-exports"
+          ],
+          "via": "rule",
+          "configKey": "bcmdataexports"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "BCM Pricing Calculator",
+      "enum": {
+        "name": "BcmPricingCalculator",
+        "ordinal": 137
+      },
+      "cliName": "bcm-pricing-calculator",
+      "botocoreName": "bcm-pricing-calculator",
+      "smithySlug": "bcm-pricing-calculator",
+      "sdkPackage": "AWSSDK.BCMPricingCalculator",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "bcm-pricing-calculator"
+          ],
+          "via": "rule",
+          "configKey": "bcmpricingcalculator"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Bedrock AgentCore",
+      "enum": {
+        "name": "BedrockAgentCore",
+        "ordinal": 138
+      },
+      "cliName": "bedrock-agentcore",
+      "botocoreName": "bedrock-agentcore",
+      "smithySlug": "bedrock-agentcore",
+      "sdkPackage": "AWSSDK.BedrockAgentCore",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "bedrock-agentcore"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "bedrock-agentcore"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Bedrock AgentCore Control",
+      "enum": {
+        "name": "BedrockAgentCoreControl",
+        "ordinal": 139
+      },
+      "cliName": "bedrock-agentcore-control",
+      "botocoreName": "bedrock-agentcore-control",
+      "smithySlug": "bedrock-agentcore-control",
+      "sdkPackage": "AWSSDK.BedrockAgentCoreControl",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "bedrock-agentcore-control"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "bedrock-agentcore-control"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Budgets",
+      "enum": {
+        "name": "Budgets",
+        "ordinal": 140
+      },
+      "cliName": "budgets",
+      "botocoreName": "budgets",
+      "smithySlug": "budgets",
+      "sdkPackage": "AWSSDK.Budgets",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "budgets"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "CloudFront KeyValueStore",
+      "enum": {
+        "name": "CloudFrontKeyValueStore",
+        "ordinal": 141
+      },
+      "cliName": "cloudfront-keyvaluestore",
+      "botocoreName": "cloudfront-keyvaluestore",
+      "smithySlug": "cloudfront-keyvaluestore",
+      "sdkPackage": "AWSSDK.CloudFrontKeyValueStore",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "cloudfront-keyvaluestore"
+          ],
+          "via": "rule"
+        },
+        "localstack-current": {
+          "keys": [
+            "cloudfront-keyvaluestore"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "CloudHSM V2",
+      "enum": {
+        "name": "CloudHSMV2",
+        "ordinal": 142
+      },
+      "cliName": "cloudhsmv2",
+      "botocoreName": "cloudhsmv2",
+      "smithySlug": "cloudhsmv2",
+      "sdkPackage": "AWSSDK.CloudHSMV2",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "cloudhsmv2"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "CodeGuru Reviewer",
+      "enum": {
+        "name": "CodeGuruReviewer",
+        "ordinal": 143
+      },
+      "cliName": "codeguru-reviewer",
+      "botocoreName": "codeguru-reviewer",
+      "smithySlug": "codeguru-reviewer",
+      "sdkPackage": "AWSSDK.CodeGuruReviewer",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "codeguru-reviewer"
+          ],
+          "via": "rule",
+          "configKey": "codegurureviewer"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "CodeStar connections",
+      "enum": {
+        "name": "CodeStarConnections",
+        "ordinal": 144
+      },
+      "cliName": "codestar-connections",
+      "botocoreName": "codestar-connections",
+      "smithySlug": "codestar-connections",
+      "sdkPackage": "AWSSDK.CodeStarconnections",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "localstack-current": {
+          "keys": [
+            "codestar-connections"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Comprehend",
+      "enum": {
+        "name": "Comprehend",
+        "ordinal": 145
+      },
+      "cliName": "comprehend",
+      "botocoreName": "comprehend",
+      "smithySlug": "comprehend",
+      "sdkPackage": "AWSSDK.Comprehend",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "comprehend"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Connect",
+      "enum": {
+        "name": "Connect",
+        "ordinal": 146
+      },
+      "cliName": "connect",
+      "botocoreName": "connect",
+      "smithySlug": "connect",
+      "sdkPackage": "AWSSDK.Connect",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "connect"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/connect"
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/connect"
+      ],
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "ControlCatalog",
+      "enum": {
+        "name": "ControlCatalog",
+        "ordinal": 147
+      },
+      "cliName": "controlcatalog",
+      "botocoreName": "controlcatalog",
+      "smithySlug": "controlcatalog",
+      "sdkPackage": "AWSSDK.ControlCatalog",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "controlcatalog"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "ControlTower",
+      "enum": {
+        "name": "ControlTower",
+        "ordinal": 148
+      },
+      "cliName": "controltower",
+      "botocoreName": "controltower",
+      "smithySlug": "controltower",
+      "sdkPackage": "AWSSDK.ControlTower",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "controltower"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Cost and Usage Report Service",
+      "enum": {
+        "name": "CostAndUsageReportService",
+        "ordinal": 149
+      },
+      "cliName": "cur",
+      "botocoreName": "cur",
+      "smithySlug": "cur",
+      "sdkPackage": "AWSSDK.CostAndUsageReport",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "cur"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "DataSync",
+      "enum": {
+        "name": "DataSync",
+        "ordinal": 150
+      },
+      "cliName": "datasync",
+      "botocoreName": "datasync",
+      "smithySlug": "datasync",
+      "sdkPackage": "AWSSDK.DataSync",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "datasync"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Detective",
+      "enum": {
+        "name": "Detective",
+        "ordinal": 151
+      },
+      "cliName": "detective",
+      "botocoreName": "detective",
+      "smithySlug": "detective",
+      "sdkPackage": "AWSSDK.Detective",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "detective"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "DLM",
+      "enum": {
+        "name": "Dlm",
+        "ordinal": 152
+      },
+      "cliName": "dlm",
+      "botocoreName": "dlm",
+      "smithySlug": "dlm",
+      "sdkPackage": "AWSSDK.DLM",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "dlm"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "EC2 Instance Connect",
+      "enum": {
+        "name": "Ec2InstanceConnect",
+        "ordinal": 153
+      },
+      "cliName": "ec2-instance-connect",
+      "botocoreName": "ec2-instance-connect",
+      "smithySlug": "ec2-instance-connect",
+      "sdkPackage": "AWSSDK.EC2InstanceConnect",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "ec2-instance-connect"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "EKS Auth",
+      "enum": {
+        "name": "EksAuth",
+        "ordinal": 154
+      },
+      "cliName": "eks-auth",
+      "botocoreName": "eks-auth",
+      "smithySlug": "eks-auth",
+      "sdkPackage": "AWSSDK.EKSAuth",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "localstack-current": {
+          "keys": [
+            "eks-auth"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "EventBridgeV2",
+      "enum": {
+        "name": "EventBridgeV2",
+        "ordinal": 155
+      },
+      "cliName": "eventbridgev2",
+      "botocoreName": "eventbridgev2",
+      "smithySlug": "eventbridgev2",
+      "sdkPackage": "AWSSDK.EventBridgeV2",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "eventsv2"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/eventsv2",
+          "configKey": "eventbridgev2"
+        },
+        "localstack-current": {
+          "keys": [
+            "eventbridgev2"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Ultimate"
+          ]
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/eventsv2"
+      ],
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Global Accelerator",
+      "enum": {
+        "name": "GlobalAccelerator",
+        "ordinal": 156
+      },
+      "cliName": "globalaccelerator",
+      "botocoreName": "globalaccelerator",
+      "smithySlug": "globalaccelerator",
+      "sdkPackage": "AWSSDK.GlobalAccelerator",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "globalaccelerator"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "GuardDuty",
+      "enum": {
+        "name": "GuardDuty",
+        "ordinal": 157
+      },
+      "cliName": "guardduty",
+      "botocoreName": "guardduty",
+      "smithySlug": "guardduty",
+      "sdkPackage": "AWSSDK.GuardDuty",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "guardduty"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Inspector2",
+      "enum": {
+        "name": "Inspector2",
+        "ordinal": 158
+      },
+      "cliName": "inspector2",
+      "botocoreName": "inspector2",
+      "smithySlug": "inspector2",
+      "sdkPackage": "AWSSDK.Inspector2",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "inspector2"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Lambda Core",
+      "enum": {
+        "name": "LambdaCore",
+        "ordinal": 159
+      },
+      "cliName": "lambda-core",
+      "botocoreName": "lambda-core",
+      "smithySlug": "lambda-core",
+      "sdkPackage": "AWSSDK.LambdaCore",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "lambda"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/lambda"
+        },
+        "localstack-current": {
+          "keys": [
+            "lambda-core"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Hobby"
+          ]
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/lambda"
+      ],
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Lambda Microvms",
+      "enum": {
+        "name": "LambdaMicrovms",
+        "ordinal": 160
+      },
+      "cliName": "lambda-microvms",
+      "botocoreName": "lambda-microvms",
+      "smithySlug": "lambda-microvms",
+      "sdkPackage": "AWSSDK.LambdaMicrovms",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "lambda"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/lambda"
+        },
+        "localstack-current": {
+          "keys": [
+            "lambda-microvms"
+          ],
+          "via": "rule",
+          "minimumPlans": [
+            "Base"
+          ]
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/lambda"
+      ],
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Lightsail",
+      "enum": {
+        "name": "Lightsail",
+        "ordinal": 161
+      },
+      "cliName": "lightsail",
+      "botocoreName": "lightsail",
+      "smithySlug": "lightsail",
+      "sdkPackage": "AWSSDK.Lightsail",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "lightsail"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Macie2",
+      "enum": {
+        "name": "Macie2",
+        "ordinal": 162
+      },
+      "cliName": "macie2",
+      "botocoreName": "macie2",
+      "smithySlug": "macie2",
+      "sdkPackage": "AWSSDK.Macie2",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "macie2"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Marketplace Agreement",
+      "enum": {
+        "name": "MarketplaceAgreement",
+        "ordinal": 163
+      },
+      "cliName": "marketplace-agreement",
+      "botocoreName": "marketplace-agreement",
+      "smithySlug": "marketplace-agreement",
+      "sdkPackage": "AWSSDK.MarketplaceAgreement",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "marketplace"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/marketplace"
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/marketplace"
+      ],
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Marketplace Catalog",
+      "enum": {
+        "name": "MarketplaceCatalog",
+        "ordinal": 164
+      },
+      "cliName": "marketplace-catalog",
+      "botocoreName": "marketplace-catalog",
+      "smithySlug": "marketplace-catalog",
+      "sdkPackage": "AWSSDK.MarketplaceCatalog",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "marketplace"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/marketplace"
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/marketplace"
+      ],
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Marketplace Deployment",
+      "enum": {
+        "name": "MarketplaceDeployment",
+        "ordinal": 165
+      },
+      "cliName": "marketplace-deployment",
+      "botocoreName": "marketplace-deployment",
+      "smithySlug": "marketplace-deployment",
+      "sdkPackage": "AWSSDK.MarketplaceDeployment",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "marketplace"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/marketplace"
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/marketplace"
+      ],
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Marketplace Discovery",
+      "enum": {
+        "name": "MarketplaceDiscovery",
+        "ordinal": 166
+      },
+      "cliName": "marketplace-discovery",
+      "botocoreName": "marketplace-discovery",
+      "smithySlug": "marketplace-discovery",
+      "sdkPackage": "AWSSDK.MarketplaceDiscovery",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "marketplace"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/marketplace"
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/marketplace"
+      ],
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Marketplace Entitlement Service",
+      "enum": {
+        "name": "MarketplaceEntitlementService",
+        "ordinal": 167
+      },
+      "cliName": "marketplace-entitlement",
+      "botocoreName": "marketplace-entitlement",
+      "smithySlug": "entitlement.marketplace",
+      "sdkPackage": "AWSSDK.MarketplaceEntitlementService",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "marketplace"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/marketplace"
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/marketplace"
+      ],
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Marketplace Reporting",
+      "enum": {
+        "name": "MarketplaceReporting",
+        "ordinal": 168
+      },
+      "cliName": "marketplace-reporting",
+      "botocoreName": "marketplace-reporting",
+      "smithySlug": "marketplace-reporting",
+      "sdkPackage": "AWSSDK.MarketplaceReporting",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "marketplace"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/marketplace"
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/marketplace"
+      ],
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Network Firewall",
+      "enum": {
+        "name": "NetworkFirewall",
+        "ordinal": 169
+      },
+      "cliName": "network-firewall",
+      "botocoreName": "network-firewall",
+      "smithySlug": "network-firewall",
+      "sdkPackage": "AWSSDK.NetworkFirewall",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "network-firewall"
+          ],
+          "via": "rule",
+          "configKey": "networkfirewall"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "OAM",
+      "enum": {
+        "name": "Oam",
+        "ordinal": 170
+      },
+      "cliName": "oam",
+      "botocoreName": "oam",
+      "smithySlug": "oam",
+      "sdkPackage": "AWSSDK.OAM",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "oam"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Payment Cryptography",
+      "enum": {
+        "name": "PaymentCryptography",
+        "ordinal": 171
+      },
+      "cliName": "payment-cryptography",
+      "botocoreName": "payment-cryptography",
+      "smithySlug": "payment-cryptography",
+      "sdkPackage": "AWSSDK.PaymentCryptography",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "paymentcryptography"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Payment Cryptography Data",
+      "enum": {
+        "name": "PaymentCryptographyData",
+        "ordinal": 172
+      },
+      "cliName": "payment-cryptography-data",
+      "botocoreName": "payment-cryptography-data",
+      "smithySlug": "payment-cryptography-data",
+      "sdkPackage": "AWSSDK.PaymentCryptographyData",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "payment-cryptography-data"
+          ],
+          "via": "rule",
+          "configKey": "paymentcryptography"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Pricing",
+      "enum": {
+        "name": "Pricing",
+        "ordinal": 173
+      },
+      "cliName": "pricing",
+      "botocoreName": "pricing",
+      "smithySlug": "pricing",
+      "sdkPackage": "AWSSDK.Pricing",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "pricing"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "QuickSight",
+      "enum": {
+        "name": "QuickSight",
+        "ordinal": 174
+      },
+      "cliName": "quicksight",
+      "botocoreName": "quicksight",
+      "smithySlug": "quicksight",
+      "sdkPackage": "AWSSDK.QuickSight",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "quicksight"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Redshift Serverless",
+      "enum": {
+        "name": "RedshiftServerless",
+        "ordinal": 175
+      },
+      "cliName": "redshift-serverless",
+      "botocoreName": "redshift-serverless",
+      "smithySlug": "redshift-serverless",
+      "sdkPackage": "AWSSDK.RedshiftServerless",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "redshift-serverless"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Rekognition",
+      "enum": {
+        "name": "Rekognition",
+        "ordinal": 176
+      },
+      "cliName": "rekognition",
+      "botocoreName": "rekognition",
+      "smithySlug": "rekognition",
+      "sdkPackage": "AWSSDK.Rekognition",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "rekognition"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Resource Explorer 2",
+      "enum": {
+        "name": "ResourceExplorer2",
+        "ordinal": 177
+      },
+      "cliName": "resource-explorer-2",
+      "botocoreName": "resource-explorer-2",
+      "smithySlug": "resource-explorer-2",
+      "sdkPackage": "AWSSDK.ResourceExplorer2",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "resource-explorer-2"
+          ],
+          "via": "rule",
+          "configKey": "resourceexplorer2"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "RUM",
+      "enum": {
+        "name": "Rum",
+        "ordinal": 178
+      },
+      "cliName": "rum",
+      "botocoreName": "rum",
+      "smithySlug": "rum",
+      "sdkPackage": "AWSSDK.CloudWatchRUM",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "rum"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "S3Vectors",
+      "enum": {
+        "name": "S3Vectors",
+        "ordinal": 179
+      },
+      "cliName": "s3vectors",
+      "botocoreName": "s3vectors",
+      "smithySlug": "s3vectors",
+      "sdkPackage": "AWSSDK.S3Vectors",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "s3vectors"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "SecurityHub",
+      "enum": {
+        "name": "SecurityHub",
+        "ordinal": 180
+      },
+      "cliName": "securityhub",
+      "botocoreName": "securityhub",
+      "smithySlug": "securityhub",
+      "sdkPackage": "AWSSDK.SecurityHub",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "securityhub"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Service Catalog",
+      "enum": {
+        "name": "ServiceCatalog",
+        "ordinal": 181
+      },
+      "cliName": "servicecatalog",
+      "botocoreName": "servicecatalog",
+      "smithySlug": "servicecatalog",
+      "sdkPackage": "AWSSDK.ServiceCatalog",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "servicecatalog"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Service Quotas",
+      "enum": {
+        "name": "ServiceQuotas",
+        "ordinal": 182
+      },
+      "cliName": "service-quotas",
+      "botocoreName": "service-quotas",
+      "smithySlug": "service-quotas",
+      "sdkPackage": "AWSSDK.ServiceQuotas",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "servicequotas"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "signer",
+      "enum": {
+        "name": "Signer",
+        "ordinal": 183
+      },
+      "cliName": "signer",
+      "botocoreName": "signer",
+      "smithySlug": "signer",
+      "sdkPackage": "AWSSDK.Signer",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "signer"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Signin",
+      "enum": {
+        "name": "Signin",
+        "ordinal": 184
+      },
+      "cliName": "signin",
+      "botocoreName": "signin",
+      "smithySlug": "signin",
+      "sdkPackage": "AWSSDK.Signin",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "signin"
+          ],
+          "via": "rule",
+          "configKey": "iam"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "SSO",
+      "enum": {
+        "name": "Sso",
+        "ordinal": 185
+      },
+      "cliName": "sso",
+      "botocoreName": "sso",
+      "smithySlug": "sso",
+      "sdkPackage": "AWSSDK.SSO",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "sso"
+          ],
+          "via": "alias",
+          "aliasId": "vendorKeys/floci/sso",
+          "configKey": "ssoadmin"
+        }
+      },
+      "aliases": [
+        "vendorKeys/floci/sso"
+      ],
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "SSO OIDC",
+      "enum": {
+        "name": "SsoOidc",
+        "ordinal": 186
+      },
+      "cliName": "sso-oidc",
+      "botocoreName": "sso-oidc",
+      "smithySlug": "sso-oidc",
+      "sdkPackage": "AWSSDK.SSOOIDC",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "sso-oidc"
+          ],
+          "via": "rule",
+          "configKey": "ssooidc"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Timestream InfluxDB",
+      "enum": {
+        "name": "TimestreamInfluxDB",
+        "ordinal": 187
+      },
+      "cliName": "timestream-influxdb",
+      "botocoreName": "timestream-influxdb",
+      "smithySlug": "timestream-influxdb",
+      "sdkPackage": "AWSSDK.TimestreamInfluxDB",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "timestream-influxdb"
+          ],
+          "via": "rule",
+          "configKey": "timestreaminfluxdb"
+        }
+      },
+      "addedIn": "1.1.0"
+    },
+    {
+      "serviceId": "Translate",
+      "enum": {
+        "name": "Translate",
+        "ordinal": 188
+      },
+      "cliName": "translate",
+      "botocoreName": "translate",
+      "smithySlug": "translate",
+      "sdkPackage": "AWSSDK.Translate",
+      "lifecycle": {
+        "state": "active"
+      },
+      "listings": {
+        "floci": {
+          "keys": [
+            "translate"
+          ],
+          "via": "rule"
+        }
+      },
+      "addedIn": "1.1.0"
+    }
+  ]
+}

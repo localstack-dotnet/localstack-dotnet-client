@@ -1,8 +1,8 @@
-using Type = System.Type;
 using System.Collections.Generic;
 using System.IO;
-using LocalStack.Client.Integration.Tests.SdkContract;
 using System.Linq;
+using LocalStack.Client.Integration.Tests.SdkContract;
+using Type = System.Type;
 
 namespace LocalStack.Client.Integration.Tests;
 
@@ -73,7 +73,7 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
         }
 
         Assert.True(checkedClients > 100, $"Only {checkedClients} catalog clients were found.");
-        Assert.True(failures.Count == 0, $"{failures.Count} of {checkedClients} clients broke the precedence:\n" + string.Join("\n", failures));
+        Assert.True(failures.Count == 0, $"{failures.Count} of {checkedClients} clients broke the precedence:\n" + string.Join(Environment.NewLine, failures));
     }
 
     private static string? Check(Session session, Config config, Type clientType, string serviceId, bool serviceUrlSetting, bool standardEndpoint)

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -97,13 +98,15 @@ internal static class RegistryEmitter
         ConfigCreation.ThrowsNoMatch => "throw new global::System.InvalidOperationException(\"Sequence contains no matching element\");",
         ConfigCreation.ThrowsSeveralMatches => "throw new global::System.InvalidOperationException(\"Sequence contains more than one matching element\");",
         ConfigCreation.ThrowsNoConstructor => "throw new global::System.MissingMethodException();",
-        _ => "try { return new " + Name(client.Config!) + "(); } catch (global::System.Exception e) { throw new global::System.Reflection.TargetInvocationException(e); }",
+        ConfigCreation.Direct => "try { return new " + Name(client.Config!) + "(); } catch (global::System.Exception e) { throw new global::System.Reflection.TargetInvocationException(e); }",
+        _ => throw new ArgumentOutOfRangeException(nameof(client), client.Creation, "The plan names a way to create a configuration that this method does not know."),
     };
 
     private static string StyleOperation(ConfigPlan config) => config.PathStyle switch
     {
         PathStyle.None => "(c, v) => false",
         PathStyle.Settable => "(c, v) => { try { ((" + Name(config.Type) + ")c).ForcePathStyle = v; } catch (global::System.Exception e) { throw new global::System.Reflection.TargetInvocationException(e); } return true; }",
-        _ => "null",
+        PathStyle.Unusual => "null",
+        _ => throw new ArgumentOutOfRangeException(nameof(config), config.PathStyle, "The plan names a path style that this method does not know."),
     };
 }

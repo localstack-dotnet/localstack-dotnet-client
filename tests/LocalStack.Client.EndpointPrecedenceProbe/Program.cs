@@ -130,7 +130,7 @@ internal static class Program
         services.AddLocalStack(configuration);
         services.AddAwsService<IAmazonS3>();
         services.AddAwsService<IAmazonSimpleNotificationService>();
-        using var provider = services.BuildServiceProvider();
+        await using var provider = services.BuildServiceProvider();
         var session = SessionStandalone.Init()
             .WithSessionOptions(CreateSessionOptions(configuration, probeCase))
             .WithConfigurationOptions(new ConfigOptions(
@@ -202,7 +202,7 @@ internal static class Program
         {
             var response = await s3.ListBucketsAsync(cancellationToken).ConfigureAwait(false);
             HashSet<string> names = new((response.Buckets ?? []).Select(bucket => bucket.BucketName), StringComparer.Ordinal);
-            var seen = string.Join(",", new[] { a, b }.Where(emulator => names.Contains(emulator.Bucket)).Select(emulator => emulator.Name));
+            var seen = string.Join(',', new[] { a, b }.Where(emulator => names.Contains(emulator.Bucket)).Select(emulator => emulator.Name));
 
             if (!string.Equals(seen, expected.Name, StringComparison.Ordinal))
             {
@@ -250,7 +250,7 @@ internal static class Program
             }
         }
 
-        var seen = string.Join(",", landed);
+        var seen = string.Join(',', landed);
 
         if (!string.Equals(seen, expected.Name, StringComparison.Ordinal))
         {

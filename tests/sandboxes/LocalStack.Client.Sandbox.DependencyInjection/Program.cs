@@ -45,7 +45,7 @@ collection.AddTransient<IConfig, Config>(provider =>
 
               return new Session(sessionOptions, config, sessionReflection);
           })
-          .AddTransient<IAmazonS3>(provider =>
+          .AddTransient(provider =>
           {
               var session = provider.GetRequiredService<ISession>();
 

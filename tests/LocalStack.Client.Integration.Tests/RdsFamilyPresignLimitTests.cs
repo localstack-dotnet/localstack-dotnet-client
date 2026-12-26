@@ -65,10 +65,10 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
         {
             operations.AddRange(marker.Assembly.GetExportedTypes()
                                       .Where(type => type.IsClass && marker.IsAssignableFrom(type))
-                                      .Select(type => $"{service} {type.Name.Substring(0, type.Name.Length - "Request".Length)}"));
+                                      .Select(type => $"{service} {type.Name}"));
         }
 
-        Assert.Equal(PresignedOperations, operations.OrderBy(name => name, StringComparer.Ordinal), StringComparer.Ordinal);
+        Assert.Equal(PresignedOperations.Select(operation => operation + "Request"), operations.OrderBy(name => name, StringComparer.Ordinal), StringComparer.Ordinal);
     }
 
     [Theory, MemberData(nameof(Services))]

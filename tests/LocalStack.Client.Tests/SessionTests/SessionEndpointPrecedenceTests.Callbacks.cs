@@ -130,7 +130,7 @@ public sealed partial class SessionEndpointPrecedenceTests
 #endif
     };
 
-    public static TheoryData<string> RoutingFields => [with(Forbidden.Keys)];
+    public static TheoryData<string> RoutingFields => [.. Forbidden.Keys];
 
     [Fact]
     public void Every_ClientConfig_Setter_Should_Have_A_Routing_Decision()

@@ -181,7 +181,7 @@ public sealed class ReflectionFreeAssemblyTests
         {
             var type = metadata.GetTypeDefinition(owner);
             var matches = type.GetMethods().Where(candidate =>
-                string.Equals(metadata.GetString(metadata.GetMethodDefinition(candidate).Name), name.Substring(0, end), StringComparison.Ordinal)).ToArray();
+                string.Equals(metadata.GetString(metadata.GetMethodDefinition(candidate).Name), name[..end], StringComparison.Ordinal)).ToArray();
 
             if (matches.Length == 1)
             {

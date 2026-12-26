@@ -97,10 +97,10 @@ public sealed class AwsSetupParityTests
     {
         var name = method.Name.Replace("AWS", "Aws", StringComparison.Ordinal);
         var constraints = method.GetGenericArguments().Select(t =>
-            $"{t.GenericParameterAttributes}:{string.Join(",", t.GetGenericParameterConstraints().Select(TypeKey).Order(StringComparer.Ordinal))}");
+            $"{t.GenericParameterAttributes}:{string.Join(',', t.GetGenericParameterConstraints().Select(TypeKey).Order(StringComparer.Ordinal))}");
         var parameters = method.GetParameters().Select(p =>
             $"{TypeKey(p.ParameterType)} {p.Name}:{p.IsOptional}:{p.HasDefaultValue}:{p.DefaultValue}");
-        return $"{name}<{string.Join(";", constraints)}>({string.Join(", ", parameters)}):{TypeKey(method.ReturnType)}";
+        return $"{name}<{string.Join(';', constraints)}>({string.Join(", ", parameters)}):{TypeKey(method.ReturnType)}";
     }
 
     private static string TypeKey(Type type)
@@ -110,7 +110,7 @@ public sealed class AwsSetupParityTests
             return $"T{type.GenericParameterPosition}";
         }
         return type.IsGenericType
-            ? $"{type.GetGenericTypeDefinition().FullName}<{string.Join(",", type.GetGenericArguments().Select(TypeKey))}>"
+            ? $"{type.GetGenericTypeDefinition().FullName}<{string.Join(',', type.GetGenericArguments().Select(TypeKey))}>"
             : type.ToString();
     }
 }

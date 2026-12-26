@@ -1,7 +1,7 @@
 
 namespace LocalStack.Tests.Common.Mocks.MockServiceClients;
 
-public sealed class MockAmazonServiceClient : AmazonServiceClient, IMockAmazonService
+public class MockAmazonServiceClient : AmazonServiceClient, IMockAmazonService
 {
     public MockAmazonServiceClient() : base(new MockCredentials(), new MockClientConfig(new MockConfigurationProvider()))
     {

@@ -144,7 +144,7 @@ internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation 
                 Parameters = templateParameters,
 
                 // Change set name needs to be unique. Since the changeset isn't be created directly by the user the name isn't really important.
-                ChangeSetName = "LocalStack-AppHost-" + DateTime.UtcNow.Ticks,
+                ChangeSetName = "LocalStack-AppHost-" + DateTime.UtcNow.Ticks.ToString(CultureInfo.InvariantCulture),
                 ChangeSetType = changeSetType,
                 Capabilities = capabilities,
                 RoleARN = cloudFormationResource.RoleArn,
@@ -320,6 +320,7 @@ internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation 
     /// <summary>
     /// Wait till the stack transitions from an in progress state to a stable state.
     /// </summary>
+    /// <param name="stack">The stack to wait for.</param>
     /// <param name="cancellation">A <see cref="CancellationToken"/>.</param>
     /// <returns></returns>
     /// <exception cref="AwsProvisioningException"></exception>
@@ -392,7 +393,7 @@ internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation 
                 do
                 {
                     // slopwatch-ignore: SW004 Poll DescribeChangeSet until creation finishes so its status and failure reason can be inspected. Duplicate: https://github.com/Aaronontheweb/dotnet-slopwatch/issues/169
-                    await Task.Delay(this.StackPollingDelay, token).ConfigureAwait(false);
+                    await Task.Delay(StackPollingDelay, token).ConfigureAwait(false);
                     response = await cloudFormationClient.DescribeChangeSetAsync(request, token).ConfigureAwait(false);
                     deadline.LastStatus = response.Status.ToString(CultureInfo.InvariantCulture);
                 } while (response.Status == ChangeSetStatus.CREATE_IN_PROGRESS || response.Status == ChangeSetStatus.CREATE_PENDING);
@@ -483,15 +484,15 @@ internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation 
 
     private static string FormatStackEvent(StackEvent stackEvent)
     {
-        const int TIMESTAMP_WIDTH = 20;
-        const int LOGICAL_RESOURCE_WIDTH = 40;
-        const int RESOURCE_STATUS = 40;
+        const int timestampWidth = 20;
+        const int logicalResourceWidth = 40;
+        const int resourceStatusWidth = 40;
         var line = new StringBuilder();
-        line.Append(stackEvent.Timestamp?.ToString("g", CultureInfo.InvariantCulture).PadRight(TIMESTAMP_WIDTH));
+        line.Append(stackEvent.Timestamp?.ToString("g", CultureInfo.InvariantCulture).PadRight(timestampWidth));
         line.Append(' ');
-        line.Append(stackEvent.LogicalResourceId.PadRight(LOGICAL_RESOURCE_WIDTH));
+        line.Append(stackEvent.LogicalResourceId.PadRight(logicalResourceWidth));
         line.Append(' ');
-        line.Append(stackEvent.ResourceStatus.ToString(CultureInfo.InvariantCulture).PadRight(RESOURCE_STATUS));
+        line.Append(stackEvent.ResourceStatus.ToString(CultureInfo.InvariantCulture).PadRight(resourceStatusWidth));
 
         if (!stackEvent.ResourceStatus.ToString(CultureInfo.InvariantCulture).EndsWith(IN_PROGRESS_SUFFIX, StringComparison.Ordinal) &&
             !string.IsNullOrEmpty(stackEvent.ResourceStatusReason))

@@ -1,5 +1,5 @@
-using Cake.Common.Build;
 using System.Globalization;
+using Cake.Common.Build;
 
 namespace LocalStack.Build.CakeTasks;
 

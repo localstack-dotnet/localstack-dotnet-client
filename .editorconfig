@@ -751,6 +751,11 @@ dotnet_diagnostic.MA0076.severity = none
 [src/LocalStack.Client/{Config,Session,SessionStandalone,Enums/AwsServiceEndpointMetadata,Models/AwsServiceEndpoint,Options/ConfigOptions,Options/LocalStackOptions,Options/SessionOptions,Utils/SessionReflection}.cs]
 dotnet_diagnostic.MA0053.severity = none
 
+# Mock clients of another test project derive from it, and the rule sees one project at a time.
+# Winner: the compiler.
+[tests/common/LocalStack.Tests.Common/Mocks/MockServiceClients/MockAmazonServiceClient.cs]
+dotnet_diagnostic.MA0053.severity = none
+
 # The options of .NET need the constructor without parameters, and the published one has a default
 # value for each of its own. Winner: the published constructors.
 [src/LocalStack.Client/Options/{ConfigOptions,SessionOptions}.cs]
@@ -774,6 +779,10 @@ dotnet_diagnostic.IDE0057.severity = none
 
 [src/LocalStack.Client.Extensions/ServiceCollectionExtensions.Registrations.cs]
 dotnet_diagnostic.CA1510.severity = none
+
+# The same winner: before .NET 10 no collection expression can make a ConditionalWeakTable.
+[src/LocalStack.Client/Utils/{RegionEndpointRejection,S3BucketRegion}.cs]
+dotnet_diagnostic.IDE0028.severity = none
 
 # The compiler finds these two types only in the namespace of .NET. Winner: that namespace.
 [src/{LocalStack.Client/IsExternalInit,LocalStack.Client.Extensions/OverloadResolutionPriorityAttribute}.cs]
@@ -812,6 +821,15 @@ dotnet_diagnostic.CA1031.severity = none
 [tests/LocalStack.Client.Tests/SessionTests/SessionLocalStackTests.cs]
 dotnet_diagnostic.CA2263.severity = none
 
+# A published test keeps its form: another Dispose or an asynchronous helper would be another test, and the helper names only
+# the operation codes that have an operand. Winner: the published test.
+[tests/LocalStack.Client.NativeAot.Tests/NativeAotTests.cs]
+dotnet_diagnostic.MA0042.severity = none
+
+[tests/LocalStack.Client.Extensions.Tests/ReflectionFreeAssemblyTests.cs]
+dotnet_diagnostic.MA0045.severity = none
+dotnet_diagnostic.IDE0072.severity = none
+
 # A sample is read by people: its texts are English, its lines are short, and it shows every error.
 # Winner: the reader.
 [tests/sandboxes/**.cs]
@@ -820,20 +838,3 @@ dotnet_diagnostic.CA1303.severity = none
 dotnet_diagnostic.CA1848.severity = none
 dotnet_diagnostic.CA1873.severity = none
 dotnet_diagnostic.MA0048.severity = none
-
-# =============================================================================
-# TEMPORARY: rules whose findings are not corrected yet. Each commit takes its rules out of here,
-# and the last one takes the section.
-# =============================================================================
-[*.cs]
-dotnet_diagnostic.CA1502.severity = none
-dotnet_diagnostic.CS1573.severity = none
-dotnet_diagnostic.CS8604.severity = none
-dotnet_diagnostic.IDE0028.severity = none
-dotnet_diagnostic.IDE0057.severity = none
-dotnet_diagnostic.IDE0072.severity = none
-dotnet_diagnostic.IDE1006.severity = none
-dotnet_diagnostic.MA0042.severity = none
-dotnet_diagnostic.MA0045.severity = none
-dotnet_diagnostic.MA0075.severity = none
-dotnet_diagnostic.MA0089.severity = none

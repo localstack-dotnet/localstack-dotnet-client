@@ -430,7 +430,7 @@ public sealed class GeneratorTests
         driver = driver.RunGenerators(compilation.ReplaceReference(reference, replacement), TestContext.Current.CancellationToken);
         Assert.Collection(ReviewRegistrations(driver.GetRunResult(), "Client"), name => Assert.Equal("Added", name), name => Assert.Equal("External", name));
         Assert.Contains(driver.GetRunResult().Results.Single().TrackedSteps["ReferenceDiscovery"].SelectMany(step => step.Outputs),
-            output => output.Reason == IncrementalStepRunReason.New || output.Reason == IncrementalStepRunReason.Modified);
+            output => output.Reason is IncrementalStepRunReason.New or IncrementalStepRunReason.Modified);
     }
 
     [Fact]

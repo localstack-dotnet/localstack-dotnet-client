@@ -5,7 +5,7 @@ using LocalStack.Client.Integration.Tests.SdkContract;
 namespace LocalStack.Client.Integration.Tests;
 
 /// <summary>
-/// Pins the S3 bucket region of the clients the library builds (rows B27 and B28 of <c>docs/reference/endpoint-behavior.md</c>): with an explicit endpoint, PutBucket without a
+/// Pins the S3 bucket region of the clients the library builds: with an explicit endpoint, PutBucket without a
 /// region of its own creates the bucket in the library's region, and DeleteBucket signs with it, whatever the ambient
 /// <c>AWS_REGION</c>; a choice the request makes itself is kept, and the plain AWS SDK client is untouched.
 /// </summary>

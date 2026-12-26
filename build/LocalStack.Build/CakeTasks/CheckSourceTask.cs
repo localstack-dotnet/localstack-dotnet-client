@@ -28,5 +28,8 @@ public sealed class CheckSourceTask : FrostingTask<BuildContext>
         var solution = context.MakeAbsolute(context.SlnFilePath).FullPath;
         context.DotNetFormatWhitespace(solution, new DotNetFormatSettings { VerifyNoChanges = true, NoRestore = true });
         context.DotNetFormatStyle(solution, new DotNetFormatSettings { VerifyNoChanges = true, NoRestore = true, Severity = DotNetFormatSeverity.Warning });
+        // The package consumer stands outside the solution, so its files are read as a folder.
+        var consumer = root.Combine("tests/LocalStack.Client.PackageConsumer.Tests").FullPath;
+        context.DotNetFormatWhitespace(consumer, new DotNetFormatSettings { VerifyNoChanges = true, ArgumentCustomization = arguments => arguments.Append("--folder") });
     }
 }

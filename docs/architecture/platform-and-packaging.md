@@ -19,6 +19,16 @@ A new .NET version is added to `LocalStackModernTargetFrameworks`. The projects,
 
 The repository builds with one .NET SDK and one C# version for all targets. Shared code compiles against the reference assemblies of every target and adds no runtime dependency to the older ones. A consumer keeps their own language version, and their compiler chooses the overloads, so source compatibility is a question of its own.
 
+### Gaps of the older targets
+
+| Gap | On | What the source does | Why nothing better |
+| --- | --- | --- | --- |
+| No `init` marker type | `netstandard2.0`, `net472` | `IsExternalInit.cs` declares it, internal | The compiler finds the type only by its name in the namespace of .NET |
+| No `OverloadResolutionPriorityAttribute` | `netstandard2.0` | Extensions declares it, internal | As above. C# 13 callers on .NET 8 and 9 use this build |
+| No `ArgumentNullException.ThrowIfNull` and no range | `netstandard2.0`, `net472` | One spelling for every target: `if (x == null)` and `Substring` | A package such as Polyfill would put the source of others into both packages |
+| No collection expression for `ConditionalWeakTable` | `netstandard2.0`, `net472` | `new()` | The compiler refuses `[]` there (CS9174) |
+| No source generator and no Native AOT | below .NET 10 | Clients are created by reflection | `UnsafeAccessor` and the feature guard of the trimmer need a modern runtime |
+
 ## Minimum versions
 
 The last group of [`Directory.Packages.props`](../../Directory.Packages.props) holds the lowest versions that the two packages ask an application to have. They are a promise to consumers, so a dependency refresh leaves them alone, and only the maintainer raises one. Every other version in that file is what the repository builds and tests with.

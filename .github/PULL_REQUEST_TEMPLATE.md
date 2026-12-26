@@ -83,5 +83,4 @@ List any new dependencies or version changes.
 By submitting this pull request, I confirm that:
 
 - [ ] I have read and agree to the project's [Code of Conduct](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/.github/CODE_OF_CONDUCT.md)
-- [ ] I understand that this contribution may be subject to the [.NET Foundation CLA](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/.github/CONTRIBUTING.md)
 - [ ] My contribution is licensed under the same terms as the project (MIT License)

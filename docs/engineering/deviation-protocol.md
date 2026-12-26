@@ -21,30 +21,30 @@ Current canon and the approved plan are silent, or the question sits below their
 private helper's name, test internals, a local refactor). **Decide and move on.** Note it in the
 PR description only if a reviewer might wonder.
 
-A departure from what the AWS SDK itself does at the pinned version is never level 0, even where canon
-is silent: whether to diverge is the maintainer's decision ([ADR 0005](../adr/0005-endpoint-precedence-and-signing-region.md)).
-Bring it as level 2 with the evidence, the options, and a recommendation, and wait.
+A departure from the AWS SDK's own behaviour at the pinned version is never level 0, even where
+canon is silent: whether to diverge is the maintainer's decision (`../../AGENTS.md`). Bring it as
+level 2 with the evidence, the options, and a recommendation, and wait.
 
 ### Level 1 — Recorded fallback
 
 The chosen mechanism fails, but current architecture or an ADR records a fallback or reversal
-trigger for exactly this case.
-**Execute the recorded fallback.** Pre-authorized — no stop needed, but the slice PR must
-state that the trigger fired, and the documents the fallback touches are corrected in the
-same change. Add a research-log entry when the evidence is worth keeping.
+trigger for exactly this case. **Execute the recorded fallback.** Pre-authorized — no stop needed,
+but the slice PR must state that the trigger fired, and the documents the fallback touches are
+corrected in the same change. Add dated evidence to the private companion repository when it is
+worth keeping.
 
 ### Level 2 — Canonical correction
 
-Reality contradicts a current non-decision claim — operational state, [`GLOSSARY.md`](../../GLOSSARY.md), an active
-plan's binding constraint, or a verified research fact — and no fallback is recorded:
-upstream behaves differently, an API does not exist, a count is wrong, a detail cannot be
-built as written. **Stop the affected task** (neighboring tasks may continue if
-untouched). Capture the evidence — commands, output, source references. Propose the
-correction to the maintainer; on approval, the document is corrected in place and the
-task resumes. Evidence worth keeping goes to the research log; a correction that does not land in
-this change gets a record under the [findings rule](workflow.md#findings).
+Reality contradicts a current non-decision claim — operational state, `GLOSSARY.md`, an active
+plan's binding constraint, or a verified research fact — and no fallback is recorded: upstream
+behaves differently, an API does not exist, a count is wrong, a detail cannot be built as written.
+**Stop the affected task** (neighboring tasks may continue if untouched). Capture the evidence —
+commands, output, source references. Propose the correction to the maintainer; on approval, the
+document is corrected in place and the task resumes. Evidence worth keeping goes to the private
+companion repository; a correction that does not land in this change gets a record under the
+findings rule in `workflow.md`.
 
-Reference documents in the private companion repository (design explorations and
+Vision and reference documents in the private companion repository (design explorations and
 specs that no approved plan binds) are not protocol subjects: contradicting one is a level-0 note
 in the PR, and the document is corrected opportunistically. A binding constraint of the plan the
 maintainer approved for the current work (a named mechanism, order, or scope) is not reference
@@ -52,14 +52,13 @@ material: contradicting it is level 2, and the mechanism is never swapped withou
 
 ### Level 3 — Locked-decision challenge
 
-New evidence contradicts the [vision](../VISION.md), a normative architecture or engineering decision, or an ADR.
-A design, plan or brief that silently leaves out a service, a creation path or a behaviour that the
-vision covers is this level too. One that names what it leaves for later is not.
-**Stop the slice.**
-Bring the evidence to the maintainer; the decision is re-litigated in a research/grill
-pass — from mechanisms and sources, per the working agreements. The outcome is either a
-superseding/amended ADR or a recorded confirmation. Locked decisions are reopened by
-evidence, never by convenience.
+New evidence contradicts the vision, a normative architecture or engineering decision, or an ADR. A
+design, plan or brief that silently leaves out a service, a creation path or an upstream behaviour
+that the vision covers is this level too. One that names what it leaves for later is not. **Stop the
+slice.** Bring the evidence to the maintainer; the decision is re-litigated in a research/grill pass
+— from mechanisms and sources, per the working agreements. The outcome is either a
+superseding/amended ADR or a recorded confirmation. Locked decisions are reopened by evidence, never
+by convenience.
 
 ## Rules that apply at every level
 
@@ -69,4 +68,10 @@ evidence, never by convenience.
 - **A deviation without a trace is a defect**, even when the deviation itself was right.
 - **The docs pass is part of the deviation, not follow-up work:** whichever document
   carried the contradicted claim is corrected in the same change
-  ([documentation](documentation.md)).
+  (`documentation.md`).
+
+## Rules of this repository
+
+- The endpoint, region and credentials that this library sets are not a departure that level 0 speaks
+  of: [`AGENTS.md`](../../AGENTS.md#universal-rules) allows them, and they need no decision. That holds for what the
+  [endpoint reference](../reference/endpoint-behavior.md) describes. A new rule for one of them is a departure.

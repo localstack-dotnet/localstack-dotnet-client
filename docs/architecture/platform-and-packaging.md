@@ -25,6 +25,7 @@ The last group of [`Directory.Packages.props`](../../Directory.Packages.props) h
 
 - AWS Setup itself requires a higher `AWSSDK.Core` than Core does, so an application with Extensions gets at least that one.
 - `Microsoft.Extensions.Options` has a minimum on the modern targets only, because Native AOT needs it.
+- On `net11.0` the package names fewer `Microsoft.Extensions` packages than on `net10.0`, because the SDK leaves out what the .NET 11 runtime brings itself.
 - The canary track (`AwsSetupTrack=latest`) leaves the minimums out, because the newest Setup can require more than they allow.
 - The tests run on the pinned versions and, in the canary, on the newest. The [package consumer project](../../tests/LocalStack.Client.PackageConsumer.Tests/) restores the packed packages with their minimums. No run covers every combination between them.
 

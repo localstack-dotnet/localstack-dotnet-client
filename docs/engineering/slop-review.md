@@ -187,7 +187,8 @@ A suppression silences a gate, so it is rare and visible:
   - `slopwatch-ignore`;
   - `#pragma warning disable`;
   - `[SuppressMessage]`;
-  - `<NoWarn>` in a project file.
+  - `<NoWarn>` in a project file or a shared build file;
+  - `.editorconfig` severities and `.globalconfig`.
 - **A best-effort swallow** is a failure the caller cannot act on, such as cleanup after the
   outcome is already decided. It uses a reason-bearing `slopwatch-ignore: SW003` comment that
   says where the failure is observed. A discarded `Try…` result is not a substitute.

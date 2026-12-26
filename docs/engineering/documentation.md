@@ -56,8 +56,8 @@ Every hand-written document under `docs/` carries a `Date:` line.
 
 A sentence that must change when a task completes belongs in the organization roadmap or a temporary
 handoff, not in evergreen architecture or engineering canon. Keep affected documentation current in
-the same change as code; documentation is not follow-up work. A change that starts, lands or defers
-work updates the roadmap in a companion pull request, in the same working session.
+the same change as code; documentation is not follow-up work. A change that makes the roadmap untrue
+corrects it there, in the same working session.
 
 ## References
 

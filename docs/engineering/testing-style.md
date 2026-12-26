@@ -83,6 +83,9 @@ sized to need:
 - **Domain-aware fluent builders.** Scenario state is expressed in domain verbs, not raw file writes
   scattered through test bodies. Builders follow coding-style rules (sealed, no tuple returns, no
   concrete-collection parameters); where they live follows the test layout below.
+- **The product's own registration.** A test of a composition starts from the registration path that the
+  product uses, `AddLocalStack` and `AddAwsService` in Extensions, and replaces a seam after it. It never
+  repeats the list of registrations.
 - **Grow on demand.** The scenario mechanism, context, and builder are the pattern; named
   scenarios, test hosts, and builder vocabulary grow only when a promotion/reuse signal
   fires. No speculative infrastructure, and no infrastructure duplication either. Class
@@ -90,9 +93,10 @@ sized to need:
 
 ### Test layout
 
-- A test mirrors its subject's source path with every `Internal` segment dropped:
-  `Endpoints/Internal/X.cs` is tested in `Endpoints/XTests.cs`. Test namespaces follow test folders, so a
-  test folder named like a BCL type shadows it there. A published test stays where it is.
+- A test mirrors its subject's source path with every `Internal` segment dropped: `Endpoints/Internal/X.cs`
+  is tested in `Endpoints/XTests.cs`. Test namespaces follow test folders, so a test folder named like a BCL
+  type shadows it there. Two source files never lead to the same test path. A published test stays where it
+  is.
 - A helper or fixture used by one slice lives in that slice's `Support/` or `Fixtures/`. Helpers and
   fixtures used by several slices stay in the test project's root `Support/` and `Fixtures/`. The doubles
   that several test projects share are in `tests/common/LocalStack.Tests.Common/`. A file that another
@@ -159,9 +163,9 @@ rather than projecting completeness onto it.
 ## 5. xUnit mechanics
 
 - A new test is named `{Symbol}_Should_{Expected_Behavior}[_When_{Condition}]`; an existing one keeps its
-  name. Symbol names stay intact as one token (`SetClientRegion`, `NuGet`); every other word is underscore-separated and starts with a capital.
-  Test classes are `{Sut}Tests`, one class per file; promote a SUT to a folder with per-area test
-  files only when it outgrows comfortable navigation.
+  name. Symbol names stay intact as one token (`SetClientRegion`, `NuGet`); every other word is
+  underscore-separated and starts with a capital. Test classes are `{Sut}Tests`, one class per file; promote
+  a SUT to a folder with per-area test files only when it outgrows comfortable navigation.
 - xUnit creates a fresh instance per test: setup belongs in the constructor or `IAsyncLifetime`; no
   state carried between tests, no shared mutable fields.
 - Assertions state intent in the test body; behavior tests never snapshot.
@@ -169,6 +173,9 @@ rather than projecting completeness onto it.
   environment of its process belongs to the collection that never runs in parallel. A test whose load a
   runner cannot carry beside another host's timed tests runs in a pass of its own
   ([quality gates](quality-gates.md)): the Native AOT executables.
+- The test hosts of two projects or target frameworks can run at the same time. A resource that two of them
+  must not use at once takes a lock that works between processes and that the operating system releases with
+  a dead process.
 - A test releases every thread, handle, process and container it starts, directly or through a fixture.
 - A test does not block a thread-pool thread on a release that another pool item must perform; it
   holds the blocking side on a dedicated thread, unless the product itself runs that side on the
@@ -190,16 +197,18 @@ current image.
 
 - **One environment policy.** Each test project has one scope for the process environment:
   `AwsEnvironmentScope` in the unit tests, `ProcessEnvironmentScope` with `RegionTestEnvironment` in the
-  integration tests. It clears every variable that can choose an endpoint, a region, a profile or
-  credentials, points the profile files at empty ones, switches the EC2 metadata service off, and restores
-  everything at the end. A variable that can steer a client at the developer's account belongs there.
+  integration tests. It clears the variables that can choose an endpoint, a region or a profile, the two
+  that name the profile files among them, switches the EC2 metadata service off, and restores everything at
+  the end. A variable that can steer a client at the developer's account belongs there. What the scopes
+  leave out today is in the list of [rules that are not in force yet](quality-gates.md#analyzer-policy).
 - **The host's own environment is scrubbed first.** A child process inherits whatever is not set, so a
   test that starts one builds the child's environment and names what it passes. It prints names, never
   values.
 - **The boundary is checked, not assumed.** `EmulatorEgressGuard` stands in the pipeline of every AWS SDK
-  client of the functional tests and the probes. Just before the request leaves, it rejects a target that
-  is neither a loopback host nor a registered emulator, and it switches redirects off. An offline test
-  stops the signed request in `RequestCapture`, so nothing is sent.
+  client of the functional tests and the probes. Just before the request leaves, it rejects a target that is
+  neither a loopback host nor a registered emulator, unless the client sends it through a registered
+  emulator as proxy, and it switches redirects off. An offline test stops the signed request in
+  `RequestCapture`, so nothing is sent.
 - **Explicit test credentials.** Fixtures and probes set their own. The library takes credentials only from
   its session options, never from the developer's profile.
 - **A client names its endpoint and region.** The fixture gives the mapped address of its container. A
@@ -211,8 +220,8 @@ current image.
   reaper removes what a killed run left behind.
 - **The event decides a verdict, never the clock.** A test whose verdict rests on a product bound passing,
   or not passing, runs that bound on a controlled time provider and moves it only after the event the
-  verdict rests on. Every other upper bound in a test is a hang guard: it decides no verdict, and only a
-  hang reaches it.
+  verdict rests on. A test that needs the bound running first waits for the timer to be created. Every other
+  upper bound in a test is a hang guard: it decides no verdict, and only a hang reaches it.
 - **A wrapper's deadline stays above the bound it wraps.** When a test helper wraps an operation
   that has its own named bound, the wrapper's deadline stays above that bound, so the named failure
   is the one reported.
@@ -229,9 +238,11 @@ current image.
 - Real file I/O in a unit test.
 - Count assertions against the service catalog — a count describes one snapshot, and a
   count test turns every legitimate refresh into noise.
-- `Skip`. This document sanctions no skip mechanism; a missing prerequisite is an instructive
-  failure (§6). A platform-gated leg is not a skip: it asserts the arm the platform can reach, names the
-  branch it took, and both branches assert.
+- `Skip`. This document sanctions no skip mechanism; a missing prerequisite is an instructive failure (§6).
+  A platform-gated leg is not a skip: it asserts the arm the platform can reach, names the branch it took,
+  and both branches assert. Two cases exist: the live cases of the published `NativeAotTests` skip in their
+  body when `LOCALSTACK_NATIVE_AOT_HOST` is not set, and `AwsStandardEndpointContractTests` skips an empty
+  variable where the platform cannot hold one. A skipped live case is not evidence.
 - Retrying, widening a bound for, or quarantining a flaky test. A flaky test is fixed at its root
   cause; a test is deleted only with evidence that its subject is gone, that another test proves
   the same thing, or that it protects nothing §1 names.

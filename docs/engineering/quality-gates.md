@@ -49,10 +49,20 @@ never roll back the policy globally. A suppression of any kind follows the
   `dotnet list package --vulnerable --include-transitive` can report vulnerable packages and still exit
   with code 0: read the report.
 
-Accepted, and not in force yet: both format passes and the import order, the clone gate, the count of the
-suppressions, the size limit for a file, the compilation of the examples in the documents, `.globalconfig`,
-`AnalysisLevel`, `MA0053` and `VSTHRD111`, the time limit and hang dump of a test session, and the ban of the
-system clock. Until each one lands, a reviewer holds its rule.
+Accepted, and not in force yet. Until each one lands, a reviewer holds its rule:
+
+- **Formatting:** both `dotnet format` passes, with the import order.
+- **Clones:** jscpd with a minimum of 50 tokens, over `src/`, `build/` and `tests/`. A clone that the
+  committed baseline does not hold fails, and so do more than 3% duplicated lines in `build/` or in `tests/`.
+- **Size:** no C# file is longer than 800 lines, and the lines of test infrastructure have a ceiling that
+  only falls.
+- **Suppressions** are counted: a list in the repository names each one.
+- **Analyzers:** `.globalconfig`, a numeric `AnalysisLevel`, `MA0053`, `VSTHRD111`, and MSBuild task warnings
+  as errors (`MSBuildTreatWarningsAsErrors`).
+- **Tests:** a time limit and a hang dump for a test session; the ban of the system clock; and an environment
+  scope in every test project that also clears the variables for credentials and points the profile files at
+  empty ones.
+- **Documents:** the C# examples compile in CI.
 
 ## Completion gate
 
@@ -162,8 +172,9 @@ build settings, so it proves that the generator reaches a consumer through the p
 
 `dotnet pack` compares each package with the last published release, which
 `LocalStackPackageValidationBaselineVersion` in `Directory.Build.props` names, and checks that the target
-frameworks are compatible with each other. The Native AOT jobs pack every code change, and the release's
-pack is the final check. Suppressions answer the current baseline only: the change that moves the baseline
+frameworks are compatible with each other. The Native AOT jobs pack every code change. Before a publication on
+NuGet.org, the functional tests, the Native AOT jobs and the consumer of the packed packages are green for the
+commit that the release packs. Suppressions answer the current baseline only: the change that moves the baseline
 to a new release removes every suppression that release already shipped, and a project with none keeps no
 `CompatibilitySuppressions.xml`. A break needs a major version and the maintainer's decision; a suppression
 between two target frameworks of one package is never accepted.

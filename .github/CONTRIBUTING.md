@@ -8,10 +8,11 @@ review your changes yourself before you submit them, and be ready to explain the
 
 ## A small pull request
 
-1. **Branch, or edit on GitHub.** Fork the repository and create a branch:
+1. **Branch, or edit on GitHub.** Fork the repository. Clear the box "Copy the `master` branch only",
+   because your fork needs `release/4.0` too. In your clone, start from that branch:
 
    ```bash
-   git checkout -b fix/short-description
+   git checkout -b fix/short-description origin/release/4.0
    ```
 
    For a documentation fix, you can also edit the file on GitHub, which creates the fork and the
@@ -71,7 +72,8 @@ The functional tests start LocalStack and Floci containers. When Docker is missi
 error that says so. The tests against the current LocalStack image also need the environment variable
 `LOCALSTACK_AUTH_TOKEN`; without it they fail with a message that names it, and
 [quality gates](../docs/engineering/quality-gates.md) says how to leave them out. That result is local
-evidence only; CI runs them.
+evidence only. CI runs them for a branch of this repository. A pull request from a fork cannot read the token,
+so there they run after the merge.
 
 The console applications in [`tests/sandboxes`](../tests/sandboxes) show the library from a consumer's
 side.

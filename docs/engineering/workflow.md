@@ -118,14 +118,15 @@ and single-owner rules.
   release, and only the maintainer moves it.
 - A pull request may be merged into the integration branch once the `CI result` check of its own head is
   green and an independent reviewer has read the complete diff and found nothing blocking. The push
-  publishes a preview to GitHub Packages only
-  ([ADR 0008](../adr/0008-release-branch-preview-publication.md)). After the merge, the work is done when
-  the CI the merge commit triggers is green: a green result from an older base is not enough. A merge of
-  only Markdown and `LICENSE` triggers no run, and its pull request result stands.
-- CI runs on every pull request. A change whose paths are all Markdown or `LICENSE` skips the build and
-  test jobs. A push to `master` or `release/**` that starts CI is never classified: only a full run covers
-  the code it holds. Never put `[skip ci]` in a pull request's commits: the `CI result` check would not
-  report.
+  publishes a preview to GitHub Packages only ([ADR
+  0008](../adr/0008-release-branch-preview-publication.md)). After the merge, the work is done when the CI
+  the merge commit triggers is green: a green result from an older base is not enough. There is no merge
+  queue, so only that run tests the code as it was merged. A red one is fixed or reverted before the next
+  merge. A merge of only Markdown and `LICENSE` triggers no run, and its pull request result stands.
+- CI runs on every pull request to `master`, `release/**` or `feature/*`. A change whose paths are all
+  Markdown or `LICENSE` skips the build and test jobs. A push to `master` or `release/**` that starts CI is
+  never classified: only a full run covers the code it holds. Never put `[skip ci]` in a pull request's
+  commits: the `CI result` check would not report.
 
 The maintainer decides: a stable release and a publication on NuGet.org; anything on `master`; a
 force-push of a shared branch; repository settings, secrets and workflow permissions; a post outside the

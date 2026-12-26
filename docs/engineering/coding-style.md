@@ -50,13 +50,13 @@ for a pile of static steps.
   state, it becomes a sealed class that receives its collaborators through its constructor: from the
   `IServiceCollection` in `LocalStack.Client.Extensions`, and by hand-written composition in
   `LocalStack.Client`, which takes no DI dependency ([platform and packaging](../architecture/platform-and-packaging.md)).
-- **Two homes are static because the language puts them there:** native interop declaration
-  holders (the `LibraryImport`/`DllImport` entry points of one platform) and extension-method
-  containers. They hold declarations and thin forwarding only; any policy or I/O around a native
-  call lives in a sealed class behind a seam. A static class that performs I/O or takes a
-  collaborator outside these two homes is a defect to fix, not a pattern to follow.
-  Two classes of the build project still break this rule: `ConsoleHelper` writes to the console, and
-  `PackageOperations` packs and publishes. Add no third one.
+- **Two homes are static because the language puts them there:** native interop declaration holders (the
+  `LibraryImport`/`DllImport` entry points of one platform) and extension-method containers. They hold
+  declarations and thin forwarding only; any policy or I/O around a native call lives in a sealed class
+  behind a seam. A static class that performs I/O or takes a collaborator outside these two homes is a
+  defect to fix, not a pattern to follow. Three classes of the build project still break this rule:
+  `ConsoleHelper` writes to the console, `PackageOperations` packs and publishes, and
+  `FunctionalEgressCheck` reads trace files. Add no new one.
 - **DI-first composition.** Every executable has exactly one composition root. For the build
   project that is the `CakeHost` in `build/LocalStack.Build/Program.cs`: it creates the
   `BuildContext` and every task. Tasks and services receive dependencies through constructors or

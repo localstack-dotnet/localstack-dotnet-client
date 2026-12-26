@@ -24,6 +24,12 @@ env:
 permissions:
   contents: read
 
+# A new commit of a pull request stops the run of the one that it replaces. A push has a group of its own, because GitHub drops a
+# waiting run when a newer one joins its group, and the run of a push publishes the preview.
+concurrency:
+  group: "${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}"
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   changes:
     name: "Changes"

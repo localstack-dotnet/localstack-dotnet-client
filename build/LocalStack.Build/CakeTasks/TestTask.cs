@@ -1,5 +1,4 @@
 using Cake.Common.Build;
-using Cake.Common.Build.GitHubActions;
 using System.Globalization;
 
 namespace LocalStack.Build.CakeTasks;

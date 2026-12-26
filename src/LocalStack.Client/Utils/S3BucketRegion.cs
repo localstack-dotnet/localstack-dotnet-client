@@ -1,7 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 
-using Amazon.S3;
 using Amazon.S3.Model;
 
 namespace LocalStack.Client.Utils;

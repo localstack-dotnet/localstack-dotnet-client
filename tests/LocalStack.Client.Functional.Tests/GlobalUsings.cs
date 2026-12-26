@@ -1,6 +1,5 @@
 global using System;
 global using System.Collections.Generic;
-global using System.Diagnostics.CodeAnalysis;
 global using System.Globalization;
 global using System.IO;
 global using System.Linq;
@@ -36,7 +35,6 @@ global using DotNet.Testcontainers.Builders;
 global using Newtonsoft.Json;
 
 global using LocalStack.Client.Extensions;
-global using LocalStack.Client.Enums;
 global using LocalStack.Client.Contracts;
 global using LocalStack.Client.Extensions.Tests.Extensions;
 global using LocalStack.Client.Functional.Tests.CloudFormation;

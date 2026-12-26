@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -7,13 +6,9 @@ using System.Net.Http;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Amazon.Runtime;
 using Amazon.S3;
 using Amazon.S3.Model;
 using Amazon.SimpleNotificationService;
-using Amazon.SimpleNotificationService.Model;
-using LocalStack.Client;
-using LocalStack.Client.Contracts;
 using LocalStack.Client.Extensions;
 using LocalStack.Client.Options;
 using LocalStack.Tests.Common;

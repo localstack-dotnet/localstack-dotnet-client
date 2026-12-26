@@ -1,4 +1,3 @@
-using System.Threading;
 using System.Threading.Tasks;
 using Amazon.Bedrock.Model;
 using Amazon.BedrockRuntime.Model;

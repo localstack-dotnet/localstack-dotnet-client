@@ -1,5 +1,3 @@
-using System.Reflection;
-using System.Threading;
 using System.Threading.Tasks;
 using Amazon.IotData.Model;
 using Amazon.S3.Model;

@@ -1,4 +1,3 @@
-using Amazon.Runtime.Internal;
 using LocalStack.Client.Integration.Tests.SdkContract;
 
 namespace LocalStack.Client.Integration.Tests;

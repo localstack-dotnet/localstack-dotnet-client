@@ -3,7 +3,6 @@ using Amazon.IotData.Model;
 using Amazon.Runtime.Endpoints;
 using Amazon.Runtime.Internal;
 using Amazon.S3.Model;
-using LocalStack.Client.Exceptions;
 using LocalStack.Client.Extensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

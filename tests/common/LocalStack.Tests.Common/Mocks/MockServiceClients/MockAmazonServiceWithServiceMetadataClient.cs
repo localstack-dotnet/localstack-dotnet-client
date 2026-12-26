@@ -1,5 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-
 using Amazon.Runtime.Credentials;
 
 namespace LocalStack.Tests.Common.Mocks.MockServiceClients;

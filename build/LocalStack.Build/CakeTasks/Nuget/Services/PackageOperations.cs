@@ -1,5 +1,4 @@
 using Cake.Common.Build;
-using Cake.Common.Build.GitHubActions;
 
 namespace LocalStack.Build.CakeTasks.Nuget.Services;
 

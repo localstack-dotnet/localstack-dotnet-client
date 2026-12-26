@@ -1,5 +1,3 @@
-using Amazon.Runtime;
-
 namespace LocalStack.Client.Functional.Tests.Fixtures;
 
 /// <summary>

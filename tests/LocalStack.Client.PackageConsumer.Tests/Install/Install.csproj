@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    An application that names only LocalStack.Client.Extensions. CI restores it from the packed packages and builds nothing.
+    Name no other package here: a Microsoft.Extensions package of the application hides a version of ours that is too low.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net9.0;net472</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="LocalStack.Client.Extensions" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(LocalStackInstallIsWeb)' == 'true' and '$(TargetFramework)' != 'net472'">
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+</Project>

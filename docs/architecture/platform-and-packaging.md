@@ -25,6 +25,7 @@ The last group of [`Directory.Packages.props`](../../Directory.Packages.props) h
 
 - AWS Setup itself requires a higher `AWSSDK.Core` than Core does, so an application with Extensions gets at least that one.
 - `Microsoft.Extensions.Options` has a minimum on the modern targets only, because Native AOT needs it.
+- `Microsoft.Extensions.DependencyInjection.Abstractions` has one on the modern targets only. On `netstandard2.0` the other packages bring it: 8.0.0 on .NET 8 and .NET 9, where Setup requires that, and 3.1.32 elsewhere. A lower version of our own would fail the restore of a .NET 8 or .NET 9 application with `NU1605`. CI installs the packed packages into a project for each of these frameworks ([`Install`](../../tests/LocalStack.Client.PackageConsumer.Tests/Install/Install.csproj)).
 - On `net11.0` the package names fewer `Microsoft.Extensions` packages than on `net10.0`, because the SDK leaves out what the .NET 11 runtime brings itself.
 - The canary track (`AwsSetupTrack=latest`) leaves the minimums out, because the newest Setup can require more than they allow.
 - Both packages compile against their minimums. The tests run on the pinned versions and, in the canary, on the newest. No test runs with exactly the minimums, because the AWS service packages that the tests use ask for a newer `AWSSDK.Core`. That holds for the [package consumer project](../../tests/LocalStack.Client.PackageConsumer.Tests/) too.

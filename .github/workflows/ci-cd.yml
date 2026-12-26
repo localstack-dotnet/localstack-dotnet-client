@@ -217,6 +217,11 @@ jobs:
           $frameworks = (dotnet msbuild src/LocalStack.Client/LocalStack.Client.csproj -getProperty:LocalStackModernTargetFrameworks).Split(';', [StringSplitOptions]::RemoveEmptyEntries)
           # A fresh package cache, so a same-version package from an earlier run cannot be reused.
           $env:NUGET_PACKAGES = Join-Path $env:RUNNER_TEMP 'package-consumer-nuget'
+          # An application that names only our package, for the frameworks that use its netstandard2.0 build.
+          foreach ($web in 'false', 'true') {
+            dotnet restore tests/LocalStack.Client.PackageConsumer.Tests/Install/Install.csproj "-p:LocalStackVersion=$version" "-p:LocalStackInstallIsWeb=$web"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
           $project = 'tests/LocalStack.Client.PackageConsumer.Tests/LocalStack.Client.PackageConsumer.Tests.csproj'
           $rid = '${{ runner.os == 'Windows' && 'win-x64' || 'linux-x64' }}'
           $exe = if ($IsWindows) { 'LocalStack.Client.PackageConsumer.Tests.exe' } else { 'LocalStack.Client.PackageConsumer.Tests' }

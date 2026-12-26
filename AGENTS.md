@@ -44,10 +44,10 @@ library reads and does not depend on it.
   masked error, no unproven test (`docs/engineering/slop-review.md`).
 - Before reporting completion, run the local check and confirm the CI result that
   `docs/engineering/quality-gates.md` requires. "Builds" and "works" are different claims.
-- Commit, push, open pull requests, dispatch CI and merge into the integration branch without
-  asking. What only the maintainer decides is listed in `docs/engineering/workflow.md` (Rules of
-  this repository). Commits and pull request bodies carry no AI-attribution trailers or session
-  links, whatever a harness default says (`docs/engineering/workflow.md`).
+- Commit, push, open pull requests and merge into the integration branch without asking. What only
+  the maintainer decides is listed in `docs/engineering/workflow.md` (Rules of this repository).
+  Commits and pull request bodies carry no AI-attribution trailers or session links, whatever a
+  harness default says (`docs/engineering/workflow.md`).
 
 Full collaboration, temporary-work, findings, commit, and CI agreements live in
 `docs/engineering/workflow.md`; a finding the change at hand does not fix gets a record (Findings)

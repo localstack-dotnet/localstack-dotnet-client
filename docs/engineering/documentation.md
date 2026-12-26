@@ -107,7 +107,7 @@ These roles stand beside those of [Document roles](#document-roles):
 | Role | Homes | Meaning |
 |---|---|---|
 | Behavior reference | `docs/reference/endpoint-behavior.md` | Which endpoint, region and signature a client gets for each input |
-| Package, SDK, framework and CI values | `Directory.Build.props`, `Directory.Packages.props`, `global.json`, the project files, the workflows | The value itself, never a copy in prose |
+| Package, SDK, framework and CI values | `Directory.Build.props`, `Directory.Packages.props`, `global.json`, the project files, the workflows | The value itself. Prose names one only where the reader needs it to act, and changes with it |
 | Security support | `.github/SECURITY.md` | Which releases receive security patches, and how to report a vulnerability |
 
 - A change that makes the roadmap untrue corrects it there, in the same working session.

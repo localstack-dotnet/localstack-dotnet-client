@@ -57,15 +57,28 @@ sized to need:
   ```
 
 - **Named scenario classes are promoted, not automatic.** A `sealed` scenario class earns
-  one-concept/one-file status when at least one of these holds: the same arrangement is reused
-  across test classes; setup is non-trivial (roughly more than five fluent statements, or an
-  embedded fixture plus additional shaping); or the situation carries durable domain/landmark
-  identity used across slices.
+  one-concept/one-file status when at least one of these holds: the same arrangement is
+  reused across test classes; setup is non-trivial (roughly more than five fluent
+  statements, or an embedded fixture plus additional shaping); or the situation carries
+  durable domain/landmark identity used across slices. The promoted shape:
 
-- **Domain-aware fluent builders.** Scenario state is expressed in domain verbs, not raw file writes
-  scattered through test bodies. Builders compose over the canonical filesystem fake and follow
-  coding-style rules (sealed, no tuple returns, no concrete-collection parameters); where they live
-  follows the test layout below.
+  ```csharp
+  [Collection(nameof(FlociCollectionDefinition))]
+  public sealed class SnsServiceUrlScenarioFloci : BaseSnsScenario
+  {
+      public SnsServiceUrlScenarioFloci(FlociFixture fixture) : base(fixture, useServiceUrl: true)
+      {
+      }
+  }
+  ```
+
+  (`BaseSnsScenario` holds the bodies and the assertions, in
+  `tests/LocalStack.Client.Functional.Tests/Scenarios/SNS/`.)
+- **Domain-aware fluent builders.** Scenario state is expressed in domain verbs (`BuildScenario` has
+  `With(path, text)`, `Delete(path)` and `OnStart`), not raw file writes scattered through test
+  bodies. Builders compose over the canonical filesystem fake and follow coding-style rules (sealed,
+  no tuple returns, no concrete-collection parameters); where they live follows the test layout
+  below.
 - **Grow on demand.** The scenario mechanism, context, and builder are the pattern; named scenarios,
   test hosts, and builder vocabulary grow only when a promotion/reuse signal fires. No speculative
   infrastructure, and no infrastructure duplication either. Class promotion follows the rule above
@@ -74,28 +87,37 @@ sized to need:
 ### Test layout
 
 - A test mirrors its subject's source path with every `Internal` segment dropped:
-  `Endpoints/Internal/X.cs` is tested in `Endpoints/XTests.cs`. Test namespaces follow test folders,
-  so a test folder named like a BCL type shadows it there. Two source types never project onto one
-  test path.
+  `Endpoints/Internal/X.cs` is tested in `Endpoints/XTests.cs`, and a root `Internal/X.cs` would be
+  tested in `XTests.cs`. Test namespaces follow test folders, so a test folder named like a BCL type
+  shadows it there: tests under `Environment/` would have to qualify `System.Environment`. Two
+  source types never project onto one test path.
 - A helper or fixture used by one slice lives in that slice's `Support/` or `Fixtures/`. Helpers and
   fixtures used by several slices stay in the test project's root `Support/` and `Fixtures/`. The
   doubles that several test projects share are in `tests/common/LocalStack.Tests.Common`. Files
   another test project links are compiled through explicit links.
-- Where a test helper earns its own test (above), the mirror rule applies: `Support/X.cs` is tested
-  in `Support/XTests.cs`. A subject with several test files keeps those files beside the subject.
+- Where a test helper earns its own test (above), the mirror rule applies:
+  `RegionTestEnvironment.cs` is tested in `RegionTestEnvironmentTests.cs` beside it. A helper of
+  `tests/common/` is tested in the project that relies on it, such as `EmulatorEgressGuard` in the
+  `Fixtures/` of the functional tests. A subject with several test files keeps those files beside
+  the subject.
 
 ## 2. Filesystem rule
 
 **Cake supplies the repository's only filesystem double** through the `IFileSystem` contract that
-the build uses already (`BannedSymbols.Build.txt` enforces it there):
+the build uses already (`BannedSymbols.Build.txt` refuses `File`, `Directory` and `Path` there):
 
 - Tests of the build and of its checks: `Cake.Testing.FakeFileSystem`, handed to the production type
   through the Cake context.
-- Tests of the packages touch no file, with one exception: a test whose subject is a profile file
-  writes real files through the helper of its project, in a temporary directory of its own that the
-  helper removes. The AWS SDK opens these files itself, so a double would not reach it.
-- Raw `System.IO` never appears in build code, and no second filesystem fake is ever introduced —
-  one canonical fake per repository.
+- Tests of the packages put no double under a file. They read what the build laid beside them, such
+  as an assembly, a template or `appsettings.json`. They write in two cases: a profile file, which
+  the AWS SDK opens itself, in a temporary directory that the helper of the project removes; and
+  evidence for the reader of a run, such as the log of an emulator or the registry that the
+  generator wrote.
+- Raw `System.IO` never reaches a file in build code. In its tests only
+  `BuildScenario.ReadRealAsync` does, which reads the committed files. No second filesystem fake is
+  ever introduced — one canonical fake per repository. Fault injection decorates that fake: a Moq
+  `IFileSystem` that delegates to the Cake double and fails the chosen calls is the same fake with a
+  failure, not a second one.
 - Shipped code opens no file and carries no filesystem-abstraction dependency.
 
 ## 3. Test data policy — no inline dumps
@@ -119,8 +141,7 @@ test body states *intent*; the data it runs on lives in one of three sanctioned 
    1 or 2. A fragment that is not a complete JSON value stays only while something uses it.
 
 A short literal is acceptable only when the literal *is* the subject under test (a service id in a
-test of the service list, or the C# source that a generator test compiles). Structured data beyond
-the boundary in item 3 goes through 1 or 2.
+test of the service list). Structured data beyond the boundary in item 3 goes through 1 or 2.
 
 A response of an emulator proves what that emulator does, not what AWS promises. Real observed
 requests and responses are promoted into the fixtures when available. Documentation states the
@@ -151,24 +172,29 @@ observed fixture count rather than projecting completeness onto it.
 - Assertions state intent in the test body — snapshot testing is reserved for the code that the
   source generator writes; behavior tests never snapshot. The build compares the public API with its
   text.
-- Collections and `DisableParallelization` order tests inside one host only, while the hosts of one
-  run — one per target framework — run at the same time. A test whose load a runner cannot carry
-  beside another host's timed tests runs in a pass of its own (`quality-gates.md`): the Native AOT
-  executables.
-- A test releases every container and client it starts, directly or through a fixture.
+- Collections and `DisableParallelization` order tests inside one host only. Cake runs the hosts of
+  one run — one per project and target framework — one after the other; `dotnet test` over the whole
+  solution does not. A test whose load a runner cannot carry beside another host's timed tests runs
+  in a pass of its own (`quality-gates.md`): the Native AOT executables.
+- A test releases every thread, handle, process, container and client it starts, directly or through
+  a fixture.
+- A test does not block a thread-pool thread on a release that another pool item must perform; it
+  holds the blocking side on a dedicated thread, unless the product itself runs that side on the
+  pool.
 
 ## 6. Owned emulators are hermetic
 
 A live test runs against an emulator its fixture owns, and that emulator may read nothing the
-fixture did not put there. No test, and no developer running `dotnet test`, exports anything to make
-that true; the fixture hands the boundary to the container it starts.
+fixture did not put there. The last section names the one exception. No test, and no developer
+running `dotnet test`, exports anything to make that true; the fixture hands the boundary to the
+container it starts.
 
 - **One environment policy.** `TestProcessEnvironment` in `tests/common/` is the assembly fixture of
-  every test project that uses the AWS SDK, the Native AOT one included, and the package consumer
-  creates it in its first lines. It clears every variable that begins with `AWS_`, switches the EC2
-  metadata service off, pins the SDK's profile files to empty ones, skips the credential store of
-  the SDK on Windows, and puts the developer's variables back at the end. A test that sets such a
-  variable uses a `ProcessEnvironmentScope` of its own.
+  every test project that creates an AWS SDK client, the Native AOT one included, and the package
+  consumer creates it in its first lines. It clears every variable that begins with `AWS_`, switches
+  the EC2 metadata service off, pins the SDK's profile files to empty ones, skips the credential
+  store of the SDK on Windows, and puts the developer's variables back at the end. A test that sets
+  such a variable uses a `ProcessEnvironmentScope` of its own.
 - **The host's own environment is scrubbed first.** The scope runs once per test project, before any
   test: it removes the names above. It prints no values.
 - **A client names its endpoint and region.** The fixture gives the mapped address of its container;
@@ -195,16 +221,19 @@ that true; the fixture hands the boundary to the container it starts.
 ## 7. Anti-patterns (never)
 
 - Inline data dumps (§3).
-- Real file I/O in a unit test, except for the profile files of §2; raw `System.IO` in the build or
-  in its tests.
+- Real file I/O in a unit or contract test, and raw `System.IO` in the build or its tests, except
+  where §2 allows it.
 - Count assertions against the service catalog — a count describes one snapshot, and a count test
   turns every legitimate refresh into noise.
 - `Skip`. This document sanctions no skip mechanism; a missing prerequisite is an instructive
-  failure (§6). A platform-gated live leg is not a skip: it asserts the arm the platform can reach,
-  names the branch it took, and both branches assert.
+  failure (§6). A platform-gated live leg is not a skip: it asserts the arm the platform can reach
+  (`SetClientRegion_Should_Keep_The_3_0_Exception_Shape_Of_This_Framework_In_Every_Mode` asserts one
+  shape on `net472` and the other on .NET 10 and later), names the branch it took, and both branches
+  assert.
 - Retrying, widening a bound for, or quarantining a flaky test. A flaky test is fixed at its root
   cause; a test is deleted only with evidence that its subject is gone, that another test proves the
-  same thing, or that it protects nothing §1 names.
+  same thing, or that it protects nothing §1 names. A test from a published release is not deleted
+  (`slop-review.md`, Published tests stay).
 - A second filesystem fake, a resurrected retired helper, or infrastructure kept "just in case" —
   deleted code is recoverable from git.
 - Testing library internals (the AWS SDK's conformance, xUnit itself, the BCL) — test our rules at
@@ -255,19 +284,19 @@ anyone relies on them.
 | Broken generated code or package wiring | Check the generator against a representative consumer compilation. For packaging and AOT claims, publish and execute the independent consumer against the packed libraries. |
 
 A behaviour of many services takes one test over the whole catalog, not one test for each service. At least one scenario
-against a real emulator stays for each service family and backend. Its promoted shape is an abstract `Base*Scenario` in
+against a real emulator stays for each service family and backend. Its promoted shape is an abstract base class in
 `tests/LocalStack.Client.Functional.Tests/Scenarios/` that holds the bodies and assertions, and one small class for each
-emulator that runs them.
+emulator that runs them. A new base class is called `Base*Scenario`.
 
-- **A request of a test never reaches AWS.** `EmulatorEgressGuard` stands in the pipeline of every AWS SDK client of the
-  functional tests and the probes, and rejects a target that is neither loopback nor a registered emulator. An offline test
+- **A request of a test never reaches AWS.** `EmulatorEgressGuard` stands in the pipeline of every AWS SDK client of a test
+  process and the probes, and rejects a target that is neither loopback nor a registered emulator, unless the proxy of the client is one. An offline test
   stops the signed request in `RequestCapture`. A test that breaks the rule in between is a wrong result in the sense of §8.
-- The only thing a developer exports for a run is the LocalStack token, which activates the current image. A run without it
+- A developer exports one thing for a managed run: the LocalStack token, which activates the current image. A run without it
   excludes those tests by trait, and its report names them as not run.
-- Fixtures and probes set their own test credentials. The library takes credentials only from its session options, never from
-  the developer's profile.
-- The live cases of the published `NativeAotTests` skip in their body when `LOCALSTACK_NATIVE_AOT_HOST` is not set. It is the
-  only skip here, and a skipped live case is not evidence.
+- Fixtures and probes set their own test credentials. With LocalStack on, the library takes credentials only from its session options, never from
+  the developer's profile. With it off, the AWS SDK finds them as in any application, so such a test sends no request.
+- **The one exception to §6 and to the rule about skips in §7:** the live cases of the published `NativeAotTests` run against the emulator that
+  `LOCALSTACK_NATIVE_AOT_HOST` names, and skip in their body when it is not set. A skipped live case is not evidence.
 - Pass `TestContext.Current.CancellationToken` to each call that accepts a token, as `xUnit1051` requires.
   The analyzer inspects test methods, not the helpers they call, so a helper takes a `CancellationToken`
   parameter and passes it to every call inside. Teardown that must still remove resources after a

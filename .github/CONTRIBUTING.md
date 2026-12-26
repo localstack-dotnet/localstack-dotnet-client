@@ -19,7 +19,9 @@ review your changes yourself before you submit them, and be ready to explain the
    branch for you.
 2. **Change one thing.** A pull request that does one thing is reviewed sooner.
 3. **Run the check that applies.**
-   - A change to only Markdown files or `LICENSE` needs no local check.
+   - A change to only Markdown files, `LICENSE` or the workflows and templates under `.github/`
+     needs no local check. When you change a C# example of the root `README.md`, run the test that
+     compiles it ([command](../docs/engineering/quality-gates.md#completion-gate)).
    - Any other change needs the local check: see [Build and test](#build-and-test).
 4. **Open the pull request against the current integration branch, `release/4.0`.** `master` holds
    the last release. Fill in the [pull request template](PULL_REQUEST_TEMPLATE.md): what changed and
@@ -79,9 +81,9 @@ npm ci --prefix build/jscpd --ignore-scripts
 detector.
 
 The tests against the current LocalStack image also need the environment variable
-`LOCALSTACK_AUTH_TOKEN`. Without it they fail with one error that names it and says how to leave
-them out. That result is local evidence only; CI runs them for a branch of this repository. A pull
-request from a fork cannot read the token, so there they run after the merge.
+`LOCALSTACK_AUTH_TOKEN`. Without it each of them fails with an error that names it and says how to
+leave them out. A run without them is local evidence only; CI runs them where it can read the token.
+A pull request from a fork or from Dependabot cannot, so there they run after the merge.
 
 ## Build and test
 
@@ -98,9 +100,10 @@ on Microsoft.Testing.Platform.
 
 **Before you open a pull request for a code change, run the local check.**
 [Completion gate](../docs/engineering/quality-gates.md#completion-gate) lists its steps and their
-commands: the static steps, and the tests of the area you changed. It also says which extra steps a
-change to packaging or to the generator needs. Run it on a machine that is doing nothing else,
-because several tests start real processes and have time limits.
+commands: the static steps, the repository's own checks, and every test project except the
+functional tests. It also says which extra steps a change to packaging, to the generator or to the
+creation of clients needs. Run it on a machine that is doing nothing else, because the tests with
+containers have time limits.
 
 The local check is not the verdict: CI is.
 
@@ -115,6 +118,7 @@ error CA2007: Consider calling ConfigureAwait on the awaited task
 
 | Rule id | What it asks |
 |---|---|
+| `CA2007`, `MA0004`, `VSTHRD111` | Product code awaits with `ConfigureAwait(false)`. Tests are exempt. |
 | `CS1591` | A public type or member in product code has an XML documentation comment. Tests are exempt. |
 | `RS0030` | The code calls a banned API. The message names the replacement. [`BannedSymbols.txt`](../BannedSymbols.txt) holds the list: for example, `DateTime.Now` is banned. |
 | `WHITESPACE`, `IMPORTS` or an `IDE` id from `check-source` | Run `dotnet format whitespace LocalStack.slnx` and `dotnet format style LocalStack.slnx --severity warn`, then read the difference. |
@@ -131,14 +135,18 @@ When a rule fires:
    that names its reason.
 3. **Do not silence the rule yourself.** A suppression of any kind (`#pragma warning disable`,
    `[SuppressMessage]`, `<NoWarn>`, an `.editorconfig` severity) needs the maintainer's approval and
-   is named in the pull request description. `check-source` refuses every one outside
-   `.editorconfig`, where an approved exception stands with its reason.
+   is named in the pull request description. `check-source` refuses the first three. An approved
+   exception stands with its reason in `.editorconfig`, or in `.globalconfig` for a rule that must
+   not even run.
 
 Two failures that are not analyzers:
 
+- **The public API text.** Text files in `PublicAPI/` of each package hold the public API. A
+  deliberate change updates them in the same commit
+  ([how](../docs/engineering/quality-gates.md#public-api)). An accidental change fails the build.
 - **Package validation.** `dotnet pack` compares both packages with the last published release. A
-  deliberate break updates the project's `CompatibilitySuppressions.xml` in the same commit, and the
-  maintainer decides about it. An accidental break fails the pack.
+  deliberate break needs a new major version and the maintainer's decision, and it updates the
+  project's `CompatibilitySuppressions.xml` in the same commit. An accidental break fails the pack.
 - **A target that does not compile.** The packages target `netstandard2.0`, `net472`
   (`LocalStack.Client` only), `net10.0` and `net11.0`. Code must build on every one of them. The
   `net472` tests run only on Windows, so on Linux or macOS your pull request's CI is the first place
@@ -164,8 +172,10 @@ policy.
 ## Rules for every change
 
 - **Generated code changes through the generator.** A file `*.g.cs` under `src/LocalStack.Client` is
-  never edited by hand. Change the generator or `catalog/ledger.json`, then run
-  `./build.sh --target generate-catalog`.
+  never edited by hand. Change the generator, then run `./build.sh --target generate-catalog`.
+  `catalog/ledger.json` is a release of the
+  [AWS Service Ledger](https://github.com/localstack-dotnet/aws-service-ledger): correct a wrong
+  service there, never here.
 - **A behaviour change is proven.**
   [Testing style](../docs/engineering/testing-style.md#1-a-test-protects-the-product) says when the
   proof stays as a test, and has the conventions. No test is skipped, weakened or deleted to make

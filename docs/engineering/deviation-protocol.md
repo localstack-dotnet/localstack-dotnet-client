@@ -73,4 +73,5 @@ by convenience.
 ## Rules of this repository
 
 - The endpoint, region and credentials that this library sets are not a departure that level 0 speaks
-  of: [`AGENTS.md`](../../AGENTS.md#universal-rules) allows them, and they need no decision.
+  of: [`AGENTS.md`](../../AGENTS.md#universal-rules) allows them, and they need no decision. That holds for what the
+  [endpoint reference](../reference/endpoint-behavior.md) describes. A new rule for one of them is a departure.

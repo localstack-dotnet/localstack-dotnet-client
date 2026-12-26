@@ -28,6 +28,7 @@ swept continuously; it is not paid down later.
 
 These look like slop to a generic pass and are not:
 
+- `ConfigureAwait(false)` in product code: the analyzer policy requires it.
 - A one-implementation internal interface that tests substitute. It is a seam (`coding-style.md`
   §2), though R2 below still applies when it duplicates a BCL abstraction.
 - Generated output's own shape. It is judged as shipped product, and fixed in the generator, never
@@ -58,12 +59,14 @@ is noise.
 | SLOP-10 | Dead code and leftovers from an abandoned approach | M |
 | SLOP-11 | Scope creep: a drive-by rewrite, an unrequested option or feature | M |
 | SLOP-12 | `CancellationToken.None` or `default` passed to get past a rule | M |
+| SLOP-13 | Background work with no owner and no fault path | M–H |
 | SLOP-14 | A policy literal repeated instead of one named constant | L–M |
 | SLOP-15 | Private-method soup: stateful chains spread over many small members | M |
 | SLOP-16 | Suppression sprawl: thresholds raised, one rule silenced through several channels | H |
 | SLOP-17 | An unverified claim: a knob, flag, rule ID or number nobody checked | M–H |
 | SLOP-18 | Generic naming and boolean parameters that hide intent | L |
 | SLOP-19 | Reinventing what the BCL already provides | L–M |
+| SLOP-20 | Async elision applied inconsistently | L |
 | SLOP-21 | A target-framework or OS `#if` that duplicates a platform helper | M |
 | SLOP-22 | A process, handle or disposable with no named owner | H |
 | SLOP-23 | Suppression rot: an exemption that no longer suppresses anything, or whose reason is false | M |
@@ -124,6 +127,9 @@ catches. Each item is pass, fail or not applicable, and a fail names its reason.
 - **R10. One source per policy constant,** including values that upstream parity fixes.
 - **R11. Scope.** Every hunk traces to the stated purpose of the change.
 - **R12. Suppressions follow the policy below.**
+- **R13. Background work has an owner and a fault path.** A task that is started and not awaited is
+  either stored and observed by its owner, or its comment states what owns it and where its faults
+  go, and the code backs that claim.
 - **R14. A multi-target fork earns its place.** Each `#if` names the API gap that the platform
   helpers do not cover, or the analyzer rule that forces it. A gap that stays open has its row in
   `../architecture/platform-and-packaging.md`, with what was tried.
@@ -161,13 +167,15 @@ catches. Each item is pass, fail or not applicable, and a fail names its reason.
 
 ## Suppression policy
 
-A suppression silences a gate, so it is rare and visible, and it stands in one place:
+A suppression silences a gate, so it is rare and visible, and each kind has one place:
 
 - **It names the rule and its reason,** and the reason is true for the code beside it.
 - **It has the maintainer's approval.** A new suppression is called out in the pull request body.
-- **One channel.** For an analyzer that is `.editorconfig`, directly below the comment that names
-  the winner. For Slopwatch, which does not read that file, it is a `slopwatch-ignore` comment
-  beside the code.
+- **One channel for each kind.** An exception from an analyzer stands in `.editorconfig`, directly
+  below the comment that names the winner. A rule that must not even run stands in the root
+  `.globalconfig`, in the same way (`quality-gates.md`, Analyzer policy). An exception from
+  Slopwatch, which reads neither, is a `slopwatch-ignore` comment beside the code. A break of the
+  last release stands in `CompatibilitySuppressions.xml`.
 - **A best-effort swallow** is a failure the caller cannot act on, such as cleanup after the outcome
   is already decided. It uses a reason-bearing `slopwatch-ignore: SW003` comment that says where the
   failure is observed. A discarded `Try…` result is not a substitute.
@@ -233,10 +241,11 @@ Without a second model family there is no bulk deletion.
 
 | ID | Pattern | Sev |
 |---|---|---|
-| SLOP-24 | A client that can reach real AWS while LocalStack is enabled | H |
+| SLOP-24 | A client that can reach real AWS while LocalStack is enabled, although nobody named an endpoint there | H |
 
 ### Our rubric items
 
 - **R16. Every creation path agrees.** The generic factory, the generated registry, the fallback and both
-  packages give the same endpoint, region, credentials and errors, and none silently leaves for AWS.
+  packages give the same endpoint, region, credentials and errors, and none silently leaves for AWS. The one recorded difference is the
+  exception shape of an invalid region change (`../reference/endpoint-behavior.md`).
 - For the promise to stay compatible with the last release, that release is the oracle of T1.

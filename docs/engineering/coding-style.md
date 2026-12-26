@@ -46,34 +46,36 @@ for a pile of static steps.
 - **One exception: stateless policy is a `static class`.** A policy that is a pure function over the
   data it is given — no I/O, no collaborator, no mutable state — is a static class with static
   methods, because CA1822 and S2325 make a member that touches no instance state static, and an
-  instance the type would never use earns nothing. The moment a policy needs a collaborator, I/O or
-  state, it becomes a sealed class that receives its collaborators through its constructor: from the
+  instance the type would never use earns nothing. `ServiceCatalogCode`, which turns the ledger into
+  C# text, is such a policy. The moment a policy needs a collaborator, I/O or state, it becomes a
+  sealed class that receives its collaborators through its constructor: from the
   `IServiceCollection` in `LocalStack.Client.Extensions`, and by hand-written composition in
   `LocalStack.Client`, which takes no DI dependency (`../architecture/platform-and-packaging.md`).
 - **One home is static because the language puts it there:** extension-method containers. They hold
   thin forwarding only; any policy or I/O lives in a sealed class behind a seam. A static class that
   performs I/O or takes a collaborator outside this home is a defect to fix, not a pattern to
   follow.
-- **DI-first composition.** Every executable has exactly one composition root. For the build project
-  that is `CakeHost` in `build/LocalStack.Build/Program.cs`, which creates the context and every
-  task. Tasks and services receive dependencies through constructors — no service locators, no
-  static mutable state, and no behavior on static classes beyond the stateless policies above. The
-  composition root is wiring only: it may construct/register concrete adapters but performs no I/O
-  itself. A project under `tests/sandboxes/` shows the shape a consumer writes, with the client
-  calls in view: a console sample is exempt from this composition rule, and an app keeps its host's
-  DI but need not extract policies for readability's sake.
+- **DI-first composition.** Every executable has exactly one composition root, which hands over each
+  collaborator behind its seam. For the build project that is `CakeHost` in
+  `build/LocalStack.Build/Program.cs`, which creates the context and every task. Tasks and services
+  receive dependencies through constructors — no service locators, no static mutable state, and no
+  behavior on static classes beyond the stateless policies above. The composition root is wiring
+  only: it may construct/register concrete adapters but performs no I/O itself. A project under
+  `tests/sandboxes/` shows the shape a consumer writes, with the client calls in view: a console
+  sample is exempt from this composition rule, and an app keeps its host's DI but need not extract
+  policies for readability's sake.
 
 - **Build composition is full-battery, not skeletal.** The single root owns configuration and
   mutable invocation options where needed, every external seam (`IFileSystem`, `IProcessRunner`,
-  `ICakeLog`), and application services. Tool logging uses Cake's log end to end. Tests start from
-  the same production registration path and replace seams after composition; they never reproduce
-  the registration list in a parallel test-only root.
+  `ICakeLog`), and application services. Tool logging uses Cake's log end to end. Tests create the
+  same `BuildContext` as production and replace only the seams below it (`BuildScenario`); they
+  never rebuild its services in a parallel test-only root.
 - **Cross-cutting build options live on the context** (logging verbosity, global options), never
   copy-pasted per task. Cake maps an exception to the exit code; tasks do not catch refusals.
 - **Statics never perform outside-world operations.** The composition root may instantiate and
   register adapters; actual filesystem, console, time, environment, process, and network work occurs
-  only through injected seams. In the build project, `BannedSymbols.Build.txt` enforces the
-  filesystem half mechanically.
+  only through injected seams. In the build project, `BannedSymbols.Build.txt` refuses `File`,
+  `Directory` and `Path`; review holds the rest.
 
 ## 3. Signature hygiene
 
@@ -105,9 +107,10 @@ for a pile of static steps.
   shapes, `Abstractions/` for its seams, `Internal/` for the slice's implementation where the slice
   also has a public surface. Similar things sit together; a reader predicts where a type lives
   before opening the tree.
-- **Namespaces are API surface and folders are placement:** a public type keeps the namespace that a
-  release gave it (`LocalStack.Client.Contracts`, `.Options`, `.Models`, `.Enums`, `.Exceptions`,
-  `.Utils`) wherever its file lives, so moving a file never changes a public namespace.
+- **Namespaces are API surface.** A public type keeps the namespace that a release gave it
+  (`LocalStack.Client.Contracts`, `.Options`, `.Models`, `.Enums`, `.Exceptions`, `.Utils`). Here
+  the folder gives the namespace (IDE0130), so its file stays in the folder of that name.
+- Machinery used by one slice lives in that slice; only what several slices share lives above them.
 - **A test project mirrors the layout of the project under test**: the folder path of a SUT predicts
   the folder path of its tests (`testing-style.md` owns the rule).
 - File = type (MA0048) and folder = namespace (IDE0130) are mechanical everywhere, except for two
@@ -143,7 +146,8 @@ agent's plan carries these rules as constraints, so violations are defects, not 
 
 - **A line reads in one step.** A nested or awaited expression gets its own variable, an empty line stands before an
   `if`, and a `using` directive replaces a qualified type name, unless two types share the name.
-- **A public interface of a package lives in its `Contracts/` folder,** the namespace that a release published.
+- **A public interface of a package lives in its `Contracts/` folder,** the namespace that a release published. The `Abstractions/`
+  folder of §2 is for internal seams.
 - **Shared code that also compiles for `net472` and `netstandard2.0` guards by hand** where those frameworks lack the
   throw-helper of §3.
 - **Review a change to client creation on every path:** the generic factory, the generated registry and
@@ -160,4 +164,5 @@ agent's plan carries these rules as constraints, so violations are defects, not 
   documentation owner.
 
 Some build code breaks §2 today, and new code does not add to it. `ConsoleHelper` writes to the console and
-`PackageOperations` packs and publishes, both as static classes. `BuildContext` creates its services itself.
+`PackageOperations` packs and publishes, both as static classes. `SummaryTask` writes past Cake's log too. `BuildContext` creates its services
+itself.

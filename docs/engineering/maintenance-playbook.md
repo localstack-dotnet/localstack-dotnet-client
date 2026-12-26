@@ -28,7 +28,7 @@ The service list comes from a release of the [AWS Service Ledger](https://github
 4. Read the difference: a released enum name, number or service ID never changes. Package validation fails on a changed enum member.
 5. Name the ledger release in [CHANGELOG.md](../../CHANGELOG.md) and link its service matrix.
 
-CI runs `check-catalog`, which fails when the list and the ledger differ. A new service is a public member too, so the build asks for its lines in [`PublicAPI.Unshipped.txt`](../../src/LocalStack.Client/PublicAPI/PublicAPI.Unshipped.txt) ([quality gates](quality-gates.md#analyzer-policy) has the command that writes them). A new catalog pin needs no emulator image change in this repository or in Hosting.
+CI runs `check-catalog`, which fails when the list and the ledger differ. A new service is a public member too, so the build asks for its lines in [`PublicAPI.Unshipped.txt`](../../src/LocalStack.Client/PublicAPI/PublicAPI.Unshipped.txt) ([quality gates](quality-gates.md#public-api) has the command that writes them). A new catalog pin needs no emulator image change in this repository or in Hosting.
 
 The test over every referenced AWS SDK package creates a client on each creation path, so a new service needs a test of its own only when its client behaves differently. A new service package goes to [Directory.Packages.props](../../Directory.Packages.props) and to the [integration tests](../../tests/LocalStack.Client.Integration.Tests/LocalStack.Client.Integration.Tests.csproj).
 

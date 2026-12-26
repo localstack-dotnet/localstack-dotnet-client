@@ -1,14 +1,16 @@
 using Type = System.Type;
 using System.Collections.Generic;
 using System.IO;
+using LocalStack.Client.Enums;
 using LocalStack.Client.Integration.Tests.SdkContract;
 using System.Linq;
 
 namespace LocalStack.Client.Integration.Tests;
 
 /// <summary>
-/// Creates every SDK client the test project references, offline, on each creation path of <see cref="Session" />, with the
-/// HTTP proxy default and with <c>UseSsl</c>, crossing <c>UseServiceUrl</c> and an AWS-standard endpoint.
+/// Creates the SDK client of every service in the list, offline, on each creation path of <see cref="Session" />, with the
+/// HTTP proxy default and with <c>UseSsl</c>, crossing <c>UseServiceUrl</c> and an AWS-standard endpoint. A service in the
+/// list without a referenced SDK package fails the test, unless AWS removed its client.
 /// </summary>
 /// <remarks>
 /// The session uses the default <see cref="ISessionReflection" />, because any other one keeps the generic interface path
@@ -66,7 +68,16 @@ public sealed class EverySdkClientCreationTests : IDisposable
             }
         }
 
-        Assert.True(clientTypes.Count > 100, $"Only {clientTypes.Count} SDK clients were found.");
+        var reflection = new Utils.SessionReflection();
+        var clientServiceIds = new HashSet<string>(clientTypes.Select(type => reflection.ExtractServiceMetadata(type).ServiceId), StringComparer.Ordinal);
+        string[] withoutClient =
+        [
+            .. AwsServiceEndpointMetadata.All
+                .Where(service => service.Lifecycle == AwsServiceLifecycle.Active && !clientServiceIds.Contains(service.ServiceId))
+                .Select(service => service.ServiceId),
+        ];
+
+        Assert.Empty(withoutClient);
         Assert.True(failures.Count == 0, $"{failures.Count} of {clientTypes.Count} clients broke the precedence:\n" + string.Join("\n", failures));
     }
 

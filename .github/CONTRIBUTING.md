@@ -110,6 +110,7 @@ error CA2007: Consider calling ConfigureAwait on the awaited task
 | Rule id | What it asks |
 |---|---|
 | `CA2007`, `MA0004` | Product code awaits with `ConfigureAwait(false)`. Tests are exempt. |
+| `CS1591` | A public type or member in product code has an XML documentation comment. Tests are exempt. |
 | `RS0030` | The code calls a banned API. The message names the replacement. [`BannedSymbols.txt`](../BannedSymbols.txt) holds the list: for example, `DateTime.Now` is banned there. |
 
 Other ids come from the .NET SDK's analyzers (`CA`, `IDE`), Meziantou (`MA`), Roslynator (`RCS`),

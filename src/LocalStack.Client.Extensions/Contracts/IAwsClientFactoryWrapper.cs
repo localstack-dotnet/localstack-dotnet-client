@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Extensions.Contracts;
+namespace LocalStack.Client.Extensions.Contracts;
 
 /// <summary>Creates the clients of an application that does not use the emulator.</summary>
 public interface IAwsClientFactoryWrapper

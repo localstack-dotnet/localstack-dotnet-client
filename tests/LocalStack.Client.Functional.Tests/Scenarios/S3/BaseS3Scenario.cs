@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Functional.Tests.Scenarios.S3;
+namespace LocalStack.Client.Functional.Tests.Scenarios.S3;
 
 public abstract class BaseS3Scenario : BaseScenario
 {

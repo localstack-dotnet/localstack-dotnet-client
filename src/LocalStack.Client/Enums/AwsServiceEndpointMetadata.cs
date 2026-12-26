@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Enums;
+namespace LocalStack.Client.Enums;
 
 /// <summary>How the AWS SDK and the AWS CLI name one service of the list.</summary>
 public partial class AwsServiceEndpointMetadata

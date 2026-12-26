@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Contracts;
+namespace LocalStack.Client.Contracts;
 
 /// <summary>Creates and changes AWS SDK types that a session knows only at run time.</summary>
 /// <remarks>

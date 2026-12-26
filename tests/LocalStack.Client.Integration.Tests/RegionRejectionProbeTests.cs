@@ -30,7 +30,9 @@ public sealed class RegionRejectionProbeTests : IDisposable
         RegionTestEnvironment.Set("AWS_ENDPOINT_URL_S3", AccelerateEndpoint);
         using var plain = new AmazonS3Client(new BasicAWSCredentials("plain-id", "plain-secret"), new AmazonS3Config
         {
-            RegionEndpoint = RegionEndpoint.EUCentral1, ForcePathStyle = true, Profile = _environment.EmptyProfile(),
+            RegionEndpoint = RegionEndpoint.EUCentral1,
+            ForcePathStyle = true,
+            Profile = _environment.EmptyProfile(),
         });
         var session = new Session(new SessionOptions("probe-id", "probe-secret", "probe-token", "eu-central-1"),
             new Config(new ConfigOptions("library-endpoint", useSsl: false, edgePort: 4566, useServiceUrl: serviceUrlSetting)),

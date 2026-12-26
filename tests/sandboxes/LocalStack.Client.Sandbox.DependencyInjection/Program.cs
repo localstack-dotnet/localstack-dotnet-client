@@ -1,4 +1,4 @@
-﻿var collection = new ServiceCollection();
+var collection = new ServiceCollection();
 var builder = new ConfigurationBuilder();
 
 builder.SetBasePath(Directory.GetCurrentDirectory());
@@ -29,7 +29,6 @@ collection.Configure<SessionOptions>(options => configuration.GetSection("LocalS
 collection.Configure<ConfigOptions>(options => configuration.GetSection("LocalStack")
                                                             .GetSection(nameof(LocalStackOptions.Config))
                                                             .Bind(options, c => c.BindNonPublicProperties = true));
-
 
 collection.AddTransient<IConfig, Config>(provider =>
           {

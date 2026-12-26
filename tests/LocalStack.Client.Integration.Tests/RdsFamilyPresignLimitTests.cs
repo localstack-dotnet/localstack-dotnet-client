@@ -126,38 +126,41 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
             switch (service)
             {
                 case "RDS":
-                {
-                    var client = (AmazonRDSClient)session.CreateClientByInterface<IAmazonRDS>();
-                    var request = new CopyDBSnapshotRequest
                     {
-                        SourceDBSnapshotIdentifier = $"arn:aws:rds:{SourceRegion}:000000000000:snapshot:source", TargetDBSnapshotIdentifier = "target",
-                        SourceRegion = SourceRegion,
-                    };
-                    presign = new PresignCase(client, () => client.CopyDBSnapshotAsync(request, cancellationToken), () => request.PreSignedUrl);
-                    break;
-                }
+                        var client = (AmazonRDSClient)session.CreateClientByInterface<IAmazonRDS>();
+                        var request = new CopyDBSnapshotRequest
+                        {
+                            SourceDBSnapshotIdentifier = $"arn:aws:rds:{SourceRegion}:000000000000:snapshot:source",
+                            TargetDBSnapshotIdentifier = "target",
+                            SourceRegion = SourceRegion,
+                        };
+                        presign = new PresignCase(client, () => client.CopyDBSnapshotAsync(request, cancellationToken), () => request.PreSignedUrl);
+                        break;
+                    }
                 case "Neptune":
-                {
-                    var client = (AmazonNeptuneClient)session.CreateClientByInterface<IAmazonNeptune>();
-                    var request = new Amazon.Neptune.Model.CopyDBClusterSnapshotRequest
                     {
-                        SourceDBClusterSnapshotIdentifier = $"arn:aws:rds:{SourceRegion}:000000000000:cluster-snapshot:source",
-                        TargetDBClusterSnapshotIdentifier = "target", SourceRegion = SourceRegion,
-                    };
-                    presign = new PresignCase(client, () => client.CopyDBClusterSnapshotAsync(request, cancellationToken), () => request.PreSignedUrl);
-                    break;
-                }
+                        var client = (AmazonNeptuneClient)session.CreateClientByInterface<IAmazonNeptune>();
+                        var request = new Amazon.Neptune.Model.CopyDBClusterSnapshotRequest
+                        {
+                            SourceDBClusterSnapshotIdentifier = $"arn:aws:rds:{SourceRegion}:000000000000:cluster-snapshot:source",
+                            TargetDBClusterSnapshotIdentifier = "target",
+                            SourceRegion = SourceRegion,
+                        };
+                        presign = new PresignCase(client, () => client.CopyDBClusterSnapshotAsync(request, cancellationToken), () => request.PreSignedUrl);
+                        break;
+                    }
                 default:
-                {
-                    var client = (AmazonDocDBClient)session.CreateClientByInterface<IAmazonDocDB>();
-                    var request = new Amazon.DocDB.Model.CopyDBClusterSnapshotRequest
                     {
-                        SourceDBClusterSnapshotIdentifier = $"arn:aws:rds:{SourceRegion}:000000000000:cluster-snapshot:source",
-                        TargetDBClusterSnapshotIdentifier = "target", SourceRegion = SourceRegion,
-                    };
-                    presign = new PresignCase(client, () => client.CopyDBClusterSnapshotAsync(request, cancellationToken), () => request.PreSignedUrl);
-                    break;
-                }
+                        var client = (AmazonDocDBClient)session.CreateClientByInterface<IAmazonDocDB>();
+                        var request = new Amazon.DocDB.Model.CopyDBClusterSnapshotRequest
+                        {
+                            SourceDBClusterSnapshotIdentifier = $"arn:aws:rds:{SourceRegion}:000000000000:cluster-snapshot:source",
+                            TargetDBClusterSnapshotIdentifier = "target",
+                            SourceRegion = SourceRegion,
+                        };
+                        presign = new PresignCase(client, () => client.CopyDBClusterSnapshotAsync(request, cancellationToken), () => request.PreSignedUrl);
+                        break;
+                    }
             }
 
             return presign;

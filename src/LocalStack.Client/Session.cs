@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client;
+namespace LocalStack.Client;
 
 /// <summary>Creates AWS SDK clients that send their requests to the emulator.</summary>
 /// <remarks>Use <see cref="SessionStandalone" /> to build one without dependency injection.</remarks>

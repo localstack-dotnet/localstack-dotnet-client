@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client;
+namespace LocalStack.Client;
 
 /// <summary>Builds a session without dependency injection. Start with <see cref="Init" />.</summary>
 public class SessionStandalone : ISessionStandalone

@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Contracts;
+namespace LocalStack.Client.Contracts;
 
 /// <summary>The credentials and the region that every client of a session uses.</summary>
 /// <remarks>They are for the emulator. A profile, an environment variable or a role of the machine never replaces them.</remarks>

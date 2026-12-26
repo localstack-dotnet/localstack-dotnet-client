@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Extensions;
+namespace LocalStack.Client.Extensions;
 
 /// <summary>Registers AWS service clients that go to the emulator or to AWS, as the configuration says.</summary>
 public static partial class ServiceCollectionExtensions

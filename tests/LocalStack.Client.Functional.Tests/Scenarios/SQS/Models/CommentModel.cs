@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Functional.Tests.Scenarios.SQS.Models;
+namespace LocalStack.Client.Functional.Tests.Scenarios.SQS.Models;
 
 public class CommentModel
 {

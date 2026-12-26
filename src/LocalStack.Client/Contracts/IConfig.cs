@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Contracts;
+namespace LocalStack.Client.Contracts;
 
 /// <summary>Knows the endpoint of each AWS service. A session asks it before it creates a client.</summary>
 /// <remarks>Implement it to send a service to another address, or to refuse a service by throwing from <see cref="GetAwsServiceEndpoint(string)" />.</remarks>

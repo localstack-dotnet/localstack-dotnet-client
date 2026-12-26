@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Sandbox.WithGenericHost;
+namespace LocalStack.Client.Sandbox.WithGenericHost;
 
 internal sealed class SampleS3Service : IHostedService
 {

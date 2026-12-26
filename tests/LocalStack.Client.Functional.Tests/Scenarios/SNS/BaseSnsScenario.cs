@@ -1,4 +1,4 @@
-﻿using JsonSerializer = System.Text.Json.JsonSerializer;
+using JsonSerializer = System.Text.Json.JsonSerializer;
 using MessageAttributeValue = Amazon.SimpleNotificationService.Model.MessageAttributeValue;
 
 namespace LocalStack.Client.Functional.Tests.Scenarios.SNS;
@@ -62,7 +62,10 @@ public abstract class BaseSnsScenario : BaseScenario
 
         var publishRequest = new PublishRequest
         {
-            Message = serializedObject, TopicArn = createTopicResponse.TopicArn, Subject = jobCreatedEvent.EventName, MessageAttributes = messageAttributes
+            Message = serializedObject,
+            TopicArn = createTopicResponse.TopicArn,
+            Subject = jobCreatedEvent.EventName,
+            MessageAttributes = messageAttributes
         };
 
         var publishResponse = await AmazonSimpleNotificationService.PublishAsync(publishRequest, TestContext.Current.CancellationToken);

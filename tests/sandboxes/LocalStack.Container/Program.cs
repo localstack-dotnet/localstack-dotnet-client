@@ -1,4 +1,4 @@
-﻿Console.WriteLine("Press any key to start LocalStack container");
+Console.WriteLine("Press any key to start LocalStack container");
 Console.ReadLine();
 
 var containerId = Guid.NewGuid().ToString().ToUpperInvariant();

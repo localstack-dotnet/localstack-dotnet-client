@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Contracts;
+namespace LocalStack.Client.Contracts;
 
 /// <summary>The settings of the <c>LocalStack</c> configuration section.</summary>
 public interface ILocalStackOptions

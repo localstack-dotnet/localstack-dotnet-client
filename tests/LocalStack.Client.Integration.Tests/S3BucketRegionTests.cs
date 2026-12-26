@@ -82,7 +82,8 @@ public sealed class S3BucketRegionTests : IDisposable
         var optedOut = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket, UseClientRegion = false }, cancellationToken));
         var configured = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest
         {
-            BucketName = Bucket, PutBucketConfiguration = new PutBucketConfiguration { LocationConstraint = Amazon.S3.BucketLocationConstraint.FindValue("sa-east-1") },
+            BucketName = Bucket,
+            PutBucketConfiguration = new PutBucketConfiguration { LocationConstraint = Amazon.S3.BucketLocationConstraint.FindValue("sa-east-1") },
         }, cancellationToken));
         var region = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket, BucketRegion = S3Region.USWest1 },
             cancellationToken));
@@ -161,7 +162,10 @@ public sealed class S3BucketRegionTests : IDisposable
         using var library = CreateLibraryClient(Mode.ServiceUrlSetting, Region);
         using var plain = new AmazonS3Client(new BasicAWSCredentials("plain-id", "plain-secret"), new AmazonS3Config
         {
-            ServiceURL = Emulator, AuthenticationRegion = Region, ForcePathStyle = true, Profile = _environment.EmptyProfile(),
+            ServiceURL = Emulator,
+            AuthenticationRegion = Region,
+            ForcePathStyle = true,
+            Profile = _environment.EmptyProfile(),
         });
 
         var put = await capture.CaptureAsync(() => plain.PutBucketAsync(new PutBucketRequest { BucketName = Bucket }, TestContext.Current.CancellationToken));
@@ -181,7 +185,10 @@ public sealed class S3BucketRegionTests : IDisposable
         using var library = CreateLibraryClient(Mode.ServiceUrlSetting, Region);
         using var plain = new AmazonS3Client(new BasicAWSCredentials("plain-id", "plain-secret"), new AmazonS3Config
         {
-            ServiceURL = Emulator, AuthenticationRegion = Region, ForcePathStyle = true, Profile = _environment.EmptyProfile(),
+            ServiceURL = Emulator,
+            AuthenticationRegion = Region,
+            ForcePathStyle = true,
+            Profile = _environment.EmptyProfile(),
         });
         var cancellationToken = TestContext.Current.CancellationToken;
 

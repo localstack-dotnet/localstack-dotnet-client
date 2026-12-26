@@ -1,4 +1,4 @@
-﻿using System.Runtime;
+using System.Runtime;
 
 Console.WriteLine("Press any key to start Sandbox application");
 Console.ReadLine();

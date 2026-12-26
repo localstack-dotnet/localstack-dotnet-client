@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Contracts;
+namespace LocalStack.Client.Contracts;
 
 /// <summary>Builds a session without dependency injection.</summary>
 public interface ISessionStandalone

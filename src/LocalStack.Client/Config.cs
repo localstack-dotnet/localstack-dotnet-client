@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client;
+namespace LocalStack.Client;
 
 /// <summary>Gives every service of the list the same host, scheme and edge port.</summary>
 public class Config : IConfig

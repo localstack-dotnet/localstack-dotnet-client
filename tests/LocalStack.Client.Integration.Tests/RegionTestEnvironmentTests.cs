@@ -54,7 +54,10 @@ public sealed class RegionTestEnvironmentTests
                 using var capture = new RequestCapture();
                 using var plain = new AmazonS3Client(new BasicAWSCredentials("scope-id", "scope-secret"), new AmazonS3Config
                 {
-                    ServiceURL = "http://scope-emulator:4566", AuthenticationRegion = "eu-central-1", ForcePathStyle = true, Profile = environment.EmptyProfile(),
+                    ServiceURL = "http://scope-emulator:4566",
+                    AuthenticationRegion = "eu-central-1",
+                    ForcePathStyle = true,
+                    Profile = environment.EmptyProfile(),
                 });
 
                 var put = await capture.CaptureAsync(() => plain.PutBucketAsync(new PutBucketRequest { BucketName = "scope-bucket" },

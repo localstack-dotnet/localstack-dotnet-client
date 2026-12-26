@@ -1,4 +1,4 @@
-﻿using JsonSerializer = System.Text.Json.JsonSerializer;
+using JsonSerializer = System.Text.Json.JsonSerializer;
 
 namespace LocalStack.Client.Functional.Tests.Scenarios.SQS;
 
@@ -104,7 +104,8 @@ public abstract class BaseSqsScenario : BaseScenario
     {
         var createDlqRequest = new CreateQueueRequest
         {
-            QueueName = dlQueueName ?? TestDlQueueName, Attributes = new Dictionary<string, string>(StringComparer.Ordinal) { { "FifoQueue", "true" }, },
+            QueueName = dlQueueName ?? TestDlQueueName,
+            Attributes = new Dictionary<string, string>(StringComparer.Ordinal) { { "FifoQueue", "true" }, },
         };
 
         var createDlqResult = await AmazonSqs.CreateQueueAsync(createDlqRequest, cancellationToken).ConfigureAwait(false);
@@ -112,10 +113,10 @@ public abstract class BaseSqsScenario : BaseScenario
         TrackForCleanup(createDlqResult.QueueUrl, () => AmazonSqs.DeleteQueueAsync(new DeleteQueueRequest(createDlqResult.QueueUrl), CancellationToken.None));
 
         var attributes = await AmazonSqs.GetQueueAttributesAsync(new GetQueueAttributesRequest
-                                                               {
-                                                                   QueueUrl = createDlqResult.QueueUrl,
-                                                                   AttributeNames = new List<string> { "QueueArn" },
-                                                               }, cancellationToken).ConfigureAwait(false);
+        {
+            QueueUrl = createDlqResult.QueueUrl,
+            AttributeNames = new List<string> { "QueueArn" },
+        }, cancellationToken).ConfigureAwait(false);
 
         var redrivePolicy = new { maxReceiveCount = "1", deadLetterTargetArn = attributes.Attributes["QueueArn"] };
 

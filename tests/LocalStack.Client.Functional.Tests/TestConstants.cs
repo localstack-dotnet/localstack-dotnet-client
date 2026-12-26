@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Functional.Tests;
+namespace LocalStack.Client.Functional.Tests;
 
 internal static class TestConstants
 {

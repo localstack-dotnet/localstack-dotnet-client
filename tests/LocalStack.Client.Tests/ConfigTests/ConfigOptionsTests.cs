@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Tests.ConfigTests;
+namespace LocalStack.Client.Tests.ConfigTests;
 
 public class ConfigOptionsTests
 {

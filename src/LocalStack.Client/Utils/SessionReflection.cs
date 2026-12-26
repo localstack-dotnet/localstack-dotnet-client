@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Utils;
+namespace LocalStack.Client.Utils;
 
 /// <summary>Uses the code that the source generator wrote for the application, and reflection where there is none.</summary>
 public class SessionReflection : ISessionReflection

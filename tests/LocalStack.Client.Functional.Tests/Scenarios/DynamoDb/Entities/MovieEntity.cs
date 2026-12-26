@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Functional.Tests.Scenarios.DynamoDb.Entities;
+namespace LocalStack.Client.Functional.Tests.Scenarios.DynamoDb.Entities;
 
 public class MovieEntity
 {

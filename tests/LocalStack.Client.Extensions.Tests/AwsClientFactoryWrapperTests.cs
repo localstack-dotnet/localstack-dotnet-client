@@ -26,7 +26,9 @@ public class AwsClientFactoryWrapperTests
 
         var url = client.GetPreSignedURL(new GetPreSignedUrlRequest
         {
-            BucketName = "test-bucket", Key = "test-key", Expires = DateTime.UtcNow.AddMinutes(1)
+            BucketName = "test-bucket",
+            Key = "test-key",
+            Expires = DateTime.UtcNow.AddMinutes(1)
         });
         Assert.Contains(explicitOptions ? "explicit-key" : "default-key", url, StringComparison.Ordinal);
     }

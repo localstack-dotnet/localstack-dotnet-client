@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Functional.Tests.Scenarios.CloudFormation;
+namespace LocalStack.Client.Functional.Tests.Scenarios.CloudFormation;
 
 public abstract class BaseCloudFormationScenario : BaseScenario
 {

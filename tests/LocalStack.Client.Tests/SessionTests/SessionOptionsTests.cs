@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Tests.SessionTests;
+namespace LocalStack.Client.Tests.SessionTests;
 
 public class SessionOptionsTests
 {

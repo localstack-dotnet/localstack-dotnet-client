@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Contracts;
+namespace LocalStack.Client.Contracts;
 
 /// <summary>Creates AWS SDK service clients configured for LocalStack, applying the library's endpoint precedence to each client.</summary>
 /// <remarks>
@@ -18,7 +18,7 @@ public interface ISession
     AmazonServiceClient CreateClientByImplementation(Type implType);
 
     /// <summary>Creates the client that implements the given AWS service interface.</summary>
-    AmazonServiceClient CreateClientByInterface<TClient>() where TClient: IAmazonService;
+    AmazonServiceClient CreateClientByInterface<TClient>() where TClient : IAmazonService;
 
     /// <summary>Creates the client that implements the given AWS service interface.</summary>
     /// <param name="serviceInterfaceType">The AWS SDK service interface type.</param>

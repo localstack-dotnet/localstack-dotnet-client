@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Options;
+namespace LocalStack.Client.Options;
 
 /// <summary>The credentials and the region of the clients, bound from <c>LocalStack:Session</c>.</summary>
 #if NET8_0_OR_GREATER

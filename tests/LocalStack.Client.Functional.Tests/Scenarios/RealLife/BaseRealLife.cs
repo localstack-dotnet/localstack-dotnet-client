@@ -1,4 +1,4 @@
-﻿using MessageAttributeValue = Amazon.SimpleNotificationService.Model.MessageAttributeValue;
+using MessageAttributeValue = Amazon.SimpleNotificationService.Model.MessageAttributeValue;
 
 namespace LocalStack.Client.Functional.Tests.Scenarios.RealLife;
 
@@ -68,7 +68,10 @@ public abstract class BaseRealLife : BaseScenario
 
         var publishRequest = new PublishRequest
         {
-            Message = serializedObject, TopicArn = topicArn, Subject = jobCreatedEvent.EventName, MessageAttributes = messageAttributes
+            Message = serializedObject,
+            TopicArn = topicArn,
+            Subject = jobCreatedEvent.EventName,
+            MessageAttributes = messageAttributes
         };
 
         var publishResponse = await AmazonSimpleNotificationService.PublishAsync(publishRequest, cancellationToken).ConfigureAwait(false);

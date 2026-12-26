@@ -34,6 +34,7 @@ public class ServiceOutsideTheCatalogTests
         using AmazonServiceClient client = create(session);
 
         Assert.Equal(!useSsl, client.Config.UseHttp);
+
         if (useSsl || useServiceUrl)
         {
             Assert.Equal($"{(useSsl ? "https" : "http")}://{Host}:4321/", client.Config.ServiceURL);

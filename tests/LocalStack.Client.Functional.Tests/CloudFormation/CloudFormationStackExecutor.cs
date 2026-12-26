@@ -160,7 +160,9 @@ internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation 
         }
 
         // The change set can take a few seconds to be reviewed and be ready to be executed.
-        if (await WaitForChangeSetBeingAvailableAsync(changeSetResponse.Id, cancellationToken).ConfigureAwait(false))
+        bool isAvailable = await WaitForChangeSetBeingAvailableAsync(changeSetResponse.Id, cancellationToken).ConfigureAwait(false);
+
+        if (isAvailable)
         {
             return changeSetResponse.Id;
         }
@@ -450,7 +452,8 @@ internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation 
                 await Task.Delay(StackPollingDelay, token).ConfigureAwait(false);
 
                 // If we are in the WaitStackToCompleteAsync then we already know the stack exists.
-                stack = (await FindStackAsync(token).ConfigureAwait(false))!;
+                Stack? found = await FindStackAsync(token).ConfigureAwait(false);
+                stack = found!;
                 deadline.LastStatus = stack.StackStatus.ToString(CultureInfo.InvariantCulture);
 
                 List<StackEvent> events = await GetLatestEventsAsync(minTimeStampForEvents, mostRecentEventId, token).ConfigureAwait(false);

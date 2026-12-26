@@ -1,3 +1,4 @@
+using System.IO;
 using System.Threading.Tasks;
 using Amazon.S3.Model;
 using LocalStack.Client.Integration.Tests.SdkContract;
@@ -23,7 +24,7 @@ public sealed class RegionTestEnvironmentTests
             // A set AWS_CONFIG_FILE would make the SDK read the path it cached at its first profile access.
             Assert.Null(Environment.GetEnvironmentVariable("AWS_CONFIG_FILE"));
             Assert.Null(Environment.GetEnvironmentVariable("AWS_SHARED_CREDENTIALS_FILE"));
-            Assert.StartsWith(System.IO.Path.GetTempPath(), AWSConfigs.AWSProfilesLocation, StringComparison.Ordinal);
+            Assert.StartsWith(Path.GetTempPath(), AWSConfigs.AWSProfilesLocation, StringComparison.Ordinal);
         }
 
         Assert.Equal(before, AWSConfigs.AWSProfilesLocation);

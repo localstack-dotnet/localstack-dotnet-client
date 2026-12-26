@@ -1,4 +1,5 @@
 using System.Globalization;
+using LocalStack.Build.CakeTasks.Nuget.Services;
 
 namespace LocalStack.Build;
 
@@ -39,19 +40,17 @@ public sealed class SummaryTask : FrostingTask<BuildContext>
 
         if (string.IsNullOrEmpty(context.PackageId))
         {
-            // Summary for all packages
             content.AppendLine(CultureInfo.InvariantCulture, $"[bold]📦 Packages Built:[/]");
 
             foreach (string packageId in context.PackageIdProjMap.Keys)
             {
-                string version = GetPackageVersion(context, packageId);
+                string version = context.GetEffectivePackageVersion(packageId);
                 content.AppendLine(CultureInfo.InvariantCulture, $"  • [cyan]{packageId}[/] [yellow]v{version}[/]");
             }
         }
         else
         {
-            // Summary for specific package
-            string version = GetPackageVersion(context, context.PackageId);
+            string version = context.GetEffectivePackageVersion(context.PackageId);
             content.AppendLine(CultureInfo.InvariantCulture, $"[bold]📦 Package:[/] [cyan]{context.PackageId}[/]");
             content.AppendLine(CultureInfo.InvariantCulture, $"[bold]🏷️  Version:[/] [yellow]{version}[/]");
             content.AppendLine(CultureInfo.InvariantCulture, $"[bold]🎯 Target:[/] [blue]{context.PackageSource}[/]");
@@ -91,17 +90,15 @@ public sealed class SummaryTask : FrostingTask<BuildContext>
 
         if (string.IsNullOrEmpty(context.PackageId))
         {
-            // Installation for all packages
             foreach (string packageId in context.PackageIdProjMap.Keys)
             {
-                string version = GetPackageVersion(context, packageId);
+                string version = context.GetEffectivePackageVersion(packageId);
                 content.AppendLine(GetInstallCommand(packageId, version, context.PackageSource));
             }
         }
         else
         {
-            // Installation for specific package
-            string version = GetPackageVersion(context, context.PackageId);
+            string version = context.GetEffectivePackageVersion(context.PackageId);
             content.AppendLine(GetInstallCommand(context.PackageId, version, context.PackageSource));
         }
 
@@ -123,7 +120,6 @@ public sealed class SummaryTask : FrostingTask<BuildContext>
             .AddColumn("[yellow]Property[/]")
             .AddColumn("[cyan]Value[/]");
 
-        // Add build information
         table.AddRow("Build Date", DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss UTC", CultureInfo.InvariantCulture));
         table.AddRow("Build Configuration", context.BuildConfiguration);
 
@@ -139,27 +135,17 @@ public sealed class SummaryTask : FrostingTask<BuildContext>
             table.AddRow("Version Source", "Manual");
         }
 
-        // Add package information
         if (!string.IsNullOrEmpty(context.PackageId))
         {
             string targetFrameworks = context.GetPackageTargetFrameworks(context.PackageId);
             table.AddRow("Target Frameworks", targetFrameworks);
 
-            string downloadUrl = ConsoleHelper.GetDownloadUrl(context.PackageSource, context.PackageId, GetPackageVersion(context, context.PackageId));
+            string version = context.GetEffectivePackageVersion(context.PackageId);
+            string downloadUrl = PackageOperations.GetDownloadUrl(context.PackageSource, context.PackageId, version);
             table.AddRow("Download URL", downloadUrl);
         }
 
         AnsiConsole.Write(table);
         AnsiConsole.WriteLine();
-    }
-
-    private static string GetPackageVersion(BuildContext context, string packageId)
-    {
-        return packageId switch
-        {
-            BuildContext.LocalStackClientProjName => context.GetClientPackageVersion(),
-            BuildContext.LocalStackClientExtensionsProjName => context.GetExtensionsPackageVersion(),
-            _ => "Unknown",
-        };
     }
 }

@@ -1,3 +1,7 @@
+#if !NETFRAMEWORK
+using SdkWebProxy = Amazon.Runtime.Internal.Util.WebProxy;
+
+#endif
 namespace LocalStack.Client.Utils;
 
 internal static class ClientRoute
@@ -54,7 +58,7 @@ internal static class ClientRoute
         var proxy = config.GetWebProxy();
         // The SDK keeps a mutable proxy object separately from ProxyHost and ProxyPort.
         // Read its own route, never invoke an application's IWebProxy implementation.
-        var sdkProxy = proxy as Amazon.Runtime.Internal.Util.WebProxy;
+        var sdkProxy = proxy as SdkWebProxy;
         string? proxyUri = sdkProxy?.ProxyUri?.OriginalString;
         var factory = config.HttpClientFactory;
         bool viaProxy = string.IsNullOrEmpty(config.ServiceURL);
@@ -70,7 +74,8 @@ internal static class ClientRoute
         Check(bypassLocal, config.ProxyBypassOnLocal, nameof(config.ProxyBypassOnLocal));
 #else
         Check(true, ReferenceEquals(proxy, config.GetWebProxy()), nameof(config.SetWebProxy));
-        Check(proxyUri, sdkProxy?.ProxyUri?.OriginalString, nameof(Amazon.Runtime.Internal.Util.WebProxy.ProxyUri));
+        Check(proxyUri, sdkProxy?.ProxyUri?.OriginalString, nameof(SdkWebProxy.ProxyUri));
+
         if (viaProxy)
         {
             Check(true, ReferenceEquals(factory, config.HttpClientFactory), nameof(config.HttpClientFactory));

@@ -1,3 +1,5 @@
+using System.ComponentModel;
+
 namespace LocalStack.Client.Extensions.Tests;
 
 public class OptionsBindingCompatibilityTests
@@ -87,7 +89,7 @@ public class OptionsBindingCompatibilityTests
 
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => provider.GetRequiredService<IOptions<ConfigOptions>>().Value);
         Assert.Equal($"Failed to convert configuration value at '{path}' to type '{type}'.", error.Message);
-        var converter = type == typeof(int) ? (System.ComponentModel.TypeConverter)new System.ComponentModel.Int32Converter() : new System.ComponentModel.BooleanConverter();
+        var converter = type == typeof(int) ? (TypeConverter)new Int32Converter() : new BooleanConverter();
         Exception expected = Assert.ThrowsAny<Exception>(() => converter.ConvertFromInvariantString(text));
         Assert.NotNull(error.InnerException);
         Assert.Equal(expected.GetType(), error.InnerException.GetType());
@@ -164,6 +166,7 @@ public class OptionsBindingCompatibilityTests
     public void AddLocalStack_Should_Bind_UseServiceUrl_And_Default_It_To_False(string? text, bool expected)
     {
         var values = new Dictionary<string, string?>(StringComparer.Ordinal) { ["LocalStack:Config:LocalStackHost"] = "binder-host" };
+
         if (text is not null)
         {
             values["LocalStack:Config:UseServiceUrl"] = text;
@@ -195,6 +198,7 @@ public class OptionsBindingCompatibilityTests
                 SetPrivate(options, nameof(LocalStackOptions.Session), null);
                 SetPrivate(options, nameof(LocalStackOptions.Config), null);
             });
+
             if (originalBinder)
             {
                 services.Configure<LocalStackOptions>(options => configuration.GetSection("LocalStack").Bind(options, binding => binding.BindNonPublicProperties = true));
@@ -206,6 +210,7 @@ public class OptionsBindingCompatibilityTests
 
             using ServiceProvider provider = services.BuildServiceProvider();
             LocalStackOptions parent = provider.GetRequiredService<IOptions<LocalStackOptions>>().Value;
+
             if (hasChildren)
             {
                 Assert.Equal("bound", parent.Session.RegionName);
@@ -236,6 +241,7 @@ public class OptionsBindingCompatibilityTests
                 captured = options;
                 SetPrivate(options, nameof(LocalStackOptions.Config), null);
             });
+
             if (originalBinder)
             {
                 services.Configure<LocalStackOptions>(options => configuration.GetSection("LocalStack").Bind(options, binding => binding.BindNonPublicProperties = true));

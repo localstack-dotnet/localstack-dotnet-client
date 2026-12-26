@@ -240,9 +240,8 @@ current image.
   count test turns every legitimate refresh into noise.
 - `Skip`. This document sanctions no skip mechanism; a missing prerequisite is an instructive failure (§6).
   A platform-gated leg is not a skip: it asserts the arm the platform can reach, names the branch it took,
-  and both branches assert. Two cases exist: the live cases of the published `NativeAotTests` skip in their
-  body when `LOCALSTACK_NATIVE_AOT_HOST` is not set, and `AwsStandardEndpointContractTests` skips an empty
-  variable where the platform cannot hold one. A skipped live case is not evidence.
+  and both branches assert. One case exists: the live cases of the published `NativeAotTests`
+  skip in their body when `LOCALSTACK_NATIVE_AOT_HOST` is not set. A skipped live case is not evidence.
 - Retrying, widening a bound for, or quarantining a flaky test. A flaky test is fixed at its root
   cause; a test is deleted only with evidence that its subject is gone, that another test proves
   the same thing, or that it protects nothing §1 names.

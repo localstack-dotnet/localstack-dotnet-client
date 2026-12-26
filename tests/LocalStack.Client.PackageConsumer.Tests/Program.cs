@@ -1,11 +1,13 @@
+using System.Runtime.CompilerServices;
 using Amazon.S3;
 using Amazon.SQS;
+using Amazon.SQS.Model;
 using LocalStack.Client.Contracts;
 using LocalStack.Client.Extensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-if (System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported)
+if (RuntimeFeature.IsDynamicCodeSupported)
 {
     Console.Error.WriteLine("Expected a Native AOT executable.");
     return 1;
@@ -30,11 +32,13 @@ using var configured = ((IConfigurableSession)session).CreateClientByInterface<I
     config.Timeout = TimeSpan.FromSeconds(17);
     ((AmazonS3Config)config).ForcePathStyle = false;
 });
+
 if (configured.Config.Timeout != TimeSpan.FromSeconds(17))
 {
     Console.Error.WriteLine("Expected the configured timeout to be preserved.");
     return 1;
 }
+
 if (!((AmazonS3Config)configured.Config).ForcePathStyle)
 {
     Console.Error.WriteLine("Expected session-owned S3 path style to be reapplied.");
@@ -52,7 +56,7 @@ if (!((AmazonS3Config)s3.Config).ForcePathStyle || serviceId != "SQS" || sqs.Con
 if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("LOCALSTACK_NATIVE_AOT_HOST")))
 {
     await s3.ListBucketsAsync();
-    await sqs.ListQueuesAsync(new Amazon.SQS.Model.ListQueuesRequest());
+    await sqs.ListQueuesAsync(new ListQueuesRequest());
 }
 
 Console.WriteLine("Package consumer passed.");

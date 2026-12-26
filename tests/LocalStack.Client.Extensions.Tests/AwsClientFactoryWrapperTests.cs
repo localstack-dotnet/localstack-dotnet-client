@@ -1,3 +1,6 @@
+using Amazon.S3.Model;
+using Microsoft.Extensions.Logging;
+
 namespace LocalStack.Client.Extensions.Tests;
 
 public class AwsClientFactoryWrapperTests
@@ -15,12 +18,13 @@ public class AwsClientFactoryWrapperTests
         using var client = (IAmazonS3)new AwsClientFactoryWrapper().CreateServiceClient<IAmazonS3>(provider, explicitOptions ? options : null);
 
         Assert.Equal(explicitOptions ? "eu-west-1" : "us-west-2", client.Config.RegionEndpoint.SystemName);
+
         if (explicitOptions)
         {
             Assert.Equal(TimeSpan.FromSeconds(17), client.Config.Timeout);
         }
 
-        string url = client.GetPreSignedURL(new Amazon.S3.Model.GetPreSignedUrlRequest
+        string url = client.GetPreSignedURL(new GetPreSignedUrlRequest
         {
             BucketName = "test-bucket", Key = "test-key", Expires = DateTime.UtcNow.AddMinutes(1)
         });
@@ -53,7 +57,7 @@ public class AwsClientFactoryWrapperTests
     {
         var failure = new InvalidOperationException("Provider failed.");
         var provider = new Mock<IServiceProvider>();
-        provider.Setup(p => p.GetService(typeof(Microsoft.Extensions.Logging.ILoggerFactory))).Throws(failure);
+        provider.Setup(p => p.GetService(typeof(ILoggerFactory))).Throws(failure);
         var options = new AWSOptions { Credentials = new AnonymousAWSCredentials(), Region = RegionEndpoint.EUWest1 };
 
         TargetInvocationException exception = Assert.Throws<TargetInvocationException>(() =>

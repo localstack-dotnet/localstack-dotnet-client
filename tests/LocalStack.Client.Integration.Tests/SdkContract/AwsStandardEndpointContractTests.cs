@@ -4,7 +4,7 @@ using Amazon.Runtime.Internal.Util;
 namespace LocalStack.Client.Integration.Tests.SdkContract;
 
 /// <summary>
-/// Pins the AWS SDK behavior that the library's endpoint precedence (ADR 0005) relies on: how a plain SDK client
+/// Pins the AWS SDK behavior that the library's endpoint precedence relies on: how a plain SDK client
 /// configuration resolves <see cref="ClientConfig.ServiceURL" /> from the standard endpoint settings. These tests use only
 /// the AWS SDK, never <c>Session</c>, so a failure names the SDK assumption that changed.
 /// </summary>
@@ -162,15 +162,13 @@ public sealed class AwsStandardEndpointContractTests : IDisposable
     public void Empty_Global_Variable_Should_Resolve_To_An_Empty_ServiceUrl(string serviceId)
     {
         using var culture = new CultureScope();
-        // If this fails because the SDK now treats an empty value as unset, the empty-ServiceURL reapply (A1) in
-        // EndpointPolicy.Apply may be removable; see ADR 0005, step 6.
+        // If this fails because the SDK now treats an empty value as unset, EndpointPolicy need not clear an empty ServiceURL any more.
         Environment.SetEnvironmentVariable(GlobalVariable, string.Empty);
-        if (Environment.GetEnvironmentVariable(GlobalVariable) is null)
-        {
-            Assert.Skip("This platform removes a process environment variable that is set to an empty string, so it cannot hold an empty AWS_ENDPOINT_URL.");
-        }
 
-        Assert.Equal(string.Empty, Resolve(CreateConfig(serviceId)));
+        // .NET Framework removes a variable that is set to an empty string. There the client has no standard endpoint at all.
+        string? expected = Environment.GetEnvironmentVariable(GlobalVariable);
+
+        Assert.Equal(expected, Resolve(CreateConfig(serviceId)));
     }
 
     [Theory, MemberData(nameof(Services))]
@@ -207,6 +205,7 @@ public sealed class AwsStandardEndpointContractTests : IDisposable
     {
         ClientConfig config = string.Equals(serviceId, "S3", StringComparison.Ordinal) ? new AmazonS3Config() : new AmazonIotDataConfig();
         config.Profile = profile;
+
         if (pinIgnoreToFalse)
         {
             config.IgnoreConfiguredEndpointUrls = false;

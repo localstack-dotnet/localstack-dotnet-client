@@ -84,7 +84,7 @@ public sealed class S3BucketRegionTests : IDisposable
         {
             BucketName = Bucket, PutBucketConfiguration = new PutBucketConfiguration { LocationConstraint = Amazon.S3.BucketLocationConstraint.FindValue("sa-east-1") },
         }, cancellationToken));
-        CapturedRequest region = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket, BucketRegion = Amazon.S3.S3Region.USWest1 },
+        CapturedRequest region = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest { BucketName = Bucket, BucketRegion = S3Region.USWest1 },
             cancellationToken));
         // A directory-bucket location: the SDK writes no constraint for it, so a handler that filled one would show here.
         CapturedRequest located = await capture.CaptureAsync(() => s3.PutBucketAsync(new PutBucketRequest
@@ -92,7 +92,7 @@ public sealed class S3BucketRegionTests : IDisposable
             BucketName = Bucket,
             PutBucketConfiguration = new PutBucketConfiguration
             {
-                Location = new Amazon.S3.Model.LocationInfo { Name = "usw2-az1", Type = Amazon.S3.LocationType.AvailabilityZone },
+                Location = new LocationInfo { Name = "usw2-az1", Type = Amazon.S3.LocationType.AvailabilityZone },
             },
         }, cancellationToken));
 
@@ -116,11 +116,11 @@ public sealed class S3BucketRegionTests : IDisposable
         var request = new PutBucketRequest { BucketName = Bucket };
         switch (optOut)
         {
-            case "BucketRegion": request.BucketRegion = Amazon.S3.S3Region.USWest1; break;
+            case "BucketRegion": request.BucketRegion = S3Region.USWest1; break;
             case "BucketRegionName": request.BucketRegionName = "us-west-2"; break;
             case "UseClientRegion": request.UseClientRegion = false; break;
             case "Location":
-                configuration.Location = new Amazon.S3.Model.LocationInfo { Name = "usw2-az1", Type = Amazon.S3.LocationType.AvailabilityZone };
+                configuration.Location = new LocationInfo { Name = "usw2-az1", Type = Amazon.S3.LocationType.AvailabilityZone };
                 request.PutBucketConfiguration = configuration;
                 break;
             default:

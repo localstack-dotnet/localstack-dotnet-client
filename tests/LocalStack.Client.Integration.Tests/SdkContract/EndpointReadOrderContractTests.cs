@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Amazon.IotData.Model;
 using Amazon.Runtime.Endpoints;
+using Amazon.Runtime.Internal;
 using Amazon.S3.Model;
 using LocalStack.Client.Exceptions;
 using LocalStack.Client.Extensions;
@@ -90,6 +91,7 @@ public sealed class EndpointReadOrderContractTests : IDisposable
         RegionTestEnvironment.SetAmbientRegion("us-west-2");
         RegionTestEnvironment.Set("AWS_USE_FIPS_ENDPOINT", "true");
         RegionTestEnvironment.Set("AWS_USE_DUALSTACK_ENDPOINT", "true");
+
         if (standardEndpoint)
         {
             UseStandardEndpoint(Source.Variable, ambientRegion: false);
@@ -187,7 +189,7 @@ public sealed class EndpointReadOrderContractTests : IDisposable
     public void B_Reading_ServiceURL_Before_The_Constructor_Should_Still_Lose_The_Standard_Endpoint(string source)
     {
         // The SDK behavior the library must avoid. If this row fails, the SDK no longer drops the endpoint: review the
-        // read-order note in EndpointPolicy.Apply and ADR 0005.
+        // read-order note in EndpointPolicy.
         UseStandardEndpoint(source, ambientRegion: true);
         var config = new AmazonS3Config { ForcePathStyle = true };
         Assert.Equal(StandardEndpoint + "/", config.ServiceURL);
@@ -363,7 +365,7 @@ public sealed class EndpointReadOrderContractTests : IDisposable
     private sealed class FallbackClient : AmazonServiceClient
     {
         // The reflection fallback reads this private field by name, as it does on the SDK's own clients.
-        private static readonly Amazon.Runtime.Internal.IServiceMetadata serviceMetadata = new FallbackMetadata();
+        private static readonly IServiceMetadata serviceMetadata = new FallbackMetadata();
 
         public FallbackClient(AWSCredentials credentials, AmazonS3Config clientConfig) : base(credentials, clientConfig)
         {
@@ -377,7 +379,7 @@ public sealed class EndpointReadOrderContractTests : IDisposable
         }
     }
 
-    private sealed class FallbackMetadata : Amazon.Runtime.Internal.IServiceMetadata
+    private sealed class FallbackMetadata : IServiceMetadata
     {
         public string ServiceId => "S3";
 

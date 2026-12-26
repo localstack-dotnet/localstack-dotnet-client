@@ -136,6 +136,7 @@ public class SessionCompatibilityTests
         {
             Assert.Equal(ExpectedType, clientType);
             Calls.Add("metadata");
+
             if (Failure != null)
             {
                 throw Failure;

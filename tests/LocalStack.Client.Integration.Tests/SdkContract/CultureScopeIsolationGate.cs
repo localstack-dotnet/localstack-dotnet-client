@@ -15,7 +15,9 @@ internal static class CultureScopeIsolationGate
     /// <summary>Waits for the partner test; fails if xUnit did not run the two tests at the same time.</summary>
     public static async Task WaitForAsync(SemaphoreSlim partner, string what, CancellationToken cancellationToken)
     {
-        if (!await partner.WaitAsync(Timeout, cancellationToken).ConfigureAwait(true))
+        bool entered = await partner.WaitAsync(Timeout, cancellationToken).ConfigureAwait(true);
+
+        if (!entered)
         {
             Assert.Fail($"The partner test did not {what} within {Timeout.TotalSeconds:0} s, so the two tests did not run in parallel.");
         }

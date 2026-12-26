@@ -128,6 +128,7 @@ internal sealed class ProcessEnvironmentScope : IDisposable
     public void Dispose()
     {
         RestoreVariables();
+
         if (_defaultProfileDirectory is { } directory)
         {
             Directory.Delete(directory, recursive: true);

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Net;
+using System.Net.Http;
 using System.Threading.Tasks;
 using Amazon.Runtime;
 using Amazon.Runtime.Internal;
@@ -46,6 +47,7 @@ internal static class EmulatorEgressGuard
     internal static void Check(IRequestContext requestContext)
     {
         IClientConfig config = requestContext.ClientConfig;
+
         // The SDK reads this when it creates the transport's HttpClient, which happens after this check.
         if (config is ClientConfig { AllowAutoRedirect: true } settable)
         {
@@ -53,6 +55,7 @@ internal static class EmulatorEgressGuard
         }
 
         Uri target = requestContext.Request.Endpoint;
+
         if (IsLoopback(target.Host) || IsEmulator(target.Host, target.Port))
         {
             return;
@@ -94,7 +97,7 @@ internal static class EmulatorEgressGuard
         public string UniqueName => "LocalStack.Client.Tests.EmulatorEgressGuard";
 
         // The handler sits directly before the transport, after the endpoint is resolved and the request is signed.
-        public void Customize(Type type, RuntimePipeline pipeline) => pipeline.AddHandlerBefore<HttpHandler<System.Net.Http.HttpContent>>(new GuardHandler());
+        public void Customize(Type type, RuntimePipeline pipeline) => pipeline.AddHandlerBefore<HttpHandler<HttpContent>>(new GuardHandler());
     }
 
     private sealed class GuardHandler : PipelineHandler

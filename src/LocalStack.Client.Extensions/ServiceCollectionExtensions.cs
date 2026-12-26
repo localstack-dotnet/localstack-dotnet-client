@@ -201,6 +201,7 @@ public static partial class ServiceCollectionExtensions
         }
 
         var session = provider.GetRequiredService<ISession>();
+
         if (configAction is null)
         {
             return session.CreateClientByInterface<TService>();

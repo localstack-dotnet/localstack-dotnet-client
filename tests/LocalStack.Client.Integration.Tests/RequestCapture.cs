@@ -84,7 +84,8 @@ internal sealed class RequestCapture : IDisposable
         string authorization = request.Headers.TryGetValue("Authorization", out string? value) ? value : string.Empty;
         Match scope = CredentialScope.Match(authorization);
         var captured = new CapturedRequest(AmazonServiceClient.ComposeUrl(request).AbsoluteUri,
-            LocationConstraint.Matches(body).Cast<Match>().Select(match => match.Groups["value"].Value).ToList(), scope.Success ? scope.Groups["region"].Value : null);
+            LocationConstraint.Matches(body).Cast<Match>().Select(match => match.Groups["value"].Value).ToList(), scope.Success ? scope.Groups["region"].Value : null,
+            scope.Success ? scope.Groups["key"].Value : null);
         lock (_requests)
         {
             _requests.Add(captured);
@@ -107,7 +108,7 @@ internal sealed class RequestCapture : IDisposable
 
     private static readonly Regex LocationConstraint = new("<LocationConstraint>(?<value>[^<]*)</LocationConstraint>", RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(1));
 
-    private static readonly Regex CredentialScope = new("Credential=[^/]+/[0-9]{8}/(?<region>[^/]+)/[^/]+/aws4_request", RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(1));
+    private static readonly Regex CredentialScope = new("Credential=(?<key>[^/]+)/[0-9]{8}/(?<region>[^/]+)/[^/]+/aws4_request", RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(1));
 
     private sealed class Customizer : IRuntimePipelineCustomizer
     {

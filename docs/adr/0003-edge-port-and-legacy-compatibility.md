@@ -9,12 +9,12 @@ LocalStack removed per-service ports in [v0.11.6 (2020-10-02)](https://github.co
 ## Alternatives
 
 - **Keep the option indefinitely.** Rejected: no supported emulator needs it, and every catalog refresh would still have to carry its port column.
-- **Mark it `[Obsolete]` in 3.1 and remove it in a later major version.** Rejected: no major version is planned, a warning would only precede the removal of an option with no working use, and the compile-time break is the same either way.
+- **Mark it `[Obsolete]` first and remove it one major version later.** Rejected: a warning would only precede the removal of an option with no working use, and the compile-time break is the same either way.
 - **Remove only the documentation.** Rejected: it leaves the dead code and the compile-time surface that misleads.
 
 ## Consequences
 
-- **A deliberate break in 3.1.** Callers using the removed constructor or members must migrate and recompile. The intentional breaks are recorded in the package-validation compatibility suppressions against the 3.0.0 baseline.
+- **A deliberate break in 4.0.** Callers using the removed constructor or members must migrate and recompile. The intentional breaks are recorded in the package-validation compatibility suppressions against the 3.0.0 baseline.
 - **Old configuration still loads.** The options binder ignores a leftover `LocalStack:Config:UseLegacyPorts` key for any value and uses `EdgePort`.
 - **The Aspire hosting integration** does not need to emit that key. The [identical-value contract](0005-endpoint-precedence-and-signing-region.md) never included it.
 - **`EDGE_PORT`, `USE_SSL` and `LOCALSTACK_HOST` are not read.** The library reads no environment variable of its own and takes only `LocalStack:*` configuration. LocalStack removed `EDGE_PORT` in 3.0, `USE_SSL` no longer toggles TLS there, and `LOCALSTACK_HOST` is a container setting that shapes URLs the emulator returns, not a client discovery variable ([#25](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/25) closes as obsolete). A user who needs the AWS-standard endpoint variables gets them through [endpoint precedence](0005-endpoint-precedence-and-signing-region.md).

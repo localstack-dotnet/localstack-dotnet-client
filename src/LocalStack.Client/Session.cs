@@ -71,34 +71,31 @@ public class Session : IConfigurableSession
     }
 
     public AmazonServiceClient CreateClientByInterface<TClient>() where TClient : IAmazonService =>
-        CreateClientByInterfaceCore<TClient>(useServiceUrlForCall: false, null);
+        CreateClientByInterfaceCore<TClient>(null);
 
     public AmazonServiceClient CreateClientByInterface<TClient>(Action<ClientConfig> configureClient) where TClient : IAmazonService =>
-        CreateClientByInterfaceCore<TClient>(useServiceUrlForCall: false, configureClient ?? throw new ArgumentNullException(nameof(configureClient)));
+        CreateClientByInterfaceCore<TClient>(configureClient ?? throw new ArgumentNullException(nameof(configureClient)));
 
     public AmazonServiceClient CreateClientByInterface(Type serviceInterfaceType) =>
-        CreateClientByInterfaceCore(serviceInterfaceType, useServiceUrlForCall: false, null);
+        CreateClientByInterfaceCore(serviceInterfaceType, null);
 
     public AmazonServiceClient CreateClientByInterface(Type serviceInterfaceType, Action<ClientConfig> configureClient) =>
-        CreateClientByInterfaceCore(serviceInterfaceType, useServiceUrlForCall: false, configureClient ?? throw new ArgumentNullException(nameof(configureClient)));
+        CreateClientByInterfaceCore(serviceInterfaceType, configureClient ?? throw new ArgumentNullException(nameof(configureClient)));
 
-    AmazonServiceClient ISession.CreateClientByInterface<TClient>(bool useServiceUrl) =>
-        CreateClientByInterfaceCore<TClient>(useServiceUrlForCall: useServiceUrl, null);
-
-    private AmazonServiceClient CreateClientByInterfaceCore<TClient>(bool useServiceUrlForCall, Action<ClientConfig>? configureClient) where TClient : IAmazonService
+    private AmazonServiceClient CreateClientByInterfaceCore<TClient>(Action<ClientConfig>? configureClient) where TClient : IAmazonService
     {
 #if NET10_0_OR_GREATER
         if (_sessionReflection.GetType() == typeof(SessionReflection))
         {
-            return CreateClientByStaticFactory<TClient>(useServiceUrlForCall, configureClient);
+            return CreateClientByStaticFactory<TClient>(configureClient);
         }
 #endif
         Type serviceInterfaceType = typeof(TClient);
 
-        return CreateClientByInterfaceCore(serviceInterfaceType, useServiceUrlForCall, configureClient);
+        return CreateClientByInterfaceCore(serviceInterfaceType, configureClient);
     }
 
-    private AmazonServiceClient CreateClientByInterfaceCore(Type serviceInterfaceType, bool useServiceUrlForCall, Action<ClientConfig>? configureClient)
+    private AmazonServiceClient CreateClientByInterfaceCore(Type serviceInterfaceType, Action<ClientConfig>? configureClient)
     {
         if (serviceInterfaceType == null)
         {
@@ -114,7 +111,7 @@ public class Session : IConfigurableSession
         }
 
         IConfigOptions configOptions = _config.GetConfigOptions();
-        bool useServiceUrl = UsesServiceUrl(configOptions) || useServiceUrlForCall;
+        bool useServiceUrl = UsesServiceUrl(configOptions);
         ValidateRegionName(useServiceUrl);
 
         IServiceMetadata serviceMetadata = _sessionReflection.ExtractServiceMetadata(clientType);
@@ -155,10 +152,10 @@ public class Session : IConfigurableSession
     }
 
 #if NET10_0_OR_GREATER
-    private AmazonServiceClient CreateClientByStaticFactory<TClient>(bool useServiceUrlForCall, Action<ClientConfig>? configureClient) where TClient : IAmazonService
+    private AmazonServiceClient CreateClientByStaticFactory<TClient>(Action<ClientConfig>? configureClient) where TClient : IAmazonService
     {
         IConfigOptions configOptions = _config.GetConfigOptions();
-        bool useServiceUrl = UsesServiceUrl(configOptions) || useServiceUrlForCall;
+        bool useServiceUrl = UsesServiceUrl(configOptions);
         ValidateRegionName(useServiceUrl);
 
         Func<ClientConfig> createConfig = TClient.CreateDefaultClientConfig;

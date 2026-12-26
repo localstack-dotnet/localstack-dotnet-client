@@ -8,7 +8,6 @@ public class ConfigurationTests
         const int edgePort = 1234;
         const string host = "fixture-host";
         var options = new ConfigOptions(host, useSsl: true, edgePort: edgePort);
-        options.ApplyConfiguration(useLegacyPorts: true);
         var config = new Config(options);
 
         Assert.All(AwsServiceEndpointMetadata.All, metadata =>

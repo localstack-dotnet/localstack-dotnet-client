@@ -50,7 +50,7 @@ internal static class LocalStackOptionsBinder
         options.ApplyConfiguration(localStackHost: section.GetSection(nameof(ConfigOptions.LocalStackHost)).Value);
         options.ApplyConfiguration(useSsl: ReadBoolean(section.GetSection(nameof(ConfigOptions.UseSsl))));
         options.ApplyConfiguration(edgePort: ReadInt32(section.GetSection(nameof(ConfigOptions.EdgePort))));
-        options.ApplyServiceUrl(ReadBoolean(section.GetSection(nameof(ConfigOptions.UseServiceUrl))));
+        options.ApplyConfiguration(useServiceUrl: ReadBoolean(section.GetSection(nameof(ConfigOptions.UseServiceUrl))));
     }
 
     private static bool? ReadBoolean(IConfigurationSection section)

@@ -22,9 +22,9 @@ This project follows the [.NET Foundation Code of Conduct](CODE_OF_CONDUCT.md). 
 
 ## 🎯 Version Strategy
 
-New work targets the current `release/*` integration branch (`release/3.1`); `master` holds the last release:
+New work targets the current `release/*` integration branch (`release/4.0`); `master` holds the last release:
 
-- **3.x (AWS SDK v4)** - Current development on [`release/3.1`](https://github.com/localstack-dotnet/localstack-dotnet-client/tree/release/3.1); [`master`](https://github.com/localstack-dotnet/localstack-dotnet-client/tree/master) holds the last release. Earlier versions are not supported; see the [security policy](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/.github/SECURITY.md).
+- **4.x (AWS SDK v4)** - Current development on [`release/4.0`](https://github.com/localstack-dotnet/localstack-dotnet-client/tree/release/4.0); [`master`](https://github.com/localstack-dotnet/localstack-dotnet-client/tree/master) holds the last release. Earlier versions are not supported; see the [security policy](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/.github/SECURITY.md).
 
 
 ## 🚀 Getting Started

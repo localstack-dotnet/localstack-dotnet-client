@@ -338,9 +338,9 @@ public sealed class BuildContext : FrostingContext
         string buildDate = DateTime.UtcNow.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture);
         string commitSha = GetGitCommitSha();
 
-        // Release integration branches: 3.1.0-preview.20261130.sha
-        // Default branch nightlies:      3.1.0-nightly.20261130.sha
-        // Other branches:                3.1.0-feature-name.20261130.sha
+        // Release integration branches: 4.0.0-preview.20261130.sha
+        // Default branch nightlies:      4.0.0-nightly.20261130.sha
+        // Other branches:                4.0.0-feature-name.20261130.sha
         string label = GetPreReleaseLabel(BranchName, DefaultBranch);
         string version = $"{baseVersion}-{label}.{buildDate}.{commitSha}";
 

@@ -33,19 +33,11 @@ public class ConfigOptions : IConfigOptions
     /// </summary>
     public bool UseServiceUrl { get; private set; }
 
-    // Extensions calls this through InternalsVisibleTo, so its signature stays as 3.0 shipped it; see ApplyServiceUrl.
-    internal void ApplyConfiguration(string? localStackHost = null, bool? useSsl = null, bool? useLegacyPorts = null, int? edgePort = null)
+    internal void ApplyConfiguration(string? localStackHost = null, bool? useSsl = null, int? edgePort = null, bool? useServiceUrl = null)
     {
         LocalStackHost = localStackHost ?? LocalStackHost;
         UseSsl = useSsl ?? UseSsl;
-        // The legacy value has no effect, but the Extensions 3.0 binary still passes it.
-        _ = useLegacyPorts;
         EdgePort = edgePort ?? EdgePort;
-    }
-
-    // A separate member, not a new ApplyConfiguration parameter, so an Extensions 3.0 binary still finds the 3.0 signature.
-    internal void ApplyServiceUrl(bool? useServiceUrl)
-    {
         UseServiceUrl = useServiceUrl ?? UseServiceUrl;
     }
 }

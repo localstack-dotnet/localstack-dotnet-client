@@ -94,6 +94,13 @@
   </Suppression>
   <Suppression>
     <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:LocalStack.Client.Contracts.ISession.CreateClientByInterface``1(System.Boolean)</Target>
+    <Left>lib/net10.0/LocalStack.Client.dll</Left>
+    <Right>lib/net10.0/LocalStack.Client.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
     <Target>M:LocalStack.Client.Enums.AwsServiceEndpointMetadata.ByPort(System.Int32)</Target>
     <Left>lib/net10.0/LocalStack.Client.dll</Left>
     <Right>lib/net10.0/LocalStack.Client.dll</Right>
@@ -213,6 +220,13 @@
   </Suppression>
   <Suppression>
     <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:LocalStack.Client.Contracts.ISession.CreateClientByInterface``1(System.Boolean)</Target>
+    <Left>lib/net11.0/LocalStack.Client.dll</Left>
+    <Right>lib/net11.0/LocalStack.Client.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
     <Target>M:LocalStack.Client.Enums.AwsServiceEndpointMetadata.ByPort(System.Int32)</Target>
     <Left>lib/net11.0/LocalStack.Client.dll</Left>
     <Right>lib/net11.0/LocalStack.Client.dll</Right>
@@ -332,6 +346,13 @@
   </Suppression>
   <Suppression>
     <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:LocalStack.Client.Contracts.ISession.CreateClientByInterface``1(System.Boolean)</Target>
+    <Left>lib/net472/LocalStack.Client.dll</Left>
+    <Right>lib/net472/LocalStack.Client.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
     <Target>M:LocalStack.Client.Enums.AwsServiceEndpointMetadata.ByPort(System.Int32)</Target>
     <Left>lib/net472/LocalStack.Client.dll</Left>
     <Right>lib/net472/LocalStack.Client.dll</Right>
@@ -445,6 +466,13 @@
   <Suppression>
     <DiagnosticId>CP0002</DiagnosticId>
     <Target>M:LocalStack.Client.Contracts.ISession.CreateClientByInterface(System.Type,System.Boolean)</Target>
+    <Left>lib/netstandard2.0/LocalStack.Client.dll</Left>
+    <Right>lib/netstandard2.0/LocalStack.Client.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:LocalStack.Client.Contracts.ISession.CreateClientByInterface``1(System.Boolean)</Target>
     <Left>lib/netstandard2.0/LocalStack.Client.dll</Left>
     <Right>lib/netstandard2.0/LocalStack.Client.dll</Right>
     <IsBaselineSuppression>true</IsBaselineSuppression>

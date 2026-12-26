@@ -26,8 +26,8 @@ public sealed class DifferentialCompatibilityTests(DifferentialRun run) : IClass
     {
         Assert.StartsWith("3.0.0+", run.Version30.Versions["localStackClient"], StringComparison.Ordinal);
         Assert.StartsWith("3.0.0+", run.Version30.Versions["localStackClientExtensions"], StringComparison.Ordinal);
-        Assert.StartsWith("3.1.", run.Version31.Versions["localStackClient"], StringComparison.Ordinal);
-        Assert.StartsWith("3.1.", run.Version31.Versions["localStackClientExtensions"], StringComparison.Ordinal);
+        Assert.StartsWith("4.0.", run.Version31.Versions["localStackClient"], StringComparison.Ordinal);
+        Assert.StartsWith("4.0.", run.Version31.Versions["localStackClientExtensions"], StringComparison.Ordinal);
         foreach (string key in new[] { "awsSdkCore", "awsSdkSetup", "awsSdkServices", "framework", "targetFramework" })
         {
             Assert.Equal(run.Version30.Versions[key], run.Version31.Versions[key]);

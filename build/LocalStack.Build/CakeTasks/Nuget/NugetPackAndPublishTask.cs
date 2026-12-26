@@ -13,7 +13,7 @@ public sealed class NugetPackAndPublishTask : FrostingTask<BuildContext>
         BuildContext.ValidateArgument("package-id", context.PackageId);
         ConsoleHelper.WriteRule("Pack & Publish Pipeline");
 
-        string effectiveVersion = context.GetEffectivePackageVersion(context.PackageId);
+        string effectiveVersion = context.EffectivePackageVersion;
         ConsoleHelper.WriteInfo($"Using consistent version: {effectiveVersion}");
 
         ConsoleHelper.WriteProcessing("Step 1: Creating package...");

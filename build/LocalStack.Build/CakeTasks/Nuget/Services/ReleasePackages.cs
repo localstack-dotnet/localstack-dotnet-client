@@ -9,7 +9,7 @@ internal sealed class ReleasePackages(BuildContext context)
     /// <summary>Throws when a version, a file, a commit or the dependency between the two packages is wrong.</summary>
     internal void Check(string version, string commit)
     {
-        CheckDeclaredVersions(version);
+        CheckDeclaredVersion(version);
         CheckFiles(version);
 
         foreach (string packageId in context.PackageIdProjMap.Keys)
@@ -52,18 +52,14 @@ internal sealed class ReleasePackages(BuildContext context)
     private static XElement? Descendant(XElement metadata, string name) =>
         metadata.Descendants().FirstOrDefault(element => string.Equals(element.Name.LocalName, name, StringComparison.Ordinal));
 
-    private void CheckDeclaredVersions(string version)
+    private void CheckDeclaredVersion(string version)
     {
         string release = version.Split('-')[0];
+        string declared = context.DeclaredPackageVersion;
 
-        foreach (string packageId in context.PackageIdProjMap.Keys)
+        if (!string.Equals(declared, release, StringComparison.Ordinal))
         {
-            string declared = context.GetDeclaredVersion(packageId);
-
-            if (!string.Equals(declared, release, StringComparison.Ordinal))
-            {
-                throw new CakeException($"The release asks for {version}, and Directory.Build.props says {declared} for {packageId}.");
-            }
+            throw new CakeException($"The release asks for {version}, and Directory.Build.props says {declared}.");
         }
     }
 

@@ -84,5 +84,5 @@ Keep a short record in the change or release discussion; links to existing run e
 - [ ] Generated service list, package-reference changes, functional scenarios, and known coverage gaps.
 - [ ] Chosen image matrix and auth/entitlement decision where applicable; exact tested scope and any omitted legs.
 - [ ] Commands and outcomes at each test layer; safe-command prerequisites checked under quality gates.
-- [ ] Independent package versions, changelog, README consistency if edited, and actual feed/channel verification.
+- [ ] One version for both packages, changelog, README consistency if edited, and actual feed/channel verification.
 - [ ] Actual consumer dependencies discovered; rollout results and untested consumers recorded.

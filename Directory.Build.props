@@ -5,8 +5,8 @@
         <Owners>LocalStack.NET</Owners>
         <PackageProjectUrl>https://github.com/localstack-dotnet/localstack-dotnet-client</PackageProjectUrl>
         <PackageIcon>localstack-dotnet-square.png</PackageIcon>
-        <PackageMainVersion>4.0.0</PackageMainVersion>
-        <PackageExtensionVersion>4.0.0</PackageExtensionVersion>
+        <!-- Both packages are always released together, with this version. -->
+        <LocalStackPackagesVersion>4.0.0</LocalStackPackagesVersion>
         <IncludeSymbols>true</IncludeSymbols>
         <SymbolPackageFormat>snupkg</SymbolPackageFormat>
         <LangVersion>15.0</LangVersion>

@@ -44,13 +44,13 @@ public sealed class SummaryTask : FrostingTask<BuildContext>
 
             foreach (string packageId in context.PackageIdProjMap.Keys)
             {
-                string version = context.GetEffectivePackageVersion(packageId);
+                string version = context.EffectivePackageVersion;
                 content.AppendLine(CultureInfo.InvariantCulture, $"  • [cyan]{packageId}[/] [yellow]v{version}[/]");
             }
         }
         else
         {
-            string version = context.GetEffectivePackageVersion(context.PackageId);
+            string version = context.EffectivePackageVersion;
             content.AppendLine(CultureInfo.InvariantCulture, $"[bold]📦 Package:[/] [cyan]{context.PackageId}[/]");
             content.AppendLine(CultureInfo.InvariantCulture, $"[bold]🏷️  Version:[/] [yellow]{version}[/]");
             content.AppendLine(CultureInfo.InvariantCulture, $"[bold]🎯 Target:[/] [blue]{context.PackageSource}[/]");
@@ -92,13 +92,13 @@ public sealed class SummaryTask : FrostingTask<BuildContext>
         {
             foreach (string packageId in context.PackageIdProjMap.Keys)
             {
-                string version = context.GetEffectivePackageVersion(packageId);
+                string version = context.EffectivePackageVersion;
                 content.AppendLine(GetInstallCommand(packageId, version, context.PackageSource));
             }
         }
         else
         {
-            string version = context.GetEffectivePackageVersion(context.PackageId);
+            string version = context.EffectivePackageVersion;
             content.AppendLine(GetInstallCommand(context.PackageId, version, context.PackageSource));
         }
 
@@ -140,7 +140,7 @@ public sealed class SummaryTask : FrostingTask<BuildContext>
             string targetFrameworks = context.GetPackageTargetFrameworks(context.PackageId);
             table.AddRow("Target Frameworks", targetFrameworks);
 
-            string version = context.GetEffectivePackageVersion(context.PackageId);
+            string version = context.EffectivePackageVersion;
             string downloadUrl = PackageOperations.GetDownloadUrl(context.PackageSource, context.PackageId, version);
             table.AddRow("Download URL", downloadUrl);
         }

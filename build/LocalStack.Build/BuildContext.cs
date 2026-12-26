@@ -13,9 +13,8 @@ public sealed class BuildContext : FrostingContext
 
     private readonly ProjectEvaluator _projects;
 
-    // Cached package versions to ensure consistency across pack/publish operations
-    private string? _clientPackageVersion;
-    private string? _extensionsPackageVersion;
+    // Kept, because a development version holds the time of day when git gives no commit.
+    private string? _effectivePackageVersion;
 
     public BuildContext(ICakeContext context) : base(context)
     {
@@ -124,43 +123,11 @@ public sealed class BuildContext : FrostingContext
 
     public string LocalStackNetFrameworkTargetFramework => _projects.GetProperty(LocalStackClientProjFile, "LocalStackNetFrameworkTargetFramework");
 
-    /// <summary>
-    /// Gets the effective package version for LocalStack.Client package.
-    /// This value is cached to ensure consistency across pack and publish operations.
-    /// </summary>
-    public string GetClientPackageVersion()
-    {
-        return _clientPackageVersion ??= UseDirectoryPropsVersion
-            ? CreateDevelopmentVersion("PackageMainVersion")
-            : PackageVersion;
-    }
+    /// <summary>The version that this run gives to both packages.</summary>
+    public string EffectivePackageVersion => _effectivePackageVersion ??= UseDirectoryPropsVersion ? CreateDevelopmentVersion() : PackageVersion;
 
-    /// <summary>
-    /// Gets the effective package version for LocalStack.Client.Extensions package.
-    /// This value is cached to ensure consistency across pack and publish operations.
-    /// </summary>
-    public string GetExtensionsPackageVersion()
-    {
-        return _extensionsPackageVersion ??= UseDirectoryPropsVersion
-            ? CreateDevelopmentVersion("PackageExtensionVersion")
-            : PackageVersion;
-    }
-
-    /// <summary>
-    /// Gets the effective package version for the specified package ID.
-    /// This method provides a unified interface for accessing cached package versions.
-    /// </summary>
-    /// <param name="packageId">The package ID (LocalStack.Client or LocalStack.Client.Extensions)</param>
-    /// <returns>The cached package version</returns>
-    public string GetEffectivePackageVersion(string packageId)
-    {
-        return packageId switch
-        {
-            LocalStackClientProjName => GetClientPackageVersion(),
-            LocalStackClientExtensionsProjName => GetExtensionsPackageVersion(),
-            _ => throw new ArgumentException($"Unknown package ID: {packageId}", nameof(packageId)),
-        };
-    }
+    /// <summary>The version that Directory.Build.props declares for both packages.</summary>
+    internal string DeclaredPackageVersion => _projects.GetProperty(LocalStackClientProjFile, "LocalStackPackagesVersion");
 
     public static void ValidateArgument(string argumentName, [NotNull] string? argument)
     {
@@ -195,19 +162,15 @@ public sealed class BuildContext : FrostingContext
         return string.Join(", ", frameworks);
     }
 
-    /// <summary>Returns the version that the project of a package declares, without the one of this run.</summary>
-    internal string GetDeclaredVersion(string packageId) => _projects.GetProperty(PackageIdProjMap[packageId], "Version");
-
-    private string CreateDevelopmentVersion(string versionProperty)
+    private string CreateDevelopmentVersion()
     {
         ValidateArgument("default-branch", DefaultBranch);
         // An empty branch gives the label "g", which NuGet accepts.
         ValidateArgument("branch-name", BranchName);
 
-        string baseVersion = _projects.GetProperty(LocalStackClientProjFile, versionProperty);
         string label = DevelopmentVersion.GetLabel(BranchName, DefaultBranch);
         string commitSha = new GitCommit(this).ReadShortSha();
 
-        return DevelopmentVersion.Create(baseVersion, label, DateTime.UtcNow, commitSha);
+        return DevelopmentVersion.Create(DeclaredPackageVersion, label, DateTime.UtcNow, commitSha);
     }
 }

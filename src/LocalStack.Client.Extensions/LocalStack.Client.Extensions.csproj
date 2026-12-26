@@ -5,7 +5,7 @@
         <IsAotCompatible>$(IsLocalStackModernTarget)</IsAotCompatible>
         <AssemblyName>LocalStack.Client.Extensions</AssemblyName>
         <RootNamespace>LocalStack.Client.Extensions</RootNamespace>
-        <Version>$(PackageExtensionVersion)</Version>
+        <Version>$(LocalStackPackagesVersion)</Version>
 
         <Title>LocalStack.NET Client</Title>
         <Description>

@@ -10,7 +10,7 @@
 		<Description>
 			This is an easy-to-use .NET client for LocalStack. The client library provides a thin wrapper around aws-sdk-net which automatically configures the target endpoints to use LocalStack for your local cloud application development.
 		</Description>
-		<Version>$(PackageMainVersion)</Version>
+		<Version>$(LocalStackPackagesVersion)</Version>
 		<PackageTags>aws-sdk, localstack, client-library, dotnet, dotnet-core</PackageTags>
 		<PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
 		<PackageReadmeFile>README.md</PackageReadmeFile>

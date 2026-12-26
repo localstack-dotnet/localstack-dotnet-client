@@ -15,7 +15,7 @@ internal static class PackageOperations
     /// <param name="packageId">The package identifier</param>
     public static void PackSinglePackage(BuildContext context, string packageId)
     {
-        string effectiveVersion = context.GetEffectivePackageVersion(packageId);
+        string effectiveVersion = context.EffectivePackageVersion;
         string packageTargetFrameworks = context.GetPackageTargetFrameworks(packageId);
 
         ConsoleHelper.WritePackageInfoTable(packageId, effectiveVersion, packageTargetFrameworks, context.BuildConfiguration, context.PackageSource);
@@ -40,7 +40,7 @@ internal static class PackageOperations
     /// <param name="packageId">The package identifier</param>
     public static void PublishSinglePackage(BuildContext context, string packageId)
     {
-        string effectiveVersion = context.GetEffectivePackageVersion(packageId);
+        string effectiveVersion = context.EffectivePackageVersion;
         string packageTargetFrameworks = context.GetPackageTargetFrameworks(packageId);
 
         ValidatePublishInputs(context, packageId);

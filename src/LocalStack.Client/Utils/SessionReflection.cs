@@ -107,7 +107,7 @@ public class SessionReflection : ISessionReflection
             throw new ArgumentNullException(nameof(amazonServiceClient));
         }
 
-        // An explicit endpoint stays (ADR 0005): the RegionEndpoint setter would clear ServiceURL, and the client would leave it.
+        // An explicit endpoint stays: the RegionEndpoint setter would clear ServiceURL, and the client would leave it.
         if (amazonServiceClient.Config is ClientConfig { ServiceURL: { Length: > 0 } } explicitConfig)
         {
 #if NET10_0_OR_GREATER

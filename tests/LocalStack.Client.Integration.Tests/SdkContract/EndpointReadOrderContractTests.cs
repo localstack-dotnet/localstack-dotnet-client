@@ -189,7 +189,7 @@ public sealed class EndpointReadOrderContractTests : IDisposable
     public void B_Reading_ServiceURL_Before_The_Constructor_Should_Still_Lose_The_Standard_Endpoint(string source)
     {
         // The SDK behavior the library must avoid. If this row fails, the SDK no longer drops the endpoint: review the
-        // read-order note in EndpointPolicy.Apply and ADR 0005.
+        // read-order note in EndpointPolicy.
         UseStandardEndpoint(source, ambientRegion: true);
         var config = new AmazonS3Config { ForcePathStyle = true };
         Assert.Equal(StandardEndpoint + "/", config.ServiceURL);

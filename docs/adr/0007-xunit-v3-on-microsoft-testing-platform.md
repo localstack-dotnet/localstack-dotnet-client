@@ -1,5 +1,7 @@
 # Run every test project on xUnit v3 over Microsoft.Testing.Platform
 
+Date: 2026-11-29
+
 All test projects use xUnit v3 and run through Microsoft.Testing.Platform (MTP): `global.json` selects the MTP runner for `dotnet test`, and the projects reference the plain `xunit.v3` package. The one exception, explained below, is the Native AOT project, which references xUnit's AOT package `xunit.v3.aot`; that is a separate package for Native AOT, not a runner variant. No project references an `mtp-v1`, `mtp-v2` or `mtp-off` package variant directly. The repository has one test framework generation, one analyzer set and the runner both xUnit and Microsoft are moving to, instead of two xUnit generations on two runners.
 
 ## Decision

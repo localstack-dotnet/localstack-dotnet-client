@@ -1,14 +1,182 @@
-# Quality gates and safe commands
+# Engineering Quality Gates
 
-Date: 2026-12-19
+Date: 2026-12-26
 
-The test projects use xUnit v3 on Microsoft.Testing.Platform (MTP), and Cake Frosting build tasks run them. [`global.json`](../../global.json) selects the MTP runner for `dotnet test`, so `dotnet test` takes a project through `--project`, and a run that selects no test fails with exit code 8 instead of passing ([ADR 0007](../adr/0007-xunit-v3-on-microsoft-testing-platform.md)). A command's success is evidence only for the projects, target frameworks, and dependencies it actually exercised. The [workflow YAML](../../.github/workflows/) owns CI triggers; [project files](../../tests/) and [Cake tasks](../../build/LocalStack.Build/CakeTasks/) own the runner mechanics.
+Canonical quality policy for product code, generated output, build tooling, tests, analyzers,
+performance evidence, and completion claims.
+
+## Assurance posture
+
+The repository is defensive and fail-closed by default. Guard public preconditions and local
+representability, assert internal invariants, and fail loudly rather than guess. Do not turn that
+posture into a second validator for rules that the AWS SDK or the emulator owns.
+
+Assurance intensity follows blast radius:
+
+1. The shipped packages receive the strongest endpoint, region, credentials, multi-TFM, and behavioral
+   evidence.
+2. Generated output is protected by the analyzer wall, tests of the generator, and a consumer that is built
+   from the packages.
+3. Build tooling internals receive targeted evidence for their actual consumers and known
+   lossy seams. Every additional mechanism must name a consumer or a concrete failure it prevents.
+
+The testing posture is deliberately strict: observation-based gates, deterministic tests, fakes
+only for published contracts, xUnit on Microsoft.Testing.Platform, real emulators where the request
+is the product, and three operating systems. A flaky test is fixed at its root cause. It is never
+retried, given a wider bound, or quarantined.
+
+## Analyzer policy
+
+The analyzer wall is fail-closed and final. The build owns compiler, SDK CA, third-party analyzer, and
+source-generator diagnostics. Do not relitigate or broadly weaken it to make a change pass. Redundant
+rules are deliberate where their coverage differs or supplies defense in depth. When a rule misfires on
+valid code, use a narrowly scoped per-rule arbitration comment that names the winning rule or contract;
+never roll back the policy globally. A suppression of any kind follows the
+[suppression policy](slop-review.md#suppression-policy).
+
+- `LangVersion=15.0` is a deliberate numeric pin. Never replace it with `latest`.
+- C# 15 on net472 and netstandard2.0 is unsupported by the platform documentation but deliberate
+  repository practice. Future language changes move the numeric pin intentionally.
+- Analyzer package currency is manual. Since SDK 9, the build does not warn reliably when the
+  pinned NetAnalyzers package falls behind the SDK; deliberate analyzer-package updates own that
+  comparison explicitly.
+- Repository-wide analyzer packages inherit into every project, and global warning escalation has
+  no `WarningsNotAsErrors` escape.
+- Product code uses `ConfigureAwait(false)`, enforced by CA2007 and MA0004. Tests are exempt from both
+  rules.
+- NuGet's audit runs at restore, over transitive packages in every project and target framework
+  (`NuGetAuditMode` in `Directory.Build.props`), and its findings fail the build.
+  `dotnet list package --vulnerable --include-transitive` can report vulnerable packages and still exit
+  with code 0: read the report.
+
+## Completion gate
+
+"Builds" and "works" are different claims. A change is complete when the CI its pull request
+triggers is green: the lint job, the three operating-system legs, the Native AOT jobs and the test
+reports run every step listed below. Which changes skip those jobs, and what a merge requires, are in
+[workflow](workflow.md#commits-and-ci).
+
+Before a pull request opens, run the local check from the repository root. It catches failures
+before they cost a CI run. A current handoff may add scope-specific checks but cannot weaken it.
+
+1. The static steps: the Release build with every analyzer, Slopwatch, and the check that the service list
+   matches the ledger.
+2. Every test that needs no container, on every target framework that the host runs.
+3. The functional scenarios of the emulators, when the change touches client creation, endpoints, regions
+   or credentials.
+4. The Native AOT executable and the package consumer, when the change touches packaging, trimming,
+   publishing, the generator or a creation path that they qualify.
+5. `dotnet pack` for both packages, when the change touches the public API or a dependency. It compares
+   them with the last published release.
+
+```bash
+./build.sh --target build
+./build.sh --target check-source
+./build.sh --target check-catalog
+./build.sh --target tests --skipFunctionalTest true --exclusive
+```
+
+On Windows, use `.\build.ps1` in place of `./build.sh`. `--exclusive` runs the target without its
+dependencies, so the tests use the build of the first step.
+
+The functional scenarios need Docker. The first command leaves out the image that needs a token; the
+second runs everything:
+
+```bash
+./build.sh --target tests --skipFunctionalTest false --skipAuthenticatedFunctionalTest true --exclusive
+./build.sh --target tests --skipFunctionalTest false --exclusive
+```
+
+The full gate, with the other operating systems, runs in CI. It runs locally only when a handoff asks for
+it or a CI failure needs reproducing. Any local test run, check or gate, runs on an otherwise idle machine: several tests have wall-clock
+bounds, and a concurrent build, package install or second gate on the same machine can turn them red
+without any change to the code. A red result is recorded before any rerun.
+
+A change limited to Markdown, `LICENSE`, and the files under `.github/` other than build inputs
+(workflows, issue and pull request templates) needs no local check. CI does not check documents, so
+such a change gets a check of its links, its claims against the source, and the equality of the README
+copies.
+
+A fresh clone or worktree is prepared once before its first local check or gate: `dotnet tool restore`
+makes the repository's local tools, Slopwatch among them, available.
+
+A failed, skipped, weakened, or unrun gate must be reported honestly. Report the actual command, target
+frameworks, revision, emulator images and result. Neither a badge nor a fixed test count in prose proves
+that a revision passed.
+
+Agent sessions also get Slopwatch's verdict while they edit. A Claude Code `PostToolUse` hook in
+`.claude/settings.json` and an opencode plugin in `.opencode/plugins/slopwatch-gate.ts` both run
+the manifest's Slopwatch in `--hook` mode after every file edit, and hand its report to the model.
+That report covers every uncommitted change, so an earlier violation keeps reappearing until it is
+fixed. Neither one blocks the edit or replaces the gate above.
+
+### What CI runs
+
+The [main workflow](../../.github/workflows/ci-cd.yml) runs these jobs for a push to `master` or
+`release/**`, and for a pull request to `master`, `release/**` or `feature/*`:
+
+| Job | What it does |
+|---|---|
+| Changes | Says whether a pull request changes anything except Markdown and `LICENSE`. If not, only CI result follows |
+| Lint | Builds with the analyzers, then runs `check-source` and `check-catalog` |
+| Build & Test, for Windows, Linux and macOS | Builds without the analyzers, runs the tests and uploads the results. Only Linux runs the functional tests |
+| Native AOT Tests | Publishes and runs the Native AOT executables, then the consumer of the packed packages, on Windows and Linux |
+| Test report, for each system | Compares the test runs with the committed list and shows the results on the run page. Only this job reads the badge key |
+| CI result | Passes when every job that the change needs has passed |
+| Continuous Deployment | Publishes the preview after all jobs above it |
+
+The build is the semantic analyzer wall: it runs once in CI, in the lint job. The three OS legs build with
+`RunAnalyzers=false`, because every OS compiles the same sources for the same targets.
+
+Each CI test run is asserted against the committed [`test-runs.txt`](../../.github/test-runs.txt): the
+report job fails unless every project and target framework that the list has for the system left a result
+file, with no unexpected one. A run that executes no test fails by itself. The list is deliberately
+explicit rather than derived — it cannot shrink together with the coverage it guards — so adding or
+removing a test project or a test target framework updates it in the same change.
+
+The test step has a limit of 30 minutes that the runner enforces, so a hung test host fails its step
+instead of holding the job.
+
+**When GitHub has no macOS runner,** CI result passes with a warning, and no preview is published. Run the
+tests on a Mac, or rerun the job, before the merge. A macOS job that had a runner and did not finish fails
+CI result.
+
+**The functional tests in CI** read the organization secret `LOCALSTACK_AUTH_TOKEN`. A pull request that
+cannot read it (from a fork or from Dependabot) leaves out the tests that need it, through the Cake flag,
+and writes a warning. A push without the secret still runs them, so it fails instead of passing. LocalStack
+expects a workspace CI Auth Token in CI, not a developer's personal token.
+
+**The Native AOT jobs** publish and run both modern targets on `windows-latest` and `ubuntu-22.04`. Linux
+waits for LocalStack 4.14.0 and sets `LOCALSTACK_NATIVE_AOT_HOST`, which the live cases need. The same job
+packs both packages and publishes [`LocalStack.Client.PackageConsumer.Tests`](../../tests/LocalStack.Client.PackageConsumer.Tests/)
+from them with a fresh NuGet cache. That project is outside the solution and isolated from the repository's
+build settings, so it proves that the generator reaches a consumer through the package. The jobs qualify the
+[Native AOT boundary](../architecture/platform-and-packaging.md#native-aot-and-trimming), not every service.
+
+## Package compatibility
+
+`dotnet pack` compares each package with the last published release, which
+`LocalStackPackageValidationBaselineVersion` in `Directory.Build.props` names, and checks that the target
+frameworks are compatible with each other. The Native AOT jobs pack every code change, and the release's
+pack is the final check. Suppressions answer the current baseline only: the change that moves the baseline
+to a new release removes every suppression that release already shipped, and a project with none keeps no
+`CompatibilitySuppressions.xml`. A break needs a major version and the maintainer's decision; a suppression
+between two target frameworks of one package is never accepted.
+
+For registration changes, compare public signatures, descriptors and behavior with Setup, then compile representative application calls against the packed assets. Include positional null and default arguments, named options, typed callbacks and the existing aliases. Check C# 12 separately from C# 13 and the contributor compiler; a reflection comparison cannot detect ambiguous source calls. See [registering clients](../../README.md#registering-clients).
+
+For each proposed `AWSSDK.S3` package change, confirm the version actually resolved and run `S3BucketRegionTests` against that version. The version that `LocalStack.Client` compiles against is another one: it stays at the newest S3 whose `AWSSDK.Core` minimum is not above the package's own ([ADR 0005](../adr/0005-endpoint-precedence-and-signing-region.md)).
+
+## Test layers
+
+A command's success is evidence only for the projects, target frameworks, and dependencies it actually
+exercised.
 
 | Test layer | What it checks | Infrastructure |
 | --- | --- | --- |
 | Core and Extensions unit tests | Configuration, session and DI behavior | No LocalStack container |
 | Integration tests | AWS SDK client construction and configuration across many services | No LocalStack API calls in the broad client-creation checks |
-| AWS SDK endpoint contract (in Integration tests) | The AWS SDK alone, without `Session`: how a plain `AmazonS3Config` or `AmazonIotDataConfig` resolves `ServiceURL` from `AWS_ENDPOINT_URL_<SERVICE>`, `AWS_ENDPOINT_URL`, profile endpoints and the ignore switches, including an empty value, which the [endpoint precedence](../adr/0005-endpoint-precedence-and-signing-region.md) relies on. `EndpointReadOrderContractTests` adds the read order: a plain configuration keeps an AWS-standard endpoint unless its `ServiceURL` is read before the constructor with no explicit region (row B), and every library creation path keeps it through the constructor, checked on the endpoint the client resolves. A failing row B means the SDK changed how it preserves a lazily resolved endpoint, so recheck the read order in `Session.ApplyEndpoint`; a failing library row means a creation path can drop the endpoint and send requests to AWS. The scheduled AWS SDK canary runs them against the newest SDK | No container. The assembly fixture pins SDK profile defaults to temporary files and disables ambient endpoint settings for ordinary client creation tests. Endpoint contract cases clear that SDK switch and isolate endpoint settings in a non-parallel collection, then restore the process variables. |
+| AWS SDK endpoint contract (in Integration tests) | The AWS SDK alone, without `Session`: how a plain `AmazonS3Config` or `AmazonIotDataConfig` resolves `ServiceURL` from `AWS_ENDPOINT_URL_<SERVICE>`, `AWS_ENDPOINT_URL`, profile endpoints and the ignore switches, including an empty value, which the [endpoint precedence](../adr/0005-endpoint-precedence-and-signing-region.md) relies on. `EndpointReadOrderContractTests` adds the read order: a plain configuration keeps an AWS-standard endpoint unless its `ServiceURL` is read before the constructor with no explicit region (row B), and every library creation path keeps it through the constructor, checked on the endpoint the client resolves. A failing row B means the SDK changed how it preserves a lazily resolved endpoint, so recheck the read order in `EndpointPolicy.Apply`; a failing library row means a creation path can drop the endpoint and send requests to AWS. The scheduled AWS SDK canary runs them against the newest SDK | No container. The assembly fixture pins SDK profile defaults to temporary files and disables ambient endpoint settings for ordinary client creation tests. Endpoint contract cases clear that SDK switch and isolate endpoint settings in a non-parallel collection, then restore the process variables. |
 | Shared functional scenarios | Selected S3, SQS, SNS, DynamoDB, SNS-to-SQS, and CloudFormation operations; see the matrix below. Each family also runs as a `*ServiceUrlScenario*` class with `LocalStack:Config:UseServiceUrl` on, the explicit-endpoint lane | Testcontainers using the two LocalStack images and the Floci image pinned in [`TestConstants`](../../tests/LocalStack.Client.Functional.Tests/TestConstants.cs) ([image policy](maintenance-playbook.md#3-select-the-image-and-authentication-matrix)) |
 | Identical dual configuration (required by Aspire Hosting 17.0) | DI and `SessionStandalone` clients plus a parameterless AWS SDK client read a separately seeded S3 bucket; both the selected factory and a parameterless SNS client must create a topic whose ARN identifies `eu-central-1` | The same three emulator collection fixtures |
 | Endpoint precedence | Twelve cases (P1 to P12) for DI and `SessionStandalone` clients: AWS-standard endpoint settings, the `UseServiceUrl` setting, empty and ignored settings, FIPS and dual-stack, with an ambient `AWS_REGION` that must not sign. Each probe container runs its case with the setting off and on; P8 takes the setting from its environment. Each case checks the client configuration, which emulator received the S3 and SNS requests, the SNS topic ARN's region, and for P1, P8 and P9 the presigned URL's host and credential scope | The same three emulator collection fixtures as emulator A, plus a token-free LocalStack 4.14.0 class fixture as emulator B on the same probe network |
@@ -56,42 +224,6 @@ After building, run `./build.sh --target tests --skipFunctionalTest false --func
 
 To test the check itself on Linux, run `./build.sh --target build`, then `sh build/scripts/test-functional-egress.sh`. The script exercises Cake with a fake `strace` and needs no network, Docker, or credentials. The Linux test job runs it after the build.
 
-## Evidence and CI
-
-Run `./build.sh --target check-source` (or `./build.ps1 --target check-source` on Windows) for code, project and test changes. This Cake task restores Slopwatch from the repository manifest and fails on new warnings as well as errors. The Lint job runs the same task. Review each retained finding against the [slop review rubric](slop-review.md); a clean scan does not establish that the tests ran.
-
-Select the assertion by the [risk of the change](testing-style.md). For a documentation-only diff, render the affected documents, validate links and anchors, and exercise any changed executable instruction. For code and build changes, report the actual target frameworks, runtime profiles, package inputs and omissions alongside the revision. Apply [diff review](slop-review.md) after checking those results.
-
-The repository-wide [`NuGetAuditMode`](../../Directory.Build.props) setting is `all`, so restore audits transitive packages in every project and target framework. `TreatWarningsAsErrors` in that file means audit findings can fail restore. `dotnet list package --vulnerable --include-transitive` can report vulnerable packages and still exit with code 0; read the report instead of treating that exit code as a clean audit.
-
-The [main CI workflow](../../.github/workflows/ci-cd.yml) runs these jobs for a push to `master` or `release/**`, and for a pull request to `master`, `release/**` or `feature/*`:
-
-| Job | What it does |
-| --- | --- |
-| Changes | Says whether a pull request changes anything except Markdown and `LICENSE`. If not, only CI result follows |
-| Lint | Builds with the analyzers, then runs `check-source` and `check-catalog` |
-| Build & Test, for Windows, Linux and macOS | Builds without the analyzers, runs the tests and uploads the results |
-| Native AOT Tests | See below |
-| Test report, for each system | Compares the test runs with [`test-runs.txt`](../../.github/test-runs.txt) and shows the results on the run page. Only this job reads the badge key |
-| CI result | Passes when every job that the change needs has passed |
-| Continuous Deployment | Publishes the preview after all jobs above it |
-
-- **Look at "CI result".** It reports for every pull request, also for one that changes only Markdown.
-- **When GitHub has no macOS runner,** CI result passes with a warning, and no preview is published. Run the tests on a Mac, or rerun the job, before the merge. A macOS job that had a runner and did not finish fails CI result.
-- **When you add or remove a test project or a target framework,** change `test-runs.txt` in the same pull request.
-
-A push that changes only Markdown starts no run. The [dependency-review workflow](../../.github/workflows/dependency-review.yml) runs for every eligible pull request. CI does not check documents: a documentation change needs local link, source-claim, and copy-consistency checks.
-
-In the main CI workflow only the Linux job runs functional tests. It installs `strace` and enables the functional egress check. Its test step receives the Actions secret `LOCALSTACK_AUTH_TOKEN`, an organization secret shared with this repository. A pull-request run that cannot read that secret (a fork, a Dependabot run without its own copy, or any run before the secret exists) excludes the token-gated tests through the Cake flag and writes a workflow warning. A push run without the secret still runs them, so it fails at the fixture instead of passing. LocalStack expects a workspace CI Auth Token in CI, not a developer's personal token.
-
-CI's separate `native-aot-tests` job publishes/runs both targets on `windows-latest` (`win-x64`) and `ubuntu-22.04` (`linux-x64`). Linux waits for LocalStack 4.14.0 health and sets `LOCALSTACK_NATIVE_AOT_HOST`; live cases otherwise skip. The [project](../../tests/LocalStack.Client.NativeAot.Tests/LocalStack.Client.NativeAot.Tests.csproj) and pinned xUnit v3 AOT package define the runner; this lane qualifies the [Native AOT boundary](../architecture/platform-and-packaging.md#native-aot-and-trimming), not every service/deployment. The same job then packs both libraries into `artifacts/packages` and publishes [`LocalStack.Client.PackageConsumer.Tests`](../../tests/LocalStack.Client.PackageConsumer.Tests/) from those packages for every modern target framework with a fresh NuGet cache; that project is outside the solution and isolated from the repository's build props, so it proves the generator reaches a consumer through the package's `buildTransitive` target on both operating systems.
-
-For each proposed `AWSSDK.S3` package change, confirm the version actually resolved and run `S3BucketRegionTests` against that version. The version that `LocalStack.Client` compiles against is another one: it stays at the newest S3 whose `AWSSDK.Core` minimum is not above the package's own ([ADR 0005](../adr/0005-endpoint-precedence-and-signing-region.md)).
-
-For registration changes, compare public signatures, descriptors and behavior with Setup, then compile representative application calls against the packed assets. Include positional null and default arguments, named options, typed callbacks and the existing aliases. Check C# 12 separately from C# 13 and the contributor compiler; a reflection comparison cannot detect ambiguous source calls. See [registering clients](../../README.md#registering-clients).
-
-On pushes to the default branch (`master`; not `release/**`), each test report job posts its counts to [BadgeSmith](https://github.com/localstack-dotnet/badge-smith) (`api.localstackfor.net`), signed with the organization's `TESTDATASECRET`; the step is `continue-on-error`, so a rejected post does not fail CI. Neither a badge nor a fixed test count in prose proves that the current revision passed. Report the actual command, target frameworks, result, and any tests deliberately not run. Do not infer NuGet publication, Native AOT support, or full LocalStack service behavior from a successful build or client-construction test.
-
 ## The AWS SDK canary
 
 The [canary workflow](../../.github/workflows/aws-sdk-canary.yml) says early when AWS changes something that the library depends on. It restores and builds the solution with the newest 4.x of `AWSSDK.Core`, `AWSSDK.Extensions.NETCore.Setup` and `AWSSDK.S3`, and without Extensions' floor overrides. Then it runs every test that needs no container on the modern frameworks, on Linux:
@@ -104,3 +236,12 @@ The [canary workflow](../../.github/workflows/aws-sdk-canary.yml) says early whe
 - **A red canary** means that AWS moved, when the normal CI is green on the same commit. It stops no pull request and no preview, because it is a workflow of its own.
 - **When it runs:** every day on the default branch, and on each push to `release/**`. GitHub runs a schedule from the default branch only. The daily run therefore tests the last release, and the next one is tested only when something is pushed to it or somebody starts the workflow by hand.
 - **What it leaves out:** the functional, Native AOT, package-consumer and `net472` tests. The comparison with 3.0 runs on `net10.0` only, not on `net11.0`. It publishes nothing.
+
+## Performance
+
+Performance is a standing concern weighted by artifact. Shipped hot paths target speed and zero
+avoidable allocation; tooling also avoids obvious redundant parsing, copying, buffering, and
+enumeration. Do not speculate: performance claims are settled by benchmarks.
+
+Performance changes carry exact before/after evidence, from one environment, with allocation as the primary
+comparison. Intentional contract costs are not disguised as optimization opportunities.

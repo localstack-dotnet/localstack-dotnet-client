@@ -1,5 +1,7 @@
 # Test Floci as a backend without vendor-specific product code
 
+Date: 2026-11-29
+
 Floci, a token-free AWS emulator, is a tested backend of this library: the shared functional matrix runs every common scenario against legacy LocalStack, current LocalStack and Floci, and any public support statement follows those results. The product code gets no Floci-specific code and no option that names an emulator. On the wire Floci presents the contract the library already uses, so the only thing that differs between backends is the container under test.
 
 ## What "tested backend" means

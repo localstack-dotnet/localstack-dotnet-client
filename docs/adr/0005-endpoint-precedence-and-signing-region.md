@@ -1,5 +1,7 @@
 # AWS standard endpoint settings win for the endpoint; the signing region stays with the Client
 
+Date: 2026-12-26
+
 When the AWS SDK resolves a standard endpoint for a client the library builds, that endpoint is used and the library's proxy stays out of that client. The signing region comes from the library's configured region, never from ambient AWS region settings; only a region set to blank, accepted only when `UseServiceUrl` is on, leaves it to the SDK. Endpoint and region are one decision because both defects it fixes ([#27](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/27) and the region defects found with it) come from two SDK mechanisms running side by side, and the same rule closes the S3 presigned-URL report ([#50](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/50)) for explicit endpoints.
 
 Terms are defined in the [glossary](../../GLOSSARY.md): *Client mode*, *standard endpoint setting*, *explicit endpoint*, *signing region*, *proxy*.

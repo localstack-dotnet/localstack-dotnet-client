@@ -166,9 +166,8 @@
     <PackageVersion Include="Cake.Frosting" Version="7.0.0" />
     <!-- Remove when Cake's IdentityModel dependency resolves a fix for GHSA-jhxf-6qff-p2jg. -->
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" Condition="'$(MSBuildProjectName)' == 'LocalStack.Build'" />
-    <!-- Test, sandbox and canary-track versions are independent of the Extensions package's consumer minimums, which its
-         project pins on the default track only. Keep the Microsoft.Extensions versions a coherent set: the canary track
-         resolves them as Extensions' own references, and a version below what a sibling requires fails restore (NU1605). -->
+    <!-- Keep the Microsoft.Extensions versions a coherent set: the canary track resolves them as Extensions' own references,
+         and a version below what a sibling requires fails restore (NU1605). -->
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Configuration" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="11.0.0" />
@@ -196,5 +195,23 @@
     <PackageVersion Include="Testcontainers.LocalStack" Version="4.17.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
     <PackageVersion Include="xunit.v3.aot" Version="4.0.3" />
+  </ItemGroup>
+
+  <!-- The minimums of the two packages: the lowest versions that they ask an application to have. They stand here and nowhere
+       else. A dependency refresh does not move them, and only the maintainer raises one. Every other version in this file is
+       what the repository builds and tests with. The canary track leaves them out, because a fixed minimum fails restore with
+       NU1605 as soon as the newest Setup requires more (Setup 4.1 needs DI.Abstractions 10.0.0 on net10.0). -->
+  <ItemGroup Condition="'$(AwsSetupTrack)' != 'latest' and '$(MSBuildProjectName)' == 'LocalStack.Client'">
+    <PackageVersion Update="AWSSDK.Core" Version="4.0.102.6" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(AwsSetupTrack)' != 'latest' and '$(MSBuildProjectName)' == 'LocalStack.Client.Extensions'">
+    <PackageVersion Update="AWSSDK.Extensions.NETCore.Setup" Version="4.0.102.4" />
+    <PackageVersion Update="Microsoft.Extensions.Configuration.Abstractions" Version="3.1.32" />
+    <PackageVersion Update="Microsoft.Extensions.Configuration.Binder" Version="3.1.32" />
+    <PackageVersion Update="Microsoft.Extensions.Logging.Abstractions" Version="3.1.32" />
+    <PackageVersion Update="Microsoft.Extensions.Options.ConfigurationExtensions" Version="3.1.32" />
+    <PackageVersion Update="Microsoft.Extensions.DependencyInjection.Abstractions" Version="3.1.32" />
+    <PackageVersion Update="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.0" Condition="'$(IsLocalStackModernTarget)' == 'true'" />
+    <PackageVersion Update="Microsoft.Extensions.Options" Version="8.0.2" />
   </ItemGroup>
 </Project>

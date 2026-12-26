@@ -14,7 +14,7 @@ The [glossary](../../GLOSSARY.md) defines the terms, the [client runtime](../arc
 - **The region does not follow the environment.** An endpoint variable expresses the same intent as the library's own endpoint; a region variable does not. With `AWS_REGION` in charge, a shell that happens to export it would sign the requests of every user for another region.
 - **The credentials do not follow the environment.** `UseLocalStack=true` means a local emulator, so the keys of a real profile never go there.
 - **The proxy stays the default** because it has worked for years, and because it keeps `RegionEndpoint` on the client.
-- **HTTPS never uses the proxy.** .NET asks a proxy for a tunnel then, and neither LocalStack nor Floci opens one.
+- **HTTPS never uses the proxy.** .NET asks a proxy for a tunnel then, and neither LocalStack nor Floci opens one. Even through a tunnel, TLS would check the certificate of the emulator against the name of the AWS host.
 - **The library asks the SDK whether a client accepts a region**, through `ClientConfig.Validate()`. A list of the services that do not would be incomplete with the next one.
 - **FIPS, dual-stack and host prefixes are off for an explicit endpoint.** AWS's endpoint rules reject the first two with a custom endpoint, and a prefix changes the host that the user configured.
 - **S3 buckets get the library's region.** With a `ServiceURL` the SDK takes the region of a new bucket from the endpoint's host or the environment. AWS calls that intended and recommends `BucketRegionName` in the request ([aws/aws-sdk-net#4608](https://github.com/aws/aws-sdk-net/issues/4608)), so the library sets it.

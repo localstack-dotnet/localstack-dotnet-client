@@ -8,9 +8,9 @@
 
 **API**
 
-- **Update both packages together.** `LocalStack.Client.Extensions` 3.0.x does not run with `LocalStack.Client` 4.0.
+- **Update both packages together, and recompile.** `LocalStack.Client.Extensions` 3.0.x does not run with `LocalStack.Client` 4.0. An assembly that was compiled against 3.0 and calls a method or constructor changed below fails with `MissingMethodException`, also when its code left the optional arguments out.
 - **`useServiceUrl` is a setting now, not a parameter.** The `bool useServiceUrl` overloads are gone from `Session`, `ISession` and the eight registration methods of Extensions. Set `LocalStack:Config:UseServiceUrl` (`ConfigOptions.UseServiceUrl`, default `false`); it applies to every client of the session or service collection. A custom `ISession` implements the four creation members without the parameter. In Visual Basic a call to `AddAwsService` can now bind to the AWS SDK's `AddAWSService`; call `AddAWSServiceLocalStack` there.
-- **The legacy per-service ports are gone.** Every endpoint uses `EdgePort`. Removed: `UseLegacyPorts` on `IConfigOptions`, `ConfigOptions` and `Constants`; `AwsServiceEndpointMetadata.Port` and `ByPort(int)`; `GetAwsServicePorts()` and `GetAwsServicePort(AwsService)` on `IConfig` and `Config`. The constructor `ConfigOptions(string, bool, bool, int)` is now `ConfigOptions(string, bool, int, bool useServiceUrl)`. A leftover `LocalStack:Config:UseLegacyPorts` key is ignored.
+- **The legacy per-service ports are gone.** Every endpoint uses `EdgePort`. Removed: `UseLegacyPorts` on `IConfigOptions`, `ConfigOptions` and `Constants`; `AwsServiceEndpointMetadata.Port` (also from its `ToString()`) and `ByPort(int)`; `GetAwsServicePorts()` and `GetAwsServicePort(AwsService)` on `IConfig` and `Config`. The constructor `ConfigOptions(string, bool, bool, int)` is now `ConfigOptions(string, bool, int, bool useServiceUrl)`. A leftover `LocalStack:Config:UseLegacyPorts` key is ignored.
 - **`AwsServiceEndpointMetadata.GetServiceUrl` without a port uses 4566**, not the former port of the service (4572 for S3).
 - **`NotSupportedClientException` is gone**, because the library no longer refuses a service. Remove the `catch` block or the reference and recompile: an assembly that was compiled against 3.0 and names the type fails with `TypeLoadException`.
 - **Two CLI names are the ones of the AWS CLI:** `AwsServiceEndpointMetadata.ElasticSearch.CliName` is `es` and `EventBridge.CliName` is `events`. Both names now occur twice in `All`, so `All.ToDictionary(x => x.CliName)` throws, and `All` is in the order of `AwsService`.
@@ -18,12 +18,12 @@
 
 **Clients with `UseLocalStack: true`** (with `false`, nothing changes; the README explains the [endpoint precedence](README.md#endpoint-precedence))
 
-- **An AWS-standard endpoint wins.** When the AWS SDK finds `AWS_ENDPOINT_URL_<SERVICE>`, `AWS_ENDPOINT_URL` or a profile's `endpoint_url` for a client, that client sends its requests there, without a proxy. 3.0 named that endpoint in the request and still sent it to the configured emulator ([#27](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/27)). An empty value counts as not set; in 3.0 it broke every request.
+- **An AWS-standard endpoint wins.** When the AWS SDK finds `AWS_ENDPOINT_URL_<SERVICE>`, `AWS_ENDPOINT_URL` or a profile's `endpoint_url` for a client, that client sends its requests there, without a proxy. 3.0 named that endpoint in the request and still sent it to the configured emulator ([#27](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/27)); with `useServiceUrl: true` it ignored the setting. An empty value now selects the configured emulator, and an empty `AWS_ENDPOINT_URL_<SERVICE>` does so even when `AWS_ENDPOINT_URL` names another endpoint. In 3.0 an empty value broke every request.
 - **`RegionName` signs every request.** 3.0 signed the requests of a client with a `ServiceURL` for `AWS_REGION`, the region of the profile or `us-east-1`. Only a blank `RegionName`, which needs `UseServiceUrl`, leaves the region to the SDK.
 - **An invalid `RegionName` throws in every mode.** A name that is not a valid host label, such as `bad_region`, gives an `AmazonClientException` when the client is created. 3.0 accepted it with `useServiceUrl: true`. An unknown but valid name is still accepted.
 - **S3 creates and deletes buckets in `RegionName` when the client has a `ServiceURL`.** 3.0 used `us-east-1` or the region of the environment. A request that chooses its own region is not changed.
 - **Service-URL mode has no proxy.** The client uses only its `ServiceURL`.
-- **`UseSsl: true` connects directly over HTTPS**, not through the proxy, which could not carry it. The emulator needs a TLS listener and a certificate that the client process trusts. See [HTTPS and certificate trust](README.md#https-and-certificate-trust).
+- **`UseSsl: true` connects directly over HTTPS**, not through the proxy, which could not carry it. The emulator needs a TLS listener and a certificate that the client process trusts. See [HTTPS and certificate trust](README.md#https-and-certificate-trust). The cross-region operations of RDS, Neptune and DocumentDB under [known issues](README.md#known-issues) now throw in this mode before they send.
 - **FIPS, dual-stack and host prefixes are off for a client with a `ServiceURL`**, because the AWS SDK rejects or changes a custom endpoint with them.
 - **A custom `IConfig` that returns null from `GetAwsServiceEndpoint` no longer refuses the service.** The client uses the host of `GetConfigOptions()`. To refuse a service, throw there.
 - **`ISessionReflection.SetClientRegion` keeps the endpoint of a client with a `ServiceURL`** and changes only the signing region. In 3.0 the client lost its `ServiceURL`.
@@ -33,7 +33,6 @@
 
 - `useServiceUrl: true` on a call: set `LocalStack:Config:UseServiceUrl` to `true`, or pass `new ConfigOptions(localStackHost, useSsl, edgePort, useServiceUrl: true)` to `SessionStandalone`.
 - The third positional argument of `ConfigOptions` is now `edgePort`. A literal `true` or `false` there no longer compiles, but `new ConfigOptions("h", false, default)` compiles and sets the port to `0`.
-- IoT Data Plane, IoT Jobs Data Plane and MediaStore Data need no setting any more.
 - A presigned S3 URL that must name the emulator needs `UseServiceUrl: true`, `UseSsl: true` or an AWS-standard endpoint such as `AWS_ENDPOINT_URL_S3` ([#50](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/50)).
 
 ### Added
@@ -41,13 +40,13 @@
 - A client for every service that the AWS SDK for .NET has a client for. One that this library does not list uses the configured host, scheme and port; 3.0 threw. An emulator without the service answers with an HTTP error. `AWSSDK.Signin` has a [known issue](README.md#known-issues), and Native AOT has a [limit](README.md#native-aot-and-trimming) for the `Type` overloads.
 - 56 more services in the list, 189 in total, from the [AWS Service Ledger](https://github.com/localstack-dotnet/aws-service-ledger/releases/tag/v1.1.0) v1.1.0. The text of each entry says which emulator lists the service. `AwsServiceEndpointMetadata.Lifecycle` says whether the AWS SDK for .NET still has a client for it (`Active` or `RemovedFromAwsSdk`). Existing names, numbers and service IDs stay.
 - A callback for each client (`IConfigurableSession` and the registration methods), factories for AWS options, `TryAddDefaultAwsOptions`, and keyed registrations on .NET 10 and 11. See [registering clients](README.md#registering-clients).
-- Clients that reject a region (IoT Data Plane, IoT Jobs Data Plane and MediaStore Data) get the service URL without a setting. 3.0 threw.
+- Clients that reject a region (IoT Data Plane, IoT Jobs Data Plane and MediaStore Data) get the service URL without a setting. 3.0 threw without `useServiceUrl: true`.
 - Both packages contain the XML texts of the public API, so an editor shows them.
 - Floci for AWS is a tested emulator: the same functional scenarios run on it and on LocalStack. See [emulators](README.md#emulators).
 
 ### Fixed
 
-- A client type whose private `serviceMetadata` field is null gives an `InvalidOperationException` that names the type. 3.0 returned null.
+- A client type that is read by reflection and whose private `serviceMetadata` field is null gives an `InvalidOperationException` that names the type. 3.0 returned null.
 
 ### Dependencies
 

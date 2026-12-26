@@ -27,7 +27,7 @@ The last group of [`Directory.Packages.props`](../../Directory.Packages.props) h
 - `Microsoft.Extensions.Options` has a minimum on the modern targets only, because Native AOT needs it.
 - On `net11.0` the package names fewer `Microsoft.Extensions` packages than on `net10.0`, because the SDK leaves out what the .NET 11 runtime brings itself.
 - The canary track (`AwsSetupTrack=latest`) leaves the minimums out, because the newest Setup can require more than they allow.
-- The tests run on the pinned versions and, in the canary, on the newest. The [package consumer project](../../tests/LocalStack.Client.PackageConsumer.Tests/) restores the packed packages with their minimums. No run covers every combination between them.
+- Both packages compile against their minimums. The tests run on the pinned versions and, in the canary, on the newest. No test runs with exactly the minimums, because the AWS service packages that the tests use ask for a newer `AWSSDK.Core`. That holds for the [package consumer project](../../tests/LocalStack.Client.PackageConsumer.Tests/) too.
 
 ## Native AOT and trimming
 
@@ -43,8 +43,8 @@ Without the fallback, a type that the registry does not know behaves like this:
 | --- | --- |
 | Read the service metadata | `InvalidOperationException` ("Invalid service type ...") |
 | Create the configuration | `InvalidOperationException` ("Sequence contains no matching element") |
-| Set S3 path style | Returns `false` |
-| Set the region | Sets `ClientConfig.RegionEndpoint` |
+| Set S3 path style | Works for the configuration of `AWSSDK.S3`; returns `false` for every other one |
+| Change the region | As under JIT: `AuthenticationRegion` for a client with a `ServiceURL`, else `ClientConfig.RegionEndpoint` |
 | Find the client of an interface | Not found: `AmazonClientException` |
 | Create the client of an implementation type | `NotSupportedException` |
 

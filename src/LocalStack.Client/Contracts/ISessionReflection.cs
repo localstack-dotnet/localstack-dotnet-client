@@ -1,5 +1,6 @@
 ﻿namespace LocalStack.Client.Contracts;
 
+/// <summary>Creates and changes AWS SDK types that a session knows only at run time.</summary>
 /// <remarks>
 /// A session decides the endpoint, the proxy and the signing region on the configuration that <see cref="CreateClientConfig(Type)" />
 /// returns, so an implementation returns a new one, sets none of the three on it, and does not read its <c>ServiceURL</c>.

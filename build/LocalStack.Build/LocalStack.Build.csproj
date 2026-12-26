@@ -10,6 +10,9 @@
 		<PackageReference Include="NuGet.Versioning" />
 	</ItemGroup>
 	<ItemGroup>
+		<InternalsVisibleTo Include="LocalStack.Build.Tests" />
+	</ItemGroup>
+	<ItemGroup>
 		<!-- The build reaches files through Cake's file system. -->
 		<AdditionalFiles Include="BannedSymbols.Build.txt" />
 	</ItemGroup>

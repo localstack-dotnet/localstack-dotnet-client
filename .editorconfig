@@ -707,13 +707,14 @@ dotnet_diagnostic.CS1591.severity = error
 # SECTION 14: GENERATED CODE
 # =============================================================================
 # The service list (*.g.cs) comes from the target generate-catalog, and check-catalog compares it.
-# None of this exempts compiler diagnostics - generated code must compile clean.
+# None of this exempts compiler diagnostics - generated code must compile clean. Winner: the generator.
 [*.{g.cs,generated.cs,designer.cs}]
 generated_code = true
 
 # =============================================================================
 # SECTION 15: TEST PROJECT OVERRIDES
 # =============================================================================
+# Winner: the tests. Nobody outside calls them, their names say what they prove, and the runner has no context to return to.
 [tests/**/*.cs]
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CS1591.severity = none
@@ -736,7 +737,7 @@ dotnet_diagnostic.MA0191.severity = none
 # The names of published tests stay
 dotnet_diagnostic.VSTHRD200.severity = none
 
-# Outside the packages the texts are for developers, and what they print are whole positive numbers
+# Outside the packages the texts are for developers, and what they print are whole positive numbers. Winner: the short text.
 [{tests,build}/**/*.cs]
 dotnet_diagnostic.MA0076.severity = none
 
@@ -832,7 +833,7 @@ dotnet_diagnostic.IDE0072.severity = none
 
 # A sample is read by people: its texts are English, its lines are short, and it shows every error.
 # Winner: the reader.
-[tests/sandboxes/**.cs]
+[tests/sandboxes/**/*.cs]
 dotnet_diagnostic.CA1031.severity = none
 dotnet_diagnostic.CA1303.severity = none
 dotnet_diagnostic.CA1848.severity = none

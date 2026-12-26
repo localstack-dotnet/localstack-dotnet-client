@@ -1,0 +1,13 @@
+# The test runs that CI must report: project, target framework (dots as dashes), and the systems that run it.
+# The "Test report" jobs fail when a run is missing here or missing in CI.
+LocalStack.Client.Extensions.Tests net10-0 Linux macOS Windows
+LocalStack.Client.Extensions.Tests net11-0 Linux macOS Windows
+LocalStack.Client.Functional.Tests net10-0 Linux
+LocalStack.Client.Functional.Tests net11-0 Linux
+LocalStack.Client.Generators.Tests net10-0 Linux macOS Windows
+LocalStack.Client.Integration.Tests net10-0 Linux macOS Windows
+LocalStack.Client.Integration.Tests net11-0 Linux macOS Windows
+LocalStack.Client.Integration.Tests net472 Windows
+LocalStack.Client.Tests net10-0 Linux macOS Windows
+LocalStack.Client.Tests net11-0 Linux macOS Windows
+LocalStack.Client.Tests net472 Windows

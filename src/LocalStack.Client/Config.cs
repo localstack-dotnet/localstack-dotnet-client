@@ -1,5 +1,6 @@
 ﻿namespace LocalStack.Client;
 
+/// <summary>Gives every service of the list the same host, scheme and edge port.</summary>
 public class Config : IConfig
 {
     private readonly AwsServiceEndpointMetadata[] _serviceEndpointMetadata = AwsServiceEndpointMetadata.All;
@@ -7,10 +8,13 @@ public class Config : IConfig
 
     private readonly IConfigOptions _configOptions;
 
+    /// <summary>Uses the defaults of <see cref="ConfigOptions" />.</summary>
     public Config() : this(new ConfigOptions())
     {
     }
 
+    /// <summary>Uses the given host, scheme and port.</summary>
+    /// <param name="configOptions">The address of the emulator.</param>
     public Config(IConfigOptions configOptions)
     {
         if (configOptions == null)
@@ -20,45 +24,36 @@ public class Config : IConfig
 
         string localStackHost = configOptions.LocalStackHost;
         string protocol = configOptions.UseSsl ? "https" : "http";
-        bool useLegacyPorts = configOptions.UseLegacyPorts;
         int edgePort = configOptions.EdgePort;
 
         _awsServiceEndpoints = _serviceEndpointMetadata.Select(metadata =>
         {
-            Uri serviceUrl = metadata.GetServiceUrl(protocol, localStackHost, GetServicePort(metadata.Port));
+            Uri serviceUrl = metadata.GetServiceUrl(protocol, localStackHost, edgePort);
 
-            return new AwsServiceEndpoint(metadata.ServiceId, metadata.CliName, metadata.Enum, GetServicePort(metadata.Port), localStackHost, serviceUrl);
+            return new AwsServiceEndpoint(metadata.ServiceId, metadata.CliName, metadata.Enum, edgePort, localStackHost, serviceUrl);
         });
 
         _configOptions = configOptions;
-
-        int GetServicePort(int metadataPort) => useLegacyPorts ? metadataPort : edgePort;
     }
 
+    /// <inheritdoc />
     public IEnumerable<AwsServiceEndpoint> GetAwsServiceEndpoints()
     {
         return _awsServiceEndpoints;
     }
 
+    /// <inheritdoc />
     public AwsServiceEndpoint? GetAwsServiceEndpoint(AwsService awsService)
     {
         return _awsServiceEndpoints.SingleOrDefault(endpoint => endpoint.AwsService == awsService);
     }
 
+    /// <inheritdoc />
     public AwsServiceEndpoint? GetAwsServiceEndpoint(string serviceId)
     {
-        return _awsServiceEndpoints.SingleOrDefault(endpoint => endpoint.ServiceId == serviceId);
+        return _awsServiceEndpoints.SingleOrDefault(endpoint => string.Equals(endpoint.ServiceId, serviceId, StringComparison.Ordinal));
     }
 
-    public IDictionary<AwsService, int> GetAwsServicePorts()
-    {
-        return _awsServiceEndpoints.ToDictionary(endpoint => endpoint.AwsService, endpoint => endpoint.Port);
-    }
-
-    public int GetAwsServicePort(AwsService awsService)
-    {
-        return _awsServiceEndpoints.First(endpoint => endpoint.AwsService == awsService).Port;
-    }
-
+    /// <inheritdoc />
     public IConfigOptions GetConfigOptions() => _configOptions;
 }

@@ -1,12 +1,10 @@
-#pragma warning disable CA1515 // Consider making public types internal
-#pragma warning disable CA1055 // Change the return type of method 'ConsoleHelper.GetDownloadUrl(string, string, string, [string])' from 'string' to 'System.Uri'
 
 namespace LocalStack.Build;
 
 /// <summary>
 /// Helper class for rich console output using Spectre.Console
 /// </summary>
-public static class ConsoleHelper
+internal static class ConsoleHelper
 {
     /// <summary>
     /// Displays a large LocalStack.NET header with FigletText
@@ -110,7 +108,6 @@ public static class ConsoleHelper
     /// <param name="version">The package version</param>
     /// <param name="packageSource">The package source</param>
     /// <param name="downloadUrl">The download URL</param>
-#pragma warning disable MA0006 // Use String.Create instead of string concatenation
     public static void WritePublicationSummary(string packageId, string version, string packageSource, string downloadUrl)
     {
         var panel = new Panel(new Markup($"""
@@ -175,24 +172,5 @@ public static class ConsoleHelper
 
         AnsiConsole.Write(table);
         AnsiConsole.WriteLine();
-    }
-
-    /// <summary>
-    /// Generates a download URL based on package source
-    /// </summary>
-    /// <param name="packageSource">The package source (github, nuget, myget)</param>
-    /// <param name="packageId">The package identifier</param>
-    /// <param name="version">The package version</param>
-    /// <param name="repositoryOwner">The repository owner (for GitHub packages)</param>
-    /// <returns>The download URL</returns>
-    public static string GetDownloadUrl(string packageSource, string packageId, string version, string repositoryOwner = "localstack-dotnet")
-    {
-        return packageSource?.ToUpperInvariant() switch
-        {
-            "GITHUB" => $"https://github.com/{repositoryOwner}/localstack-dotnet-client/packages",
-            "NUGET" => $"https://www.nuget.org/packages/{packageId}/{version}",
-            "MYGET" => $"https://www.myget.org/packages/{packageId}",
-            _ => "Package published successfully",
-        };
     }
 }

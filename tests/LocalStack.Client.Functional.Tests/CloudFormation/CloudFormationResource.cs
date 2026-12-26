@@ -21,6 +21,8 @@ internal sealed class CloudFormationResource : ICloudFormationResource
 
     public int StackPollingInterval { get; set; }
 
+    public TimeSpan StackPollingTimeout { get; set; } = CloudFormationPollingDeadline.DefaultTimeout;
+
     public bool DisableDiffCheck { get; set; }
 
     public IList<string> DisabledCapabilities { get; }
@@ -28,8 +30,6 @@ internal sealed class CloudFormationResource : ICloudFormationResource
     public IAmazonCloudFormation? CloudFormationClient { get; set; }
 
     public IList<Output>? Outputs { get; set; }
-
-    public TaskCompletionSource? ProvisioningTaskCompletionSource { get; set; }
 
     public void AddParameter(string parameterName, string parameterValue)
     {

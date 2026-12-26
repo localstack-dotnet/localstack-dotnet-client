@@ -1,5 +1,4 @@
-﻿#pragma warning disable S2325,CA1822
-
+﻿
 namespace LocalStack.Tests.Common.Mocks.MockServiceClients;
 
 public class MockAmazonServiceClient : AmazonServiceClient, IMockAmazonService

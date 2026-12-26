@@ -6,12 +6,11 @@
   <ItemGroup>
     <ProjectReference Include="../../src/LocalStack.Client.Generators/LocalStack.Client.Generators.csproj" />
     <ProjectReference Include="../../src/LocalStack.Client/LocalStack.Client.csproj" />
+    <ProjectReference Include="../common/LocalStack.Tests.Common/LocalStack.Tests.Common.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="AWSSDK.S3" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" />
-    <PackageReference Include="xunit" />
-    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="xunit.v3" />
   </ItemGroup>
 </Project>

@@ -1,12 +1,18 @@
 using System.Globalization;
+using LocalStack.Build.CakeTasks.Nuget.Services;
+
+namespace LocalStack.Build;
 
 [TaskName("workflow-summary")]
+#pragma warning disable CA1515 // Cake Frosting discovers tasks using Assembly.GetExportedTypes().
 public sealed class SummaryTask : FrostingTask<BuildContext>
+#pragma warning restore CA1515
 {
     private const string GitHubOwner = "localstack-dotnet";
 
     public override void Run(BuildContext context)
     {
+        ArgumentNullException.ThrowIfNull(context);
         ConsoleHelper.WriteRule("Build Summary");
 
         GenerateBuildSummary(context);
@@ -34,19 +40,17 @@ public sealed class SummaryTask : FrostingTask<BuildContext>
 
         if (string.IsNullOrEmpty(context.PackageId))
         {
-            // Summary for all packages
             content.AppendLine(CultureInfo.InvariantCulture, $"[bold]📦 Packages Built:[/]");
 
             foreach (string packageId in context.PackageIdProjMap.Keys)
             {
-                string version = GetPackageVersion(context, packageId);
+                string version = context.EffectivePackageVersion;
                 content.AppendLine(CultureInfo.InvariantCulture, $"  • [cyan]{packageId}[/] [yellow]v{version}[/]");
             }
         }
         else
         {
-            // Summary for specific package
-            string version = GetPackageVersion(context, context.PackageId);
+            string version = context.EffectivePackageVersion;
             content.AppendLine(CultureInfo.InvariantCulture, $"[bold]📦 Package:[/] [cyan]{context.PackageId}[/]");
             content.AppendLine(CultureInfo.InvariantCulture, $"[bold]🏷️  Version:[/] [yellow]{version}[/]");
             content.AppendLine(CultureInfo.InvariantCulture, $"[bold]🎯 Target:[/] [blue]{context.PackageSource}[/]");
@@ -72,7 +76,7 @@ public sealed class SummaryTask : FrostingTask<BuildContext>
     {
         var content = new StringBuilder();
 
-        if (context.PackageSource == BuildContext.GitHubPackageSource)
+        if (string.Equals(context.PackageSource, BuildContext.GitHubPackageSource, StringComparison.Ordinal))
         {
             content.AppendLine("[bold]1. Add GitHub Packages source:[/]");
             content.AppendLine(CultureInfo.InvariantCulture, $"[grey]dotnet nuget add source https://nuget.pkg.github.com/{GitHubOwner}/index.json \\[/]");
@@ -86,17 +90,15 @@ public sealed class SummaryTask : FrostingTask<BuildContext>
 
         if (string.IsNullOrEmpty(context.PackageId))
         {
-            // Installation for all packages
             foreach (string packageId in context.PackageIdProjMap.Keys)
             {
-                string version = GetPackageVersion(context, packageId);
+                string version = context.EffectivePackageVersion;
                 content.AppendLine(GetInstallCommand(packageId, version, context.PackageSource));
             }
         }
         else
         {
-            // Installation for specific package
-            string version = GetPackageVersion(context, context.PackageId);
+            string version = context.EffectivePackageVersion;
             content.AppendLine(GetInstallCommand(context.PackageId, version, context.PackageSource));
         }
 
@@ -105,7 +107,7 @@ public sealed class SummaryTask : FrostingTask<BuildContext>
 
     private static string GetInstallCommand(string packageId, string version, string packageSource)
     {
-        string sourceFlag = packageSource == BuildContext.GitHubPackageSource ? " --source github-localstack" : "";
+        string sourceFlag = string.Equals(packageSource, BuildContext.GitHubPackageSource, StringComparison.Ordinal) ? " --source github-localstack" : "";
         return $"[grey]dotnet add package {packageId} --version {version}{sourceFlag}[/]";
     }
 
@@ -118,7 +120,6 @@ public sealed class SummaryTask : FrostingTask<BuildContext>
             .AddColumn("[yellow]Property[/]")
             .AddColumn("[cyan]Value[/]");
 
-        // Add build information
         table.AddRow("Build Date", DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss UTC", CultureInfo.InvariantCulture));
         table.AddRow("Build Configuration", context.BuildConfiguration);
 
@@ -127,42 +128,24 @@ public sealed class SummaryTask : FrostingTask<BuildContext>
             table.AddRow("Version Source", "Directory.Build.props (Dynamic)");
             table.AddRow("Branch Name", context.BranchName);
 
-            try
-            {
-                // Simply skip git commit info since the method is private
-                table.AddRow("Git Commit", "See build output");
-            }
-            catch
-            {
-                table.AddRow("Git Commit", "Not available");
-            }
+            table.AddRow("Git Commit", "See build output");
         }
         else
         {
             table.AddRow("Version Source", "Manual");
         }
 
-        // Add package information
         if (!string.IsNullOrEmpty(context.PackageId))
         {
             string targetFrameworks = context.GetPackageTargetFrameworks(context.PackageId);
             table.AddRow("Target Frameworks", targetFrameworks);
 
-            string downloadUrl = ConsoleHelper.GetDownloadUrl(context.PackageSource, context.PackageId, GetPackageVersion(context, context.PackageId));
+            string version = context.EffectivePackageVersion;
+            string downloadUrl = PackageOperations.GetDownloadUrl(context.PackageSource, context.PackageId, version);
             table.AddRow("Download URL", downloadUrl);
         }
 
         AnsiConsole.Write(table);
         AnsiConsole.WriteLine();
-    }
-
-    private static string GetPackageVersion(BuildContext context, string packageId)
-    {
-        return packageId switch
-        {
-            BuildContext.LocalStackClientProjName => context.GetClientPackageVersion(),
-            BuildContext.LocalStackClientExtensionsProjName => context.GetExtensionsPackageVersion(),
-            _ => "Unknown",
-        };
     }
 }

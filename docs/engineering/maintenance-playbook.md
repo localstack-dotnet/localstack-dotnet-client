@@ -1,52 +1,51 @@
 # Maintenance playbook
 
-Date: 2026-10-24
+Date: 2026-12-19
 
-This living procedure records the maintainer's preferred maintenance flow adopted on this date. Use it for a routine refresh or select the applicable steps for a focused repair. The order below is present guidance; the representative Git history at the end does not establish a universal historical sequence.
+This living procedure records the maintainer's preferred maintenance flow. Use it for a routine refresh or select the applicable steps for a focused repair.
 
 Current behavior remains owned by [client runtime](../architecture/client-runtime.md), [Extensions and composition](../architecture/extensions-and-composition.md), and [platform and packaging](../architecture/platform-and-packaging.md). Follow the [deviation protocol](deviation-protocol.md) when source, documentation, or a proposed support claim disagrees.
 
 ## 1. Refresh dependencies deliberately
 
+When the AWS canary reports registration drift in `AwsSetupParityTests`, mirror the changed signature or record a narrowly scoped exception and its reason. Remove stale exceptions. For a new SDK configuration setter, classify its effect on routing in the Core or S3 callback tests and add a mutation case for each forbidden change.
+
 - Start with the checked-in revision and a clean understanding of existing local changes. Read versions from [Directory.Packages.props](../../Directory.Packages.props), [Directory.Build.props](../../Directory.Build.props), [global.json](../../global.json), and the affected project files.
-- During a full dependency refresh, update every existing NuGet package ID except **AWSSDK.Core** to its latest stable release, including central versions used by tests and sandboxes and build, test, and analyzer dependencies. Preserve intentional `VersionOverride` values and target-framework conditions that define a library's consumer minimums; a general dependency refresh does not authorize raising or removing them. Changing those minimums requires a separate maintainer decision supported by compatibility and package evidence. Enumerate any unresolved exception in the refresh record instead of claiming that every package was updated.
+- During a full dependency refresh, update every existing NuGet package ID except **AWSSDK.Core** to its latest stable release, including central versions used by tests and sandboxes and build, test, and analyzer dependencies. The last group of [Directory.Packages.props](../../Directory.Packages.props) holds the minimums of both packages, and it is the only place for them: a refresh leaves that group as it is. Changing those minimums requires a separate maintainer decision supported by compatibility and package evidence. That group applies on the default track only, so the central Microsoft.Extensions versions are what the tests and the canary track resolve: refresh them as one coherent set, because the canary track uses them as Extensions' own references and a version below what a sibling requires fails restore with `NU1605`. Enumerate any unresolved exception in the refresh record instead of claiming that every package was updated.
 - For **AWSSDK.Core**, prefer a recent, widely downloaded compatible release, while comparing recent stable candidates using version-level download counts. Record the package-feed source, observation date, measurement window, and reason for the selection. The latest release is not mandatory, and there is no fixed waiting period or download threshold. Newer releases have had less time to accumulate downloads; popularity is a selection signal, not proof of compatibility or security.
 - Keep three facts distinct: the declared **AWSSDK.Core package minimum**, the Core-only version baseline exercised by tests, and the exact Core versions resolved by Extensions and service-package consumers. A newer Setup or service package may require a higher resolved Core version; that alone does not prove the library's declared minimum must rise. Do not force a lower resolution against actual dependency ranges. Record the resolved graphs and the tests run for them.
 - Prefer a servicing or otherwise compatible Core candidate when actual regression or security evidence contradicts popularity.
 - Keep the normal pinned dependency track distinct from the floating AWS SDK canary. Inspect [aws-sdk-canary.yml](../../.github/workflows/aws-sdk-canary.yml) and the central-version conditions before interpreting its result. A canary detects upstream drift; it neither selects the release baseline nor proves publication or functional coverage.
 - Record exact resolved versions for reproducibility. Framework or SDK upgrades that exceed the refresh's scope can remain separate work.
 
-## 2. Reconcile the service catalog and its tests
+## 2. Refresh the service catalog
 
-Inspect the official [LocalStack Python client](https://github.com/localstack/localstack-python-client) at a recorded commit. Compare its catalog with this library and the selected AWS SDK; record relevant additions, removals, renames, and intentional differences. Do not copy an upstream name without checking its meaning.
+The service list comes from a release of the [AWS Service Ledger](https://github.com/localstack-dotnet/aws-service-ledger). [ADR 0009](../adr/0009-service-catalog.md) says why. A wrong name or a missing service is corrected in the ledger, never here.
 
-Record the inspected Python client commit and the added services in [CHANGELOG.md](../../CHANGELOG.md).
+1. Resolve the release tag of the ledger to its full commit, and download `ledger.json` and `SHA256SUMS` of that release.
+2. Replace [`catalog/ledger.json`](../../catalog/ledger.json) byte for byte. Write tag, commit, schema version and the SHA-256 from `SHA256SUMS` to [`catalog/catalog.lock.json`](../../catalog/catalog.lock.json).
+3. Run `./build.sh --target generate-catalog`. It refuses a ledger that is not the one of the lock file. Never edit a `.g.cs` file by hand.
+4. Read the difference: a released enum name, number or service ID never changes. Package validation fails on a changed enum member.
+5. Name the ledger release in [CHANGELOG.md](../../CHANGELOG.md) and link its service matrix.
 
-For each applicable mapping change, review these locations together:
+CI runs `check-catalog`, which fails when the list and the ledger differ. A new catalog pin needs no emulator image change in this repository or in Hosting.
 
-| Concern | Source to review |
-| --- | --- |
-| Catalog enum | [src/LocalStack.Client/Enums/AwsService.cs](../../src/LocalStack.Client/Enums/AwsService.cs) |
-| SDK service ID, CLI name, catalog key, endpoint metadata, and `All` membership | [src/LocalStack.Client/Enums/AwsServiceEndpointMetadata.cs](../../src/LocalStack.Client/Enums/AwsServiceEndpointMetadata.cs) |
-| Central AWS service-package versions | [Directory.Packages.props](../../Directory.Packages.props) |
-| Integration package references and test imports | [tests/LocalStack.Client.Integration.Tests/LocalStack.Client.Integration.Tests.csproj](../../tests/LocalStack.Client.Integration.Tests/LocalStack.Client.Integration.Tests.csproj), [GlobalUsings.cs](../../tests/LocalStack.Client.Integration.Tests/GlobalUsings.cs) |
-| Interface and concrete client construction | [CreateClientByInterfaceTests.cs](../../tests/LocalStack.Client.Integration.Tests/CreateClientByInterfaceTests.cs), [CreateClientByImplementationTests.cs](../../tests/LocalStack.Client.Integration.Tests/CreateClientByImplementationTests.cs) |
-| Relevant emulator operations | [tests/LocalStack.Client.Functional.Tests/Scenarios/](../../tests/LocalStack.Client.Functional.Tests/Scenarios/) and its fixtures/configuration |
+The test over every referenced AWS SDK package creates a client on each creation path, so a new service needs a test of its own only when its client behaves differently. A new service package goes to [Directory.Packages.props](../../Directory.Packages.props) and to the [integration tests](../../tests/LocalStack.Client.Integration.Tests/LocalStack.Client.Integration.Tests.csproj).
 
-Reconcile spelling with the AWS SDK's actual service metadata: service IDs are exact matches and are not interchangeable with CLI names or enum names. Review compatibility effects before removing or renaming public catalog entries. Update both construction suites for applicable clients, plus relevant functional scenarios when operation behavior changes or needs evidence. Check existing gaps rather than assuming every catalog member already has complete test coverage.
-
-Keep three evidence layers explicit: a Python mapping informs the comparison; a .NET mapping and construction test establish client configuration; a functional scenario exercises named operations on a particular emulator. None alone establishes comprehensive LocalStack service support. See [client runtime](../architecture/client-runtime.md) for the mapping contract.
+Keep three kinds of evidence apart: an entry in the list, a client that can be created, and an operation that a functional scenario ran on a particular emulator. None alone establishes that an emulator supports a service. See [client runtime](../architecture/client-runtime.md).
 
 ## 3. Select the image and authentication matrix
 
-The functional suite runs every scenario against exactly two LocalStack images:
+The shared functional scenarios are defined for two LocalStack images and a Floci image. Choose the LocalStack images as follows:
 
 1. **The last token-free release.** LocalStack's semantic-version line ended at v4.14.0 ([FAQ](https://docs.localstack.cloud/getting-started/faq)); the [4.14.0 announcement](https://blog.localstack.cloud/localstack-for-aws-release-v-4-14-0/) labels that tag Community Edition, and no 4.14.x patch exists on Docker Hub. The [2026.03.0 announcement](https://blog.localstack.cloud/localstack-for-aws-release-2026-03-0/) requires an auth token from that release on, while the vendor's [earlier-image guidance](https://blog.localstack.cloud/the-road-ahead-for-localstack/) keeps prior tags runnable without authentication, locally and in CI, with no further service or security updates. This leg is therefore frozen: it proves that the library still works for consumers who stay on a token-free image, and it stays until the maintainer drops that audience.
-2. **The current release.** The newest exact calendar-versioned tag (`YYYY.MM.patch`) on [Docker Hub](https://hub.docker.com/r/localstack/localstack/tags). Move it to the newest exact tag in each maintenance cycle; never pin a moving tag such as `latest`, `stable`, or `YYYY.MM`.
+2. **The current release.** The newest exact calendar-versioned tag (`YYYY.MM.patch`) on [Docker Hub](https://hub.docker.com/r/localstack/localstack/tags). Always pin the latest release and check every new one; never pin a moving tag such as `latest`, `stable`, or `YYYY.MM`.
 
-The exact tags live only in [TestConstants.cs](../../tests/LocalStack.Client.Functional.Tests/TestConstants.cs); [TestContainers.cs](../../tests/LocalStack.Client.Functional.Tests/TestContainers.cs) and [LocalStackFixtures.cs](../../tests/LocalStack.Client.Functional.Tests/Fixtures/LocalStackFixtures.cs) turn them into containers, and the [container sandbox](../../tests/sandboxes/LocalStack.Container/Program.cs) pins the token-free image. Adding a third image is a maintainer decision, not a routine refresh. Fixture names, commit titles, and a green build are insufficient evidence of the image used.
+**Pin policy.** Each repository owns its emulator pins. Use only full version tags in `repository:tag` form, including major, minor, and patch. Keep legacy LocalStack frozen at 4.14.0 and track the latest releases of current LocalStack and Floci. If a tag is re-pushed, delete the local image and pull the same tag again.
 
-Record image repository, exact tag and resolved digest where available, host OS/architecture, target frameworks, resolved SDK packages, configuration mode, services, and scenarios. Pin reproducible inputs; label any moving-image experiment separately. A tested matrix is evidence for that scope, not a new support promise.
+The functional image pins live in [TestConstants.cs](../../tests/LocalStack.Client.Functional.Tests/TestConstants.cs) as `LocalStackV414`, `LocalStackCurrent` and `FlociImage`. [TestContainers.cs](../../tests/LocalStack.Client.Functional.Tests/TestContainers.cs) builds the containers used by the [current and legacy fixtures](../../tests/LocalStack.Client.Functional.Tests/Fixtures/) from those references; the [container sandbox](../../tests/sandboxes/LocalStack.Container/Program.cs) pins the token-free image by tag. The Floci fixture is shared by the common scenarios and the endpoint precedence cases. [Quality gates](quality-gates.md#shared-functional-scenario-matrix) lists the scenario scope. Fixture names, commit titles, discovery, and a green build are insufficient evidence of the image or operations actually exercised.
+
+Record image repository, exact tag, host OS/architecture, target frameworks, resolved SDK packages, configuration mode, services, and scenarios. Label any moving-image experiment separately. A tested matrix is evidence for that scope, not a new support promise.
 
 ### Authentication for the current image
 
@@ -62,9 +61,12 @@ Read [quality gates](quality-gates.md) before selecting any build, test, Docker,
 
 - Validate the changed behavior at the appropriate layers: unit behavior, both SDK client-construction paths, and selected emulator operations. Include relevant Extensions/AWS-mode regression coverage when dependency changes affect that factory, and the separate Native AOT publish/run lane when changes affect its qualified paths; [quality gates](quality-gates.md) owns execution details.
 - Report actual commands, revision, frameworks, resolved dependencies, image/architecture/scenarios, outcomes, failures, and omissions. A default run that skips functional tests is not evidence that they passed. Neither badges nor fixed test counts substitute for a run record.
-- Select Core and Extensions versions independently in [Directory.Build.props](../../Directory.Build.props), accounting for the actual Extensions-to-Core dependency and change scope. A focused Extensions repair need not include a catalog or image refresh.
+- Core and Extensions are released together and with the same version, which [Directory.Build.props](../../Directory.Build.props) names for both. A focused Extensions repair need not include a catalog or image refresh.
 - Extensions calls Core option members such as `ApplyConfiguration` through [`InternalsVisibleTo`](../../src/LocalStack.Client/Properties/AssemblyInfo.cs). Those internal members keep their signatures within a major version; a breaking change requires a new major of **both packages released together**. The Extensions-to-Core package dependency remains a minimum version; do not change it to a bounded range.
-- Update [CHANGELOG.md](../../CHANGELOG.md) for the release's actual changes. If consumer guidance changes, edit the [root README](../../README.md) and keep [Core's README](../../src/LocalStack.Client/README.md) and [Extensions' README](../../src/LocalStack.Client.Extensions/README.md) byte-identical, following [platform and packaging](../architecture/platform-and-packaging.md).
+- Package validation compares each package with the published version in `LocalStackPackageValidationBaselineVersion` ([Directory.Build.props](../../Directory.Build.props), 3.0.0). An intended break is recorded in the project's `CompatibilitySuppressions.xml`: regenerate it with `dotnet pack -p:GenerateCompatibilitySuppressionFile=true` and review every entry, because any other entry is an unintended break. Move the baseline to the last published release when a release ships.
+- Update [CHANGELOG.md](../../CHANGELOG.md) for the release's actual changes. If consumer guidance changes, edit the [root README](../../README.md), which both packages ship.
+- The [publication workflow](../../.github/workflows/publish-nuget.yml) runs from `master` only. It packs both packages and refuses them before the push when the version is not the one in `Directory.Build.props`, a file is missing or left over, a package comes from another commit, or Extensions needs another Core. `./build.sh --target nuget-check-release --package-version <version> --commit <sha>` runs the same check on packed files.
+- When Core reached the feed and Extensions did not, do not run the same version again: the feed refuses the Core that it has. Raise the version and publish both.
 - Check the actual [Core feed](https://www.nuget.org/packages/LocalStack.Client) and [Extensions feed](https://www.nuget.org/packages/LocalStack.Client.Extensions) before claiming a version is published or asking consumers to install it. Declared versions, tags, workflow configuration, and successful tests do not establish upload success. Preserve stable versus prerelease/development channel distinctions.
 
 For documentation-only work, check links, claims, whitespace, and affected copies; record runtime tests as **not run**. Do not turn a documentation check into a claim of runtime validation.
@@ -79,23 +81,9 @@ Use current compatible published packages in the intended channel. Update consum
 
 Keep a short record in the change or release discussion; links to existing run evidence are enough:
 
-- [ ] Base/change revision, dependency candidates and selected versions, Core selection rationale, Python-client revision and catalog differences.
-- [ ] Applicable enum/metadata/`All`/package-reference changes, both construction suites, functional scenarios, and known coverage gaps.
+- [ ] Base/change revision, dependency candidates and selected versions, Core selection rationale, ledger release and catalog differences.
+- [ ] Generated service list, package-reference changes, functional scenarios, and known coverage gaps.
 - [ ] Chosen image matrix and auth/entitlement decision where applicable; exact tested scope and any omitted legs.
 - [ ] Commands and outcomes at each test layer; safe-command prerequisites checked under quality gates.
-- [ ] Independent package versions, changelog, README consistency if edited, and actual feed/channel verification.
+- [ ] One version for both packages, changelog, and actual feed/channel verification.
 - [ ] Actual consumer dependencies discovered; rollout results and untested consumers recorded.
-
-## Representative history and remaining choices
-
-These are sampled accepted commits, not an exhaustive audit or proof of local edit/test/release order, download-based motives, runtime success, or package publication:
-
-| Example | What the patch illustrates |
-| --- | --- |
-| [a7c796bacf3d4f051cbe692860c2739796d97594](https://github.com/localstack-dotnet/localstack-dotnet-client/commit/a7c796bacf3d4f051cbe692860c2739796d97594) | Explicit Python-client provenance with catalog and construction-test updates. |
-| [53d6cb6a7706b4558dc55d086bf815227f10ffd5](https://github.com/localstack-dotnet/localstack-dotnet-client/commit/53d6cb6a7706b4558dc55d086bf815227f10ffd5) | Pipes mapping, central/project package references, and both construction paths; no Pipes API operation is tested by those cases. |
-| [31f95c1b288e92bb8d42739c9d99e1a511c7fd49](https://github.com/localstack-dotnet/localstack-dotnet-client/commit/31f95c1b288e92bb8d42739c9d99e1a511c7fd49) | Catalog, dependencies, image fixtures, and release metadata bundled together; inspect the patch rather than deriving completeness from its title. |
-| [05ffff1795f92171b744bcea63fd0b3d2de14848](https://github.com/localstack-dotnet/localstack-dotnet-client/commit/05ffff1795f92171b744bcea63fd0b3d2de14848) | A 3.8.0 message/fixture label accompanies a 3.7.1 image constant: owning inputs matter. |
-| [f539bf439cfccbff6992643c13d042da085a54b5](https://github.com/localstack-dotnet/localstack-dotnet-client/commit/f539bf439cfccbff6992643c13d042da085a54b5) | Extensions-only repair release preparation with Core's version unchanged. |
-
-The 3.0.0 implementation includes Native AOT support on `net10.0`/`net11.0`, qualified by the separate native test lane. Consult [platform and packaging](../architecture/platform-and-packaging.md) and its linked projects for the exact boundary, legacy JIT assets, and SDK pin; a target list or successful build does not establish native execution or package publication.

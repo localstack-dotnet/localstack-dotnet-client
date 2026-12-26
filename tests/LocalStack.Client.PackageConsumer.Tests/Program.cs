@@ -1,15 +1,21 @@
+using System.Runtime.CompilerServices;
 using Amazon.S3;
 using Amazon.SQS;
+using Amazon.SQS.Model;
 using LocalStack.Client.Contracts;
 using LocalStack.Client.Extensions;
+using LocalStack.Tests.Common;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-if (System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported)
+if (RuntimeFeature.IsDynamicCodeSupported)
 {
     Console.Error.WriteLine("Expected a Native AOT executable.");
     return 1;
 }
+
+// Before anything of the AWS SDK, because the SDK keeps what it once read.
+using var environment = new TestProcessEnvironment();
 
 var configuration = new ConfigurationBuilder()
     .SetBasePath(AppContext.BaseDirectory)
@@ -25,6 +31,23 @@ var s3 = provider.GetRequiredService<IAmazonS3>();
 
 // A Type-based API: served by the source generator that arrives through the package.
 var session = provider.GetRequiredService<ISession>();
+using var configured = ((IConfigurableSession)session).CreateClientByInterface<IAmazonS3>(config =>
+{
+    config.Timeout = TimeSpan.FromSeconds(17);
+    ((AmazonS3Config)config).ForcePathStyle = false;
+});
+
+if (configured.Config.Timeout != TimeSpan.FromSeconds(17))
+{
+    Console.Error.WriteLine("Expected the configured timeout to be preserved.");
+    return 1;
+}
+
+if (!((AmazonS3Config)configured.Config).ForcePathStyle)
+{
+    Console.Error.WriteLine("Expected session-owned S3 path style to be reapplied.");
+    return 1;
+}
 using var sqs = (IAmazonSQS)session.CreateClientByInterface(typeof(IAmazonSQS));
 string serviceId = provider.GetRequiredService<ISessionReflection>().ExtractServiceMetadata(typeof(AmazonSQSClient)).ServiceId;
 
@@ -36,8 +59,9 @@ if (!((AmazonS3Config)s3.Config).ForcePathStyle || serviceId != "SQS" || sqs.Con
 
 if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("LOCALSTACK_NATIVE_AOT_HOST")))
 {
+    EmulatorEgressGuard.Allow(new Uri("http://localhost:4566"));
     await s3.ListBucketsAsync();
-    await sqs.ListQueuesAsync(new Amazon.SQS.Model.ListQueuesRequest());
+    await sqs.ListQueuesAsync(new ListQueuesRequest());
 }
 
 Console.WriteLine("Package consumer passed.");

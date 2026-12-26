@@ -1,24 +1,33 @@
-﻿#pragma warning disable CA1822 // Mark members as static - disabled because of readability
-#pragma warning disable S2325 // Methods and properties that don't access instance data should be static - disabled because of readability
-namespace LocalStack.Client.Functional.Tests.Fixtures;
+﻿namespace LocalStack.Client.Functional.Tests.Fixtures;
 
-public class TestFixture
+internal static class TestFixture
 {
-    public ConfigurationBuilder CreateConfigureAppConfiguration(string configFile, ushort hostPort = 4566)
+    public static ConfigurationBuilder CreateConfigureAppConfiguration(string configFile, Uri hostEndpoint, bool useServiceUrl = false)
     {
         var builder = new ConfigurationBuilder();
 
         builder.SetBasePath(Directory.GetCurrentDirectory());
         builder.AddJsonFile("appsettings.json", optional: true);
         builder.AddJsonFile(configFile, optional: true);
-        var keyValuePairs = new Dictionary<string, string?>(StringComparer.Ordinal) { { "LocalStack:Config:EdgePort", hostPort.ToString(CultureInfo.InvariantCulture) }, };
-        builder.AddInMemoryCollection(keyValuePairs);
         builder.AddEnvironmentVariables();
+        var keyValuePairs = new Dictionary<string, string?>(StringComparer.Ordinal)
+        {
+            ["LocalStack:UseLocalStack"] = "true",
+            ["LocalStack:Config:LocalStackHost"] = hostEndpoint.Host,
+            ["LocalStack:Config:EdgePort"] = hostEndpoint.Port.ToString(CultureInfo.InvariantCulture),
+            ["LocalStack:Config:UseSsl"] = string.Equals(hostEndpoint.Scheme, Uri.UriSchemeHttps, StringComparison.Ordinal).ToString(CultureInfo.InvariantCulture),
+            ["LocalStack:Config:UseServiceUrl"] = useServiceUrl.ToString(CultureInfo.InvariantCulture),
+            ["LocalStack:Session:AwsAccessKeyId"] = "my-AwsAccessKeyId",
+            ["LocalStack:Session:AwsAccessKey"] = "my-AwsAccessKey",
+            ["LocalStack:Session:AwsSessionToken"] = "my-AwsSessionToken",
+            ["LocalStack:Session:RegionName"] = "eu-central-1",
+        };
+        builder.AddInMemoryCollection(keyValuePairs);
 
         return builder;
     }
 
-    public IServiceCollection CreateServiceCollection(IConfiguration configuration)
+    public static IServiceCollection CreateServiceCollection(IConfiguration configuration)
     {
         var serviceCollection = new ServiceCollection();
 

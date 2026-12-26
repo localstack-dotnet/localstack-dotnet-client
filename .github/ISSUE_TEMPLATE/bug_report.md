@@ -35,12 +35,12 @@ A clear and concise description of what you expected to happen.
 - LocalStack.Client version:
 - LocalStack.Client.Extensions version (if used):
 
-Fixes target the supported 3.x line. See the [security policy](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/.github/SECURITY.md).
+Fixes go to the supported line that the [security policy](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/.github/SECURITY.md) names.
 
 **LocalStack Information:**
 
 - LocalStack Version:
-- LocalStack image tag: (e.g., `localstack/localstack:4.14.0` or `localstack/localstack:2026.10.2`)
+- LocalStack image tag: (e.g., `localstack/localstack:4.14.0` or `localstack/localstack:YYYY.MM.patch`)
 - LocalStack Services Used: (e.g., S3, DynamoDB, SNS)
 
 **.NET Information:**

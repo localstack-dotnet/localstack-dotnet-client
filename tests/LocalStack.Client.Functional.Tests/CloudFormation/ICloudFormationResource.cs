@@ -1,6 +1,6 @@
 ﻿namespace LocalStack.Client.Functional.Tests.CloudFormation;
 
-public interface ICloudFormationResource
+internal interface ICloudFormationResource
 {
     string TemplatePath { get; }
 
@@ -17,6 +17,4 @@ public interface ICloudFormationResource
     IAmazonCloudFormation? CloudFormationClient { get; set; }
 
     IList<Output>? Outputs { get; }
-
-    TaskCompletionSource? ProvisioningTaskCompletionSource { get; set; }
 }

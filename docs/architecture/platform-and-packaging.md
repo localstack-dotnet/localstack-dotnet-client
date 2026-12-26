@@ -1,50 +1,66 @@
 # Platform and packaging boundary
 
-Date: 2026-10-24
+Date: 2026-12-26
 
-The source of package versions, target frameworks, and dependencies is the project configuration, not a prose copy of their values:
+The project configuration owns the values; this page says what they mean.
 
 | Question | Owning file |
 | --- | --- |
-| Core and Extensions package versions | [`Directory.Build.props`](../../Directory.Build.props) |
-| AWS SDK and other package versions; pinned versus floating canary track | [`Directory.Packages.props`](../../Directory.Packages.props) |
-| Target frameworks (`LocalStackModernTargetFrameworks`, `LocalStackModernMinimumTargetFramework`, the per-package lists) and the `IsLocalStackModernTarget` gate | [`Directory.Build.props`](../../Directory.Build.props) |
-| Extensions dependency on Core | [`LocalStack.Client.Extensions.csproj`](../../src/LocalStack.Client.Extensions/LocalStack.Client.Extensions.csproj) |
-| Development SDK selection | [`global.json`](../../global.json) |
-| Publication triggers and credentials mechanism | [GitHub Actions workflows](../../.github/workflows/) |
+| Versions of the two packages, target frameworks, the version that package validation compares with | [`Directory.Build.props`](../../Directory.Build.props) |
+| Package versions, the minimums of both packages, the canary track | [`Directory.Packages.props`](../../Directory.Packages.props) |
+| .NET SDK and test runner | [`global.json`](../../global.json) |
+| Publication and its credentials | [GitHub Actions workflows](../../.github/workflows/) |
 
-For Extensions' three target frameworks (`netstandard2.0`, `net10.0`, and `net11.0`), the conditional references and `VersionOverride` values in [LocalStack.Client.Extensions.csproj](../../src/LocalStack.Client.Extensions/LocalStack.Client.Extensions.csproj), together with the central `Microsoft.Extensions.Options` version, define these consumer minimums:
+## Target frameworks
 
-| Package | Declared minimum | Target frameworks |
-| --- | --- | --- |
-| `Microsoft.Extensions.Configuration.Abstractions` | 3.1.32 | All three |
-| `Microsoft.Extensions.Configuration.Binder` | 3.1.32 | All three |
-| `Microsoft.Extensions.Logging.Abstractions` | 3.1.32 | All three |
-| `Microsoft.Extensions.Options.ConfigurationExtensions` | 3.1.32 | All three |
-| `Microsoft.Extensions.DependencyInjection.Abstractions` | 3.1.32 | `netstandard2.0` |
-| `Microsoft.Extensions.DependencyInjection.Abstractions` | 8.0.0 | `net10.0`, `net11.0` |
-| `Microsoft.Extensions.Options` | 8.0.2 | `net10.0`, `net11.0` |
+Core targets `netstandard2.0`, `net472`, `net10.0` and `net11.0`; Extensions targets the same without `net472`. An application on .NET 8 or .NET 9 gets the `netstandard2.0` assets, without Native AOT.
 
-These are this package's consumer minimums, not a copy of the selected [`AWSSDK.Extensions.NETCore.Setup` 4.0.102.4 package ranges](https://www.nuget.org/packages/AWSSDK.Extensions.NETCore.Setup/4.0.102.4). Setup 4.0.102.4 permits older 2.x configuration, logging, and legacy dependency-injection packages, and a `net8.0` dependency-injection package at 8.0.0; those permissive ranges do not lower or define Extensions' own contract. Central versions in [Directory.Packages.props](../../Directory.Packages.props) govern test and sandbox consumers separately. A consumer's resolved graph can select a higher version when another dependency requires it.
+A new .NET version is added to `LocalStackModernTargetFrameworks`. The projects, the packed switch of the generator (`buildTransitive/LocalStack.Client.props`), Cake and the Native AOT job all read it.
 
-The modern-only Options 8.0.2 reference is a 3.0.0 Native AOT fix, not a blanket dependency refresh. It also raises the transitive `Microsoft.Extensions.Primitives` minimum to 8.0.0 on those assets. The `netstandard2.0` dependency floor is unchanged. The centrally managed 10.0.13 versions of other Microsoft.Extensions packages used by tests and sandboxes are not consumer minimums; successful execution with a higher resolved graph does not qualify every declared minimum-version combination.
+The repository builds with one .NET SDK and one C# version for all targets. Shared code compiles against the reference assemblies of every target and adds no runtime dependency to the older ones. A consumer keeps their own language version, and their compiler chooses the overloads, so source compatibility is a question of its own.
 
-Core targets `netstandard2.0`, `net472`, and the modern targets (`net10.0`, `net11.0`); Extensions targets `netstandard2.0` and the modern targets. Adding a .NET version means adding it to `LocalStackModernTargetFrameworks`; the projects, the packaged generator gate (generated into `buildTransitive/LocalStack.Client.props` at pack time), Cake and the CI Native AOT steps all read it. .NET 8/9 apps select `netstandard2.0` under JIT, without Native AOT; both runtimes reach end of support on 2026-11-10. The .NET 11 RC2 SDK pinned in [global.json](../../global.json) builds `net11.0` until .NET 11 GA on 2026-11-10. Both packages are versioned **3.0.0**. Earlier versions are not supported; the [security policy](../../.github/SECURITY.md) owns support windows. Consult the actual package feed before claiming publication.
+## Minimum versions
+
+The last group of [`Directory.Packages.props`](../../Directory.Packages.props) holds the lowest versions that the two packages ask an application to have. They are a promise to consumers, so a dependency refresh leaves them alone, and only the maintainer raises one. Every other version in that file is what the repository builds and tests with.
+
+- AWS Setup itself requires a higher `AWSSDK.Core` than Core does, so an application with Extensions gets at least that one.
+- `Microsoft.Extensions.Options` has a minimum on the modern targets only, because Native AOT needs it.
+- On `net11.0` the package names fewer `Microsoft.Extensions` packages than on `net10.0`, because the SDK leaves out what the .NET 11 runtime brings itself.
+- The canary track (`AwsSetupTrack=latest`) leaves the minimums out, because the newest Setup can require more than they allow.
+- Both packages compile against their minimums. The tests run on the pinned versions and, in the canary, on the newest. No test runs with exactly the minimums, because the AWS service packages that the tests use ask for a newer `AWSSDK.Core`. That holds for the [package consumer project](../../tests/LocalStack.Client.PackageConsumer.Tests/) too.
 
 ## Native AOT and trimming
 
-The **3.0.0 implementation** supports Native AOT and trimming through the existing entry points on `net10.0` and `net11.0`; both package projects set `IsAotCompatible` from `IsLocalStackModernTarget`. LocalStack.NET's own supported client/configuration paths use direct operations without runtime reflection, and Extensions uses fixed-schema options binding. The AWS SDK, DI, and BCL internals have their own status; these statements do not qualify those internals or LocalStack's service coverage.
+Both packages support Native AOT and trimming on `net10.0` and `net11.0` with the same calls as under JIT, without a trim or AOT warning and without a suppression. This is a statement about LocalStack.NET's own code; the AWS SDK and an emulator have their own.
 
-`Session.CreateClientByInterface<TClient>()`, used by all eight Add/TryAdd/alias overloads in LocalStack mode, uses AWS SDK v4 static factories when the injected helper is exactly the default `SessionReflection`. It creates configuration with `TClient.CreateDefaultClientConfig()`, looks up the endpoint by `ClientConfig.ServiceId`, sets S3 `ForcePathStyle` through a [string-named `UnsafeAccessor`](../../src/LocalStack.Client/Utils/S3ForcePathStyle.cs), and creates the client with `TClient.CreateDefaultServiceClient(...)`. This path needs no generator and also works in F#/VB. Custom or mocked `ISessionReflection` implementations retain the previous helper calls and ordering.
+- **The generic interface calls** use the static factories of AWS SDK v4. They need no generator and work in F# and Visual Basic. `ForcePathStyle` is set through an [`UnsafeAccessor`](../../src/LocalStack.Client/Utils/S3ForcePathStyle.cs).
+- **The `Type` calls, the implementation calls and `ISessionReflection`** use the registry that the [source generator](../../src/LocalStack.Client.Generators/AwsRegistryGenerator.cs) fills. It ships in Core, and its [`buildTransitive` target](../../src/LocalStack.Client/buildTransitive/LocalStack.Client.targets) turns it on in C# projects for .NET 10 and later, also when they reference only Extensions.
+- **Everything else** uses reflection, under JIT only: `Type` calls in F# and Visual Basic, assemblies that are loaded at run time, private or generic clients, and unusual constructors or properties. [`ReflectionFallback.IsSupported`](../../src/LocalStack.Client/Utils/ReflectionFallback.cs) is a feature guard, so the trimmer and the AOT compiler remove that code.
 
-The `Type` APIs, generic implementation API, and default `ISessionReflection` operations use a registry populated by the [slim generator](../../src/LocalStack.Client.Generators/AwsRegistryGenerator.cs) shipped in Core. Its [`buildTransitive` target](../../src/LocalStack.Client/buildTransitive/LocalStack.Client.targets) enables generation for net10-compatible C# consumers, including Extensions-only package consumers, without enrollment or a runtime compiler dependency. For discoverable, accessible, concrete, non-generic client shapes, it emits `UnsafeAccessor` metadata access, `new TConfig()`, direct constructors, a direct `ForcePathStyle` setter for the simple public bool property shape, and a plain-`RegionEndpoint` flag. Exact discovery and constructor/property eligibility rules live in the generator; [client runtime](client-runtime.md#client-creation) describes their use.
+Without the fallback, a type that the registry does not know behaves like this:
 
-F#/VB projects using the `Type` APIs, runtime-loaded assemblies, private/generic custom clients, and unusual constructor/property shapes retain the previous reflection behavior under JIT. [`ReflectionFallback.IsSupported`](../../src/LocalStack.Client/Utils/ReflectionFallback.cs) is an auto-property with `FeatureGuard(typeof(RequiresUnreferencedCodeAttribute))`; ILLink/ILC treat it as false, removing the fallback from trimmed and Native AOT apps without warnings or suppressions. On a miss without fallback, metadata throws `InvalidOperationException("Invalid service type ...")`, config creation throws `InvalidOperationException("Sequence contains no matching element")`, style returns `false` when neither the S3 accessor nor a generated setter applies, region sets `ClientConfig.RegionEndpoint` directly, client-type lookup returns not found, and implementation creation throws `NotSupportedException`. The `netstandard2.0`/`net472` assets retain the previous reflection paths.
+| Operation | Result |
+| --- | --- |
+| Read the service metadata | `InvalidOperationException` ("Invalid service type ...") |
+| Create the configuration | `InvalidOperationException` ("Sequence contains no matching element") |
+| Set S3 path style | Works for the configuration of `AWSSDK.S3`; returns `false` for every other one |
+| Change the region | As under JIT: `AuthenticationRegion` for a client with a `ServiceURL`, else `ClientConfig.RegionEndpoint` |
+| Find the client of an interface | Not found: `AmazonClientException` |
+| Create the client of an implementation type | `NotSupportedException` |
 
-The qualification mechanism is [`LocalStack.Client.NativeAot.Tests`](../../tests/LocalStack.Client.NativeAot.Tests/), an xUnit v3 AOT executable published with `PublishAot` for `net10.0`/`net11.0` and run by CI's `native-aot-tests` job on `win-x64` (`windows-latest`) and `linux-x64` (`ubuntu-22.04`). It checks unchanged `AddLocalStack` + `AddAwsService<IAmazonS3>`, all eight registration overloads, Core generic/`Type` paths, and `SessionStandalone`; Linux also exercises live S3/SQS round trips against LocalStack 4.14.0 via `LOCALSTACK_NATIVE_AOT_HOST`. The gate requires no trim/AOT warnings or suppressions. This is not an all-service, all-operation, arbitrary-type, or other-RID claim. [Quality gates](../engineering/quality-gates.md) owns execution details; [ADR 0004](../adr/0004-native-aot-preserves-existing-consumer-code.md) owns the decision. A build alone does not establish that this lane passed or that 3.0.0 was published.
+A Native AOT publish of an application without `AWSSDK.S3` prints that the S3 bucket-region handler "will always throw because: Failed to load assembly 'AWSSDK.S3'". This is information: without an S3 client nothing calls the handler.
+
+[`LocalStack.Client.NativeAot.Tests`](../../tests/LocalStack.Client.NativeAot.Tests/) proves these paths as a published executable on Windows and Linux. The [quality gates](../engineering/quality-gates.md) own how it runs, and [ADR 0004](../adr/0004-native-aot-preserves-existing-consumer-code.md) owns the decision.
 
 ## Consumer README and release channels
 
-The [root README](../../README.md) is both the GitHub entry point and the source copied into each package project's tracked `README.md` by its `PreBuild` target. Those copies are package content, not independent documentation owners. Edit the root first and keep both copies byte-identical; a build can copy root content into them.
+The [root README](../../README.md) is also the README of both packages.
 
-The [CI workflow](../../.github/workflows/ci-cd.yml) publishes development packages to GitHub Packages after its configured matrix succeeds on a master push or eligible feature pull request. The scheduled [AWS SDK canary](../../.github/workflows/aws-sdk-canary.yml) tests newer Core and Setup versions; it does not publish packages. NuGet.org releases use the manually dispatched [publication workflow](../../.github/workflows/publish-nuget.yml), which requests an OIDC-based short-lived key. Workflow configuration describes intended execution, not evidence that a particular run or package publication succeeded.
+| Channel | What it gets | From |
+| --- | --- | --- |
+| GitHub Packages | `X.Y.Z-preview.<date>.<sha>` | A push to `release/**` |
+| GitHub Packages | `X.Y.Z-nightly.<date>.<sha>` | A push to the default branch |
+| GitHub Packages | The name of the branch as label | A pull request from a `feature/*` branch |
+| NuGet.org | The release | The [publication workflow](../../.github/workflows/publish-nuget.yml), started by hand, with a short-lived key |
+
+The [CI workflow](../../.github/workflows/ci-cd.yml) publishes to GitHub Packages only after all its other jobs succeeded. The [AWS SDK canary](../engineering/quality-gates.md#the-aws-sdk-canary) publishes nothing. A workflow says what should happen; the feed says what is published.

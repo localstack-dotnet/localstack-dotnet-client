@@ -1,5 +1,6 @@
 ﻿namespace LocalStack.Client.Extensions.Exceptions;
 
+/// <summary>A registered client cannot be created, because its registration or the registered session does not support it.</summary>
 [Serializable]
 public class LocalStackClientConfigurationException : Exception
 {
@@ -20,6 +21,7 @@ public class LocalStackClientConfigurationException : Exception
     {
     }
 
+    /// <inheritdoc />
     public LocalStackClientConfigurationException()
     {
     }

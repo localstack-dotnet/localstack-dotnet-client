@@ -12,7 +12,7 @@ public class SessionCompatibilityTests
     {
         var reflection = new RecordingReflection();
         var session = new Session(new SessionOptions("fixture-id", "fixture-secret", "fixture-token", "eu-west-2"),
-                                  new Config(new ConfigOptions(localStackHost: "fixture-host", useLegacyPorts: true)), reflection);
+                                  new Config(new ConfigOptions(localStackHost: "fixture-host", edgePort: 4569)), reflection);
         using var client = (MockAmazonServiceClient)(byInterface
             ? session.CreateClientByInterface<IMockAmazonService>()
             : session.CreateClientByImplementation<MockAmazonServiceClient>());
@@ -62,6 +62,15 @@ public class SessionCompatibilityTests
         Assert.True(config.ForcePathStyle);
         Assert.Throws<ArgumentException>(() => reflection.SetForcePathStyle(new InheritedStyleConfig()));
         using var client = new MockAmazonServiceClient(new BasicAWSCredentials("fixture-id", "fixture-secret"), config);
+
+        // The mock configuration has a ServiceURL, which a region change keeps; only the signing region moves.
+        reflection.SetClientRegion(client, "eu-west-2");
+        Assert.False(string.IsNullOrEmpty(config.ServiceURL));
+        Assert.Equal("eu-west-2", config.AuthenticationRegion);
+        Assert.Null(config.RegionEndpoint);
+
+        // Without one, the reflection path sets the shadowing RegionEndpoint property.
+        ((ClientConfig)config).ServiceURL = null;
         reflection.SetClientRegion(client, "eu-west-2");
         Assert.Equal("eu-west-2", config.RegionEndpoint?.SystemName);
         Assert.Null(((ClientConfig)config).RegionEndpoint);
@@ -127,6 +136,7 @@ public class SessionCompatibilityTests
         {
             Assert.Equal(ExpectedType, clientType);
             Calls.Add("metadata");
+
             if (Failure != null)
             {
                 throw Failure;

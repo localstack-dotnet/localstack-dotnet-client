@@ -5,11 +5,11 @@
         <Owners>LocalStack.NET</Owners>
         <PackageProjectUrl>https://github.com/localstack-dotnet/localstack-dotnet-client</PackageProjectUrl>
         <PackageIcon>localstack-dotnet-square.png</PackageIcon>
-        <PackageMainVersion>3.0.0</PackageMainVersion>
-        <PackageExtensionVersion>3.0.0</PackageExtensionVersion>
+        <!-- Both packages are always released together, with this version. -->
+        <LocalStackPackagesVersion>4.0.0</LocalStackPackagesVersion>
         <IncludeSymbols>true</IncludeSymbols>
         <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-        <LangVersion>13.0</LangVersion>
+        <LangVersion>15.0</LangVersion>
         <TargetLatestRuntimePatch>true</TargetLatestRuntimePatch>
         <AnalysisLevel>latest</AnalysisLevel>
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
@@ -35,7 +35,7 @@
         <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
 
         <!-- Which AWS SDK versions to build against: 'current' (pinned, the default) or
-             'latest' (floating, scheduled canary only). See Directory.Packages.props. -->
+             'latest' (floating, canary only). See Directory.Packages.props. -->
         <AwsSetupTrack Condition="'$(AwsSetupTrack)' == ''">current</AwsSetupTrack>
 
         <!-- Floating versions are opt-in under central package management (NU1011). -->
@@ -56,9 +56,7 @@
         <LocalStackNetFrameworkAndModernTargetFrameworks>$(LocalStackNetFrameworkTargetFramework);$(LocalStackModernTargetFrameworks)</LocalStackNetFrameworkAndModernTargetFrameworks>
 
         <!-- Package validation compares each package with this published version. -->
-        <LocalStackPackageValidationBaselineVersion>2.0.0</LocalStackPackageValidationBaselineVersion>
-        <!-- Assets the baseline has and this release drops on purpose (.NET 8/9 end of support; those apps use netstandard2.0). -->
-        <LocalStackPackageValidationDroppedTargetFrameworks>net8.0;net9.0</LocalStackPackageValidationDroppedTargetFrameworks>
+        <LocalStackPackageValidationBaselineVersion>3.0.0</LocalStackPackageValidationBaselineVersion>
 
     </PropertyGroup>
 

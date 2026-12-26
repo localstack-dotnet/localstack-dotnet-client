@@ -1,4 +1,6 @@
-﻿Console.WriteLine("Press any key to start Sandbox application");
+﻿using System.Runtime;
+
+Console.WriteLine("Press any key to start Sandbox application");
 Console.ReadLine();
 
 Console.WriteLine(Environment.OSVersion.VersionString);
@@ -18,18 +20,22 @@ await new HostBuilder().ConfigureHostConfiguration(configHost => configHost.AddE
                                             services.AddLogging()
                                                     .AddLocalStack(hostContext.Configuration)
                                                     .AddAwsService<IAmazonS3>()
-                                                    .AddHostedService<SampleS3Service>();
+                                                    .AddHostedService(provider => new SampleS3Service(
+                                                        provider.GetRequiredService<ILogger<SampleS3Service>>(),
+                                                        provider.GetRequiredService<IHostApplicationLifetime>(),
+                                                        provider.GetRequiredService<IAmazonS3>()));
                                         })
                                         .ConfigureLogging((_, configLogging) => { configLogging.AddConsole(); })
                                         .UseConsoleLifetime()
-                                        .RunConsoleAsync();
+                                        .RunConsoleAsync().ConfigureAwait(false);
 
 static string? GetNetCoreVersion()
 {
-    Assembly assembly = typeof(System.Runtime.GCSettings).GetTypeInfo().Assembly;
+    Assembly assembly = typeof(GCSettings).GetTypeInfo().Assembly;
     var separator = new[] { '/', '\\' };
     string[] assemblyPath = assembly.Location.Split(separator, StringSplitOptions.RemoveEmptyEntries);
     int netCoreAppIndex = Array.IndexOf(assemblyPath, "Microsoft.NETCore.App");
+
     if (netCoreAppIndex > 0 && netCoreAppIndex < assemblyPath.Length - 2)
     {
         return assemblyPath[netCoreAppIndex + 1];

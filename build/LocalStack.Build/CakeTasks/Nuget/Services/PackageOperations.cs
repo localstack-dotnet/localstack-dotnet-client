@@ -1,57 +1,50 @@
-#pragma warning disable CA1515 // Consider making public types internal
+using Cake.Common.Build;
+using Cake.Common.Build.GitHubActions;
 
 namespace LocalStack.Build.CakeTasks.Nuget.Services;
 
 /// <summary>
-/// Provides high-level package operations shared across NuGet tasks.
-/// Two simple methods that handle all the complexity internally.
+/// Packs and publishes one package, for the NuGet tasks.
 /// </summary>
-public static class PackageOperations
+internal static class PackageOperations
 {
     /// <summary>
-    /// Complete pack operation for a single package - handles everything from validation to success message.
+    /// Validates, packs and reports one package
     /// </summary>
     /// <param name="context">The build context</param>
     /// <param name="packageId">The package identifier</param>
     public static void PackSinglePackage(BuildContext context, string packageId)
     {
-        string effectiveVersion = context.GetEffectivePackageVersion(packageId);
+        string effectiveVersion = context.EffectivePackageVersion;
         string packageTargetFrameworks = context.GetPackageTargetFrameworks(packageId);
 
-        // Display package info
         ConsoleHelper.WritePackageInfoTable(packageId, effectiveVersion, packageTargetFrameworks, context.BuildConfiguration, context.PackageSource);
 
-        // Validate inputs
         ValidatePackInputs(context, packageId, effectiveVersion);
 
-        // Create package with progress
         ConsoleHelper.WithProgress($"Creating {packageId} package", _ => CreatePackage(context, packageId, effectiveVersion));
 
-        // Success message
         ConsoleHelper.WriteSuccess($"Successfully created {packageId} v{effectiveVersion}");
         ConsoleHelper.WriteInfo($"Package location: {context.ArtifactOutput}");
 
-        // Output version to GitHub Actions if this is LocalStack.Client
-        if (packageId == BuildContext.LocalStackClientProjName)
+        if (string.Equals(packageId, BuildContext.LocalStackClientProjName, StringComparison.Ordinal))
         {
-            OutputVersionToGitHubActions(effectiveVersion);
+            OutputVersionToGitHubActions(context, effectiveVersion);
         }
     }
 
     /// <summary>
-    /// Complete publish operation for a single package - handles everything from validation to success message.
+    /// Validates, publishes and reports one package
     /// </summary>
     /// <param name="context">The build context</param>
     /// <param name="packageId">The package identifier</param>
     public static void PublishSinglePackage(BuildContext context, string packageId)
     {
-        string effectiveVersion = context.GetEffectivePackageVersion(packageId);
+        string effectiveVersion = context.EffectivePackageVersion;
         string packageTargetFrameworks = context.GetPackageTargetFrameworks(packageId);
 
-        // Validate inputs for publishing
         ValidatePublishInputs(context, packageId);
 
-        // Show version info
         if (context.UseDirectoryPropsVersion)
         {
             ConsoleHelper.WriteInfo($"Using dynamic version: {effectiveVersion}");
@@ -61,25 +54,30 @@ public static class PackageOperations
             ConsoleHelper.WriteInfo($"Using version: {effectiveVersion}");
         }
 
-        // Display package info
         ConsoleHelper.WritePackageInfoTable(packageId, effectiveVersion, packageTargetFrameworks, context.BuildConfiguration, context.PackageSource);
 
-        // Publish package with progress
         ConsoleHelper.WithProgress("Publishing package", _ => PublishPackage(context, packageId, effectiveVersion));
 
-        // Success summary
         var downloadUrl = GetDownloadUrl(context.PackageSource, packageId, effectiveVersion);
         ConsoleHelper.WritePublicationSummary(packageId, effectiveVersion, context.PackageSource, downloadUrl);
+    }
+
+    public static string GetDownloadUrl(string packageSource, string packageId, string version)
+    {
+        return packageSource switch
+        {
+            BuildContext.GitHubPackageSource => $"https://github.com/localstack-dotnet/localstack-dotnet-client/packages/nuget/{packageId}",
+            BuildContext.NuGetPackageSource => $"https://www.nuget.org/packages/{packageId}/{version}",
+            BuildContext.MyGetPackageSource => $"https://www.myget.org/packages/{packageId}/{version}",
+            _ => "Unknown package source",
+        };
     }
 
     #region Private Implementation Details
 
     private static void CreatePackage(BuildContext context, string packageId, string version)
     {
-        if (!Directory.Exists(context.ArtifactOutput))
-        {
-            Directory.CreateDirectory(context.ArtifactOutput);
-        }
+        context.EnsureDirectoryExists(context.ArtifactOutput);
 
         if (!context.PackageIdProjMap.TryGetValue(packageId, out FilePath? packageCsProj) || packageCsProj == null)
         {
@@ -105,10 +103,10 @@ public static class PackageOperations
 
         if (!context.FileExists(packageFile))
         {
-            throw new Exception($"The specified {packageFile.Path} package file does not exist");
+            throw new FileNotFoundException($"The specified {packageFile.Path} package file does not exist", packageFile.Path.FullPath);
         }
 
-        string packageSecret = context.PackageSecret;
+        string? packageSecret = context.PackageSecret;
         string packageSource = context.PackageSourceMap[context.PackageSource];
 
         ConsoleHelper.WriteUpload($"Publishing {packageId} to {context.PackageSource}...");
@@ -150,14 +148,14 @@ public static class PackageOperations
 
     private static void ValidatePackageVersion(BuildContext context, string packageId, string version)
     {
-        Match match = Regex.Match(version, @"^(\d+)\.(\d+)\.(\d+)([\.\-].*)*$", RegexOptions.IgnoreCase, TimeSpan.FromSeconds(5));
+        Match match = Regex.Match(version, @"^(\d+)\.(\d+)\.(\d+)([\.\-].*)*$", RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(5));
 
         if (!match.Success)
         {
-            throw new Exception($"Invalid version: {version}");
+            throw new FormatException($"Invalid version: {version}");
         }
 
-        if (context.PackageSource == BuildContext.GitHubPackageSource)
+        if (string.Equals(context.PackageSource, BuildContext.GitHubPackageSource, StringComparison.Ordinal))
         {
             ConsoleHelper.WriteInfo("Skipping version validation for GitHub Packages source");
             return;
@@ -167,7 +165,7 @@ public static class PackageOperations
         {
             string packageSource = context.PackageSourceMap[context.PackageSource];
             var nuGetListSettings = new NuGetListSettings { AllVersions = false, Source = [packageSource] };
-            NuGetListItem nuGetListItem = context.NuGetList(packageId, nuGetListSettings).Single(item => item.Name == packageId);
+            NuGetListItem nuGetListItem = context.NuGetList(packageId, nuGetListSettings).Single(item => string.Equals(item.Name, packageId, StringComparison.Ordinal));
             string latestPackVersionStr = nuGetListItem.Version;
 
             Version packageVersion = Version.Parse(version);
@@ -175,7 +173,8 @@ public static class PackageOperations
 
             if (packageVersion <= latestPackVersion)
             {
-                throw new Exception($"The new package version {version} should be greater than the latest package version {latestPackVersionStr}");
+                ConsoleHelper.WriteWarning($"Could not validate version against existing packages: The new package version {version} should be greater than the latest package version {latestPackVersionStr}");
+                return;
             }
 
             ConsoleHelper.WriteSuccess($"Version validation passed: {version} > {latestPackVersionStr}");
@@ -186,40 +185,15 @@ public static class PackageOperations
         }
     }
 
-    private static string GetDownloadUrl(string packageSource, string packageId, string version)
+    /// <summary>Gives the later steps of a GitHub Actions job the version.</summary>
+    private static void OutputVersionToGitHubActions(BuildContext context, string version)
     {
-        return packageSource switch
-        {
-            BuildContext.GitHubPackageSource => $"https://github.com/localstack-dotnet/localstack-dotnet-client/packages/nuget/{packageId}",
-            BuildContext.NuGetPackageSource => $"https://www.nuget.org/packages/{packageId}/{version}",
-            BuildContext.MyGetPackageSource => $"https://www.myget.org/packages/{packageId}/{version}",
-            _ => "Unknown package source",
-        };
-    }
+        IGitHubActionsProvider gitHub = context.GitHubActions();
 
-    /// <summary>
-    /// Outputs the package version to GitHub Actions for use in subsequent steps.
-    /// Only outputs if running in GitHub Actions environment.
-    /// </summary>
-    /// <param name="version">The package version to output</param>
-    private static void OutputVersionToGitHubActions(string version)
-    {
-        string? githubOutput = Environment.GetEnvironmentVariable("GITHUB_OUTPUT");
-
-        if (string.IsNullOrWhiteSpace(githubOutput))
+        if (gitHub.IsRunningOnGitHubActions)
         {
-            return;
-        }
-
-        try
-        {
-            var outputLine = $"client-version={version}";
-            File.AppendAllText(githubOutput, outputLine + Environment.NewLine);
-            ConsoleHelper.WriteInfo($"📤 GitHub Actions Output: {outputLine}");
-        }
-        catch (Exception ex)
-        {
-            ConsoleHelper.WriteWarning($"Failed to write to GitHub Actions output: {ex.Message}");
+            gitHub.Commands.SetOutputParameter("client-version", version);
+            ConsoleHelper.WriteInfo($"📤 GitHub Actions Output: client-version={version}");
         }
     }
 

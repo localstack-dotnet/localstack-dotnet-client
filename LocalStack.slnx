@@ -3,6 +3,7 @@
     <Project Path="build\LocalStack.Build\LocalStack.Build.csproj" />
   </Folder>
   <Folder Name="/test/">
+    <Project Path="tests\LocalStack.Client.EndpointPrecedenceProbe\LocalStack.Client.EndpointPrecedenceProbe.csproj" />
     <Project Path="tests\LocalStack.Client.Generators.Tests\LocalStack.Client.Generators.Tests.csproj" />
     <Project Path="tests\LocalStack.Client.Extensions.Tests\LocalStack.Client.Extensions.Tests.csproj" />
     <Project Path="tests\LocalStack.Client.Functional.Tests\LocalStack.Client.Functional.Tests.csproj" />

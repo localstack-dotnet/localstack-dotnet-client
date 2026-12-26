@@ -1,8 +1,13 @@
-﻿namespace LocalStack.Client.Exceptions;
+﻿#if NETFRAMEWORK
+using System.Runtime.InteropServices;
+#endif
 
+namespace LocalStack.Client.Exceptions;
+
+/// <summary>The base of <see cref="MisconfiguredClientException" />.</summary>
 [Serializable]
 #if NETFRAMEWORK
-public class LocalStackClientException : Exception, System.Runtime.InteropServices._Exception
+public class LocalStackClientException : Exception, _Exception
 #else
 public class LocalStackClientException : Exception
 #endif

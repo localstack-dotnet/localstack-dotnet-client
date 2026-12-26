@@ -14,8 +14,8 @@ public class ReflectionFreeAssemblyTests
     {
         var violations = new List<string>();
         var allowedCoreCalls = new List<string>();
-        Scan(typeof(global::LocalStack.Client.Session).Assembly.Location, violations, allowedCoreCalls);
-        Scan(typeof(global::LocalStack.Client.Extensions.ServiceCollectionExtensions).Assembly.Location, violations, new List<string>());
+        Scan(typeof(Session).Assembly.Location, violations, allowedCoreCalls);
+        Scan(typeof(ServiceCollectionExtensions).Assembly.Location, violations, new List<string>());
 
         Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
         // The JIT-only fallback exists, so a scanner that finds nothing cannot pass.
@@ -30,6 +30,7 @@ public class ReflectionFreeAssemblyTests
         foreach (MethodDefinitionHandle handle in metadata.MethodDefinitions)
         {
             MethodDefinition method = metadata.GetMethodDefinition(handle);
+
             if (method.RelativeVirtualAddress == 0)
             {
                 continue;
@@ -39,9 +40,11 @@ public class ReflectionFreeAssemblyTests
             {
                 byte first = il.ReadByte();
                 var opcode = (ILOpCode)(first == 0xfe ? 0xfe00 | il.ReadByte() : first);
+
                 if (opcode is ILOpCode.Call or ILOpCode.Callvirt or ILOpCode.Newobj or ILOpCode.Ldftn or ILOpCode.Ldvirtftn)
                 {
                     var target = Member(metadata, MetadataTokens.EntityHandle(il.ReadInt32()));
+
                     if (IsBanned(metadata, target.Type, target.Name, target.Signature))
                     {
                         string call = $"{TypeName(metadata, method.GetDeclaringType())}.{metadata.GetString(method.Name)} -> {target.Type}.{target.Name}";
@@ -85,6 +88,7 @@ public class ReflectionFreeAssemblyTests
         {
             return Member(metadata, metadata.GetMethodSpecification((MethodSpecificationHandle)handle).Method);
         }
+
         if (handle.Kind == HandleKind.MethodDefinition)
         {
             MethodDefinition method = metadata.GetMethodDefinition((MethodDefinitionHandle)handle);
@@ -100,18 +104,21 @@ public class ReflectionFreeAssemblyTests
         {
             BlobReader signature = metadata.GetBlobReader(metadata.GetTypeSpecification((TypeSpecificationHandle)handle).Signature);
             SignatureTypeCode code = signature.ReadSignatureTypeCode();
+
             if (code == SignatureTypeCode.GenericTypeInstance)
             {
                 code = signature.ReadSignatureTypeCode();
             }
             return code == SignatureTypeCode.TypeHandle ? TypeName(metadata, signature.ReadTypeHandle()) : string.Empty;
         }
+
         if (handle.Kind == HandleKind.TypeDefinition)
         {
             TypeDefinition type = metadata.GetTypeDefinition((TypeDefinitionHandle)handle);
             return type.IsNested ? $"{TypeName(metadata, type.GetDeclaringType())}+{metadata.GetString(type.Name)}" :
                 $"{metadata.GetString(type.Namespace)}.{metadata.GetString(type.Name)}";
         }
+
         if (handle.Kind == HandleKind.TypeReference)
         {
             TypeReference type = metadata.GetTypeReference((TypeReferenceHandle)handle);
@@ -128,19 +135,20 @@ public class ReflectionFreeAssemblyTests
             "System.Type" or "System.Reflection.TypeInfo" => name is
                 "GetField" or "GetFields" or "GetProperty" or "GetProperties" or "GetConstructor" or "GetConstructors" or
                 "GetMethod" or "GetMethods" or "GetMember" or "GetMembers" or "InvokeMember" ||
-                (name == "GetType" && HasStringNameParameter(metadata, signature)),
+                (string.Equals(name, "GetType", StringComparison.Ordinal) && HasStringNameParameter(metadata, signature)),
             "System.Reflection.Assembly" => name is "GetType" or "GetTypes" or "GetExportedTypes" or "CreateInstance",
             "System.Reflection.FieldInfo" or "System.Reflection.PropertyInfo" => name is "GetValue" or "SetValue",
-            "System.Reflection.MethodBase" or "System.Reflection.ConstructorInfo" => name == "Invoke",
-            "System.Activator" => name == "CreateInstance",
+            "System.Reflection.MethodBase" or "System.Reflection.ConstructorInfo" => string.Equals(name, "Invoke", StringComparison.Ordinal),
+            "System.Activator" => string.Equals(name, "CreateInstance", StringComparison.Ordinal),
             _ => type.StartsWith("System.Reflection.Emit.", StringComparison.Ordinal) ||
-                (type.StartsWith("System.Linq.Expressions.Expression", StringComparison.Ordinal) && name == "Compile"),
+                (type.StartsWith("System.Linq.Expressions.Expression", StringComparison.Ordinal) && string.Equals(name, "Compile", StringComparison.Ordinal)),
         };
     }
 
     private static bool HasStringNameParameter(MetadataReader metadata, BlobHandle signature)
     {
         BlobReader reader = metadata.GetBlobReader(signature);
+
         if (reader.ReadSignatureHeader().IsInstance || reader.ReadCompressedInteger() == 0)
         {
             return false;
@@ -153,14 +161,16 @@ public class ReflectionFreeAssemblyTests
     private static bool HasRuc(MetadataReader metadata, MethodDefinitionHandle handle)
     {
         MethodDefinition method = metadata.GetMethodDefinition(handle);
+
         if (method.GetCustomAttributes().Any(attribute =>
-            Member(metadata, metadata.GetCustomAttribute(attribute).Constructor).Type ==
-            "System.Diagnostics.CodeAnalysis.RequiresUnreferencedCodeAttribute"))
+            string.Equals(Member(metadata, metadata.GetCustomAttribute(attribute).Constructor).Type,
+                "System.Diagnostics.CodeAnalysis.RequiresUnreferencedCodeAttribute", StringComparison.Ordinal)))
         {
             return true;
         }
         string name = metadata.GetString(method.Name).TrimStart('<');
         int end = name.IndexOf('>', StringComparison.Ordinal);
+
         if (end < 0)
         {
             return false;
@@ -171,7 +181,8 @@ public class ReflectionFreeAssemblyTests
         {
             TypeDefinition type = metadata.GetTypeDefinition(owner);
             MethodDefinitionHandle[] matches = type.GetMethods().Where(candidate =>
-                metadata.GetString(metadata.GetMethodDefinition(candidate).Name) == name.Substring(0, end)).ToArray();
+                string.Equals(metadata.GetString(metadata.GetMethodDefinition(candidate).Name), name.Substring(0, end), StringComparison.Ordinal)).ToArray();
+
             if (matches.Length == 1)
             {
                 return HasRuc(metadata, matches[0]);

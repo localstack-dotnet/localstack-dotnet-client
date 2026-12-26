@@ -18,12 +18,22 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="LocalStack.Client.Extensions" Version="$(LocalStackVersion)" />
-    <PackageReference Include="AWSSDK.S3" Version="4.0.104.4" />
-    <PackageReference Include="AWSSDK.SQS" Version="4.0.100.18" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.13" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.13" />
+    <PackageReference Include="LocalStack.Client.Extensions" />
+    <PackageReference Include="AWSSDK.S3" />
+    <PackageReference Include="AWSSDK.SQS" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" />
+    <PackageReference Include="System.Text.Json" Condition="'$(TargetFramework)' == 'net10.0'" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Only for this program: it keeps the variables of the shell away, and every request on the machine. -->
+    <Compile Include="../common/LocalStack.Tests.Common/EgressBlockedException.cs" Link="Environment/EgressBlockedException.cs" />
+    <Compile Include="../common/LocalStack.Tests.Common/EmulatorEgressGuard.cs" Link="Environment/EmulatorEgressGuard.cs" />
+    <Compile Include="../common/LocalStack.Tests.Common/ProcessEnvironmentScope.cs" Link="Environment/ProcessEnvironmentScope.cs" />
+    <Compile Include="../common/LocalStack.Tests.Common/TestProcessEnvironment.cs" Link="Environment/TestProcessEnvironment.cs" />
+    <Using Include="Amazon.Runtime" />
+    <Using Include="Amazon.Runtime.Internal" />
   </ItemGroup>
 
 </Project>

@@ -1,27 +1,23 @@
-﻿[TaskName("tests"), IsDependentOn(typeof(BuildTask))]
+﻿using Cake.Common.Build;
+using Cake.Common.Build.GitHubActions;
+using System.Globalization;
+
+namespace LocalStack.Build;
+
+[TaskName("tests"), IsDependentOn(typeof(BuildTask))]
+#pragma warning disable CA1515 // Cake Frosting discovers tasks using Assembly.GetExportedTypes().
 public sealed class TestTask : FrostingTask<BuildContext>
+#pragma warning restore CA1515
 {
     public override void Run(BuildContext context)
     {
-        const string testResults = "results.trx";
-
-        var settings = new DotNetTestSettings
-        {
-            NoRestore = !context.ForceRestore,
-            NoBuild = !context.ForceBuild,
-            Configuration = context.BuildConfiguration,
-            Blame = true,
-            // Must match the track the solution was built with, otherwise dotnet test re-evaluates
-            // the project with a different AWSSDK.Extensions.NETCore.Setup version than was compiled.
-            MSBuildSettings = new DotNetMSBuildSettings().WithProperty("AwsSetupTrack", context.AwsSetupTrack),
-        };
-
+        ArgumentNullException.ThrowIfNull(context);
         IEnumerable<ProjMetadata> projMetadata = context.GetProjMetadata();
         string netFrameworkTargetFramework = context.LocalStackNetFrameworkTargetFramework;
+        var failures = new List<string>();
 
         foreach (ProjMetadata testProj in projMetadata)
         {
-            string testProjectPath = testProj.CsProjPath;
             string targetFrameworks = string.Join(',', testProj.TargetFrameworks);
 
             ConsoleHelper.WriteInfo($"Target Frameworks: {targetFrameworks}");
@@ -35,41 +31,52 @@ public sealed class TestTask : FrostingTask<BuildContext>
 
             foreach (string targetFramework in testProj.TargetFrameworks)
             {
-
-                if (context.SkipFunctionalTest && testProj.AssemblyName == "LocalStack.Client.Functional.Tests")
+                if (context.SkipFunctionalTest && testProj.IsFunctional)
                 {
                     ConsoleHelper.WriteWarning("Skipping Functional Tests");
 
                     continue;
                 }
 
-                ConsoleHelper.WriteRule($"Running {targetFramework.ToUpper(System.Globalization.CultureInfo.CurrentCulture)} tests for {testProj.AssemblyName}");
-                settings.Framework = targetFramework;
-
-                if (testProj.AssemblyName == "LocalStack.Client.Functional.Tests" && context.SkipAuthenticatedFunctionalTest)
-                {
-                    settings.Filter = "LocalStackAuth!=Required";
-                    ConsoleHelper.WriteWarning("Skipping functional tests that need LOCALSTACK_AUTH_TOKEN (trait LocalStackAuth=Required)");
-                }
-                else
-                {
-                    settings.Filter = null;
-                }
+                ConsoleHelper.WriteRule($"Running {targetFramework.ToUpper(CultureInfo.InvariantCulture)} tests for {testProj.AssemblyName}");
 
                 // The .NET 11 SDK's test platform runs .NET Framework tests on Windows only; Mono is no longer supported.
-                if (targetFramework == netFrameworkTargetFramework && !context.IsRunningOnWindows())
+                if (string.Equals(targetFramework, netFrameworkTargetFramework, StringComparison.Ordinal) && !context.IsRunningOnWindows())
                 {
                     ConsoleHelper.WriteWarning($"Skipping {targetFramework} tests for {testProj.AssemblyName}: .NET Framework tests run on Windows only");
 
                     continue;
                 }
 
-                string testFilePrefix = targetFramework.Replace('.', '-');
-                settings.ArgumentCustomization = args => args.Append($" --logger \"trx;LogFileName={testFilePrefix}_{testResults}\"");
-                context.DotNetTest(testProjectPath, settings);
-
-                ConsoleHelper.WriteSuccess($"Completed {targetFramework} tests for {testProj.AssemblyName}");
+                // One failing project must not hide what the others find.
+                try
+                {
+                    new TestRun(context, testProj, targetFramework).Complete();
+                }
+                catch (InvalidOperationException exception)
+                {
+                    ConsoleHelper.WriteError(exception.Message);
+                    failures.Add(exception.Message);
+                }
             }
+        }
+
+        if (failures.Count > 0)
+        {
+            ReportOnRunPage(context, failures);
+
+            throw new InvalidOperationException(string.Join(Environment.NewLine, failures));
+        }
+    }
+
+    private static void ReportOnRunPage(BuildContext context, List<string> failures)
+    {
+        IGitHubActionsProvider gitHub = context.GitHubActions();
+
+        if (gitHub.IsRunningOnGitHubActions)
+        {
+            string list = string.Join('\n', failures.Select(failure => $"- {failure}"));
+            gitHub.Commands.SetStepSummary($"### Failed test runs\n\n{list}\n");
         }
     }
 }

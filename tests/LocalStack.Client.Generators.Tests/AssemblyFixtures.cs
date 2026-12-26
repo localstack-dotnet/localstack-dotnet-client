@@ -1,0 +1,4 @@
+using LocalStack.Tests.Common;
+using Xunit;
+
+[assembly: AssemblyFixture(typeof(TestProcessEnvironment))]

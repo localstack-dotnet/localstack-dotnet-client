@@ -23,44 +23,40 @@ Provide a clear and concise description of the changes.
 - [ ] 🧹 Code cleanup/refactoring
 - [ ] ⚡ Performance improvement
 - [ ] 🧪 Test improvements
-
-## 🎯 Target Version Track
-
-- [ ] 3.x (AWS SDK v4) - `master`
+- [ ] 🔧 Build, CI, or tooling
 
 ## 🧪 Testing
 
 **How has this been tested?**
 
-- [ ] Unit tests added/updated
-- [ ] Integration tests added/updated  
-- [ ] Functional tests added/updated
-- [ ] Manual testing performed
-- [ ] Tested with LocalStack container
-- [ ] Tested across multiple .NET versions
+Say what you ran and what you did not run.
+
+**New tests:**
+Name each new test and the defect that only it catches, or write "none" and how the change was proven.
+See [testing style](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/docs/engineering/testing-style.md#1-a-test-protects-the-product).
+
+**Removed, shortened or skipped tests:**
+Write "none", or name each test, the defect it caught, and what catches that defect now. A test from a published release also needs the maintainer's approval.
 
 **Test Environment:**
 
-- LocalStack Version:
+- Emulator and version (LocalStack or Floci):
 - .NET Versions Tested:
 - Operating Systems:
 
 ## 📚 Documentation
 
-- [ ] Code is self-documenting with clear naming
-- [ ] XML documentation comments added/updated  
-- [ ] README.md updated (if needed)
-- [ ] CHANGELOG.md entry added
-- [ ] Breaking changes documented
+- [ ] XML documentation comments added/updated for public APIs
+- [ ] `README.md` updated (if needed)
+- [ ] `CHANGELOG.md` entry added for user-facing changes
+- [ ] Breaking changes documented with impact and migration path
 
 ## ✅ Code Quality Checklist
 
-- [ ] Code follows project coding standards
-- [ ] No new analyzer warnings introduced
-- [ ] All tests pass locally
-- [ ] No merge conflicts
-- [ ] Branch is up to date with target branch
-- [ ] Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/)
+- [ ] The [local check](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/docs/engineering/quality-gates.md#completion-gate) passes, or the documented exemption applies
+- [ ] The change passes the [slop review](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/docs/engineering/slop-review.md), and every new suppression is named below
+- [ ] No test skipped, weakened, or deleted to make the suite pass
+- [ ] Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) and carry **no AI-attribution trailers**
 
 ## 🔍 Additional Notes
 
@@ -77,20 +73,10 @@ List any new dependencies or version changes.
 
 **Please pay special attention to:**
 
-- [ ] Security implications
-- [ ] Performance impact
-- [ ] Breaking changes
-- [ ] Test coverage
-- [ ] Documentation completeness
-- [ ] Backward compatibility
-
-## 📸 Screenshots/Examples
-
-If applicable, add screenshots or code examples showing the changes in action.
-
-```csharp
-// Example usage of new feature
-```
+- [ ] Where a request goes and which region signs it
+- [ ] Public API and binary compatibility
+- [ ] Differences between the targets (`netstandard2.0`, `net472`, Native AOT)
+- [ ] Tests: a real defect that nothing catches, or a new test that protects nothing
 
 ---
 

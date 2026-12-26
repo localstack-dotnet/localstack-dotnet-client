@@ -1,11 +1,28 @@
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+
 namespace LocalStack.Client.Extensions;
 
+/// <summary>Creates clients with the factory of <c>AWSSDK.Extensions.NETCore.Setup</c>.</summary>
 public sealed class AwsClientFactoryWrapper : IAwsClientFactoryWrapper
 {
-    public AmazonServiceClient CreateServiceClient<TClient>(IServiceProvider provider, AWSOptions? awsOptions) where TClient : IAmazonService
+    /// <inheritdoc />
+    public AmazonServiceClient CreateServiceClient<TClient>(IServiceProvider provider, AWSOptions? awsOptions) where TClient : IAmazonService =>
+        Create<TClient>(provider, awsOptions, null);
+
+    internal static AmazonServiceClient Create<TClient>(IServiceProvider provider, AWSOptions? awsOptions,
+        Action<ClientConfig, IServiceProvider>? configAction) where TClient : IAmazonService
     {
         IServiceCollection services = new ServiceDescriptors();
-        services.AddAWSService<TClient>(awsOptions!);
+
+        if (configAction is null)
+        {
+            services.AddAWSService<TClient>(awsOptions!);
+        }
+        else
+        {
+            services.AddAWSService<TClient>(awsOptions!, configAction);
+        }
         Func<IServiceProvider, object> factory = services[0].ImplementationFactory ??
             throw new LocalStackClientConfigurationException($"AWS SDK registration did not provide a client factory for {typeof(TClient)}.");
 
@@ -25,8 +42,8 @@ public sealed class AwsClientFactoryWrapper : IAwsClientFactoryWrapper
     }
 
     // The netstandard2.0 dependency floor exposes IServiceCollection, but not ServiceCollection.
-    private sealed class ServiceDescriptors : System.Collections.ObjectModel.Collection<ServiceDescriptor>, IServiceCollection
+    private sealed class ServiceDescriptors : Collection<ServiceDescriptor>, IServiceCollection
     {
-        bool System.Collections.Generic.ICollection<ServiceDescriptor>.IsReadOnly => false;
+        bool ICollection<ServiceDescriptor>.IsReadOnly => false;
     }
 }

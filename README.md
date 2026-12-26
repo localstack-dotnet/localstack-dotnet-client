@@ -1,6 +1,6 @@
 # LocalStack.NET
 
-[![LocalStack.Client](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.localstackfor.net%2Fbadges%2Fpackages%2Fnuget%2FLocalStack.Client&label=LocalStack.Client)](https://www.nuget.org/packages/LocalStack.Client/) [![LocalStack.Client.Extensions](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.localstackfor.net%2Fbadges%2Fpackages%2Fnuget%2FLocalStack.Client.Extensions&label=LocalStack.Client.Extensions)](https://www.nuget.org/packages/LocalStack.Client.Extensions/) [![Downloads](https://img.shields.io/nuget/dt/LocalStack.Client)](https://www.nuget.org/packages/LocalStack.Client/) [![CI/CD Pipeline](https://github.com/localstack-dotnet/localstack-dotnet-client/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/localstack-dotnet/localstack-dotnet-client/actions/workflows/ci-cd.yml) [![Security](https://github.com/localstack-dotnet/localstack-dotnet-client/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/localstack-dotnet/localstack-dotnet-client/actions/workflows/github-code-scanning/codeql) [![Tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.localstackfor.net%2Fbadges%2Ftests%2Flinux%2Flocalstack-dotnet%2Flocalstack-dotnet-client%2Fmaster&label=Tests)](https://api.localstackfor.net/redirect/test-results/linux/localstack-dotnet/localstack-dotnet-client/master)
+[![LocalStack.Client](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.localstackfor.net%2Fbadges%2Fpackages%2Fnuget%2FLocalStack.Client&label=LocalStack.Client)](https://www.nuget.org/packages/LocalStack.Client/) [![LocalStack.Client.Extensions](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.localstackfor.net%2Fbadges%2Fpackages%2Fnuget%2FLocalStack.Client.Extensions&label=LocalStack.Client.Extensions)](https://www.nuget.org/packages/LocalStack.Client.Extensions/) [![Downloads](https://img.shields.io/nuget/dt/LocalStack.Client)](https://www.nuget.org/packages/LocalStack.Client/) [![CI/CD Pipeline](https://github.com/localstack-dotnet/localstack-dotnet-client/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/localstack-dotnet/localstack-dotnet-client/actions/workflows/ci-cd.yml) [![Security](https://github.com/localstack-dotnet/localstack-dotnet-client/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/localstack-dotnet/localstack-dotnet-client/actions/workflows/github-code-scanning/codeql) [![Linux Tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.localstackfor.net%2Fbadges%2Ftests%2Flinux%2Flocalstack-dotnet%2Flocalstack-dotnet-client%2Fmaster&label=Linux%20tests)](https://api.localstackfor.net/redirect/test-results/linux/localstack-dotnet/localstack-dotnet-client/master) [![Windows Tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.localstackfor.net%2Fbadges%2Ftests%2Fwindows%2Flocalstack-dotnet%2Flocalstack-dotnet-client%2Fmaster&label=Windows%20tests)](https://api.localstackfor.net/redirect/test-results/windows/localstack-dotnet/localstack-dotnet-client/master) [![macOS Tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.localstackfor.net%2Fbadges%2Ftests%2Fmacos%2Flocalstack-dotnet%2Flocalstack-dotnet-client%2Fmaster&label=macOS%20tests)](https://api.localstackfor.net/redirect/test-results/macos/localstack-dotnet/localstack-dotnet-client/master)
 
 ![LocalStack](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/assets/localstack-dotnet.png?raw=true)
 
@@ -16,10 +16,10 @@
 
 ## Packages
 
-| Package | Use it when | NuGet link |
-| --- | --- | --- |
-| `LocalStack.Client` (Core) | You create clients directly through a session. | [Core](https://www.nuget.org/packages/LocalStack.Client/) |
-| `LocalStack.Client.Extensions` (Extensions) | You use .NET configuration and dependency injection. | [Extensions](https://www.nuget.org/packages/LocalStack.Client.Extensions/) |
+| Package | Use it when | NuGet link | Preview |
+| --- | --- | --- | --- |
+| `LocalStack.Client` (Core) | You create clients directly through a session. | [Core](https://www.nuget.org/packages/LocalStack.Client/) | [![GitHub Packages](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.localstackfor.net%2Fbadges%2Fpackages%2Fgithub%2Flocalstack-dotnet%2FLocalStack.Client%3Fprerelease%3Dtrue&label=preview)](https://github.com/localstack-dotnet/localstack-dotnet-client/pkgs/nuget/LocalStack.Client) |
+| `LocalStack.Client.Extensions` (Extensions) | You use .NET configuration and dependency injection. | [Extensions](https://www.nuget.org/packages/LocalStack.Client.Extensions/) | [![GitHub Packages](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.localstackfor.net%2Fbadges%2Fpackages%2Fgithub%2Flocalstack-dotnet%2FLocalStack.Client.Extensions%3Fprerelease%3Dtrue&label=preview)](https://github.com/localstack-dotnet/localstack-dotnet-client/pkgs/nuget/LocalStack.Client.Extensions) |
 
 Install one package, plus the AWS SDK v4 service packages your app uses (for example, `AWSSDK.S3`). Extensions already depends on Core.
 
@@ -31,6 +31,7 @@ dotnet add package LocalStack.Client              # Core only
 ### Prerelease builds
 
 Development builds are published to GitHub Packages at the feed shown below.
+Previews of the next release come from the `release/*` branches as `X.Y.Z-preview.*`, and nightlies from the default branch as `X.Y.Z-nightly.*`.
 Authentication requires a GitHub personal access token with `read:packages` permission.
 Replace the username and token placeholders below with your GitHub credentials.
 
@@ -48,19 +49,26 @@ dotnet add package LocalStack.Client.Extensions --prerelease --source github-loc
 | `netstandard2.0` | Yes | Yes | No |
 | `net472` | Yes (.NET Framework 4.7.2+) | Uses `netstandard2.0` | No |
 | `net10.0` | Yes | Yes | Yes |
-| `net11.0` (preview) | Yes | Yes | Yes |
+| `net11.0` | Yes | Yes | Yes |
 
-.NET 11 is not generally available yet; the `net11.0` assets are built with a .NET 11 preview SDK.
-.NET 8 and .NET 9 apps use both packages' `netstandard2.0` assets under JIT, without Native AOT; both runtimes reach [end of support](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core) on November 10, 2026.
+.NET 8 and .NET 9 apps use both packages' `netstandard2.0` assets under JIT, without Native AOT; both runtimes reached [end of support](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core) on November 10, 2026.
 
 ## Prerequisites
 
-Run LocalStack with Docker or docker-compose; follow the [installation guide](https://docs.localstack.cloud/aws/getting-started/installation/).
+Start the AWS emulator separately. For LocalStack with Docker or docker-compose, follow the [installation guide](https://docs.localstack.cloud/aws/getting-started/installation/).
 
 From 2026.03.0 on, every LocalStack for AWS image (including `localstack/localstack:latest`) needs `LOCALSTACK_AUTH_TOKEN`, even on the Hobby plan, which is free for non-commercial use.
 The token belongs to the container: LocalStack.NET does not read it, and it is not an AWS credential.
 `localstack/localstack:4.14.0` is the last image that starts without a token; it receives no further updates.
 See the official [auth-token documentation](https://docs.localstack.cloud/aws/getting-started/auth-token/) and [CI guidance](https://docs.localstack.cloud/aws/ci-pipelines/).
+
+## Emulators
+
+CI runs [shared functional scenarios](https://github.com/localstack-dotnet/localstack-dotnet-client/tree/master/tests/LocalStack.Client.Functional.Tests/Scenarios) against current and legacy LocalStack and Floci for AWS. They cover selected S3, SQS, SNS, DynamoDB, SNS-to-SQS and CloudFormation operations.
+
+A client can be created for every service that the AWS SDK for .NET has a client for. The [service matrix](https://github.com/localstack-dotnet/aws-service-ledger/blob/v1.1.0/generated/service-catalog.md) shows which services LocalStack and Floci list. "Listed" does not mean that every operation works.
+
+For Floci, keep `LocalStack:UseLocalStack` enabled and supply the emulator address using [configuration](#configuration) or the [AWS-standard endpoint](#endpoint-precedence). No vendor selector or LocalStack activation token is needed for Floci. Use the host and port reachable from the application. `UseLocalStack=false` selects ordinary AWS client creation; it does not select Floci.
 
 ## Quick start
 
@@ -123,31 +131,76 @@ app.Run();
 | `LocalStack:Session:AwsSessionToken` | `token` |
 | `LocalStack:Session:RegionName` | `us-east-1` |
 | `LocalStack:Config:LocalStackHost` | `localhost.localstack.cloud` |
-| `LocalStack:Config:UseSsl` | `false` |
-| `LocalStack:Config:UseLegacyPorts` | `false` (only for LocalStack before 0.11.5) |
+| `LocalStack:Config:UseSsl` | `false` (see [HTTPS and certificate trust](#https-and-certificate-trust)) |
 | `LocalStack:Config:EdgePort` | `4566` |
+| `LocalStack:Config:UseServiceUrl` | `false` (see [endpoint precedence](#endpoint-precedence)) |
 
 LocalStack does not validate the dummy session credentials.
 When `UseLocalStack` is `false`, the ordinary `AWS` section and `AddDefaultAWSOptions(configuration.GetAWSOptions())` from `AWSSDK.Extensions.NETCore.Setup` apply.
 
 ## Registering clients
 
-`AddAwsService<TService>`, `TryAddAwsService<TService>`, `AddAWSServiceLocalStack<TService>`, and `TryAddAWSServiceLocalStack<TService>` each have two overloads:
+With `UseLocalStack: true`, every registered client gets the session credentials (dummy values by default) and S3 path-style addressing, and its endpoint follows the [endpoint precedence](#endpoint-precedence).
 
-- `(ServiceLifetime lifetime = ServiceLifetime.Singleton, bool useServiceUrl = false)`
-- `(AWSOptions? options, ServiceLifetime lifetime = ServiceLifetime.Singleton, bool useServiceUrl = false)`
+`AddAwsService<TService>` and `TryAddAwsService<TService>` accept these arguments:
 
-The `Try*` methods register a client only if its service type is not registered yet. `AddAWSServiceLocalStack` is an alias of `AddAwsService` that avoids confusion with the AWS SDK's `AddAWSService`.
-`AddDefaultAwsOptions(AWSOptions)` delegates to the SDK's `AddDefaultAWSOptions`.
+- `(ServiceLifetime lifetime = ServiceLifetime.Singleton)`
+- `(AWSOptions? options, ServiceLifetime lifetime = ServiceLifetime.Singleton)`
+- `(Action<ClientConfig, IServiceProvider>? configAction, ServiceLifetime lifetime = ServiceLifetime.Singleton)`
+- `(AWSOptions? options, Action<ClientConfig, IServiceProvider>? configAction, ServiceLifetime lifetime = ServiceLifetime.Singleton)`
 
-Every LocalStack client gets the configured session credentials (dummy values by default), `ProxyHost`/`ProxyPort` pointing at LocalStack, HTTP unless `UseSsl` is `true`, and S3 path-style addressing.
-With `useServiceUrl: false`, the client also gets `RegionEndpoint` from `RegionName`, which must be set; `useServiceUrl: true` sets `ServiceURL` to the service's LocalStack URL instead.
-This option configures a LocalStack client; `LocalStack:UseLocalStack` selects LocalStack or AWS client creation.
+On .NET 10 and 11, `AddKeyedAwsService<TService>` and `TryAddKeyedAwsService<TService>` take `object? serviceKey` first, then the same arguments. `TryAdd` skips an existing registration for the same service type and key. A null key is unkeyed. `AddAWSServiceLocalStack` and `TryAddAWSServiceLocalStack` remain aliases for the first two forms only.
+
+`AddDefaultAwsOptions` and `TryAddDefaultAwsOptions` accept an `AWSOptions` instance (with no lifetime parameter) or a `Func<IServiceProvider, AWSOptions>` factory with an optional lifetime (singleton by default).
+
+**The callback** gets the configuration of the client once, before the client is created. Use it for timeouts, retries and similar settings:
 
 ```csharp
-builder.Services.TryAddAwsService<IAmazonS3>(
-    lifetime: ServiceLifetime.Singleton, useServiceUrl: true);
+builder.Services.AddAwsService<IAmazonS3>((config, _) => config.Timeout = TimeSpan.FromSeconds(30));
 ```
+
+- With `UseLocalStack: true`, `AWSOptions` are ignored, a change to the endpoint, the proxy or the signing region throws `MisconfiguredClientException`, and S3 path style stays on. Your own `ISession` must implement `IConfigurableSession` to accept callbacks.
+- With `UseLocalStack: false`, the options are applied before the callback, and the AWS SDK creates the client without your own `IAwsClientFactoryWrapper`.
+- Without dependency injection, cast the session to `IConfigurableSession` and pass an `Action<ClientConfig>` to a creation method.
+
+**C# 12 or earlier:** both `AddAwsService` and `TryAddAwsService` can be ambiguous with `(null)`, `(null, lifetime)` or `(default, lifetime)`. Use `options: null` or omit the options argument; naming only `lifetime` is insufficient. The same applies after a service key.
+
+**Visual Basic:** importing `Microsoft.Extensions.DependencyInjection` makes AWS Setup's extensions clash with LocalStack's because Setup's registration extensions live in that namespace, so an ordinary `AddAwsService(Of IAmazonS3)()` call reports BC30521. The unqualified class name `ServiceCollectionExtensions` is also ambiguous with DI's class of the same name (BC30561). Call the class explicitly, for example `LocalStack.Client.Extensions.ServiceCollectionExtensions.AddKeyedAwsService(Of IAmazonS3)(services, "files")`.
+
+## Endpoint precedence
+
+The library chooses the endpoint separately for each client it builds, in this order:
+
+1. **An AWS-standard endpoint wins.** When the AWS SDK resolves one for the client, the client uses that `ServiceURL` and no proxy. The SDK reads `AWS_ENDPOINT_URL_<SERVICE>`, then `AWS_ENDPOINT_URL`, then the active profile's service-specific or global `endpoint_url`, and honors `AWS_IGNORE_CONFIGURED_ENDPOINT_URLS`.
+2. **Otherwise, `LocalStack:Config:UseServiceUrl: true` or `LocalStack:Config:UseSsl: true`** gives the client the configured emulator URL as its `ServiceURL`, with no proxy. `UseSsl: true` selects HTTPS.
+3. **Otherwise, a client whose configuration does not accept a region gets the service URL automatically.** These are data-plane clients: today IoT Data Plane, IoT Jobs Data Plane and MediaStore Data.
+4. **Otherwise**, the client keeps `RegionEndpoint` and reaches the configured LocalStack endpoint through the HTTP proxy.
+
+A `ServiceURL` from one of the first three is called an explicit endpoint below. Because the choice is made per client, `AWS_ENDPOINT_URL_S3` alone moves only S3 clients. An empty value names no endpoint: the client continues with the second step, and an empty `AWS_ENDPOINT_URL_<SERVICE>` also hides `AWS_ENDPOINT_URL` for its service. To turn on the service URL for all of them:
+
+```json
+{ "LocalStack": { "UseLocalStack": true, "Config": { "UseServiceUrl": true } } }
+```
+
+**Region and credentials** come from the library's configuration. Every client signs for the region in `LocalStack:Session:RegionName`: a client with a `ServiceURL` signs through `AuthenticationRegion`, and a proxy-mode client through `RegionEndpoint`. `AWS_REGION` and a profile's region are not used for signing while `RegionName` is set. The one exception is a `RegionName` set to blank, which only `UseServiceUrl: true` accepts: the library then sets no signing region, and the AWS SDK's own fallback applies. A profile's keys never replace the session credentials.
+A non-blank `RegionName` must be a valid region name in every mode. An unknown name such as `my-region` is accepted, but a name that is not a valid host label, such as `bad_region`, throws `AmazonClientException` when the client is created.
+With an explicit endpoint, S3 `PutBucket` and `DeleteBucket` requests that do not choose a region themselves also use `RegionName`, as they do in proxy mode: the bucket is created in that region (no location constraint for `us-east-1`, `EU` for `eu-west-1`), and `AWS_REGION` does not change it.
+A client with a `ServiceURL` also has host-prefix injection, FIPS and dual-stack turned off, because AWS's endpoint rules reject FIPS or dual-stack combined with a custom endpoint.
+
+**Changing the region after creation.** `ISessionReflection.SetClientRegion` keeps every client on its endpoint. A client with an explicit endpoint keeps its `ServiceURL` and signs for the new region; a proxy-mode client gets the new `RegionEndpoint` and keeps its proxy. Do not assign `Config.RegionEndpoint` yourself on a client with an explicit endpoint: the AWS SDK then clears its `ServiceURL`, and the client targets the regional AWS host instead of the emulator, with no proxy. Use `SetClientRegion`, or set the region before the client is created, through `LocalStack:Session:RegionName`.
+
+**Presigned S3 URLs.** Presigning is a local computation and never passes through the proxy. With an explicit endpoint, presigned URLs point at the emulator and use `RegionName` as the credential scope. In default proxy mode they keep the real AWS host (`s3.<region>.amazonaws.com`), so use an explicit endpoint when you need presigned URLs.
+`GetPreSignedUrlRequest.Protocol` defaults to HTTPS, whatever the endpoint's scheme. Set `Protocol = Protocol.HTTP` for an HTTP endpoint.
+
+With `UseLocalStack: false`, none of this applies: the AWS SDK's settings behave exactly as they do without the library.
+
+### HTTPS and certificate trust
+
+Proxy mode carries HTTP only. When no AWS-standard endpoint applies, `UseSsl: true` connects directly to the configured emulator over HTTPS. The emulator needs a TLS listener and a certificate that covers `LocalStackHost` and is trusted by the client process.
+
+- **LocalStack** serves a publicly trusted certificate for `localhost.localstack.cloud` when it can download one. Offline, LocalStack 4.14.0 generates a self-signed certificate on each start. Trust the certificate for that run and use a host name it covers.
+- **Floci** needs `FLOCI_TLS_ENABLED=true` and `FLOCI_HOSTNAME` set to the name your client uses. Trust the CA served at `/_floci/ca.pem`.
+- **Trust store.** Use the client process's trust store. `AWS_CA_BUNDLE` is available starting in `AWSSDK.Core` 4.1.1, above the packages' declared minimums. It applies to AWS SDK clients only. An HTTP client that consumes a presigned URL needs its own certificate trust.
 
 ## Using LocalStack.Client without dependency injection
 
@@ -167,20 +220,28 @@ using var s3 = session.CreateClientByImplementation<AmazonS3Client>();
 using var s3ByInterface = session.CreateClientByInterface<IAmazonS3>();
 ```
 
-The `Type`-based overloads are `CreateClientByImplementation(Type implType, bool useServiceUrl = false)` and `CreateClientByInterface(Type serviceInterfaceType, bool useServiceUrl = false)`.
+The `Type`-based overloads are `CreateClientByImplementation(Type implType)` and `CreateClientByInterface(Type serviceInterfaceType)`.
+For service-URL mode, pass `new ConfigOptions(localStackHost, useSsl, edgePort, useServiceUrl: true)`.
 
 ## Native AOT and trimming
 
-On `net10.0` and `net11.0`, both packages support Native AOT and trimming with no consumer code changes, zero trim/AOT warnings and no suppressions. They use no runtime reflection for AWS SDK service clients and configs, or for custom clients that follow the SDK's shape; other client types keep a reflection fallback that runs only under JIT. The `Type`-based APIs rely on a source generator that runs in C# projects, so F# and Visual Basic apps should use the generic APIs under Native AOT. These statements cover LocalStack.NET's own code; the AWS SDK and LocalStack's service coverage have their own status. See [platform and packaging](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/docs/architecture/platform-and-packaging.md#native-aot-and-trimming) for the exact boundary.
+On `net10.0` and `net11.0`, both packages support Native AOT and trimming without a change to your code and without a trim or AOT warning. This covers the clients of the AWS SDK and your own clients that follow the SDK's shape. The overloads that take a `Type` need a C# project, because a source generator serves them; in F# and Visual Basic use `AddAwsService<TService>` or `CreateClientByInterface<TClient>()`. `CreateClientByImplementation<TClient>()` needs the generator too. This is a statement about LocalStack.NET; the AWS SDK has its own. See [platform and packaging](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/docs/architecture/platform-and-packaging.md#native-aot-and-trimming) for the exact boundary.
 
 ## Versions and support
 
-3.x (AWS SDK v4) is the supported line, developed on `master`; earlier versions are not supported. .NET 8 and .NET 9 apps use the `netstandard2.0` assets under JIT, without Native AOT. If you pin AWS packages yourself, use at least `AWSSDK.Core` 4.0.102.6 with Core and 4.0.102.11 with Extensions, and `AWSSDK.Extensions.NETCore.Setup` 4.0.102.4; lower pins fail restore with `NU1605`. See the [changelog](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/CHANGELOG.md) for release details and the [security policy](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/.github/SECURITY.md) for the patch policy.
+4.x is the supported line. The [security policy](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/.github/SECURITY.md) says what that means, and the [changelog](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/CHANGELOG.md) says how to move from 3.0.
+
+If you pin AWS packages yourself, use at least `AWSSDK.Core` 4.0.102.6 with Core and 4.0.102.11 with Extensions, and `AWSSDK.Extensions.NETCore.Setup` 4.0.102.4; lower pins fail restore with `NU1605`.
 
 ## Known issues
 
-- **SNS with LocalStack v3.7.2 through v3.8.1:** SNS operations failed on LocalStack v3.7.2 and v3.8.0 because of a request-forwarding bug ([issue #11652](https://github.com/localstack/localstack/issues/11652)). The fix ([PR #11653](https://github.com/localstack/localstack/pull/11653)) was merged after v3.8.1 shipped and first appears in **v4.0.0**; no 3.x release contains it. Use LocalStack v4.0.0 or later, or v3.7.1 if you must stay on the 3.x line.
-- **Endpoint environment variables:** With `UseLocalStack: true`, the LocalStack proxy settings took precedence over `AWS_ENDPOINT_URL` in a reported SQS case; with `UseLocalStack: false`, `AWS_ENDPOINT_URL` applied. The library defines no general precedence rule for `AWS_ENDPOINT_URL` or `AWS_SERVICE_URL`, so check the actual SDK configuration before relying on either. See [#27](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/27#issuecomment-4937111791).
+- **SNS with LocalStack v3.7.2 through v3.8.1:** SNS operations fail because of a bug in these LocalStack versions ([issue #11652](https://github.com/localstack/localstack/issues/11652)). Use LocalStack v4.0.0 or later, or v3.7.1 if you must stay on its 3.x line.
+- **RDS, Neptune and DocumentDB cross-region operations in service-URL mode:** When `UseServiceUrl` or `UseSsl` selects the library's service URL, these operations throw `NullReferenceException` inside the AWS SDK when `SourceRegion` is set and `PreSignedUrl` is not: RDS `CopyDBClusterSnapshot`, `CopyDBSnapshot`, `CreateDBCluster`, `CreateDBInstanceReadReplica` and `StartDBInstanceAutomatedBackupsReplication`, and Neptune and DocumentDB `CopyDBClusterSnapshot` and `CreateDBCluster`. The SDK's presign step reads the client's `RegionEndpoint`, which a service URL clears. Instead, name the emulator with `AWS_ENDPOINT_URL_RDS`, `AWS_ENDPOINT_URL_NEPTUNE` or `AWS_ENDPOINT_URL_DOCDB`, which keeps the region and presigns for the emulator; or use default proxy mode, whose presigned URL names the AWS host; or set `PreSignedUrl` yourself.
+- **S3 `PutBucket` with your own `LocationConstraint` and an ambient region:** When a request sets `PutBucketConfiguration.LocationConstraint` and `AWS_REGION` (or the profile) names a region other than `us-east-1`, the AWS SDK also adds that ambient region, so the request carries two `LocationConstraint` elements. The library leaves such a request to the SDK, so plain SDK clients behave the same. Set `BucketRegionName` instead of `PutBucketConfiguration.LocationConstraint`.
+- **Clients that the AWS SDK creates from another client:** The SDK copies the proxy to such a client, but not the `ServiceURL`. With an explicit endpoint, the SNS and SQS clients of a Glacier download therefore target AWS. Use the default proxy mode, or name the emulator with `AWS_ENDPOINT_URL`.
+- **Services that accept only a token:** The library gives a client no token, so that a developer's own sign-in never leaves the machine. Calls to CodeCatalyst and Account Access Runtime therefore throw. For an emulator with HTTPS, set `AWSTokenProvider` to a token of your choice in the [callback](#registering-clients).
+- **AWS Signin with an explicit endpoint:** The AWS SDK ignores `ServiceURL` for ten operations of `AWSSDK.Signin`, such as `ListSessions`, so with `UseServiceUrl`, `UseSsl` or an AWS-standard endpoint these requests leave the emulator for AWS. Use the default proxy mode for this service.
+- **Presigned S3 URLs in default proxy mode:** The URL names the real AWS host. Use an explicit endpoint, as [endpoint precedence](#endpoint-precedence) describes ([#50](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/50)).
 
 ## Contributing
 

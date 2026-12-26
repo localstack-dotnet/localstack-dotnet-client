@@ -16,7 +16,8 @@ global using NuGet.Versioning;
 global using Spectre.Console;
 
 global using LocalStack.Build;
-global using LocalStack.Build.Models;
+global using LocalStack.Build.Projects;
+global using LocalStack.Build.Versioning;
 
 global using System;
 global using System.Collections.Generic;

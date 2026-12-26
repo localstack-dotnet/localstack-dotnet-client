@@ -1,0 +1,3 @@
+T:System.IO.File;Use the file system of the Cake context
+T:System.IO.Directory;Use the file system of the Cake context
+T:System.IO.Path;Use the paths of Cake

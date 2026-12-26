@@ -1,13 +1,10 @@
-﻿name: "Manual Package Publishing"
+name: "Manual Package Publishing"
 
 on:
   workflow_dispatch:
     inputs:
       package-version:
-        description: "Package Version"
-        required: true
-      localstack-client-version:
-        description: "LocalStack Client Version"
+        description: "Version of both packages, for example 4.0.0 or 4.0.0-rc.1. Directory.Build.props must say the same number"
         required: true
       package-source:
         type: choice
@@ -17,27 +14,30 @@ on:
         options:
         - nuget
         - github
-      package-id:
-        type: choice
-        description: Package Id
-        required: true
-        default: "LocalStack.Client"
-        options:
-        - LocalStack.Client
-        - LocalStack.Client.Extensions
+
+# One release at a time. A second one waits, and nothing stops a push that has begun.
+concurrency:
+  group: publish-nuget
+  cancel-in-progress: false
 
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: 1
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
   DOTNET_NOLOGO: true
 
 jobs:
   publish-manual:
-    name: "Publish to ${{ github.event.inputs.package-source }}"
+    name: "Publish to ${{ inputs.package-source }}"
+    # "Run workflow" offers every branch, and NuGet.org only unlists a wrong package, it never deletes one.
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-22.04
     env:
       NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
-    
+      # Through the environment, so that no text of an input becomes a command.
+      PACKAGE_VERSION: ${{ inputs.package-version }}
+      PACKAGE_SOURCE: ${{ inputs.package-source }}
+
     permissions:
       contents: read
       packages: write
@@ -65,52 +65,22 @@ jobs:
       - name: "Build & Test"
         run: ./build.sh --target tests --skipFunctionalTest true
 
-      - name: "Print Package Information"
-        run: |
-          echo "📦 Package: ${{ github.event.inputs.package-id }}"
-          echo "🏷️ Version: ${{ github.event.inputs.package-version }}"
-          echo "🎯 Target: ${{ github.event.inputs.package-source }}"
-          echo "🔗 Repository: ${{ github.repository }}"
+      # Both packages in one run and with one version: Extensions uses internal members of the Client.
+      - name: "Pack both packages"
+        run: ./build.sh --target nuget-pack --package-source "$PACKAGE_SOURCE" --package-version "$PACKAGE_VERSION"
 
-      - name: "Setup GitHub Packages Configuration"
-        if: ${{ github.event.inputs.package-source == 'github' }}
-        run: |   
-          echo "🔐 Adding GitHub Packages authentication..."
-          dotnet nuget add source https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json \
-            --name github-packages \
-            --username ${{ github.actor }} \
-            --password ${{ secrets.GITHUB_TOKEN }} \
-            --store-password-in-clear-text
-          
-          echo "📝 Backing up original nuget.config..."
-          cp nuget.config nuget.config.backup
-          
-          echo "🔧 Using GitHub-optimized nuget.config..."
-          cp .github/nuget.config nuget.config
+      # Reads the packed files: the declared version, the two names, the commit, and the dependency between them.
+      - name: "Check the packages"
+        run: ./build.sh --target nuget-check-release --package-version "$PACKAGE_VERSION" --commit "$GITHUB_SHA"
 
-      - name: "Prepare Extensions Project"
-        if: ${{ github.event.inputs.package-id == 'LocalStack.Client.Extensions' }}
-        run: |
-          ./build.sh --target nuget-prepare-extensions \
-            --package-source ${{ github.event.inputs.package-source }} \
-            --package-id ${{ github.event.inputs.package-id }} \
-            --client-version ${{ github.event.inputs.localstack-client-version }}
-
-      - name: "Pack NuGet Package"
-        run: |
-          ./build.sh --target nuget-pack \
-            --package-source ${{ github.event.inputs.package-source }} \
-            --package-id ${{ github.event.inputs.package-id }} \
-            --package-version ${{ github.event.inputs.package-version }}
-
-      - name: "Publish to GitHub Packages"
-        if: ${{ github.event.inputs.package-source == 'github' }}
-        run: |
-          ./build.sh --target nuget-push \
-            --package-source github \
-            --package-id ${{ github.event.inputs.package-id }} \
-            --package-version ${{ github.event.inputs.package-version }} \
-            --package-secret ${{ secrets.GITHUB_TOKEN }}
+      - name: "Upload Package Artifacts"
+        uses: actions/upload-artifact@v7
+        with:
+          name: "packages-${{ inputs.package-version }}"
+          path: |
+            artifacts/*.nupkg
+            artifacts/*.snupkg
+          retention-days: 30
 
       # Trusted Publishing: exchange a GitHub OIDC token for a short-lived NuGet.org key, so there is no
       # long-lived NUGET_API_KEY to rotate or leak. The key lives one hour, hence immediately before the
@@ -118,25 +88,21 @@ jobs:
       # Policy: owner LocalStack.NET, repo localstack-dotnet/localstack-dotnet-client, workflow publish-nuget.yml.
       - name: "NuGet.org login (OIDC)"
         id: nuget-login
-        if: ${{ github.event.inputs.package-source == 'nuget' }}
-        uses: NuGet/login@v1
+        if: ${{ inputs.package-source == 'nuget' }}
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
         with:
           user: localstack-dotnet
 
-      - name: "Publish to NuGet.org"
-        if: ${{ github.event.inputs.package-source == 'nuget' }}
+      # The Client first: Extensions needs it on the feed.
+      - name: "Publish both packages"
+        env:
+          # In this order, a login without a key leaves the secret empty and the push stops. The other order would send GITHUB_TOKEN to NuGet.org.
+          PACKAGE_SECRET: ${{ inputs.package-source == 'github' && secrets.GITHUB_TOKEN || steps.nuget-login.outputs.NUGET_API_KEY }}
         run: |
-          ./build.sh --target nuget-push \
-            --package-source nuget \
-            --package-id ${{ github.event.inputs.package-id }} \
-            --package-version ${{ github.event.inputs.package-version }} \
-            --package-secret ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
-
-      - name: "Upload Package Artifacts"
-        uses: actions/upload-artifact@v7
-        with:
-          name: "packages-${{ github.event.inputs.package-id }}-${{ github.event.inputs.package-version }}"
-          path: |
-            artifacts/*.nupkg
-            artifacts/*.snupkg
-          retention-days: 30
+          for package in LocalStack.Client LocalStack.Client.Extensions; do
+            ./build.sh --target nuget-push \
+              --package-source "$PACKAGE_SOURCE" \
+              --package-id "$package" \
+              --package-version "$PACKAGE_VERSION" \
+              --package-secret "$PACKAGE_SECRET"
+          done

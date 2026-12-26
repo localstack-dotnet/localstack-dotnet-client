@@ -1,21 +1,25 @@
 ﻿using LocalStack.Build.CakeTasks.Nuget.Services;
 
+namespace LocalStack.Build;
+
 [TaskName("nuget-pack")]
+[IsDependentOn(typeof(CheckCatalogTask))]
+#pragma warning disable CA1515 // Cake Frosting discovers tasks using Assembly.GetExportedTypes().
 public sealed class NugetPackTask : FrostingTask<BuildContext>
+#pragma warning restore CA1515
 {
     public override void Run(BuildContext context)
     {
-        // Display header
+        ArgumentNullException.ThrowIfNull(context);
         ConsoleHelper.WriteRule("Package Creation");
 
-        // If no specific package ID is provided, pack all packages
         if (string.IsNullOrEmpty(context.PackageId))
         {
             PackAllPackages(context);
         }
         else
         {
-            PackSinglePackage(context, context.PackageId);
+            PackageOperations.PackSinglePackage(context, context.PackageId);
         }
 
         ConsoleHelper.WriteRule();
@@ -26,12 +30,7 @@ public sealed class NugetPackTask : FrostingTask<BuildContext>
         foreach (string packageId in context.PackageIdProjMap.Keys)
         {
             ConsoleHelper.WriteInfo($"Creating package: {packageId}");
-            PackSinglePackage(context, packageId);
+            PackageOperations.PackSinglePackage(context, packageId);
         }
-    }
-
-    private static void PackSinglePackage(BuildContext context, string packageId)
-    {
-        PackageOperations.PackSinglePackage(context, packageId);
     }
 }

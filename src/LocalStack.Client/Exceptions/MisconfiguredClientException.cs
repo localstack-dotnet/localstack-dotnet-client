@@ -1,5 +1,6 @@
 namespace LocalStack.Client.Exceptions;
 
+/// <summary>A client cannot be created with these options, or a callback changed where the client sends its requests.</summary>
 [Serializable]
 public class MisconfiguredClientException : LocalStackClientException
 {

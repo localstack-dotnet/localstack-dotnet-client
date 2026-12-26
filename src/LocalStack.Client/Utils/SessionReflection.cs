@@ -1,8 +1,9 @@
-﻿#pragma warning disable S3011 // We need to use reflection to access private fields for service metadata
-namespace LocalStack.Client.Utils;
+﻿namespace LocalStack.Client.Utils;
 
+/// <summary>Uses the code that the source generator wrote for the application, and reflection where there is none.</summary>
 public class SessionReflection : ISessionReflection
 {
+    /// <inheritdoc />
     public IServiceMetadata ExtractServiceMetadata<TClient>() where TClient : AmazonServiceClient
     {
         Type clientType = typeof(TClient);
@@ -10,6 +11,7 @@ public class SessionReflection : ISessionReflection
         return ExtractServiceMetadata(clientType);
     }
 
+    /// <inheritdoc />
     public IServiceMetadata ExtractServiceMetadata(Type clientType)
     {
         if (clientType == null)
@@ -41,15 +43,16 @@ public class SessionReflection : ISessionReflection
 #endif
     private static IServiceMetadata ExtractLegacyServiceMetadata(Type clientType)
     {
+#pragma warning disable S3011 // The legacy fallback requires the SDK client's private serviceMetadata field.
         FieldInfo serviceMetadataField = clientType.GetField("serviceMetadata", BindingFlags.Static | BindingFlags.NonPublic) ??
                                          throw new InvalidOperationException($"Invalid service type {clientType}");
+#pragma warning restore S3011
 
-        #pragma warning disable CS8600,CS8603 // Not possible to get null value from this private field
-        var serviceMetadata = (IServiceMetadata)serviceMetadataField.GetValue(null);
-
-        return serviceMetadata;
+        return (IServiceMetadata)(serviceMetadataField.GetValue(null) ??
+                                  throw new InvalidOperationException($"Service metadata is null for service type {clientType}"));
     }
 
+    /// <inheritdoc />
     public ClientConfig CreateClientConfig<TClient>() where TClient : AmazonServiceClient
     {
         Type clientType = typeof(TClient);
@@ -57,6 +60,7 @@ public class SessionReflection : ISessionReflection
         return CreateClientConfig(clientType);
     }
 
+    /// <inheritdoc />
     public ClientConfig CreateClientConfig(Type clientType)
     {
         if (clientType == null)
@@ -91,14 +95,28 @@ public class SessionReflection : ISessionReflection
         ConstructorInfo clientConstructorInfo = FindConstructorWithCredentialsAndClientConfig(clientType);
         ParameterInfo clientConfigParam = clientConstructorInfo.GetParameters()[1];
 
-        return (ClientConfig)Activator.CreateInstance(clientConfigParam.ParameterType);
+        return (ClientConfig)(Activator.CreateInstance(clientConfigParam.ParameterType) ??
+                              throw new InvalidOperationException($"Cannot create client configuration type {clientConfigParam.ParameterType}"));
     }
 
+    /// <inheritdoc />
     public void SetClientRegion(AmazonServiceClient amazonServiceClient, string systemName)
     {
         if (amazonServiceClient == null)
         {
             throw new ArgumentNullException(nameof(amazonServiceClient));
+        }
+
+        // An explicit endpoint stays: the RegionEndpoint setter would clear ServiceURL, and the client would leave it.
+        if (amazonServiceClient.Config is ClientConfig { ServiceURL: { Length: > 0 } } explicitConfig)
+        {
+#if NET10_0_OR_GREATER
+            explicitConfig.AuthenticationRegion = NormalizeSigningRegion(explicitConfig, systemName);
+#else
+            explicitConfig.AuthenticationRegion = SigningRegion.Normalize(systemName);
+#endif
+
+            return;
         }
 
 #if NET10_0_OR_GREATER
@@ -123,6 +141,26 @@ public class SessionReflection : ISessionReflection
     }
 
 #if NET10_0_OR_GREATER
+    private static string NormalizeSigningRegion(ClientConfig clientConfig, string systemName)
+    {
+        try
+        {
+            return SigningRegion.Normalize(systemName);
+        }
+        catch (AmazonClientException exception) when (WrapsRegionErrors(clientConfig))
+        {
+            throw new TargetInvocationException(exception);
+        }
+    }
+
+    // As in 3.0: the generated and the plain path wrap the SDK's exception, and the reflection path does not.
+    private static bool WrapsRegionErrors(ClientConfig clientConfig)
+    {
+        bool isPlain = GeneratedClientRegistry.TryGetConfig(clientConfig.GetType(), out GeneratedClientRegistry.ConfigEntry? entry) && entry.PlainRegion;
+
+        return isPlain || !ReflectionFallback.IsSupported;
+    }
+
     private static void SetPlainClientRegion(ClientConfig config, string systemName)
     {
         try
@@ -145,6 +183,7 @@ public class SessionReflection : ISessionReflection
         regionEndpointProperty?.SetValue(amazonServiceClient.Config, RegionEndpoint.GetBySystemName(systemName));
     }
 
+    /// <inheritdoc />
     public bool SetForcePathStyle(ClientConfig clientConfig, bool value = true)
     {
         if (clientConfig == null)
@@ -157,8 +196,7 @@ public class SessionReflection : ISessionReflection
         {
             return true;
         }
-#endif
-#if NET10_0_OR_GREATER
+
         if (GeneratedClientRegistry.TryGetConfig(clientConfig.GetType(), out GeneratedClientRegistry.ConfigEntry? entry) && entry.Style != null)
         {
             return entry.Style(clientConfig, value);
@@ -210,9 +248,9 @@ public class SessionReflection : ISessionReflection
                              ParameterInfo credentialsParameter = parameterInfos[0];
                              ParameterInfo clientConfigParameter = parameterInfos[1];
 
-                             return credentialsParameter.Name == "credentials" &&
+                             return string.Equals(credentialsParameter.Name, "credentials", StringComparison.Ordinal) &&
                                     credentialsParameter.ParameterType == typeof(AWSCredentials) &&
-                                    clientConfigParameter.Name == "clientConfig" &&
+                                    string.Equals(clientConfigParameter.Name, "clientConfig", StringComparison.Ordinal) &&
                                     clientConfigParameter.ParameterType.IsSubclassOf(typeof(ClientConfig));
                          });
     }

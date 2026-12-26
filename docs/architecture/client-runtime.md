@@ -1,23 +1,61 @@
 # Client runtime and service mapping
 
-Date: 2026-10-24
+Date: 2026-12-26
 
-The core package creates AWS SDK service clients configured for LocalStack. The [glossary](../../GLOSSARY.md) distinguishes an AWS service, an SDK client, and a configured LocalStack endpoint.
+The core package creates AWS SDK service clients that talk to a local emulator. The [glossary](../../GLOSSARY.md) tells an AWS service, an SDK client and a configured endpoint apart.
 
 ## Endpoint catalog
 
-[`AwsServiceEndpointMetadata.All`](../../src/LocalStack.Client/Enums/AwsServiceEndpointMetadata.cs) is the catalog of service IDs, CLI names, catalog keys, and historical per-service ports. [`Config`](../../src/LocalStack.Client/Config.cs) derives an endpoint from that catalog and `ConfigOptions`: a host, HTTP or HTTPS scheme, and either the shared edge port (the default) or a legacy service port. The service ID lookup is an exact match against the AWS SDK's metadata value; a CLI name or enum spelling is not interchangeable with it. Ports are not unique service identifiers.
+[`AwsServiceEndpointMetadata.All`](../../src/LocalStack.Client/Enums/AwsServiceEndpointMetadata.cs) is the list of service IDs, CLI names, catalog keys and lifecycles. The two `.g.cs` files in that folder hold the list itself: the Cake target `generate-catalog` writes them from the pinned [`catalog/ledger.json`](../../catalog/ledger.json). [`Config`](../../src/LocalStack.Client/Config.cs) makes an endpoint of an entry and `ConfigOptions`: the host, HTTP or HTTPS, and the shared `EdgePort`. The lookup needs the exact service ID of the AWS SDK's metadata; a CLI name or an enum name does not match.
 
-The catalog is a mapping in **this library**, not a list of all AWS operations available in LocalStack. LocalStack's own service, edition, release, and operation coverage determines emulator capability. The official [LocalStack Python client](https://github.com/localstack/localstack-python-client) is an input when this catalog gains services, but a Python mapping is not itself proof of emulator behavior or of a mapping in this .NET release. A particular .NET release can create a LocalStack-configured client through `Session` for a service only after its own catalog contains the service ID. Until then, `Session` throws `NotSupportedClientException` for the missing mapping; that exception does **not** mean the emulator lacks the service. Functional-test counts do not define product support. Claims about an exact operation on a named LocalStack image or edition need separate evidence.
+The list does not limit which clients `Session` creates. For a service without an entry `GetAwsServiceEndpoint` returns null, and the session uses the configured host, scheme and edge port with the same [endpoint rules](#client-creation). The emulator says what it does not support. See [ADR 0009](../adr/0009-service-catalog.md).
+
+An entry in the list, a client that can be created and an operation that works are three different claims. The [functional scenarios](../engineering/quality-gates.md#shared-functional-scenario-matrix) are the only evidence for the third.
 
 ## Client creation
 
-[`Session`](../../src/LocalStack.Client/Session.cs) retains its three-argument constructor accepting `ISessionOptions`, `IConfig`, and an injected `ISessionReflection`. On `net10.0`/`net11.0`, `CreateClientByInterface<TClient>()` uses AWS SDK v4 static factories when the helper is exactly the default [`SessionReflection`](../../src/LocalStack.Client/Utils/SessionReflection.cs): `TClient.CreateDefaultClientConfig()` supplies the config and its `ServiceId` identifies the endpoint; `TClient.CreateDefaultServiceClient(...)` creates the client with the configured credentials. This path needs no source generation and also works in F#/VB. A custom or mocked helper retains the previous helper calls and ordering. The `Type` interface path locates the implementation by convention; both implementation overloads start from a concrete type and use the helper.
+[`Session`](../../src/LocalStack.Client/Session.cs) does the same steps for every client. What differs between the ways to create one stands in a factory for each, in [`Clients/`](../../src/LocalStack.Client/Clients/):
 
-The client configuration sets `UseHttp`, `ProxyHost`, and `ProxyPort` from the LocalStack settings. The modern generic interface path sets S3 `ForcePathStyle` through a [string-named `UnsafeAccessor`](../../src/LocalStack.Client/Utils/S3ForcePathStyle.cs); helper paths use that accessor, a generated setter, or the JIT reflection fallback where applicable. With `useServiceUrl: true`, `Session` sets the explicit `ServiceURL`; otherwise it requires a region name and sets `RegionEndpoint`. These are two configuration paths for a LocalStack-created client, **not** the application-level LocalStack/AWS mode switch. They do not by themselves prove where every later request travels.
+| Call | Factory |
+| --- | --- |
+| `CreateClientByInterface<TClient>()` on `net10.0` and `net11.0` with exactly the default `SessionReflection` | The static factories that AWS SDK v4 declares on the service interface. No reflection and no generated code, so it also works in F# and Visual Basic |
+| `CreateClientByInterface` in every other case | Finds the implementation by the SDK's naming convention, then as below |
+| `CreateClientByImplementation` | The [generated registry](#generated-registry-and-reflection), then reflection, through the injected `ISessionReflection` |
 
-For the modern `Type` APIs and default helper, the [slim generator](../../src/LocalStack.Client.Generators/AwsRegistryGenerator.cs) discovers source class declarations with bases and public types in references that contain or directly reference the AWS client base assembly. It excludes generic, file-local, and inaccessible types; eligible clients are concrete, with supported constructors/configs. It emits direct C# operations: `UnsafeAccessor` for `serviceMetadata`, `new TConfig()`, direct client constructors, a setter for the simple public bool `ForcePathStyle` shape, and a plain-`RegionEndpoint` flag. Constructor and property eligibility rules stay in the generator. The registry keys by runtime type identity and stores delegates; operations remain lazy at their helper/session call sites, including on JIT.
+The steps:
 
-Registry misses and unusual shapes use the previous reflection code only while [`ReflectionFallback.IsSupported`](../../src/LocalStack.Client/Utils/ReflectionFallback.cs) is true. Its feature guard removes that fallback under trimming/Native AOT; the [platform boundary](platform-and-packaging.md#native-aot-and-trimming) lists miss behavior and compiler/type limits. The `netstandard2.0`/`net472` assets keep their previous reflection paths.
+1. Read `IConfig.GetConfigOptions()` once. A blank `RegionName` throws `MisconfiguredClientException` unless `UseServiceUrl` is on. That setting is read only from a `ConfigOptions`, so a custom `IConfigOptions` keeps it off.
+2. Find the endpoint and create the configuration with S3 path style. The credentials always come from the session.
+3. Apply the [endpoint policy](#endpoint-policy).
+4. Run the callback of the caller, when there is one, and set the S3 path style again.
+5. Construct the client.
 
-[`SessionStandalone`](../../src/LocalStack.Client/SessionStandalone.cs) creates this session without dependency injection. The optional Extensions package owns the application-level mode switch in [Extensions and composition](extensions-and-composition.md). See [platform and packaging](platform-and-packaging.md#native-aot-and-trimming) for the 3.0.0 Native AOT qualification lane and compiler-asset packaging.
+**The callback** belongs to [`IConfigurableSession`](../../src/LocalStack.Client/Contracts/IConfigurableSession.cs). It gets the real configuration once. [`ClientRoute`](../../src/LocalStack.Client/Utils/ClientRoute.cs) then rejects a change to the route or the signature: the URL, the region, the signing region set and service, the endpoint settings and providers, the profile, the service ID, the scheme, the proxy and, with a proxy, the HTTP factory. The exception names the field and not its value. Timeouts, retries and other settings stay. This checks the configuration at creation, not what the application does with it later. See [ADR 0010](../adr/0010-registration-callbacks.md).
+
+[`SessionStandalone`](../../src/LocalStack.Client/SessionStandalone.cs) creates a session without dependency injection. The choice between an emulator and AWS belongs to [Extensions](extensions-and-composition.md).
+
+## Endpoint policy
+
+[`EndpointPolicy`](../../src/LocalStack.Client/Endpoints/EndpointPolicy.cs) chooses the **Client mode** of one client. [ADR 0005](../adr/0005-endpoint-precedence-and-signing-region.md) says why, and the [endpoint reference](../reference/endpoint-behavior.md) lists the result for each input. The order of the steps is the SDK's:
+
+1. Set `RegionEndpoint` from `RegionName`, or `ServiceURL` to null when it is blank. Either setter drops a `ServiceURL` that an injected helper set before, and the second one also stops the SDK from probing a default region later.
+2. Read `ServiceURL` once. This makes the SDK resolve its standard endpoint settings.
+3. A value is **standard-endpoint mode**. The client keeps `RegionEndpoint`, except when its configuration rejects one.
+4. No value, and `UseServiceUrl` or `UseSsl` is on or the configuration rejects a region: **service-URL mode**. The SDK clears `RegionEndpoint` when `ServiceURL` is set.
+5. Otherwise **proxy mode**. An empty value, from an empty `AWS_ENDPOINT_URL`, is cleared first. The proxy is set only here, because its setters cannot be undone on every target.
+
+A client with a `ServiceURL` also gets `AuthenticationRegion`, and has host prefixes, FIPS and dual-stack off. The signing region is the one that the `RegionEndpoint` setter keeps, which maps a `fips-` name to its base region.
+
+**Clients that reject a region.** [`RegionEndpointRejection`](../../src/LocalStack.Client/Utils/RegionEndpointRejection.cs) calls `ClientConfig.Validate()` on a new configuration of the same type with only the region set. It never validates the configuration of the client itself, because `Validate()` can change it. The answer is kept for each configuration type and region, with weak keys, so a type can still unload. When no new configuration can be created, the constructor of the client decides.
+
+**Region change after creation.** [`SessionReflection.SetClientRegion`](../../src/LocalStack.Client/Utils/SessionReflection.cs) keeps the endpoint of a client with a `ServiceURL` and moves only `AuthenticationRegion`. A client in proxy mode gets the new `RegionEndpoint` and keeps its proxy. The [endpoint reference](../reference/endpoint-behavior.md#known-limit-the-exception-shape-of-an-invalid-region-change) describes what an invalid name throws.
+
+**S3 bucket region.** For a client with a `ServiceURL`, [`S3BucketRegion`](../../src/LocalStack.Client/Utils/S3BucketRegion.cs) gives `PutBucket` the library's region as `BucketRegionName` and turns off `DeleteBucket`'s `UseClientRegion`, unless the request chose a region or opted out. It is an outermost pipeline handler, registered once for the process before the first such client is constructed, and it passes every other S3 client through. The project compiles against `AWSSDK.S3`; the package does not depend on it.
+
+**SDK code that reads `RegionEndpoint` fails in service-URL mode**, because it is null there. The README lists the operations of RDS, Neptune and DocumentDB under [known issues](../../README.md#known-issues).
+
+## Generated registry and reflection
+
+The [source generator](../../src/LocalStack.Client.Generators/AwsRegistryGenerator.cs) that ships in Core finds the AWS clients that a C# project declares or references, and emits direct operations for them: metadata, configuration, constructors, the S3 path style setter and whether the region setter is the plain one. The registry holds them as delegates by type; nothing runs before it is needed. The generator owns the exact rules for the shapes that it accepts.
+
+A type that the registry does not know uses reflection, while [`ReflectionFallback.IsSupported`](../../src/LocalStack.Client/Utils/ReflectionFallback.cs) is true. Trimming and Native AOT remove that path; [platform and packaging](platform-and-packaging.md#native-aot-and-trimming) says what a miss does then. The `netstandard2.0` and `net472` assets always use reflection.

@@ -15,6 +15,7 @@ internal static class GeneratedClientRegistry
                                       Func<AWSCredentials, ClientConfig, AmazonServiceClient?> create)
     {
         Clients.TryAdd(type, new ClientEntry(metadata, config, create));
+
         if (type.FullName is string name)
         {
             ClientNames.TryAdd((type.Assembly, name), type);

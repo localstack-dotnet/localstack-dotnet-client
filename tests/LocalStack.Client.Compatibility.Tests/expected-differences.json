@@ -40,14 +40,23 @@
       "deltas": []
     },
     "B24": {
-      "summary": "The 3.0.0 catalog rows (CliName, AwsService member and value) for every service ID except the two in B25. Pending: this pins today's rows, not the table's 3.1 column.",
-      "pendingTask": "Catalog PR D: adds Lifecycle and about 50 rows; rows for service IDs outside the 3.0.0 catalog are not compared here.",
+      "summary": "The 3.0.0 catalog rows (CliName, AwsService member and value) for every service ID except the two in B25. The services that are new in the list are not compared.",
       "deltas": []
     },
     "B25": {
-      "summary": "CliName of ElasticSearch and EventBridge. Pending: this pins today's names, not the table's 3.1 column.",
-      "pendingTask": "Catalog PR D (C3): CliName becomes es / events; add the metadata.cliName deltas then.",
-      "deltas": []
+      "summary": "CliName of ElasticSearch and EventBridge is the name in the AWS CLI.",
+      "deltas": [
+        {
+          "field": "metadata.cliName",
+          "from": "elasticsearch",
+          "to": "es"
+        },
+        {
+          "field": "metadata.cliName",
+          "from": "eventbridge",
+          "to": "events"
+        }
+      ]
     },
     "B12": {
       "summary": "IoT Data Plane, IoT Jobs Data Plane and MediaStore Data with the setting off: 3.0 throws at creation; 3.1 auto-detects service-URL mode, no proxy, signs RegionName.",

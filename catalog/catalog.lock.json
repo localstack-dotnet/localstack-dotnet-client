@@ -1,0 +1,9 @@
+{
+  "repository": "localstack-dotnet/aws-service-ledger",
+  "tag": "v1.1.0",
+  "commit": "906cd0efe967ac5fe632c6d456e256e88bcede0e",
+  "schemaVersion": "1.0",
+  "files": {
+    "ledger.json": "de3674aa2a7b59cee17d776ef6876a4c01500d48929468bc73f2a6e05eab99cc"
+  }
+}

@@ -84,6 +84,9 @@ jobs:
       - name: "Check source"
         run: ./build.sh --target check-source
 
+      - name: "Check the service list"
+        run: ./build.sh --target check-catalog
+
   build-and-test:
     name: "Build & Test (${{ matrix.name }})"
     needs: changes

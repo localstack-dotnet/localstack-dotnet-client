@@ -69,7 +69,7 @@ The [main CI workflow](../../.github/workflows/ci-cd.yml) runs these jobs for a 
 | Job | What it does |
 | --- | --- |
 | Changes | Says whether a pull request changes anything except Markdown and `LICENSE`. If not, only CI result follows |
-| Lint | Builds with the analyzers, then runs `check-source` |
+| Lint | Builds with the analyzers, then runs `check-source` and `check-catalog` |
 | Build & Test, for Windows, Linux and macOS | Builds without the analyzers, runs the tests and uploads the results |
 | Native AOT Tests | See below |
 | Test report, for each system | Compares the test runs with [`test-runs.txt`](../../.github/test-runs.txt) and shows the results on the run page. Only this job reads the badge key |

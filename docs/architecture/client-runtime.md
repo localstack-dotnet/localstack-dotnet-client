@@ -6,7 +6,7 @@ The core package creates AWS SDK service clients configured for LocalStack. The 
 
 ## Endpoint catalog
 
-[`AwsServiceEndpointMetadata.All`](../../src/LocalStack.Client/Enums/AwsServiceEndpointMetadata.cs) is the catalog of service IDs, CLI names, and catalog keys. [`Config`](../../src/LocalStack.Client/Config.cs) derives each endpoint from that catalog and `ConfigOptions`: a host, HTTP or HTTPS scheme, and the shared `EdgePort`. The service ID lookup is an exact match against the AWS SDK's metadata value; a CLI name or enum spelling is not interchangeable with it.
+[`AwsServiceEndpointMetadata.All`](../../src/LocalStack.Client/Enums/AwsServiceEndpointMetadata.cs) is the catalog of service IDs, CLI names, catalog keys and lifecycle. The two `.g.cs` files in that folder hold the list itself: the Cake target `generate-catalog` writes them from the pinned [`catalog/ledger.json`](../../catalog/ledger.json). [`Config`](../../src/LocalStack.Client/Config.cs) derives each endpoint from that catalog and `ConfigOptions`: a host, HTTP or HTTPS scheme, and the shared `EdgePort`. The service ID lookup is an exact match against the AWS SDK's metadata value; a CLI name or enum spelling is not interchangeable with it.
 
 The catalog does not limit which clients `Session` creates. A service without an entry gets the configured host, scheme and edge port, and then the same [endpoint rules](#client-creation) as a service in the catalog. The emulator says what it does not support. `GetAwsServiceEndpoint` still returns null for such a service. See [ADR 0009](../adr/0009-service-catalog.md).
 

@@ -6,8 +6,11 @@ namespace LocalStack.Build.CakeTasks.Nuget.Services;
 /// <summary>
 /// Packs and publishes one package, for the NuGet tasks.
 /// </summary>
-internal static class PackageOperations
+internal static partial class PackageOperations
 {
+    [GeneratedRegex(@"^(\d+)\.(\d+)\.(\d+)([\.\-].*)*$", RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 5000)]
+    private static partial Regex PackageVersionPattern { get; }
+
     /// <summary>
     /// Validates, packs and reports one package
     /// </summary>
@@ -148,7 +151,7 @@ internal static class PackageOperations
 
     private static void ValidatePackageVersion(BuildContext context, string packageId, string version)
     {
-        Match match = Regex.Match(version, @"^(\d+)\.(\d+)\.(\d+)([\.\-].*)*$", RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture, TimeSpan.FromSeconds(5));
+        Match match = PackageVersionPattern.Match(version);
 
         if (!match.Success)
         {

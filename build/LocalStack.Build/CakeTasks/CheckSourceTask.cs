@@ -1,10 +1,12 @@
 using Cake.Common.Tools.DotNet.Tool;
 
-namespace LocalStack.Build;
+namespace LocalStack.Build.CakeTasks;
 
+/// <summary>Fails when the source has something that hides a problem, such as an empty catch block.</summary>
 [TaskName("check-source")]
 public sealed class CheckSourceTask : FrostingTask<BuildContext>
 {
+    /// <inheritdoc />
     public override void Run(BuildContext context)
     {
         ArgumentNullException.ThrowIfNull(context);

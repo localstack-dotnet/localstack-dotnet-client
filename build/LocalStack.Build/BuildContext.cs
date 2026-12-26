@@ -1,22 +1,25 @@
-﻿namespace LocalStack.Build;
+namespace LocalStack.Build;
 
+/// <summary>The arguments of a run and the places of the repository, for every task.</summary>
 public sealed class BuildContext : FrostingContext
 {
-    public const string LocalStackClientProjName = "LocalStack.Client";
-    public const string LocalStackClientExtensionsProjName = "LocalStack.Client.Extensions";
+    internal const string LocalStackClientProjName = "LocalStack.Client";
+    internal const string LocalStackClientExtensionsProjName = "LocalStack.Client.Extensions";
 
-    public const string GitHubPackageSource = "github";
-    public const string NuGetPackageSource = "nuget";
-    public const string MyGetPackageSource = "myget";
+    internal const string GitHubPackageSource = "github";
+    internal const string NuGetPackageSource = "nuget";
+    internal const string MyGetPackageSource = "myget";
 
     private readonly ProjectEvaluator _projects;
 
     // Kept, because a development version holds the time of day when git gives no commit.
     private string? _effectivePackageVersion;
 
+    /// <summary>Reads the arguments of the run.</summary>
+    /// <param name="context">The context that Cake gives.</param>
     public BuildContext(ICakeContext context) : base(context)
     {
-        _projects = new ProjectEvaluator(Environment);
+        _projects = new ProjectEvaluator(context);
 
         BuildConfiguration = context.Argument("config", "Release");
         ForceBuild = context.Argument("force-build", defaultValue: false);
@@ -62,72 +65,72 @@ public sealed class BuildContext : FrostingContext
         PackageIdProjMap = packIdBuilder.ToImmutable();
     }
 
-    public string BuildConfiguration { get; }
+    internal string BuildConfiguration { get; }
 
-    public bool ForceBuild { get; }
+    internal bool ForceBuild { get; }
 
-    public bool ForceRestore { get; }
+    internal bool ForceRestore { get; }
 
-    public bool SkipFunctionalTest { get; }
+    internal bool SkipFunctionalTest { get; }
 
-    public bool SkipAuthenticatedFunctionalTest { get; }
+    internal bool SkipAuthenticatedFunctionalTest { get; }
 
-    public string PackageVersion { get; }
+    internal string PackageVersion { get; }
 
-    public string? ClientVersion { get; }
+    internal string? ClientVersion { get; }
 
-    public string? PackageId { get; }
+    internal string? PackageId { get; }
 
-    public string? PackageSecret { get; }
+    internal string? PackageSecret { get; }
 
-    public string PackageSource { get; }
+    internal string PackageSource { get; }
 
-    public bool UseDirectoryPropsVersion { get; }
+    internal bool UseDirectoryPropsVersion { get; }
 
-    public string BranchName { get; }
+    internal string BranchName { get; }
 
     /// <summary>
     /// Gets the repository's default branch, whose builds are nightlies. Required whenever the package version
     /// comes from <c>Directory.Build.props</c>, so that no branch name is hard-coded in the build.
     /// </summary>
-    public string? DefaultBranch { get; }
+    internal string? DefaultBranch { get; }
 
     /// <summary>
     /// Which AWS SDK versions to build and test against: <c>current</c> is pinned, <c>latest</c> floats and is for the canary only.
     /// </summary>
-    public string AwsSetupTrack { get; }
+    internal string AwsSetupTrack { get; }
 
-    public ImmutableDictionary<string, string> PackageSourceMap { get; }
+    internal ImmutableDictionary<string, string> PackageSourceMap { get; }
 
-    public ImmutableDictionary<string, FilePath> PackageIdProjMap { get; }
+    internal ImmutableDictionary<string, FilePath> PackageIdProjMap { get; }
 
-    public ConvertableFilePath SlnFilePath { get; }
+    internal ConvertableFilePath SlnFilePath { get; }
 
-    public ConvertableDirectoryPath SolutionRoot { get; }
+    internal ConvertableDirectoryPath SolutionRoot { get; }
 
-    public ConvertableDirectoryPath SrcPath { get; }
+    internal ConvertableDirectoryPath SrcPath { get; }
 
-    public ConvertableDirectoryPath TestsPath { get; }
+    internal ConvertableDirectoryPath TestsPath { get; }
 
-    public ConvertableDirectoryPath ArtifactOutput { get; }
+    internal ConvertableDirectoryPath ArtifactOutput { get; }
 
-    public ConvertableDirectoryPath LocalStackClientFolder { get; }
+    internal ConvertableDirectoryPath LocalStackClientFolder { get; }
 
-    public ConvertableDirectoryPath LocalStackClientExtFolder { get; }
+    internal ConvertableDirectoryPath LocalStackClientExtFolder { get; }
 
-    public ConvertableFilePath LocalStackClientProjFile { get; }
+    internal ConvertableFilePath LocalStackClientProjFile { get; }
 
-    public ConvertableFilePath LocalStackClientExtProjFile { get; }
+    internal ConvertableFilePath LocalStackClientExtProjFile { get; }
 
-    public string LocalStackNetFrameworkTargetFramework => _projects.GetProperty(LocalStackClientProjFile, "LocalStackNetFrameworkTargetFramework");
+    internal string LocalStackNetFrameworkTargetFramework => _projects.GetProperty(LocalStackClientProjFile, "LocalStackNetFrameworkTargetFramework");
 
     /// <summary>The version that this run gives to both packages.</summary>
-    public string EffectivePackageVersion => _effectivePackageVersion ??= UseDirectoryPropsVersion ? CreateDevelopmentVersion() : PackageVersion;
+    internal string EffectivePackageVersion => _effectivePackageVersion ??= UseDirectoryPropsVersion ? CreateDevelopmentVersion() : PackageVersion;
 
     /// <summary>The version that Directory.Build.props declares for both packages.</summary>
     internal string DeclaredPackageVersion => _projects.GetProperty(LocalStackClientProjFile, "LocalStackPackagesVersion");
 
-    public static void ValidateArgument(string argumentName, [NotNull] string? argument)
+    internal static void ValidateArgument(string argumentName, [NotNull] string? argument)
     {
         if (string.IsNullOrWhiteSpace(argument))
         {
@@ -148,7 +151,7 @@ public sealed class BuildContext : FrostingContext
     /// </summary>
     /// <param name="packageId">The package identifier</param>
     /// <returns>Comma-separated target frameworks</returns>
-    public string GetPackageTargetFrameworks(string packageId)
+    internal string GetPackageTargetFrameworks(string packageId)
     {
         if (!PackageIdProjMap.TryGetValue(packageId, out FilePath? projectFile) || projectFile == null)
         {

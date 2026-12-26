@@ -1,11 +1,13 @@
-﻿using LocalStack.Build.CakeTasks.Nuget.Services;
+using LocalStack.Build.CakeTasks.Nuget.Services;
 
-namespace LocalStack.Build;
+namespace LocalStack.Build.CakeTasks.Nuget;
 
+/// <summary>Packs one package, or both.</summary>
 [TaskName("nuget-pack")]
 [IsDependentOn(typeof(CheckCatalogTask))]
 public sealed class NugetPackTask : FrostingTask<BuildContext>
 {
+    /// <inheritdoc />
     public override void Run(BuildContext context)
     {
         ArgumentNullException.ThrowIfNull(context);

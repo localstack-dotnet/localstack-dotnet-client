@@ -1,10 +1,12 @@
 using LocalStack.Build.ServiceCatalog;
 
-namespace LocalStack.Build;
+namespace LocalStack.Build.CakeTasks;
 
+/// <summary>Fails when a generated file of the service list differs from the pinned ledger.</summary>
 [TaskName("check-catalog")]
 public sealed class CheckCatalogTask : FrostingTask<BuildContext>
 {
+    /// <inheritdoc />
     public override void Run(BuildContext context)
     {
         ArgumentNullException.ThrowIfNull(context);

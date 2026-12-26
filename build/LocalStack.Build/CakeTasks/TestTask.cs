@@ -1,12 +1,14 @@
-﻿using Cake.Common.Build;
+using Cake.Common.Build;
 using Cake.Common.Build.GitHubActions;
 using System.Globalization;
 
-namespace LocalStack.Build;
+namespace LocalStack.Build.CakeTasks;
 
+/// <summary>Runs every test project on every one of its target frameworks.</summary>
 [TaskName("tests"), IsDependentOn(typeof(BuildTask))]
 public sealed class TestTask : FrostingTask<BuildContext>
 {
+    /// <inheritdoc />
     public override void Run(BuildContext context)
     {
         ArgumentNullException.ThrowIfNull(context);

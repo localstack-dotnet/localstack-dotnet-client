@@ -3,11 +3,13 @@ using LocalStack.Build.CakeTasks.Nuget.Services;
 
 namespace LocalStack.Build;
 
+/// <summary>Shows what a run built and how to install it.</summary>
 [TaskName("workflow-summary")]
 public sealed class SummaryTask : FrostingTask<BuildContext>
 {
     private const string GitHubOwner = "localstack-dotnet";
 
+    /// <inheritdoc />
     public override void Run(BuildContext context)
     {
         ArgumentNullException.ThrowIfNull(context);

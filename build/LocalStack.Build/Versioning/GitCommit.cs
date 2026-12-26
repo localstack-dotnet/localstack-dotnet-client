@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Globalization;
 
 namespace LocalStack.Build.Versioning;
@@ -10,35 +9,24 @@ internal sealed class GitCommit(ICakeContext context)
     /// <summary>Returns the short SHA, or the time of day when git gives none, which it warns about.</summary>
     public string ReadShortSha()
     {
+        var settings = new ProcessSettings { Arguments = "rev-parse --short HEAD", RedirectStandardOutput = true };
+
         try
         {
-            // Cake's StartProcess returned exit code 0 with an empty output here, so the process is read directly.
-            var startInfo = new ProcessStartInfo("git", "rev-parse --short HEAD")
+            int exitCode = context.StartProcess("git", settings, out IEnumerable<string> output);
+            string commitSha = string.Concat(output).Trim();
+
+            if (exitCode == 0 && commitSha.Length > 0)
             {
-                RedirectStandardOutput = true,
-                UseShellExecute = false,
-                CreateNoWindow = true,
-            };
-
-            using Process? process = Process.Start(startInfo);
-
-            if (process != null)
-            {
-                string commitSha = process.StandardOutput.ReadToEnd().Trim();
-                process.WaitForExit();
-
-                if (process.ExitCode == 0 && !string.IsNullOrEmpty(commitSha))
-                {
-                    return DevelopmentVersion.ToIdentifier(commitSha);
-                }
-
-                context.Warning($"'git rev-parse --short HEAD' exited with code {process.ExitCode} and no usable output; " +
-                                "the package version will carry a timestamp instead of the commit SHA.");
+                return DevelopmentVersion.ToIdentifier(commitSha);
             }
+
+            context.Warning($"'git rev-parse --short HEAD' exited with code {exitCode} and no usable output; " +
+                            "the package version will carry a timestamp instead of the commit SHA.");
         }
-        catch (Exception ex) when (ex is Win32Exception or IOException or InvalidOperationException)
+        catch (Exception exception) when (exception is Win32Exception or InvalidOperationException)
         {
-            context.Warning($"Failed to get git commit SHA: {ex.Message}");
+            context.Warning($"Failed to get git commit SHA: {exception.Message}");
         }
 
         var timeOfDay = DateTime.UtcNow.ToString("HHmmss", CultureInfo.InvariantCulture);

@@ -1,8 +1,10 @@
-﻿namespace LocalStack.Build;
+namespace LocalStack.Build.CakeTasks;
 
+/// <summary>Builds the solution.</summary>
 [TaskName("build"), IsDependentOn(typeof(InitTask))]
 public sealed class BuildTask : FrostingTask<BuildContext>
 {
+    /// <inheritdoc />
     public override void Run(BuildContext context)
     {
         ArgumentNullException.ThrowIfNull(context);

@@ -1,10 +1,9 @@
-using System.Diagnostics;
 using System.Text.Json;
 
 namespace LocalStack.Build.Projects;
 
 /// <summary>Asks MSBuild for evaluated values, so a value that Directory.Build.props composes arrives resolved.</summary>
-internal sealed class ProjectEvaluator(ICakeEnvironment environment)
+internal sealed class ProjectEvaluator(ICakeContext context)
 {
     private const string TargetFramework = "TargetFramework";
     private const string TargetFrameworks = "TargetFrameworks";
@@ -56,30 +55,16 @@ internal sealed class ProjectEvaluator(ICakeEnvironment environment)
 
     private string Evaluate(FilePath project, string[] names)
     {
-        string dotnet = environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ??
-                        throw new InvalidOperationException("DOTNET_HOST_PATH is not set; run the build through the dotnet CLI.");
-
-        var startInfo = new ProcessStartInfo(dotnet)
-        {
-            // Only one redirected output: with two, the build waits for ever when MSBuild fills the one that nobody reads yet.
-            RedirectStandardOutput = true,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-        };
-        startInfo.ArgumentList.Add("msbuild");
-        startInfo.ArgumentList.Add(project.FullPath);
+        var settings = new DotNetMSBuildSettings();
 
         foreach (string name in names)
         {
-            startInfo.ArgumentList.Add($"-getProperty:{name}");
+            settings.WithGetProperty(name);
         }
 
-        using Process process = Process.Start(startInfo) ?? throw new InvalidOperationException($"Could not start '{dotnet} msbuild'.");
-        string output = process.StandardOutput.ReadToEnd();
-        process.WaitForExit();
+        string output = string.Empty;
+        context.DotNetMSBuild(project.FullPath, settings, lines => output = string.Join('\n', lines));
 
-        return process.ExitCode == 0
-            ? output
-            : throw new InvalidOperationException($"'dotnet msbuild {project}' exited with code {process.ExitCode}: {output}");
+        return output;
     }
 }

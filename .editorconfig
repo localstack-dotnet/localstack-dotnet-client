@@ -779,11 +779,6 @@ dotnet_diagnostic.CA1510.severity = none
 [src/{LocalStack.Client/IsExternalInit,LocalStack.Client.Extensions/OverloadResolutionPriorityAttribute}.cs]
 dotnet_diagnostic.IDE0130.severity = none
 
-# The build uses the git that the machine has on its PATH; its place differs on every machine and
-# runner. Winner: the PATH of the machine.
-[build/LocalStack.Build/Versioning/GitCommit.cs]
-dotnet_diagnostic.S4036.severity = none
-
 # SessionReflection finds this field by its name, as in a client of the AWS SDK. Winner: the shape
 # of the SDK's client.
 [tests/common/LocalStack.Tests.Common/Mocks/MockServiceClients/MockAmazonServiceWithServiceMetadataClient.cs]
@@ -834,7 +829,6 @@ dotnet_diagnostic.MA0048.severity = none
 dotnet_diagnostic.CA1041.severity = none
 dotnet_diagnostic.CA1502.severity = none
 dotnet_diagnostic.CS1573.severity = none
-dotnet_diagnostic.CS1591.severity = none
 dotnet_diagnostic.CS8604.severity = none
 dotnet_diagnostic.IDE0004.severity = none
 dotnet_diagnostic.IDE0005.severity = none
@@ -861,6 +855,5 @@ dotnet_diagnostic.MA0053.severity = none
 dotnet_diagnostic.MA0070.severity = none
 dotnet_diagnostic.MA0075.severity = none
 dotnet_diagnostic.MA0089.severity = none
-dotnet_diagnostic.MA0110.severity = none
 dotnet_diagnostic.RCS1181.severity = none
 dotnet_diagnostic.RCS1214.severity = none

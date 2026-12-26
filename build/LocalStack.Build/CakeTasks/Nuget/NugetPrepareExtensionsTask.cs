@@ -1,8 +1,10 @@
-namespace LocalStack.Build;
+namespace LocalStack.Build.CakeTasks.Nuget;
 
+/// <summary>Lets the project of Extensions need the published package of the client in place of the project.</summary>
 [TaskName("nuget-prepare-extensions")]
 public sealed class NugetPrepareExtensionsTask : FrostingTask<BuildContext>
 {
+    /// <inheritdoc />
     public override void Run(BuildContext context)
     {
         ArgumentNullException.ThrowIfNull(context);

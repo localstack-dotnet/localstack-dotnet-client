@@ -2,12 +2,16 @@ using System;
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Net;
-using System.Net.Http;
 using System.Threading.Tasks;
 using Amazon.Runtime;
 using Amazon.Runtime.Internal;
+#if NET
+using TransportContent = System.Net.Http.HttpContent;
+#else
+using TransportContent = System.IO.Stream;
+#endif
 
-namespace LocalStack.Client.Functional.Tests.Fixtures;
+namespace LocalStack.Tests.Common;
 
 /// <summary>
 /// Stops every AWS SDK request in this process that would leave the test emulators, right before the SDK's HTTP handler
@@ -18,7 +22,7 @@ namespace LocalStack.Client.Functional.Tests.Fixtures;
 /// <para>
 /// Installed through the SDK's public <see cref="RuntimePipelineCustomizerRegistry" />, which <c>AmazonServiceClient</c> applies
 /// to every client it builds, so no fixture or scenario can create an unguarded client. This is test code; the library
-/// itself has no such guard.
+/// itself has no such guard. Every test project except the Native AOT ones installs it with its environment, and the probe by itself.
 /// </para>
 /// <para>
 /// The proxy rule reads the proxy the SDK's own transport uses, <see cref="IClientConfig.GetWebProxy" />, not
@@ -39,8 +43,6 @@ internal static class EmulatorEgressGuard
     /// <summary>Allows requests to an emulator endpoint (host and port), for example a fixture's mapped endpoint.</summary>
     public static void Allow(Uri endpoint)
     {
-        ArgumentNullException.ThrowIfNull(endpoint);
-
         Emulators[Key(endpoint.Host, endpoint.Port)] = 0;
     }
 
@@ -75,12 +77,14 @@ internal static class EmulatorEgressGuard
     // The proxy the SDK's own transport sends this request to, or null when it connects directly or a custom factory decides.
     private static Uri? TransportProxy(IClientConfig config, Uri target)
     {
+#if NET
         if (config.HttpClientFactory is not null)
         {
             return null;
         }
+#endif
 
-        IWebProxy? proxy = config.GetWebProxy();
+        var proxy = config.GetWebProxy();
         return proxy is null || proxy.IsBypassed(target) ? null : proxy.GetProxy(target);
     }
 
@@ -97,23 +101,19 @@ internal static class EmulatorEgressGuard
         public string UniqueName => "LocalStack.Client.Tests.EmulatorEgressGuard";
 
         // The handler sits directly before the transport, after the endpoint is resolved and the request is signed.
-        public void Customize(Type type, RuntimePipeline pipeline) => pipeline.AddHandlerBefore<HttpHandler<HttpContent>>(new GuardHandler());
+        public void Customize(Type type, RuntimePipeline pipeline) => pipeline.AddHandlerBefore<HttpHandler<TransportContent>>(new GuardHandler());
     }
 
     private sealed class GuardHandler : PipelineHandler
     {
         public override void InvokeSync(IExecutionContext executionContext)
         {
-            ArgumentNullException.ThrowIfNull(executionContext);
-
             Check(executionContext.RequestContext);
             base.InvokeSync(executionContext);
         }
 
         public override Task<T> InvokeAsync<T>(IExecutionContext executionContext)
         {
-            ArgumentNullException.ThrowIfNull(executionContext);
-
             Check(executionContext.RequestContext);
             return base.InvokeAsync<T>(executionContext);
         }

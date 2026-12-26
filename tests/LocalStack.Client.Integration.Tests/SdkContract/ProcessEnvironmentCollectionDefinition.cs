@@ -1,4 +1,4 @@
-[assembly: AssemblyFixture(typeof(ProcessEnvironmentScope))]
+[assembly: AssemblyFixture(typeof(TestProcessEnvironment))]
 
 namespace LocalStack.Client.Integration.Tests.SdkContract;
 

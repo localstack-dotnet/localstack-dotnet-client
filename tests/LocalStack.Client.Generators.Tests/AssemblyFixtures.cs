@@ -1,4 +1,4 @@
 using LocalStack.Tests.Common;
 using Xunit;
 
-[assembly: AssemblyFixture(typeof(ProcessEnvironmentScope))]
+[assembly: AssemblyFixture(typeof(TestProcessEnvironment))]

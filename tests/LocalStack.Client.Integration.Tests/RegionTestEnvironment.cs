@@ -12,7 +12,7 @@ namespace LocalStack.Client.Integration.Tests;
 /// <remarks>
 /// <para>
 /// The temporary profile files are selected through <see cref="AWSConfigs.AWSProfilesLocation" />, with <c>AWS_CONFIG_FILE</c>
-/// cleared so that the SDK reads the <c>config</c> file beside them. <see cref="ProcessEnvironmentScope" /> pins both
+/// cleared so that the SDK reads the <c>config</c> file beside them. <see cref="TestProcessEnvironment" /> pins both
 /// cached defaults to empty files before the tests start, so restoring the variables cannot select the user's files.
 /// </para>
 /// <para>

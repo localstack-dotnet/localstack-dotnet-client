@@ -1,3 +1,3 @@
 using LocalStack.Tests.Common;
 
-[assembly: AssemblyFixture(typeof(ProcessEnvironmentScope))]
+[assembly: AssemblyFixture(typeof(TestProcessEnvironment))]

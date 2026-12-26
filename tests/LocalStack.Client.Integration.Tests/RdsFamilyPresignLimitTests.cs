@@ -36,12 +36,6 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
     private const string Region = "eu-central-1";
     private const string SourceRegion = "us-west-2";
 
-    private static readonly string[] TouchedVariables =
-    [
-        "AWS_ENDPOINT_URL", "AWS_ENDPOINT_URL_RDS", "AWS_ENDPOINT_URL_NEPTUNE", "AWS_ENDPOINT_URL_DOCDB", "AWS_IGNORE_CONFIGURED_ENDPOINT_URLS",
-        "AWS_PROFILE", "AWS_CONFIG_FILE",
-    ];
-
     // The README's known-issue entry lists these; the inventory test keeps the list in step with the SDK.
     private static readonly string[] PresignedOperations =
     [
@@ -51,7 +45,7 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
 
     // The temporary directory comes first, so a failure there cannot leave the variables cleared.
     private readonly TemporaryProfiles _profiles = new();
-    private readonly ProcessEnvironmentScope _environment = new(TouchedVariables);
+    private readonly ProcessEnvironmentScope _environment = ProcessEnvironmentScope.ForEndpointTests();
 
     public static TheoryData<string> Services => new() { "RDS", "Neptune", "DocDB" };
 

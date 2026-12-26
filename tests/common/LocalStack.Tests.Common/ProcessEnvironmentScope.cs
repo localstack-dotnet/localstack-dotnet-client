@@ -35,7 +35,7 @@ internal sealed class ProcessEnvironmentScope : IDisposable
     {
         Clear();
 
-        foreach (KeyValuePair<string, string?> saved in _saved)
+        foreach (var saved in _saved)
         {
             Environment.SetEnvironmentVariable(saved.Key, saved.Value);
         }
@@ -50,7 +50,7 @@ internal sealed class ProcessEnvironmentScope : IDisposable
 
     private static void Clear()
     {
-        foreach (string variable in ReadVariables().Keys)
+        foreach (var variable in ReadVariables().Keys)
         {
             Environment.SetEnvironmentVariable(variable, null);
         }

@@ -20,9 +20,9 @@ internal sealed class TemporaryProfiles : IDisposable
     public Func<string, Profile> Profiles(string configText)
     {
         // The SDK treats the profile location as a credentials file and reads profile settings from the sibling config file.
-        string directory = Path.Combine(_directory, Guid.NewGuid().ToString("N"));
+        var directory = Path.Combine(_directory, Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
-        string credentials = Path.Combine(directory, "credentials");
+        var credentials = Path.Combine(directory, "credentials");
         File.WriteAllText(credentials, string.Empty);
         File.WriteAllText(Path.Combine(directory, "config"), configText);
 

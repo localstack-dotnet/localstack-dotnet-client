@@ -1,6 +1,8 @@
-﻿global using System;
+global using System;
 global using System.Collections.Generic;
+#if NET10_0_OR_GREATER
 global using System.Diagnostics.CodeAnalysis;
+#endif
 global using System.Globalization;
 global using System.Linq;
 global using System.Reflection;

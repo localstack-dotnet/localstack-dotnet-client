@@ -1,6 +1,6 @@
-﻿namespace LocalStack.Tests.Common.Mocks.MockServiceClients;
+namespace LocalStack.Tests.Common.Mocks.MockServiceClients;
 
-public class MockClientConfigWithForcePathStyle : MockClientConfig
+public sealed class MockClientConfigWithForcePathStyle : MockClientConfig
 {
     public MockClientConfigWithForcePathStyle(IDefaultConfigurationProvider configurationProvider, bool forcePathStyle) : base(configurationProvider)
     {

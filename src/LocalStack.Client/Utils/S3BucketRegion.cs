@@ -1,7 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 
-using Amazon.S3;
 using Amazon.S3.Model;
 
 namespace LocalStack.Client.Utils;
@@ -38,10 +37,10 @@ internal static class S3BucketRegion
     {
         public string UniqueName => "LocalStack.Client.S3BucketRegion";
 
-        // The name keeps the S3 types out of the pipelines of other clients. AddHandler puts the handler ahead of the SDK's own.
+        /// <summary>The name keeps the S3 types out of the pipelines of other clients. AddHandler puts the handler ahead of the SDK's own.</summary>
         public void Customize(Type type, RuntimePipeline pipeline)
         {
-            for (Type? current = type; current is not null; current = current.BaseType)
+            for (var current = type; current is not null; current = current.BaseType)
             {
                 if (string.Equals(current.FullName, "Amazon.S3.AmazonS3Client", StringComparison.Ordinal))
                 {
@@ -68,7 +67,7 @@ internal static class S3BucketRegion
 
         private static void SetRegion(IRequestContext context)
         {
-            string? region = context.ClientConfig.AuthenticationRegion;
+            var region = context.ClientConfig.AuthenticationRegion;
 
             if (string.IsNullOrEmpty(region) || !Tracked.TryGetValue(context.ClientConfig, out _))
             {
@@ -86,7 +85,7 @@ internal static class S3BucketRegion
             }
         }
 
-        // The SDK's own rule for a request that chose no region, with the region that the client signs for.
+        /// <summary>The SDK's own rule for a request that chose no region, with the region that the client signs for.</summary>
         private static void SetRegion(PutBucketRequest request, string region)
         {
             if (request is { UseClientRegion: true, BucketRegion: null, PutBucketConfiguration: null or { Location: null, LocationConstraint: null } } &&
@@ -96,7 +95,7 @@ internal static class S3BucketRegion
             }
         }
 
-        // For AWSSDK.S3 before 4.1.3.1, which signs this request for AWS_REGION.
+        /// <summary>For AWSSDK.S3 before 4.1.3.1, which signs this request for AWS_REGION.</summary>
         private static void SignWithTheClientRegion(DeleteBucketRequest request)
         {
             if (request.BucketRegion is null)

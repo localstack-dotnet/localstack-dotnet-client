@@ -16,9 +16,9 @@ internal abstract class ReflectedClientFactory(Type clientType, ISessionReflecti
     public ClientConfig? CreateFreshConfig(Type configType)
     {
 #if NET10_0_OR_GREATER
-        if (GeneratedClientRegistry.TryGetClient(ClientType, out GeneratedClientRegistry.ClientEntry? entry))
+        if (GeneratedClientRegistry.TryGetClient(ClientType, out var entry))
         {
-            ClientConfig generated = entry.CreateConfig();
+            var generated = entry.CreateConfig();
 
             if (generated.GetType() == configType)
             {
@@ -41,7 +41,7 @@ internal abstract class ReflectedClientFactory(Type clientType, ISessionReflecti
     {
         client = null;
 
-        if (!GeneratedClientRegistry.TryGetClient(ClientType, out GeneratedClientRegistry.ClientEntry? entry))
+        if (!GeneratedClientRegistry.TryGetClient(ClientType, out var entry))
         {
             return false;
         }

@@ -3,15 +3,17 @@ using System.Linq;
 
 namespace LocalStack.Client.Extensions;
 
-// This is the fixed LocalStack schema, not a replacement for the general configuration binder.
-// Keep evaluation inside Configure callbacks so the framework owns order, validation and caching.
+/// <summary>
+/// This is the fixed LocalStack schema, not a replacement for the general configuration binder.
+/// Keep evaluation inside Configure callbacks so the framework owns order, validation and caching.
+/// </summary>
 internal static class LocalStackOptionsBinder
 {
     public static void Bind(IConfiguration section, LocalStackOptions options)
     {
         options.ApplyConfiguration(ReadBoolean(section, nameof(LocalStackOptions.UseLocalStack)));
-        IConfigurationSection sessionSection = section.GetSection(nameof(LocalStackOptions.Session));
-        SessionOptions? session = options.Session;
+        var sessionSection = section.GetSection(nameof(LocalStackOptions.Session));
+        var session = options.Session;
 
         if (session == null && sessionSection.GetChildren().Any())
         {
@@ -24,8 +26,8 @@ internal static class LocalStackOptionsBinder
             options.ApplyConfiguration(session: session);
         }
 
-        IConfigurationSection configSection = section.GetSection(nameof(LocalStackOptions.Config));
-        ConfigOptions? config = options.Config;
+        var configSection = section.GetSection(nameof(LocalStackOptions.Config));
+        var config = options.Config;
 
         if (config == null && configSection.GetChildren().Any())
         {
@@ -57,8 +59,8 @@ internal static class LocalStackOptionsBinder
 
     private static bool? ReadBoolean(IConfiguration parent, string key)
     {
-        IConfigurationSection section = parent.GetSection(key);
-        string? value = section.Value;
+        var section = parent.GetSection(key);
+        var value = section.Value;
 
         if (value == null)
         {
@@ -77,8 +79,8 @@ internal static class LocalStackOptionsBinder
 
     private static int? ReadInt32(IConfiguration parent, string key)
     {
-        IConfigurationSection section = parent.GetSection(key);
-        string? value = section.Value;
+        var section = parent.GetSection(key);
+        var value = section.Value;
 
         if (value == null)
         {

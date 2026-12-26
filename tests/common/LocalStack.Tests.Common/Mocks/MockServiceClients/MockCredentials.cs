@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Tests.Common.Mocks.MockServiceClients;
+namespace LocalStack.Tests.Common.Mocks.MockServiceClients;
 
 internal sealed class MockCredentials : BasicAWSCredentials
 {

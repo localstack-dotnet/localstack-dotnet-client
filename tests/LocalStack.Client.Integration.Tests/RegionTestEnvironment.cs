@@ -23,7 +23,7 @@ namespace LocalStack.Client.Integration.Tests;
 /// </remarks>
 internal sealed class RegionTestEnvironment : IDisposable
 {
-    // The temporary directories come first, so a failure there cannot leave the variables cleared.
+    /// <summary>The temporary directories come first, so a failure there cannot leave the variables cleared.</summary>
     private readonly TemporaryProfiles _profiles = new();
     private readonly string _emptyFiles = Path.Combine(Path.GetTempPath(), "localstack-region-env-" + Guid.NewGuid().ToString("N"));
     private readonly ProcessEnvironmentScope _environment = ProcessEnvironmentScope.ForEndpointTests();
@@ -57,7 +57,7 @@ internal sealed class RegionTestEnvironment : IDisposable
     /// <summary>A profile with an empty body, for a client configuration that must not read the user's profiles.</summary>
     public Profile EmptyProfile() => _profiles.Write(string.Empty);
 
-    // Static: the variables are process-wide; callers hold an instance so that the scope restores them.
+    /// <summary>Static: the variables are process-wide; callers hold an instance so that the scope restores them.</summary>
     public static void SetAmbientRegion(string? region) => Set("AWS_REGION", region);
 
     public static void Set(string variable, string? value)

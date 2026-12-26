@@ -1,18 +1,18 @@
 using LocalStack.Build.ServiceCatalog;
 
-namespace LocalStack.Build;
+namespace LocalStack.Build.CakeTasks;
 
+/// <summary>Writes the service list of the library from the pinned ledger.</summary>
 [TaskName("generate-catalog")]
-#pragma warning disable CA1515 // Cake Frosting discovers tasks using Assembly.GetExportedTypes().
 public sealed class GenerateCatalogTask : FrostingTask<BuildContext>
-#pragma warning restore CA1515
 {
+    /// <inheritdoc />
     public override void Run(BuildContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
         var catalog = new ServiceCatalogFiles(context);
 
-        foreach ((string path, string content) in catalog.Generate())
+        foreach ((var path, var content) in catalog.Generate())
         {
             catalog.Write(path, content);
             context.Information($"Wrote {path}");

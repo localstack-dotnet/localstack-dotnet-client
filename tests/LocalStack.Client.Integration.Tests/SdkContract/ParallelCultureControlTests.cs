@@ -9,8 +9,8 @@ public sealed class ParallelCultureControlTests
     [Fact]
     public async Task Parallel_Test_Should_Keep_Its_Own_Culture_While_A_CultureScope_Is_Held()
     {
-        CultureInfo culture = CultureInfo.CurrentCulture;
-        CultureInfo uiCulture = CultureInfo.CurrentUICulture;
+        var culture = CultureInfo.CurrentCulture;
+        var uiCulture = CultureInfo.CurrentUICulture;
         var turkish = new CultureInfo("tr-TR");
         try
         {

@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client;
+namespace LocalStack.Client;
 
 /// <summary>Creates AWS SDK clients that send their requests to the emulator.</summary>
 /// <remarks>Use <see cref="SessionStandalone" /> to build one without dependency injection.</remarks>
@@ -68,9 +68,9 @@ public class Session : IConfigurableSession
 
     private AmazonServiceClient Create(IServiceClientFactory factory, Action<ClientConfig>? configureClient = null)
     {
-        IConfigOptions options = _config.GetConfigOptions();
+        var options = _config.GetConfigOptions();
         // The setting lives on ConfigOptions only; a custom IConfigOptions keeps the default (off).
-        bool useServiceUrl = options is ConfigOptions { UseServiceUrl: true };
+        var useServiceUrl = options is ConfigOptions { UseServiceUrl: true };
 
         if (!useServiceUrl && string.IsNullOrWhiteSpace(_sessionOptions.RegionName))
         {
@@ -78,10 +78,10 @@ public class Session : IConfigurableSession
                 $"{nameof(_sessionOptions.RegionName)} must be set unless {nameof(ConfigOptions)}.{nameof(ConfigOptions.UseServiceUrl)} is true.");
         }
 
-        ClientEndpoint endpoint = ClientEndpoint.Find(_config, options, factory.ServiceId);
+        var endpoint = ClientEndpoint.Find(_config, options, factory.ServiceId);
         var credentials = new SessionAWSCredentials(_sessionOptions.AwsAccessKeyId, _sessionOptions.AwsAccessKey, _sessionOptions.AwsSessionToken);
 
-        ClientConfig clientConfig = factory.CreateConfig();
+        var clientConfig = factory.CreateConfig();
         // Without a provider the SDK takes a token from the environment or the developer's sign-in, and prefers it to the credentials.
         clientConfig.AWSTokenProvider = new AWSTokenProviderChain();
         factory.ForcePathStyle(clientConfig);
@@ -97,7 +97,7 @@ public class Session : IConfigurableSession
     }
 
 #if NET10_0_OR_GREATER
-    // A custom helper keeps the way through its own methods.
+    /// <summary>A custom helper keeps the way through its own methods.</summary>
     private IServiceClientFactory FactoryFor<TClient>() where TClient : IAmazonService =>
         _sessionReflection.GetType() == typeof(SessionReflection)
             ? new StaticClientFactory<TClient>()
@@ -115,7 +115,7 @@ public class Session : IConfigurableSession
     }
 
 #if NET10_0_OR_GREATER
-    // The generated code of a consumer calls these two by name through UnsafeAccessor, so they stay on this type.
+    /// <summary>The generated code of a consumer calls these two by name through UnsafeAccessor, so they stay on this type.</summary>
     private static void RegisterGeneratedClient(Type type, Func<IServiceMetadata> metadata, Func<ClientConfig> config,
                                                 Func<AWSCredentials, ClientConfig, AmazonServiceClient?> create) =>
         GeneratedClientRegistry.RegisterClient(type, metadata, config, create);

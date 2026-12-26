@@ -2,9 +2,9 @@ using LocalStack.Client.Contracts;
 
 namespace LocalStack.Client.Tests.SessionTests;
 
-public class SessionCompatibilityTests
+public sealed class SessionCompatibilityTests
 {
-    private static readonly string[] ExpectedCalls = { "metadata", "config", "style" };
+    private static readonly string[] ExpectedCalls = ["metadata", "config", "style"];
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -25,7 +25,7 @@ public class SessionCompatibilityTests
         Assert.Equal("eu-west-2", client.Config.RegionEndpoint.SystemName);
         Assert.True(client.Config.UseHttp);
         Assert.False(reflection.Config.ForcePathStyle);
-        ImmutableCredentials credentials = client.AwsCredentials.GetCredentials();
+        var credentials = client.AwsCredentials.GetCredentials();
         Assert.Equal("fixture-id", credentials.AccessKey);
         Assert.Equal("fixture-secret", credentials.SecretKey);
         Assert.Equal("fixture-token", credentials.Token);
@@ -36,7 +36,7 @@ public class SessionCompatibilityTests
     {
         var reflection = new RecordingReflection();
         var session = new Session(new SessionOptions(regionName: ""), new Config(new ConfigOptions()), reflection);
-        Assert.Throws<MisconfiguredClientException>(() => session.CreateClientByImplementation<MockAmazonServiceClient>());
+        Assert.Throws<MisconfiguredClientException>(session.CreateClientByImplementation<MockAmazonServiceClient>);
         Assert.Empty(reflection.Calls);
         // Interface convention lookup still happens before region validation.
         Assert.Throws<AmazonClientException>(() => session.CreateClientByInterface(typeof(ISession)));
@@ -48,7 +48,7 @@ public class SessionCompatibilityTests
     {
         var reflection = new RecordingReflection { Failure = new InvalidOperationException("fixture metadata failure") };
         var session = new Session(new SessionOptions(), new Config(new ConfigOptions()), reflection);
-        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.CreateClientByImplementation<MockAmazonServiceClient>());
+        var error = Assert.Throws<InvalidOperationException>(session.CreateClientByImplementation<MockAmazonServiceClient>);
         Assert.Same(reflection.Failure, error);
         Assert.Equal("metadata", Assert.Single(reflection.Calls));
     }
@@ -70,7 +70,7 @@ public class SessionCompatibilityTests
         Assert.Null(config.RegionEndpoint);
 
         // Without one, the reflection path sets the shadowing RegionEndpoint property.
-        ((ClientConfig)config).ServiceURL = null;
+        config.ServiceURL = null;
         reflection.SetClientRegion(client, "eu-west-2");
         Assert.Equal("eu-west-2", config.RegionEndpoint?.SystemName);
         Assert.Null(((ClientConfig)config).RegionEndpoint);
@@ -86,7 +86,7 @@ public class SessionCompatibilityTests
         var throwing = new ThrowingStyleConfig();
         Assert.False(throwing.ForcePathStyle);
         Assert.Same(ThrowingStyleConfig.Failure, Assert.Throws<InvalidOperationException>(() => throwing.ForcePathStyle = true));
-        TargetInvocationException error = Assert.Throws<TargetInvocationException>(() => reflection.SetForcePathStyle(throwing));
+        var error = Assert.Throws<TargetInvocationException>(() => reflection.SetForcePathStyle(throwing));
         Assert.Same(ThrowingStyleConfig.Failure, error.InnerException);
     }
 
@@ -96,7 +96,7 @@ public class SessionCompatibilityTests
         var reflection = new SessionReflection();
         Assert.Same(MetadataClient.Metadata, reflection.ExtractServiceMetadata<MetadataClient>());
         using var derived = new DerivedMetadataClient();
-        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => reflection.ExtractServiceMetadata(derived.GetType()));
+        var error = Assert.Throws<InvalidOperationException>(() => reflection.ExtractServiceMetadata(derived.GetType()));
         Assert.Equal($"Invalid service type {typeof(DerivedMetadataClient)}", error.Message);
     }
 
@@ -112,7 +112,7 @@ public class SessionCompatibilityTests
         Assert.Throws<InvalidOperationException>(() => reflection.CreateClientConfig(ambiguous.GetType()));
         Assert.Throws<InvalidOperationException>(() => reflection.CreateClientConfig(other.GetType()));
         Assert.Same(ThrowingConfig.Failure, Assert.Throws<InvalidOperationException>(() => new ThrowingConfigClient(credentials, new ThrowingConfig())));
-        TargetInvocationException error = Assert.Throws<TargetInvocationException>(() => reflection.CreateClientConfig<ThrowingConfigClient>());
+        var error = Assert.Throws<TargetInvocationException>(reflection.CreateClientConfig<ThrowingConfigClient>);
         Assert.Same(ThrowingConfig.Failure, error.InnerException);
     }
 
@@ -121,13 +121,13 @@ public class SessionCompatibilityTests
     {
         var session = new Session(new SessionOptions(), new Config(new ConfigOptions()), new RecordingReflection { ExpectedType = typeof(ThrowingClient) });
         Assert.Same(ThrowingClient.Failure, Assert.Throws<InvalidOperationException>(() => new ThrowingClient(new BasicAWSCredentials("fixture-id", "fixture-secret"), new MockClientConfig())));
-        TargetInvocationException error = Assert.Throws<TargetInvocationException>(() => session.CreateClientByImplementation<ThrowingClient>());
+        var error = Assert.Throws<TargetInvocationException>(session.CreateClientByImplementation<ThrowingClient>);
         Assert.Same(ThrowingClient.Failure, error.InnerException);
     }
 
     private sealed class RecordingReflection : ISessionReflection
     {
-        public List<string> Calls { get; } = new();
+        public List<string> Calls { get; } = [];
         public StyleConfig Config { get; } = new() { Timeout = TimeSpan.FromSeconds(42) };
         public Exception? Failure { get; set; }
         public Type ExpectedType { get; set; } = typeof(MockAmazonServiceClient);

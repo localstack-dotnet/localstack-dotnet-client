@@ -1,4 +1,3 @@
-using System.Threading;
 using System.Threading.Tasks;
 using Amazon.Bedrock.Model;
 using Amazon.BedrockRuntime.Model;
@@ -31,13 +30,13 @@ public sealed class BedrockTokenTests : IDisposable
     [InlineData(false, true)]
     public async Task Bedrock_Clients_Should_Sign_With_The_Session_Credentials_When_The_Environment_Has_A_Token_Async(bool useServiceUrl, bool useSsl)
     {
-        ISession session = CreateSession(useServiceUrl, useSsl);
+        var session = CreateSession(useServiceUrl, useSsl);
         using var capture = new RequestCapture();
-        using AmazonServiceClient bedrock = session.CreateClientByInterface<IAmazonBedrock>();
-        using AmazonServiceClient runtime = session.CreateClientByInterface<IAmazonBedrockRuntime>();
+        using var bedrock = session.CreateClientByInterface<IAmazonBedrock>();
+        using var runtime = session.CreateClientByInterface<IAmazonBedrockRuntime>();
 
-        CapturedRequest list = await capture.CaptureAsync(() => ListModelsAsync(bedrock));
-        CapturedRequest invoke = await capture.CaptureAsync(() => ConverseAsync(runtime));
+        var list = await capture.CaptureAsync(() => ListModelsAsync(bedrock));
+        var invoke = await capture.CaptureAsync(() => ConverseAsync(runtime));
 
         Assert.Equal(SessionKey, list.AccessKeyId);
         Assert.Equal(SessionKey, invoke.AccessKeyId);
@@ -48,10 +47,10 @@ public sealed class BedrockTokenTests : IDisposable
     {
         // The known limit of a direct assignment: the request names the regional AWS host.
         using var capture = new RequestCapture();
-        using AmazonServiceClient runtime = CreateSession(useServiceUrl: false, useSsl: true).CreateClientByInterface<IAmazonBedrockRuntime>();
+        using var runtime = CreateSession(useServiceUrl: false, useSsl: true).CreateClientByInterface<IAmazonBedrockRuntime>();
         ((ClientConfig)runtime.Config).RegionEndpoint = RegionEndpoint.EUWest1;
 
-        CapturedRequest invoke = await capture.CaptureAsync(() => ConverseAsync(runtime));
+        var invoke = await capture.CaptureAsync(() => ConverseAsync(runtime));
 
         Assert.Equal("bedrock-runtime.eu-west-1.amazonaws.com", new Uri(invoke.Url).Host);
         Assert.Equal(SessionKey, invoke.AccessKeyId);

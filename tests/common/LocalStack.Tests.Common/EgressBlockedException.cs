@@ -1,5 +1,3 @@
-using System;
-
 namespace LocalStack.Tests.Common;
 
 /// <summary>Thrown by <see cref="EmulatorEgressGuard" /> for an SDK request that would leave the test emulators.</summary>

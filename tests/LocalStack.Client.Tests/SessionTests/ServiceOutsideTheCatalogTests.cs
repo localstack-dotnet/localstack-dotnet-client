@@ -3,12 +3,12 @@ using LocalStack.Client.Contracts;
 namespace LocalStack.Client.Tests.SessionTests;
 
 /// <summary>A service that the catalog does not know reaches the configured emulator, on every creation path.</summary>
-public class ServiceOutsideTheCatalogTests
+public sealed class ServiceOutsideTheCatalogTests
 {
     private const string Host = "fixture-host";
     private const int EdgePort = 4321;
 
-    // A Type value, not a literal, so the call exercises the Type overload that the generic one would bypass.
+    /// <summary>A Type value, not a literal, so the call exercises the Type overload that the generic one would bypass.</summary>
     private static readonly Type ServiceInterface = typeof(IMockAmazonServiceWithServiceMetadata);
 
     public static TheoryData<bool, bool> Modes => new() { { false, false }, { false, true }, { true, false } };
@@ -28,10 +28,10 @@ public class ServiceOutsideTheCatalogTests
     private static void AssertConfiguredEndpoint(Func<ISession, AmazonServiceClient> create, bool useSsl, bool useServiceUrl)
     {
         var options = new ConfigOptions(Host, useSsl, EdgePort, useServiceUrl);
-        ISession session = SessionStandalone.Init().WithSessionOptions(new SessionOptions(regionName: "eu-central-1")).WithConfigurationOptions(options).Create();
+        var session = SessionStandalone.Init().WithSessionOptions(new SessionOptions(regionName: "eu-central-1")).WithConfigurationOptions(options).Create();
         Assert.Null(new Config(options).GetAwsServiceEndpoint(MockServiceMetadata.MockServiceId));
 
-        using AmazonServiceClient client = create(session);
+        using var client = create(session);
 
         Assert.Equal(!useSsl, client.Config.UseHttp);
 

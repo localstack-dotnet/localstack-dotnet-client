@@ -2,8 +2,6 @@ using DotNet.Testcontainers.Containers;
 
 namespace LocalStack.Client.Functional.Tests.Fixtures;
 
-// slopwatch-ignore: SW002 xUnit discovers fixture classes through public test classes.
-[SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "Public xUnit tests use this fixture.")]
 public sealed class FlociFixture : IAsyncLifetime, IEmulatorFixture
 {
     private readonly IContainer _container = new ContainerBuilder(TestConstants.FlociImage)

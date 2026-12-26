@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Options;
+namespace LocalStack.Client.Options;
 
 /// <summary>The settings of the <c>LocalStack</c> configuration section.</summary>
 #if NET8_0_OR_GREATER

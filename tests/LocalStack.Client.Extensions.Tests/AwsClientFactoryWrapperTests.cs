@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace LocalStack.Client.Extensions.Tests;
 
-public class AwsClientFactoryWrapperTests
+public sealed class AwsClientFactoryWrapperTests
 {
     [Theory, InlineData(false), InlineData(true)]
     public void CreateServiceClient_Should_Use_Explicit_Options_Or_Provider_Defaults(bool explicitOptions)
@@ -13,7 +13,7 @@ public class AwsClientFactoryWrapperTests
         options.DefaultClientConfig.Timeout = TimeSpan.FromSeconds(17);
         var services = new ServiceCollection();
         services.AddDefaultAWSOptions(defaults);
-        using ServiceProvider provider = services.BuildServiceProvider();
+        using var provider = services.BuildServiceProvider();
 
         using var client = (IAmazonS3)new AwsClientFactoryWrapper().CreateServiceClient<IAmazonS3>(provider, explicitOptions ? options : null);
 
@@ -24,9 +24,11 @@ public class AwsClientFactoryWrapperTests
             Assert.Equal(TimeSpan.FromSeconds(17), client.Config.Timeout);
         }
 
-        string url = client.GetPreSignedURL(new GetPreSignedUrlRequest
+        var url = client.GetPreSignedURL(new GetPreSignedUrlRequest
         {
-            BucketName = "test-bucket", Key = "test-key", Expires = DateTime.UtcNow.AddMinutes(1)
+            BucketName = "test-bucket",
+            Key = "test-key",
+            Expires = DateTime.UtcNow.AddMinutes(1)
         });
         Assert.Contains(explicitOptions ? "explicit-key" : "default-key", url, StringComparison.Ordinal);
     }
@@ -38,8 +40,8 @@ public class AwsClientFactoryWrapperTests
         firstServices.AddDefaultAWSOptions(new AWSOptions { Credentials = new AnonymousAWSCredentials(), Region = RegionEndpoint.USWest2 });
         var secondServices = new ServiceCollection();
         secondServices.AddDefaultAWSOptions(new AWSOptions { Credentials = new AnonymousAWSCredentials(), Region = RegionEndpoint.EUWest1 });
-        using ServiceProvider firstProvider = firstServices.BuildServiceProvider();
-        using ServiceProvider secondProvider = secondServices.BuildServiceProvider();
+        using var firstProvider = firstServices.BuildServiceProvider();
+        using var secondProvider = secondServices.BuildServiceProvider();
         var wrapper = new AwsClientFactoryWrapper();
 
         using var first = wrapper.CreateServiceClient<IAmazonS3>(firstProvider, null);
@@ -60,7 +62,7 @@ public class AwsClientFactoryWrapperTests
         provider.Setup(p => p.GetService(typeof(ILoggerFactory))).Throws(failure);
         var options = new AWSOptions { Credentials = new AnonymousAWSCredentials(), Region = RegionEndpoint.EUWest1 };
 
-        TargetInvocationException exception = Assert.Throws<TargetInvocationException>(() =>
+        var exception = Assert.Throws<TargetInvocationException>(() =>
             new AwsClientFactoryWrapper().CreateServiceClient<IAmazonS3>(provider.Object, options));
 
         Assert.Same(failure, exception.InnerException);
@@ -73,9 +75,9 @@ public class AwsClientFactoryWrapperTests
         var options = new AWSOptions { Credentials = new AnonymousAWSCredentials(), Region = RegionEndpoint.EUWest1 };
         var services = new ServiceCollection();
         services.AddLocalStack(configuration).AddAwsService<IAmazonS3>(options, lifetime);
-        using ServiceProvider provider = services.BuildServiceProvider();
-        using IServiceScope firstScope = provider.CreateScope();
-        using IServiceScope secondScope = provider.CreateScope();
+        using var provider = services.BuildServiceProvider();
+        using var firstScope = provider.CreateScope();
+        using var secondScope = provider.CreateScope();
 
         var first = firstScope.ServiceProvider.GetRequiredService<IAmazonS3>();
         var repeated = firstScope.ServiceProvider.GetRequiredService<IAmazonS3>();

@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Models;
+namespace LocalStack.Client.Models;
 
 /// <summary>The defaults of <see cref="ConfigOptions" /> and <see cref="SessionOptions" />.</summary>
 public static class Constants

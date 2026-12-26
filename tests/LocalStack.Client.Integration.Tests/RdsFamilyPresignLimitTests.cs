@@ -1,7 +1,5 @@
-using Type = System.Type;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using Amazon.RDS.Model;
 using Amazon.Runtime.Internal;
@@ -36,18 +34,18 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
     private const string Region = "eu-central-1";
     private const string SourceRegion = "us-west-2";
 
-    // The README's known-issue entry lists these; the inventory test keeps the list in step with the SDK.
+    /// <summary>The README's known-issue entry lists these; the inventory test keeps the list in step with the SDK.</summary>
     private static readonly string[] PresignedOperations =
     [
         "DocDB CopyDBClusterSnapshot", "DocDB CreateDBCluster", "Neptune CopyDBClusterSnapshot", "Neptune CreateDBCluster", "RDS CopyDBClusterSnapshot",
         "RDS CopyDBSnapshot", "RDS CreateDBCluster", "RDS CreateDBInstanceReadReplica", "RDS StartDBInstanceAutomatedBackupsReplication",
     ];
 
-    // The temporary directory comes first, so a failure there cannot leave the variables cleared.
+    /// <summary>The temporary directory comes first, so a failure there cannot leave the variables cleared.</summary>
     private readonly TemporaryProfiles _profiles = new();
     private readonly ProcessEnvironmentScope _environment = ProcessEnvironmentScope.ForEndpointTests();
 
-    public static TheoryData<string> Services => new() { "RDS", "Neptune", "DocDB" };
+    public static TheoryData<string> Services => ["RDS", "Neptune", "DocDB"];
 
     public void Dispose()
     {
@@ -59,7 +57,7 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
     public void Presigned_Operations_Should_Be_The_Ones_Known_Limit_KL6_Lists()
     {
         var operations = new List<string>();
-        foreach ((string service, Type marker) in new[]
+        foreach ((var service, var marker) in new[]
                  {
                      ("RDS", typeof(Amazon.RDS.Internal.IPreSignedUrlRequest)), ("Neptune", typeof(Amazon.Neptune.Internal.IPreSignedUrlRequest)),
                      ("DocDB", typeof(Amazon.DocDB.Internal.IPreSignedUrlRequest)),
@@ -67,10 +65,10 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
         {
             operations.AddRange(marker.Assembly.GetExportedTypes()
                                       .Where(type => type.IsClass && marker.IsAssignableFrom(type))
-                                      .Select(type => $"{service} {type.Name.Substring(0, type.Name.Length - "Request".Length)}"));
+                                      .Select(type => $"{service} {type.Name}"));
         }
 
-        Assert.Equal(PresignedOperations, operations.OrderBy(name => name, StringComparer.Ordinal), StringComparer.Ordinal);
+        Assert.Equal(PresignedOperations.Select(operation => operation + "Request"), operations.OrderBy(name => name, StringComparer.Ordinal), StringComparer.Ordinal);
     }
 
     [Theory, MemberData(nameof(Services))]
@@ -79,11 +77,11 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
         using var culture = new CultureScope();
         using var capture = new RequestCapture();
         var config = new Config(new ConfigOptions(EmulatorHost, useSsl: false, edgePort: EmulatorPort, useServiceUrl: true));
-        PresignCase presign = PresignCase.Create(service, CreateSession(config));
-        using AmazonServiceClient client = presign.Client;
+        var presign = PresignCase.Create(service, CreateSession(config));
+        using var client = presign.Client;
 
         Assert.Null(client.Config.RegionEndpoint);
-        NullReferenceException failure = await Assert.ThrowsAsync<NullReferenceException>(() => capture.RunAsync(presign.Call));
+        var failure = await Assert.ThrowsAsync<NullReferenceException>(() => capture.RunAsync(presign.Call));
 
         Assert.Contains($"Amazon.{service}.Internal.PreSignedUrlRequestHandler", failure.StackTrace, StringComparison.Ordinal);
         Assert.Null(presign.PreSignedUrl());
@@ -94,15 +92,15 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
     public async Task Aws_Standard_Endpoint_Should_Presign_For_The_Emulator_Async(string service)
     {
         using var culture = new CultureScope();
-        string variable = service switch { "RDS" => "AWS_ENDPOINT_URL_RDS", "Neptune" => "AWS_ENDPOINT_URL_NEPTUNE", _ => "AWS_ENDPOINT_URL_DOCDB" };
+        var variable = service switch { "RDS" => "AWS_ENDPOINT_URL_RDS", "Neptune" => "AWS_ENDPOINT_URL_NEPTUNE", _ => "AWS_ENDPOINT_URL_DOCDB" };
         Environment.SetEnvironmentVariable(variable, $"http://{EmulatorHost}:{EmulatorPort}");
         FallbackInternalConfigurationFactory.Reset();
         using var capture = new RequestCapture();
         var config = new Config(new ConfigOptions("library-endpoint", useSsl: false, edgePort: EmulatorPort));
-        PresignCase presign = PresignCase.Create(service, CreateSession(config));
-        using AmazonServiceClient client = presign.Client;
+        var presign = PresignCase.Create(service, CreateSession(config));
+        using var client = presign.Client;
 
-        CapturedRequest reached = await capture.CaptureAsync(presign.Call);
+        var reached = await capture.CaptureAsync(presign.Call);
 
         Assert.Equal(1, capture.Requests);
         Assert.Equal(EmulatorHost, new Uri(reached.Url).Host);
@@ -121,43 +119,46 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
     {
         public static PresignCase Create(string service, Session session)
         {
-            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            var cancellationToken = TestContext.Current.CancellationToken;
             PresignCase presign;
             switch (service)
             {
                 case "RDS":
-                {
-                    var client = (AmazonRDSClient)session.CreateClientByInterface<IAmazonRDS>();
-                    var request = new CopyDBSnapshotRequest
                     {
-                        SourceDBSnapshotIdentifier = $"arn:aws:rds:{SourceRegion}:000000000000:snapshot:source", TargetDBSnapshotIdentifier = "target",
-                        SourceRegion = SourceRegion,
-                    };
-                    presign = new PresignCase(client, () => client.CopyDBSnapshotAsync(request, cancellationToken), () => request.PreSignedUrl);
-                    break;
-                }
+                        var client = (AmazonRDSClient)session.CreateClientByInterface<IAmazonRDS>();
+                        var request = new CopyDBSnapshotRequest
+                        {
+                            SourceDBSnapshotIdentifier = $"arn:aws:rds:{SourceRegion}:000000000000:snapshot:source",
+                            TargetDBSnapshotIdentifier = "target",
+                            SourceRegion = SourceRegion,
+                        };
+                        presign = new PresignCase(client, () => client.CopyDBSnapshotAsync(request, cancellationToken), () => request.PreSignedUrl);
+                        break;
+                    }
                 case "Neptune":
-                {
-                    var client = (AmazonNeptuneClient)session.CreateClientByInterface<IAmazonNeptune>();
-                    var request = new Amazon.Neptune.Model.CopyDBClusterSnapshotRequest
                     {
-                        SourceDBClusterSnapshotIdentifier = $"arn:aws:rds:{SourceRegion}:000000000000:cluster-snapshot:source",
-                        TargetDBClusterSnapshotIdentifier = "target", SourceRegion = SourceRegion,
-                    };
-                    presign = new PresignCase(client, () => client.CopyDBClusterSnapshotAsync(request, cancellationToken), () => request.PreSignedUrl);
-                    break;
-                }
+                        var client = (AmazonNeptuneClient)session.CreateClientByInterface<IAmazonNeptune>();
+                        var request = new Amazon.Neptune.Model.CopyDBClusterSnapshotRequest
+                        {
+                            SourceDBClusterSnapshotIdentifier = $"arn:aws:rds:{SourceRegion}:000000000000:cluster-snapshot:source",
+                            TargetDBClusterSnapshotIdentifier = "target",
+                            SourceRegion = SourceRegion,
+                        };
+                        presign = new PresignCase(client, () => client.CopyDBClusterSnapshotAsync(request, cancellationToken), () => request.PreSignedUrl);
+                        break;
+                    }
                 default:
-                {
-                    var client = (AmazonDocDBClient)session.CreateClientByInterface<IAmazonDocDB>();
-                    var request = new Amazon.DocDB.Model.CopyDBClusterSnapshotRequest
                     {
-                        SourceDBClusterSnapshotIdentifier = $"arn:aws:rds:{SourceRegion}:000000000000:cluster-snapshot:source",
-                        TargetDBClusterSnapshotIdentifier = "target", SourceRegion = SourceRegion,
-                    };
-                    presign = new PresignCase(client, () => client.CopyDBClusterSnapshotAsync(request, cancellationToken), () => request.PreSignedUrl);
-                    break;
-                }
+                        var client = (AmazonDocDBClient)session.CreateClientByInterface<IAmazonDocDB>();
+                        var request = new Amazon.DocDB.Model.CopyDBClusterSnapshotRequest
+                        {
+                            SourceDBClusterSnapshotIdentifier = $"arn:aws:rds:{SourceRegion}:000000000000:cluster-snapshot:source",
+                            TargetDBClusterSnapshotIdentifier = "target",
+                            SourceRegion = SourceRegion,
+                        };
+                        presign = new PresignCase(client, () => client.CopyDBClusterSnapshotAsync(request, cancellationToken), () => request.PreSignedUrl);
+                        break;
+                    }
             }
 
             return presign;

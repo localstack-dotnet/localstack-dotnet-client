@@ -1,5 +1,4 @@
-﻿global using System;
-global using System.Diagnostics.CodeAnalysis;
+global using System;
 global using System.Reflection;
 global using Amazon;
 global using Amazon.Account;

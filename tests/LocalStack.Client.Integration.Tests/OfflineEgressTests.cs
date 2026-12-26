@@ -1,5 +1,4 @@
 using System.Threading.Tasks;
-using LocalStack.Tests.Common;
 
 namespace LocalStack.Client.Integration.Tests;
 

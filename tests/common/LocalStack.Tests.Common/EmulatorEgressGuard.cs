@@ -1,10 +1,7 @@
-using System;
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Net;
 using System.Threading.Tasks;
-using Amazon.Runtime;
-using Amazon.Runtime.Internal;
 #if NET
 using TransportContent = System.Net.Http.HttpContent;
 #else
@@ -27,7 +24,7 @@ namespace LocalStack.Tests.Common;
 /// <para>
 /// The proxy rule reads the proxy the SDK's own transport uses, <see cref="IClientConfig.GetWebProxy" />, not
 /// <c>ProxyHost</c>/<c>ProxyPort</c>: those can name a host while the transport has no proxy. A client with a custom
-/// <see cref="IClientConfig.HttpClientFactory" /> gets no proxy allowance, because the guard cannot see what that factory
+/// <c>IClientConfig.HttpClientFactory</c> gets no proxy allowance, because the guard cannot see what that factory
 /// does; it may still reach a loopback host or a registered emulator directly. The guard also turns off the transport's
 /// automatic redirects, so that a redirect comes back through the pipeline (S3 re-issues its own) instead of being followed
 /// below the guard.
@@ -48,7 +45,7 @@ internal static class EmulatorEgressGuard
 
     internal static void Check(IRequestContext requestContext)
     {
-        IClientConfig config = requestContext.ClientConfig;
+        var config = requestContext.ClientConfig;
 
         // The SDK reads this when it creates the transport's HttpClient, which happens after this check.
         if (config is ClientConfig { AllowAutoRedirect: true } settable)
@@ -56,7 +53,7 @@ internal static class EmulatorEgressGuard
             settable.AllowAutoRedirect = false;
         }
 
-        Uri target = requestContext.Request.Endpoint;
+        var target = requestContext.Request.Endpoint;
 
         if (IsLoopback(target.Host) || IsEmulator(target.Host, target.Port))
         {
@@ -74,7 +71,7 @@ internal static class EmulatorEgressGuard
             "which is not a test emulator. It was stopped before any network I/O.");
     }
 
-    // The proxy the SDK's own transport sends this request to, or null when it connects directly or a custom factory decides.
+    /// <summary>The proxy the SDK's own transport sends this request to, or null when it connects directly or a custom factory decides.</summary>
     private static Uri? TransportProxy(IClientConfig config, Uri target)
     {
 #if NET
@@ -90,7 +87,7 @@ internal static class EmulatorEgressGuard
 
     private static bool IsLoopback(string host) =>
         string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase) ||
-        (IPAddress.TryParse(host.Trim('[', ']'), out IPAddress? address) && IPAddress.IsLoopback(address));
+        (IPAddress.TryParse(host.Trim('[', ']'), out var address) && IPAddress.IsLoopback(address));
 
     private static bool IsEmulator(string host, int port) => Emulators.ContainsKey(Key(host, port));
 
@@ -100,7 +97,7 @@ internal static class EmulatorEgressGuard
     {
         public string UniqueName => "LocalStack.Client.Tests.EmulatorEgressGuard";
 
-        // The handler sits directly before the transport, after the endpoint is resolved and the request is signed.
+        /// <summary>The handler sits directly before the transport, after the endpoint is resolved and the request is signed.</summary>
         public void Customize(Type type, RuntimePipeline pipeline) => pipeline.AddHandlerBefore<HttpHandler<TransportContent>>(new GuardHandler());
     }
 

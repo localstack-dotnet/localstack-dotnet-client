@@ -1,11 +1,8 @@
-# Store text with LF line endings in the repository; each checkout uses its platform's line endings.
-* text=auto
-
-# Shell scripts must keep LF line endings to run on Unix.
-*.sh text eol=lf
+# LF in the repository and in every checkout: .editorconfig asks for it, and the format check of Windows reads the same bytes.
+* text=auto eol=lf
 
 # The ledger is checked byte for byte, and both come from another place: a reviewer can skip them.
-catalog/ledger.json text eol=lf linguist-generated
-*.g.cs text eol=lf linguist-generated
+catalog/ledger.json linguist-generated
+*.g.cs linguist-generated
 
 *.png binary

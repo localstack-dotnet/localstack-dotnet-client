@@ -1,6 +1,6 @@
-﻿namespace LocalStack.Client.Integration.Tests;
+namespace LocalStack.Client.Integration.Tests;
 
-public class CreateClientByImplementationTests
+public sealed class CreateClientByImplementationTests
 {
     private static readonly ISession Session = SessionStandalone.Init()
                                                                 .WithSessionOptions(new SessionOptions(regionName: AssertAmazonClient.TestAwsRegion))
@@ -291,7 +291,7 @@ public class CreateClientByImplementationTests
     public void Should_Get_The_ServiceUrl_When_Creating_AmazonIoTDataClient_With_The_UseServiceUrl_Setting()
     {
         // A client whose configuration rejects RegionEndpoint gets its service URL; with the setting on, every client does.
-        AmazonServiceClient client = AssertAmazonClient.Create(() => (AmazonServiceClient)ServiceUrlSettingSession.CreateClientByImplementation<AmazonIotDataClient>());
+        var client = AssertAmazonClient.Create(() => (AmazonServiceClient)ServiceUrlSettingSession.CreateClientByImplementation<AmazonIotDataClient>());
 
         Assert.NotNull(client.Config.ServiceURL);
         AssertAmazonClient.AssertClientConfiguration(client);
@@ -311,7 +311,7 @@ public class CreateClientByImplementationTests
     public void Should_Get_The_ServiceUrl_When_Creating_AmazonIoTJobsDataPlaneClient_With_The_UseServiceUrl_Setting()
     {
         // A client whose configuration rejects RegionEndpoint gets its service URL; with the setting on, every client does.
-        AmazonServiceClient client = AssertAmazonClient.Create(() => (AmazonServiceClient)ServiceUrlSettingSession.CreateClientByImplementation<AmazonIoTJobsDataPlaneClient>());
+        var client = AssertAmazonClient.Create(() => (AmazonServiceClient)ServiceUrlSettingSession.CreateClientByImplementation<AmazonIoTJobsDataPlaneClient>());
 
         Assert.NotNull(client.Config.ServiceURL);
         AssertAmazonClient.AssertClientConfiguration(client);
@@ -601,7 +601,7 @@ public class CreateClientByImplementationTests
     public void Should_Get_The_ServiceUrl_When_Creating_AmazonMediaStoreDataClient_With_The_UseServiceUrl_Setting()
     {
         // A client whose configuration rejects RegionEndpoint gets its service URL; with the setting on, every client does.
-        AmazonServiceClient client = AssertAmazonClient.Create(() => (AmazonServiceClient)ServiceUrlSettingSession.CreateClientByImplementation<AmazonMediaStoreDataClient>());
+        var client = AssertAmazonClient.Create(() => (AmazonServiceClient)ServiceUrlSettingSession.CreateClientByImplementation<AmazonMediaStoreDataClient>());
 
         Assert.NotNull(client.Config.ServiceURL);
         AssertAmazonClient.AssertClientConfiguration(client);

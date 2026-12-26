@@ -1,4 +1,6 @@
 using System.IO.Compression;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Xml.Linq;
 
 namespace LocalStack.Build.CakeTasks.Nuget.Services;
@@ -7,14 +9,14 @@ namespace LocalStack.Build.CakeTasks.Nuget.Services;
 internal sealed class ReleasePackages(BuildContext context)
 {
     /// <summary>Throws when a version, a file, a commit or the dependency between the two packages is wrong.</summary>
-    internal void Check(string version, string commit)
+    internal async Task CheckAsync(string version, string commit)
     {
         CheckDeclaredVersion(version);
         CheckFiles(version);
 
-        foreach (string packageId in context.PackageIdProjMap.Keys)
+        foreach (var packageId in context.PackageIdProjMap.Keys)
         {
-            XElement metadata = ReadMetadata(packageId, version);
+            var metadata = await ReadMetadataAsync(packageId, version).ConfigureAwait(false);
             CheckIdentity(packageId, version, metadata);
             CheckCommit(packageId, metadata, commit);
 
@@ -27,7 +29,7 @@ internal sealed class ReleasePackages(BuildContext context)
 
     private static void CheckIdentity(string packageId, string version, XElement metadata)
     {
-        string packed = $"{Descendant(metadata, "id")?.Value} {Descendant(metadata, "version")?.Value}";
+        var packed = $"{Descendant(metadata, "id")?.Value} {Descendant(metadata, "version")?.Value}";
 
         if (!string.Equals(packed, $"{packageId} {version}", StringComparison.Ordinal))
         {
@@ -37,7 +39,7 @@ internal sealed class ReleasePackages(BuildContext context)
 
     private static void CheckCommit(string packageId, XElement metadata, string commit)
     {
-        string? packed = Descendant(metadata, "repository")?.Attribute("commit")?.Value;
+        var packed = Descendant(metadata, "repository")?.Attribute("commit")?.Value;
 
         if (!string.Equals(packed, commit, StringComparison.Ordinal))
         {
@@ -65,8 +67,8 @@ internal sealed class ReleasePackages(BuildContext context)
 
     private void CheckDeclaredVersion(string version)
     {
-        string release = version.Split('-')[0];
-        string declared = context.DeclaredPackageVersion;
+        var release = version.Split('-')[0];
+        var declared = context.DeclaredPackageVersion;
 
         if (!string.Equals(declared, release, StringComparison.Ordinal))
         {
@@ -85,15 +87,19 @@ internal sealed class ReleasePackages(BuildContext context)
         }
     }
 
-    private XElement ReadMetadata(string packageId, string version)
+    private async Task<XElement> ReadMetadataAsync(string packageId, string version)
     {
-        IFile package = context.FileSystem.GetFile(Output.CombineWithFilePath($"{packageId}.{version}.nupkg"));
-        using Stream stream = package.OpenRead();
-        using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
-        ZipArchiveEntry manifest = archive.GetEntry($"{packageId}.nuspec") ?? throw new CakeException($"{package.Path} has no manifest for {packageId}.");
-        using Stream content = manifest.Open();
+        var package = context.FileSystem.GetFile(Output.CombineWithFilePath($"{packageId}.{version}.nupkg"));
+        var stream = package.OpenRead();
+        await using var openedStream = stream.ConfigureAwait(false);
+        var archive = await ZipArchive.CreateAsync(stream, ZipArchiveMode.Read, leaveOpen: true, entryNameEncoding: null).ConfigureAwait(false);
+        await using var openedArchive = archive.ConfigureAwait(false);
+        var manifest = archive.GetEntry($"{packageId}.nuspec") ?? throw new CakeException($"{package.Path} has no manifest for {packageId}.");
+        var content = await manifest.OpenAsync().ConfigureAwait(false);
+        await using var openedContent = content.ConfigureAwait(false);
+        var document = await XDocument.LoadAsync(content, LoadOptions.None, CancellationToken.None).ConfigureAwait(false);
 
-        return XDocument.Load(content).Root!;
+        return document.Root!;
     }
 
     private DirectoryPath Output => context.MakeAbsolute(context.ArtifactOutput);

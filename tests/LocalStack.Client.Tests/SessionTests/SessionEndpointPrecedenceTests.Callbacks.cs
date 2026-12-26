@@ -12,9 +12,9 @@ public sealed partial class SessionEndpointPrecedenceTests
     [MemberData(nameof(PathsAndModes))]
     public void Callback_Should_Preserve_Automatic_Region_Rejection(bool byInterface, bool serviceUrlSetting)
     {
-        Session session = CreateSession("", serviceUrlSetting, Region, null);
+        var session = CreateSession("", serviceUrlSetting, Region, null);
         void CheckRoute(ClientConfig config) => AssertServiceUrlMode(config);
-        using AmazonServiceClient client = byInterface
+        using var client = byInterface
             ? session.CreateClientByInterface(RegionRejectingInterface, CheckRoute)
             : session.CreateClientByImplementation<MockRegionRejectingServiceClient>(CheckRoute);
         AssertServiceUrlMode(client.Config);
@@ -25,8 +25,8 @@ public sealed partial class SessionEndpointPrecedenceTests
     public void Callback_Should_Keep_Empty_Profile_Endpoint_Fallback_And_Normalized_Signing_Region(bool byInterface, bool serviceUrlSetting)
     {
         const string empty = "services = svc\n[services svc]\nmock_amazon_service =\n  endpoint_url =";
-        Session session = CreateSession(empty, serviceUrlSetting, "fips-us-west-2", null);
-        using AmazonServiceClient client = CreateConfigured(session, byInterface, false, config => config.MaxErrorRetry = 2);
+        var session = CreateSession(empty, serviceUrlSetting, "fips-us-west-2", null);
+        using var client = CreateConfigured(session, byInterface, false, config => config.MaxErrorRetry = 2);
         Assert.Equal(2, client.Config.MaxErrorRetry);
         Assert.Equal("us-west-2", serviceUrlSetting ? client.Config.AuthenticationRegion : client.Config.RegionEndpoint.SystemName);
         Assert.Equal(serviceUrlSetting ? _endpoint.ServiceUrl.AbsoluteUri : null, client.Config.ServiceURL);
@@ -37,8 +37,8 @@ public sealed partial class SessionEndpointPrecedenceTests
     [InlineData(true)]
     public void Callback_Should_Keep_The_Profile_Endpoint_With_A_Blank_Region(bool byInterface)
     {
-        Session session = CreateSession(ProfileEndpointLine, true, "", null);
-        using AmazonServiceClient client = CreateConfigured(session, byInterface, false, config => Assert.Null(config.RegionEndpoint));
+        var session = CreateSession(ProfileEndpointLine, true, "", null);
+        using var client = CreateConfigured(session, byInterface, false, config => Assert.Null(config.RegionEndpoint));
         Assert.Equal(ProfileEndpoint, client.Config.ServiceURL);
         Assert.Null(client.Config.AuthenticationRegion);
     }
@@ -47,9 +47,9 @@ public sealed partial class SessionEndpointPrecedenceTests
     [MemberData(nameof(PathsAndModes))]
     public void Callback_Should_See_The_Resolved_Config_Once_On_All_Four_Paths(bool byInterface, bool serviceUrlSetting)
     {
-        foreach (bool generic in new[] { false, true })
+        foreach (var generic in new[] { false, true })
         {
-            IConfigurableSession session = Assert.IsAssignableFrom<IConfigurableSession>(CreateSession("", serviceUrlSetting, Region, null));
+            var session = Assert.IsAssignableFrom<IConfigurableSession>(CreateSession("", serviceUrlSetting, Region, null));
             ClientConfig? actual = null;
             void Configure(ClientConfig config)
             {
@@ -60,7 +60,7 @@ public sealed partial class SessionEndpointPrecedenceTests
                 config.MaxErrorRetry = 7;
             }
 
-            using AmazonServiceClient client = CreateConfigured(session, byInterface, generic, Configure);
+            using var client = CreateConfigured(session, byInterface, generic, Configure);
             Assert.Same(actual, client.Config);
             Assert.Equal(TimeSpan.FromSeconds(17), client.Config.Timeout);
             Assert.Equal(7, client.Config.MaxErrorRetry);
@@ -84,8 +84,8 @@ public sealed partial class SessionEndpointPrecedenceTests
     [MemberData(nameof(PathsAndModes))]
     public void Profile_Endpoint_Should_Survive_Reads_But_Not_A_Setter_That_Clears_The_Region(bool byInterface, bool serviceUrlSetting)
     {
-        Session session = CreateSession(ProfileEndpointLine, serviceUrlSetting, Region, null);
-        using AmazonServiceClient client = CreateConfigured(session, byInterface, false, config =>
+        var session = CreateSession(ProfileEndpointLine, serviceUrlSetting, Region, null);
+        using var client = CreateConfigured(session, byInterface, false, config =>
         {
             Assert.Equal(ProfileEndpoint, config.ServiceURL);
             Assert.Equal(Region, config.RegionEndpoint.SystemName);
@@ -95,7 +95,7 @@ public sealed partial class SessionEndpointPrecedenceTests
         var error = Assert.Throws<MisconfiguredClientException>(() =>
             CreateConfigured(session, byInterface, false, config =>
             {
-                string url = config.ServiceURL;
+                var url = config.ServiceURL;
                 config.ServiceURL = url;
             }));
         Assert.Contains(nameof(ClientConfig.RegionEndpoint), error.Message, StringComparison.Ordinal);
@@ -130,7 +130,7 @@ public sealed partial class SessionEndpointPrecedenceTests
 #endif
     };
 
-    public static TheoryData<string> RoutingFields => new(Forbidden.Keys);
+    public static TheoryData<string> RoutingFields => [.. Forbidden.Keys];
 
     [Fact]
     public void Every_ClientConfig_Setter_Should_Have_A_Routing_Decision()
@@ -165,7 +165,7 @@ public sealed partial class SessionEndpointPrecedenceTests
     [MemberData(nameof(RoutingFields))]
     public void Routing_Changes_Should_Fail_Before_Construction(string field)
     {
-        Session session = CreateSession("", false, Region, c => c.SigV4aSigningRegionSet = [Region]);
+        var session = CreateSession("", false, Region, c => c.SigV4aSigningRegionSet = [Region]);
         var error = Assert.Throws<MisconfiguredClientException>(() => session.CreateClientByInterface<IMockAmazonService>(Forbidden[field]));
 
 #if NETFRAMEWORK
@@ -185,11 +185,11 @@ public sealed partial class SessionEndpointPrecedenceTests
     [InlineData("clear")]
     public void In_Place_Proxy_Uri_Changes_Should_Fail_Before_Construction(string change)
     {
-        Session session = CreateSession("", false, Region, null);
+        var session = CreateSession("", false, Region, null);
         var error = Assert.Throws<MisconfiguredClientException>(() => session.CreateClientByInterface<IMockAmazonService>(config =>
         {
             var proxy = Assert.IsType<Amazon.Runtime.Internal.Util.WebProxy>(config.GetWebProxy());
-            Uri original = proxy.ProxyUri;
+            var original = proxy.ProxyUri;
             proxy.ProxyUri = change switch
             {
                 "port" => new UriBuilder(original) { Port = original.Port + 1 }.Uri,
@@ -210,9 +210,9 @@ public sealed partial class SessionEndpointPrecedenceTests
     [MemberData(nameof(PathsAndModes))]
     public void Explicit_Endpoint_Should_Allow_A_Custom_Http_Factory(bool byInterface, bool serviceUrlSetting)
     {
-        Session session = CreateSession(serviceUrlSetting ? "" : ProfileEndpointLine, serviceUrlSetting, Region, null);
+        var session = CreateSession(serviceUrlSetting ? "" : ProfileEndpointLine, serviceUrlSetting, Region, null);
         var factory = Mock.Of<HttpClientFactory>();
-        using AmazonServiceClient client = CreateConfigured(session, byInterface, false, c => c.HttpClientFactory = factory);
+        using var client = CreateConfigured(session, byInterface, false, c => c.HttpClientFactory = factory);
         Assert.Same(factory, ((ClientConfig)client.Config).HttpClientFactory);
     }
 #endif

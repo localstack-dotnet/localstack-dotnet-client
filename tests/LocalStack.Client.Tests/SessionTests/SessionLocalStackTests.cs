@@ -1,6 +1,6 @@
-﻿namespace LocalStack.Client.Tests.SessionTests;
+namespace LocalStack.Client.Tests.SessionTests;
 
-public class SessionLocalStackTests
+public sealed class SessionLocalStackTests
 {
     [Fact]
     public void CreateClientByImplementation_Should_Create_AmazonServiceClient_With_The_Configured_Endpoint_If_Given_ServiceId_Is_Not_In_The_Catalog()
@@ -35,10 +35,10 @@ public class SessionLocalStackTests
         mockSession.ConfigMock.Setup(config => config.GetConfigOptions()).Returns(() => new ConfigOptions());
 
         mockSession.SessionOptionsMock.SetupGet(options => options.RegionName).Returns((string)null!);
-        Assert.Throws<MisconfiguredClientException>(() => mockSession.CreateClientByImplementation<MockAmazonServiceClient>());
+        Assert.Throws<MisconfiguredClientException>(mockSession.CreateClientByImplementation<MockAmazonServiceClient>);
 
         mockSession.SessionOptionsMock.SetupGet(options => options.RegionName).Returns(string.Empty);
-        Assert.Throws<MisconfiguredClientException>(() => mockSession.CreateClientByImplementation<MockAmazonServiceClient>());
+        Assert.Throws<MisconfiguredClientException>(mockSession.CreateClientByImplementation<MockAmazonServiceClient>);
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public class SessionLocalStackTests
         var mockAwsServiceEndpoint = new MockAwsServiceEndpoint();
         var mockClientConfig = MockClientConfig.CreateDefaultMockClientConfig();
 
-        (string awsAccessKeyId, string awsAccessKey, string awsSessionToken, _) = mockSession.SessionOptionsMock.SetupDefault();
+        (var awsAccessKeyId, var awsAccessKey, var awsSessionToken, _) = mockSession.SessionOptionsMock.SetupDefault();
 
         mockSession.SessionReflectionMock.Setup(reflection => reflection.ExtractServiceMetadata(It.Is<Type>(type => type == typeof(MockAmazonServiceClient)))).Returns(() => mockServiceMetadata);
         mockSession.SessionReflectionMock.Setup(reflection => reflection.CreateClientConfig(It.Is<Type>(type => type == typeof(MockAmazonServiceClient)))).Returns(() => mockClientConfig);
@@ -61,12 +61,12 @@ public class SessionLocalStackTests
         var mockAmazonServiceClient = mockSession.CreateClientByImplementation<MockAmazonServiceClient>();
         Assert.NotNull(mockAmazonServiceClient);
 
-        AWSCredentials awsCredentials = mockAmazonServiceClient.AwsCredentials;
+        var awsCredentials = mockAmazonServiceClient.AwsCredentials;
         Assert.NotNull(awsCredentials);
         Assert.IsType<SessionAWSCredentials>(awsCredentials);
 
         var sessionAwsCredentials = (SessionAWSCredentials)awsCredentials;
-        ImmutableCredentials immutableCredentials = sessionAwsCredentials.GetCredentials();
+        var immutableCredentials = sessionAwsCredentials.GetCredentials();
 
         Assert.Equal(awsAccessKeyId, immutableCredentials.AccessKey);
         Assert.Equal(awsAccessKey, immutableCredentials.SecretKey);
@@ -95,7 +95,7 @@ public class SessionLocalStackTests
         var mockAmazonServiceClient = mockSession.CreateClientByImplementation<MockAmazonServiceClient>();
         Assert.NotNull(mockAmazonServiceClient);
 
-        IClientConfig clientConfig = mockAmazonServiceClient.Config;
+        var clientConfig = mockAmazonServiceClient.Config;
 
         Assert.Equal(useSsl, !clientConfig.UseHttp);
 
@@ -123,7 +123,7 @@ public class SessionLocalStackTests
         var mockAmazonServiceClient = mockSession.CreateClientByImplementation<MockAmazonServiceClient>();
         Assert.NotNull(mockAmazonServiceClient);
 
-        IClientConfig clientConfig = mockAmazonServiceClient.Config;
+        var clientConfig = mockAmazonServiceClient.Config;
 
         Assert.Equal(configOptions.UseSsl, !clientConfig.UseHttp);
         Assert.Equal(mockAwsServiceEndpoint.Host, clientConfig.ProxyHost);
@@ -146,7 +146,7 @@ public class SessionLocalStackTests
         var mockAwsServiceEndpoint = new MockAwsServiceEndpoint();
         var mockClientConfig = MockClientConfig.CreateDefaultMockClientConfig();
 
-        (_, _, _, string regionName) = mockSession.SessionOptionsMock.SetupDefault(regionName: systemName);
+        (_, _, _, var regionName) = mockSession.SessionOptionsMock.SetupDefault(regionName: systemName);
 
         mockSession.SessionReflectionMock.Setup(reflection => reflection.ExtractServiceMetadata(It.Is<Type>(type => type == typeof(MockAmazonServiceClient)))).Returns(() => mockServiceMetadata);
         mockSession.SessionReflectionMock.Setup(reflection => reflection.CreateClientConfig(It.Is<Type>(type => type == typeof(MockAmazonServiceClient)))).Returns(() => mockClientConfig);
@@ -173,9 +173,7 @@ public class SessionLocalStackTests
         var mockAwsServiceEndpoint = new MockAwsServiceEndpoint();
         var mockClientConfig = MockClientConfig.CreateDefaultMockClientConfig();
 
-#pragma warning disable CS8604 // Possible null reference argument.
         mockSession.SessionOptionsMock.SetupDefault(regionName: systemName);
-#pragma warning restore CS8604 // Possible null reference argument.
 
         mockSession.SessionReflectionMock.Setup(reflection => reflection.ExtractServiceMetadata(It.Is<Type>(type => type == typeof(MockAmazonServiceClient)))).Returns(() => mockServiceMetadata);
         mockSession.SessionReflectionMock.Setup(reflection => reflection.CreateClientConfig(It.Is<Type>(type => type == typeof(MockAmazonServiceClient)))).Returns(() => mockClientConfig);
@@ -223,7 +221,7 @@ public class SessionLocalStackTests
         var mockAwsServiceEndpoint = new MockAwsServiceEndpoint();
         var mockClientConfig = MockClientConfig.CreateDefaultMockClientConfig();
 
-        (_, _, _, string regionName) = mockSession.SessionOptionsMock.SetupDefault();
+        (_, _, _, var regionName) = mockSession.SessionOptionsMock.SetupDefault();
 
         mockSession.SessionReflectionMock.Setup(reflection => reflection.ExtractServiceMetadata(It.Is<Type>(type => type == typeof(MockAmazonServiceClient)))).Returns(() => mockServiceMetadata);
         mockSession.SessionReflectionMock.Setup(reflection => reflection.CreateClientConfig(It.Is<Type>(type => type == typeof(MockAmazonServiceClient)))).Returns(() => mockClientConfig);
@@ -256,8 +254,6 @@ public class SessionLocalStackTests
     }
 
     [Fact]
-    // slopwatch-ignore: SW002 This test exercises the Type overload with an invalid implementation; remove if that case is retired.
-    [SuppressMessage("Usage", "CA2263:Prefer generic overload when type is known", Justification = "This test exercises the Type overload with an invalid implementation type.")]
     public void CreateClientByInterface_Should_Throw_AmazonClientException_If_Given_Generic_AmazonService_Could_Not_Found_In_Aws_Extension_Assembly()
     {
         var mockSession = MockSession.Create();
@@ -281,7 +277,7 @@ public class SessionLocalStackTests
         mockSession.SessionReflectionMock.Setup(reflection => reflection.SetForcePathStyle(mockClientConfig, true)).Returns(() => true);
         mockSession.ConfigMock.Setup(config => config.GetAwsServiceEndpoint(It.IsAny<string>())).Returns(() => null);
 
-        AmazonServiceClient client = mockSession.CreateClientByInterface<IMockAmazonService>();
+        var client = mockSession.CreateClientByInterface<IMockAmazonService>();
 
         Assert.IsType<MockAmazonServiceClient>(client);
         Assert.Equal(configOptions.LocalStackHost, client.Config.ProxyHost);
@@ -298,10 +294,10 @@ public class SessionLocalStackTests
         mockSession.ConfigMock.Setup(config => config.GetConfigOptions()).Returns(() => new ConfigOptions());
 
         mockSession.SessionOptionsMock.SetupGet(options => options.RegionName).Returns(default(string)!);
-        Assert.Throws<MisconfiguredClientException>(() => mockSession.CreateClientByInterface<IMockAmazonService>());
+        Assert.Throws<MisconfiguredClientException>(mockSession.CreateClientByInterface<IMockAmazonService>);
 
         mockSession.SessionOptionsMock.SetupGet(options => options.RegionName).Returns(string.Empty);
-        Assert.Throws<MisconfiguredClientException>(() => mockSession.CreateClientByInterface<IMockAmazonService>());
+        Assert.Throws<MisconfiguredClientException>(mockSession.CreateClientByInterface<IMockAmazonService>);
     }
 
     [Theory,
@@ -326,7 +322,7 @@ public class SessionLocalStackTests
         var mockAmazonServiceClient = mockSession.CreateClientByInterface<IMockAmazonService>() as MockAmazonServiceClient;
         Assert.NotNull(mockAmazonServiceClient);
 
-        IClientConfig clientConfig = mockAmazonServiceClient.Config;
+        var clientConfig = mockAmazonServiceClient.Config;
 
         Assert.Equal(useSsl, !clientConfig.UseHttp);
 
@@ -341,7 +337,7 @@ public class SessionLocalStackTests
         var mockAwsServiceEndpoint = new MockAwsServiceEndpoint();
         var mockClientConfig = MockClientConfig.CreateDefaultMockClientConfig();
 
-        (string awsAccessKeyId, string awsAccessKey, string awsSessionToken, _) = mockSession.SessionOptionsMock.SetupDefault();
+        (var awsAccessKeyId, var awsAccessKey, var awsSessionToken, _) = mockSession.SessionOptionsMock.SetupDefault();
 
         mockSession.SessionReflectionMock.Setup(reflection => reflection.ExtractServiceMetadata(It.Is<Type>(type => type == typeof(MockAmazonServiceClient)))).Returns(() => mockServiceMetadata);
         mockSession.SessionReflectionMock.Setup(reflection => reflection.CreateClientConfig(It.Is<Type>(type => type == typeof(MockAmazonServiceClient)))).Returns(() => mockClientConfig);
@@ -353,12 +349,12 @@ public class SessionLocalStackTests
         var mockAmazonServiceClient = mockSession.CreateClientByInterface<IMockAmazonService>() as MockAmazonServiceClient;
         Assert.NotNull(mockAmazonServiceClient);
 
-        AWSCredentials awsCredentials = mockAmazonServiceClient.AwsCredentials;
+        var awsCredentials = mockAmazonServiceClient.AwsCredentials;
         Assert.NotNull(awsCredentials);
         Assert.IsType<SessionAWSCredentials>(awsCredentials);
 
         var sessionAwsCredentials = (SessionAWSCredentials)awsCredentials;
-        ImmutableCredentials immutableCredentials = sessionAwsCredentials.GetCredentials();
+        var immutableCredentials = sessionAwsCredentials.GetCredentials();
 
         Assert.Equal(awsAccessKeyId, immutableCredentials.AccessKey);
         Assert.Equal(awsAccessKey, immutableCredentials.SecretKey);
@@ -386,7 +382,7 @@ public class SessionLocalStackTests
         var mockAmazonServiceClient = mockSession.CreateClientByInterface<IMockAmazonService>() as MockAmazonServiceClient;
         Assert.NotNull(mockAmazonServiceClient);
 
-        IClientConfig clientConfig = mockAmazonServiceClient.Config;
+        var clientConfig = mockAmazonServiceClient.Config;
 
         Assert.Equal(configOptions.UseSsl, !clientConfig.UseHttp);
         Assert.Equal(mockAwsServiceEndpoint.Host, clientConfig.ProxyHost);
@@ -411,7 +407,7 @@ public class SessionLocalStackTests
         var mockAwsServiceEndpoint = new MockAwsServiceEndpoint();
         var mockClientConfig = MockClientConfig.CreateDefaultMockClientConfig();
 
-        (_, _, _, string regionName) = mockSession.SessionOptionsMock.SetupDefault(regionName: systemName);
+        (_, _, _, var regionName) = mockSession.SessionOptionsMock.SetupDefault(regionName: systemName);
 
         mockSession.SessionReflectionMock.Setup(reflection => reflection.ExtractServiceMetadata(It.Is<Type>(type => type == typeof(MockAmazonServiceClient)))).Returns(() => mockServiceMetadata);
         mockSession.SessionReflectionMock.Setup(reflection => reflection.CreateClientConfig(It.Is<Type>(type => type == typeof(MockAmazonServiceClient)))).Returns(() => mockClientConfig);
@@ -427,7 +423,6 @@ public class SessionLocalStackTests
         Assert.Equal(RegionEndpoint.GetBySystemName(regionName), mockAmazonServiceClient.Config.RegionEndpoint);
     }
 
-
     [Theory,
      InlineData("sa-east-1"),
      InlineData(null)]
@@ -439,9 +434,7 @@ public class SessionLocalStackTests
         var mockAwsServiceEndpoint = new MockAwsServiceEndpoint();
         var mockClientConfig = MockClientConfig.CreateDefaultMockClientConfig();
 
-#pragma warning disable CS8604 // Possible null reference argument.
         mockSession.SessionOptionsMock.SetupDefault(regionName: systemName);
-#pragma warning restore CS8604 // Possible null reference argument.
 
         mockSession.SessionReflectionMock.Setup(reflection => reflection.ExtractServiceMetadata(It.Is<Type>(type => type == typeof(MockAmazonServiceClient)))).Returns(() => mockServiceMetadata);
         mockSession.SessionReflectionMock.Setup(reflection => reflection.CreateClientConfig(It.Is<Type>(type => type == typeof(MockAmazonServiceClient)))).Returns(() => mockClientConfig);
@@ -489,9 +482,9 @@ public class SessionLocalStackTests
         var mockServiceMetadata = new MockServiceMetadata();
         var mockAwsServiceEndpoint = new MockAwsServiceEndpoint();
         var mockClientConfig = MockClientConfig.CreateDefaultMockClientConfig();
-        ConfigOptions configOptions = ServiceUrlOptions(useServiceUrl);
+        var configOptions = ServiceUrlOptions(useServiceUrl);
 
-        (_, _, _, string regionName) = mockSession.SessionOptionsMock.SetupDefault();
+        (_, _, _, var regionName) = mockSession.SessionOptionsMock.SetupDefault();
 
         mockSession.SessionReflectionMock.Setup(reflection => reflection.ExtractServiceMetadata(It.Is<Type>(type => type == typeof(MockAmazonServiceClient)))).Returns(() => mockServiceMetadata);
         mockSession.SessionReflectionMock.Setup(reflection => reflection.CreateClientConfig(It.Is<Type>(type => type == typeof(MockAmazonServiceClient)))).Returns(() => mockClientConfig);

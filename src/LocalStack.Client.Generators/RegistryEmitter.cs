@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -33,10 +34,10 @@ internal static class RegistryEmitter
         var registrations = new List<string>();
         var operations = new StringBuilder();
 
-        for (int index = 0; index < plan.Clients.Length; index++)
+        for (var index = 0; index < plan.Clients.Length; index++)
         {
-            string suffix = index.ToString(CultureInfo.InvariantCulture);
-            ClientPlan client = plan.Clients[index];
+            var suffix = index.ToString(CultureInfo.InvariantCulture);
+            var client = plan.Clients[index];
             operations.AppendLine(ClientOperations(client, suffix));
             registrations.Add("RegisterClient(null!, typeof(" + Name(client.Type) + "), Metadata" + suffix + ", Config" + suffix + ", Create" + suffix + ");");
         }
@@ -46,13 +47,13 @@ internal static class RegistryEmitter
 
         var source = new StringBuilder(Header);
         source.AppendLine("[global::System.Runtime.CompilerServices.ModuleInitializerAttribute] internal static void Initialize() {");
-        for (int index = 0; index < registrations.Count; index++)
+        for (var index = 0; index < registrations.Count; index++)
         {
             source.Append("try { Register").Append(index).AppendLine("(); } catch (global::System.MissingMethodException) { } catch (global::System.IO.FileNotFoundException) { } catch (global::System.IO.FileLoadException) { } catch (global::System.TypeLoadException) { } catch (global::System.BadImageFormatException) { }");
         }
 
         source.AppendLine("}");
-        for (int index = 0; index < registrations.Count; index++)
+        for (var index = 0; index < registrations.Count; index++)
         {
             source.AppendLine("[global::System.Runtime.CompilerServices.MethodImplAttribute(global::System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]");
             source.Append("private static void Register").Append(index).Append("() { ").Append(registrations[index]).AppendLine(" }");
@@ -63,7 +64,7 @@ internal static class RegistryEmitter
 
     private static string ClientOperations(ClientPlan client, string suffix)
     {
-        string clientName = Name(client.Type);
+        var clientName = Name(client.Type);
         var text = new StringBuilder();
 
         if (client.Metadata != null)
@@ -79,11 +80,11 @@ internal static class RegistryEmitter
         text.Append("private static ").Append(Runtime).Append("ClientConfig Config").Append(suffix).Append("() { ").Append(ConfigOperation(client)).AppendLine(" }");
         text.Append("private static ").Append(Runtime).Append("AmazonServiceClient? Create").Append(suffix).Append('(').Append(Runtime)
             .Append("AWSCredentials credentials, ").Append(Runtime).AppendLine("ClientConfig config) {");
-        int arm = 0;
+        var arm = 0;
 
-        foreach (IMethodSymbol constructor in client.Constructors)
+        foreach (var constructor in client.Constructors)
         {
-            string variable = "config" + arm.ToString(CultureInfo.InvariantCulture);
+            var variable = "config" + arm.ToString(CultureInfo.InvariantCulture);
             text.Append("if (config is ").Append(Name(constructor.Parameters[1].Type)).Append(' ').Append(variable).Append(") return new ")
                 .Append(clientName).Append("(credentials, ").Append(variable).AppendLine(");");
             arm++;
@@ -97,13 +98,15 @@ internal static class RegistryEmitter
         ConfigCreation.ThrowsNoMatch => "throw new global::System.InvalidOperationException(\"Sequence contains no matching element\");",
         ConfigCreation.ThrowsSeveralMatches => "throw new global::System.InvalidOperationException(\"Sequence contains more than one matching element\");",
         ConfigCreation.ThrowsNoConstructor => "throw new global::System.MissingMethodException();",
-        _ => "try { return new " + Name(client.Config!) + "(); } catch (global::System.Exception e) { throw new global::System.Reflection.TargetInvocationException(e); }",
+        ConfigCreation.Direct => "try { return new " + Name(client.Config!) + "(); } catch (global::System.Exception e) { throw new global::System.Reflection.TargetInvocationException(e); }",
+        _ => throw new ArgumentOutOfRangeException(nameof(client), client.Creation, "The plan names a way to create a configuration that this method does not know."),
     };
 
     private static string StyleOperation(ConfigPlan config) => config.PathStyle switch
     {
         PathStyle.None => "(c, v) => false",
         PathStyle.Settable => "(c, v) => { try { ((" + Name(config.Type) + ")c).ForcePathStyle = v; } catch (global::System.Exception e) { throw new global::System.Reflection.TargetInvocationException(e); } return true; }",
-        _ => "null",
+        PathStyle.Unusual => "null",
+        _ => throw new ArgumentOutOfRangeException(nameof(config), config.PathStyle, "The plan names a path style that this method does not know."),
     };
 }

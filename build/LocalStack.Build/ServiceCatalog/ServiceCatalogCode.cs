@@ -8,7 +8,7 @@ internal static class ServiceCatalogCode
 {
     internal static string WriteEnum(IReadOnlyList<CatalogService> services, string source)
     {
-        StringBuilder code = Start(source);
+        var code = Start(source);
         code.Append("/// <summary>The AWS services that this library knows by name.</summary>\n");
         code.Append("/// <remarks>\n");
         code.Append("/// A service that is not here gets a client too, when the AWS SDK for .NET has one. \"Listed by\" names the emulators whose own list\n");
@@ -16,7 +16,7 @@ internal static class ServiceCatalogCode
         code.Append("/// </remarks>\n");
         code.Append("public enum AwsService\n{\n");
 
-        foreach (CatalogService service in services)
+        foreach (var service in services)
         {
             AppendSummary(code, service);
             code.Append(CultureInfo.InvariantCulture, $"    {service.Name} = {service.Number},\n");
@@ -29,10 +29,10 @@ internal static class ServiceCatalogCode
 
     internal static string WriteMetadata(IReadOnlyList<CatalogService> services, string source)
     {
-        StringBuilder code = Start(source);
+        var code = Start(source);
         code.Append("public partial class AwsServiceEndpointMetadata\n{\n");
 
-        foreach (CatalogService service in services)
+        foreach (var service in services)
         {
             AppendSummary(code, service);
             code.Append(CultureInfo.InvariantCulture, $"    public static readonly AwsServiceEndpointMetadata {service.Name} =\n");
@@ -42,7 +42,7 @@ internal static class ServiceCatalogCode
         code.Append("\n    /// <summary>Every service of the list, in the order of <see cref=\"AwsService\" />.</summary>\n");
         code.Append("    public static readonly AwsServiceEndpointMetadata[] All =\n    [\n");
 
-        foreach (CatalogService service in services)
+        foreach (var service in services)
         {
             code.Append(CultureInfo.InvariantCulture, $"        {service.Name},\n");
         }
@@ -64,16 +64,16 @@ internal static class ServiceCatalogCode
 
     private static void AppendSummary(StringBuilder code, CatalogService service)
     {
-        string listedBy = (service.IsInLocalStack, service.IsInFloci) switch
+        var listedBy = (service.IsInLocalStack, service.IsInFloci) switch
         {
             (true, true) => "Listed by LocalStack and Floci.",
             (true, false) => "Listed by LocalStack.",
             (false, true) => "Listed by Floci.",
             _ => "Neither LocalStack nor Floci lists it.",
         };
-        bool isActive = string.Equals(service.Lifecycle, "Active", StringComparison.Ordinal);
-        string lifecycle = isActive ? string.Empty : " The current AWS SDK for .NET has no client for it.";
-        string serviceId = SecurityElement.Escape(service.ServiceId);
+        var isActive = string.Equals(service.Lifecycle, "Active", StringComparison.Ordinal);
+        var lifecycle = isActive ? string.Empty : " The current AWS SDK for .NET has no client for it.";
+        var serviceId = SecurityElement.Escape(service.ServiceId);
 
         code.Append(CultureInfo.InvariantCulture, $"    /// <summary>{serviceId}, CLI name <c>{service.CliName}</c>. {listedBy}{lifecycle}</summary>\n");
     }

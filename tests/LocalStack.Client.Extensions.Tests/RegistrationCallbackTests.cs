@@ -54,7 +54,7 @@ public sealed class RegistrationCallbackTests
     [InlineData(true, true)]
     public void Local_Callback_Should_See_The_Session_Route_And_Ignore_Aws_Options(bool keyed, bool tryAdd)
     {
-        ServiceCollection services = Services(useLocalStack: true);
+        var services = Services(useLocalStack: true);
         IServiceProvider? seen = null;
         var options = new AWSOptions { Region = RegionEndpoint.USWest2 };
         Register(services, keyed, tryAdd, options, (config, provider) =>
@@ -65,8 +65,8 @@ public sealed class RegistrationCallbackTests
             config.MaxErrorRetry = 5;
             ((AmazonS3Config)config).ForcePathStyle = false;
         });
-        using ServiceProvider root = services.BuildServiceProvider();
-        using IServiceScope scope = root.CreateScope();
+        using var root = services.BuildServiceProvider();
+        using var scope = root.CreateScope();
         var client = Resolve(scope.ServiceProvider, keyed);
         Assert.Same(scope.ServiceProvider, seen);
         Assert.True(((AmazonS3Config)client.Config).ForcePathStyle);
@@ -76,18 +76,18 @@ public sealed class RegistrationCallbackTests
     [Fact]
     public void Local_Callback_Should_Require_An_Opted_In_Session_At_Resolution()
     {
-        ServiceCollection services = Services(useLocalStack: true);
+        var services = Services(useLocalStack: true);
         services.AddSingleton(Mock.Of<ISession>(MockBehavior.Strict));
         services.AddAwsService<IAmazonS3>((_, _) => throw new InvalidOperationException());
         using var provider = services.BuildServiceProvider();
-        var error = Assert.Throws<LocalStackClientConfigurationException>(() => provider.GetRequiredService<IAmazonS3>());
+        var error = Assert.Throws<LocalStackClientConfigurationException>(provider.GetRequiredService<IAmazonS3>);
         Assert.Contains(nameof(IConfigurableSession), error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
     public void Local_Forbidden_Change_Should_Reach_The_Caller_Unwrapped()
     {
-        ServiceCollection services = Services(useLocalStack: true);
+        var services = Services(useLocalStack: true);
         services.TryAddKeyedAwsService<IAmazonS3>("key", (config, _) => config.AuthenticationRegion = "different");
         using var provider = services.BuildServiceProvider();
         Assert.Throws<Client.Exceptions.MisconfiguredClientException>(() => provider.GetRequiredKeyedService<IAmazonS3>("key"));
@@ -96,7 +96,7 @@ public sealed class RegistrationCallbackTests
     [Fact]
     public void TryAdd_Should_Distinguish_Keys_And_Treat_A_Null_Key_As_Unkeyed()
     {
-        ServiceCollection services = Services(useLocalStack: true);
+        var services = Services(useLocalStack: true);
         services.AddKeyedAwsService<IAmazonS3>("one", (config, _) => config.MaxErrorRetry = 1);
         services.TryAddKeyedAwsService<IAmazonS3>("one", (_, _) => throw new InvalidOperationException());
         services.TryAddKeyedAwsService<IAmazonS3>("two", (config, _) => config.MaxErrorRetry = 2);
@@ -113,7 +113,7 @@ public sealed class RegistrationCallbackTests
     [Fact]
     public void Default_Options_Factory_Should_Use_The_Scope_And_TryAdd_Should_Keep_It()
     {
-        ServiceCollection services = Services(useLocalStack: false);
+        var services = Services(useLocalStack: false);
         IServiceProvider? seen = null;
         services.AddDefaultAwsOptions(provider =>
         {
@@ -151,7 +151,7 @@ public sealed class RegistrationCallbackTests
         Action<ClientConfig, IServiceProvider> configure)
     {
         const ServiceLifetime lifetime = ServiceLifetime.Scoped;
-        IServiceCollection result = (keyed, tryAdd) switch
+        var result = (keyed, tryAdd) switch
         {
             (true, true) => services.TryAddKeyedAwsService<IAmazonS3>("key", options, configure, lifetime),
             (true, false) => services.AddKeyedAwsService<IAmazonS3>("key", options, configure, lifetime),

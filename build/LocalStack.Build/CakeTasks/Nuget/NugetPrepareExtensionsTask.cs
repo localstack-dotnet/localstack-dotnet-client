@@ -1,10 +1,10 @@
-namespace LocalStack.Build;
+namespace LocalStack.Build.CakeTasks.Nuget;
 
+/// <summary>Lets the project of Extensions need the published package of the client in place of the project.</summary>
 [TaskName("nuget-prepare-extensions")]
-#pragma warning disable CA1515 // Cake Frosting discovers tasks using Assembly.GetExportedTypes().
 public sealed class NugetPrepareExtensionsTask : FrostingTask<BuildContext>
-#pragma warning restore CA1515
 {
+    /// <inheritdoc />
     public override void Run(BuildContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -38,7 +38,7 @@ public sealed class NugetPrepareExtensionsTask : FrostingTask<BuildContext>
         try
         {
             // Use the Extensions project file path directly
-            string extensionsProject = context.LocalStackClientExtProjFile.Path.FullPath;
+            var extensionsProject = context.LocalStackClientExtProjFile.Path.FullPath;
             var clientProjectRef = context.File(context.LocalStackClientProjFile.Path.FullPath);
 
             // Remove project reference

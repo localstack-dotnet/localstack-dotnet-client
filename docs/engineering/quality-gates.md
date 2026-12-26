@@ -34,6 +34,10 @@ valid code, use a narrowly scoped per-rule arbitration comment that names the wi
 never roll back the policy globally. A suppression of any kind follows the
 [suppression policy](slop-review.md#suppression-policy).
 
+- [`.editorconfig`](../../.editorconfig) holds the level of each rule and the style. Its last section holds the
+  exceptions, one for each place where a rule meets another rule or a contract, and each names the winner.
+  [`.globalconfig`](../../.globalconfig) switches off the rules whose analyzer must not even run.
+- `AnalysisLevel` is a number, because `latest` means another set of rules with each .NET SDK.
 - `LangVersion=15.0` is a deliberate numeric pin. Never replace it with `latest`.
 - C# 15 on net472 and netstandard2.0 is unsupported by the platform documentation but deliberate
   repository practice. Future language changes move the numeric pin intentionally.
@@ -51,14 +55,11 @@ never roll back the policy globally. A suppression of any kind follows the
 
 Accepted, and not in force yet. Until each one lands, a reviewer holds its rule:
 
-- **Formatting:** both `dotnet format` passes, with the import order.
 - **Clones:** jscpd with a minimum of 50 tokens, over `src/`, `build/` and `tests/`. A clone that the
   committed baseline does not hold fails, and so do more than 3% duplicated lines in `build/` or in `tests/`.
 - **Size:** no C# file is longer than 800 lines, and the lines of test infrastructure have a ceiling that
   only falls.
 - **Suppressions** are counted: a list in the repository names each one.
-- **Analyzers:** `.globalconfig`, a numeric `AnalysisLevel`, `MA0053`, `VSTHRD111`, and MSBuild task warnings
-  as errors (`MSBuildTreatWarningsAsErrors`).
 - **Tests:** a time limit and a hang dump for a test session, and the ban of the system clock.
 - **Documents:** the C# examples compile in CI.
 
@@ -72,8 +73,8 @@ reports run every step listed below. Which changes skip those jobs, and what a m
 Before a pull request opens, run the local check from the repository root. It catches failures
 before they cost a CI run. A current handoff may add scope-specific checks but cannot weaken it.
 
-1. The static steps: the Release build with every analyzer, Slopwatch, and the check that the service list
-   matches the ledger.
+1. The static steps: the Release build with every analyzer, Slopwatch and both `dotnet format` passes
+   (`check-source`), and the check that the service list matches the ledger.
 2. Every test that needs no container, on every target framework that the host runs.
 3. The functional scenarios of the emulators, when the change touches client creation, endpoints, regions
    or credentials.
@@ -130,7 +131,7 @@ The [main workflow](../../.github/workflows/ci-cd.yml) runs these jobs for a pus
 | Job | What it does |
 |---|---|
 | Changes | Says whether a pull request changes anything except Markdown and `LICENSE`. If not, only CI result follows |
-| Lint | Builds with the analyzers, then runs `check-source` and `check-catalog` |
+| Lint | Builds with the analyzers, then runs `check-source` (Slopwatch and the format) and `check-catalog` |
 | Build & Test, for Windows, Linux and macOS | Builds without the analyzers, runs the tests and uploads the results. Only Linux runs the functional tests |
 | Native AOT Tests | Publishes and runs the Native AOT executables, then the consumer of the packed packages, on Windows and Linux |
 | Test report, for each system | Compares the test runs with the committed list and shows the results on the run page. Only this job reads the badge key |

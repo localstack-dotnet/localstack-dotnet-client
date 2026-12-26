@@ -6,23 +6,25 @@ namespace LocalStack.Client.Utils;
 
 internal static class ClientRoute
 {
-    // ClientConfig's URL and region setters clear one another. Restoring them would lose the
-    // SDK's mixed state for a configured AWS endpoint, so reject a changed route instead.
+    /// <summary>
+    /// ClientConfig's URL and region setters clear one another. Restoring them would lose the
+    /// SDK's mixed state for a configured AWS endpoint, so reject a changed route instead.
+    /// </summary>
     internal static void Configure(ClientConfig config, Action<ClientConfig> configureClient)
     {
-        string? url = config.ServiceURL;
-        RegionEndpoint? region = config.RegionEndpoint;
-        string? signingRegion = config.AuthenticationRegion;
-        string? signingService = config.AuthenticationServiceName;
-        string[]? signingRegions = config.SigV4aSigningRegionSet?.ToArray();
-        bool fips = config.UseFIPSEndpoint;
-        bool dualStack = config.UseDualstackEndpoint;
-        bool disablePrefix = config.DisableHostPrefixInjection;
-        bool ignoreEndpoints = config.IgnoreConfiguredEndpointUrls;
+        var url = config.ServiceURL;
+        var region = config.RegionEndpoint;
+        var signingRegion = config.AuthenticationRegion;
+        var signingService = config.AuthenticationServiceName;
+        var signingRegions = config.SigV4aSigningRegionSet?.ToArray();
+        var fips = config.UseFIPSEndpoint;
+        var dualStack = config.UseDualstackEndpoint;
+        var disablePrefix = config.DisableHostPrefixInjection;
+        var ignoreEndpoints = config.IgnoreConfiguredEndpointUrls;
         var profile = ProfileIdentity(config);
-        string? serviceId = config.ServiceId;
+        var serviceId = config.ServiceId;
         var provider = config.EndpointProvider;
-        bool discovery = config.EndpointDiscoveryEnabled;
+        var discovery = config.EndpointDiscoveryEnabled;
         var accountMode = config.AccountIdEndpointMode;
 
         ConfigureWithTransportGuard(config, configureClient);
@@ -48,20 +50,20 @@ internal static class ClientRoute
 
     private static void ConfigureWithTransportGuard(ClientConfig config, Action<ClientConfig> configureClient)
     {
-        bool http = config.UseHttp;
-        string? host = config.ProxyHost;
-        int port = config.ProxyPort;
+        var http = config.UseHttp;
+        var host = config.ProxyHost;
+        var port = config.ProxyPort;
 #if NETFRAMEWORK
-        string[]? bypass = config.ProxyBypassList?.ToArray();
-        bool bypassLocal = config.ProxyBypassOnLocal;
+        var bypass = config.ProxyBypassList?.ToArray();
+        var bypassLocal = config.ProxyBypassOnLocal;
 #else
         var proxy = config.GetWebProxy();
         // The SDK keeps a mutable proxy object separately from ProxyHost and ProxyPort.
         // Read its own route, never invoke an application's IWebProxy implementation.
         var sdkProxy = proxy as SdkWebProxy;
-        string? proxyUri = sdkProxy?.ProxyUri?.OriginalString;
+        var proxyUri = sdkProxy?.ProxyUri?.OriginalString;
         var factory = config.HttpClientFactory;
-        bool viaProxy = string.IsNullOrEmpty(config.ServiceURL);
+        var viaProxy = string.IsNullOrEmpty(config.ServiceURL);
 #endif
 
         configureClient(config);

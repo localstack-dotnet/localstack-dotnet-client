@@ -1,220 +1,185 @@
 # Contributing to LocalStack .NET Client
 
-🎉 **Thank you for your interest in contributing to LocalStack .NET Client!**
+Bug reports, documentation fixes, ideas and pull requests are welcome. A small fix needs no
+agreement in advance.
 
-We welcome contributions of all kinds - from bug reports and feature requests to code improvements and documentation updates. This guide will help you get started and ensure your contributions have the best chance of being accepted.
+You can contribute with Git and the .NET tools below. Whatever tools you use, AI tools included,
+review your changes yourself before you submit them, and be ready to explain them.
 
-## 📋 Quick Reference
+## A small pull request
 
-- 🐛 **Found a bug?** → [Create an Issue](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/new)
-- 💡 **Have an idea?** → [Start a Discussion](https://github.com/localstack-dotnet/localstack-dotnet-client/discussions)
-- ❓ **Need help?** → [Q&A Discussions](https://github.com/localstack-dotnet/localstack-dotnet-client/discussions/categories/q-a)
-- 🚨 **Security issue?** → See our [Security Policy](SECURITY.md)
-- 🔧 **Ready to code?** → [Submit a Pull Request](https://github.com/localstack-dotnet/localstack-dotnet-client/compare)
-
-## 🤝 Code of Conduct
-
-This project follows the [.NET Foundation Code of Conduct](CODE_OF_CONDUCT.md). By participating, you're expected to uphold this code. Please report unacceptable behavior to [localstack.dotnet@gmail.com](mailto:localstack.dotnet@gmail.com).
-
-## 📝 Contributor License Agreement (CLA)
-
-**Important**: As this project is pursuing .NET Foundation membership, contributors may be required to sign a Contributor License Agreement (CLA) as part of the contribution process. This helps ensure that contributions can be used by the project and the community. By submitting a pull request, you agree to license your contribution under the MIT license.
-
-## 🎯 Version Strategy
-
-New work targets the current `release/*` integration branch (`release/4.0`); `master` holds the last release:
-
-- **4.x (AWS SDK v4)** - Current development on [`release/4.0`](https://github.com/localstack-dotnet/localstack-dotnet-client/tree/release/4.0); [`master`](https://github.com/localstack-dotnet/localstack-dotnet-client/tree/master) holds the last release. Earlier versions are not supported; see the [security policy](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/.github/SECURITY.md).
-
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- A [.NET SDK](https://dotnet.microsoft.com/download) compatible with the repository's [`global.json`](../global.json) (for development)
-- [Docker](https://docs.docker.com/get-docker/) (for LocalStack testing)
-- [Git](https://git-scm.com/downloads)
-- IDE: [Visual Studio](https://visualstudio.microsoft.com/), [Rider](https://www.jetbrains.com/rider/), or [VS Code](https://code.visualstudio.com/)
-
-### Development Environment Setup
-
-1. **Fork and Clone**
+1. **Branch, or edit on GitHub.** Fork the repository. Clear the box "Copy the `master` branch only",
+   because your fork needs `release/4.0` too. In your clone, start from that branch:
 
    ```bash
-   # Fork the repository on GitHub, then clone your fork
-   git clone https://github.com/YOUR-USERNAME/localstack-dotnet-client.git
-   cd localstack-dotnet-client
-   
-   # Add upstream remote
-   git remote add upstream https://github.com/localstack-dotnet/localstack-dotnet-client.git
+   git checkout -b fix/short-description origin/release/4.0
    ```
 
-2. **Build the Project**
+   For a documentation fix, you can also edit the file on GitHub, which creates the fork and the
+   branch for you.
+2. **Change one thing.** A pull request that does one thing is reviewed sooner.
+3. **Run the check that applies.**
+   - A change to only Markdown files or `LICENSE` needs no local check.
+   - Any other change needs the local check: see [Build and test](#build-and-test).
+4. **Open the pull request against the current integration branch, `release/4.0`.** `master` holds the
+   last release. Fill in the [pull request template](PULL_REQUEST_TEMPLATE.md): what changed and why, the linked issue, and
+   what you ran. Commit messages follow the rules under [Commits](#commits).
 
-   ```powershell
-   # Windows
-   .\build.ps1
-   ```
+Then:
 
-   ```bash
-   # Linux/macOS
-   ./build.sh
-   ```
+- **CI.** Your pull request shows the `CI result` check. A code change runs on Windows, Linux and macOS.
+  A pull request that changes only Markdown or `LICENSE` skips the build and the tests.
+- **Review.** The maintainer reviews the change. We aim to respond within 48 hours.
+- **Merge.** When its `CI result` check is green and the review found nothing blocking, the pull request
+  can merge. [Commits and CI](../docs/engineering/workflow.md#commits-and-ci) has the exact rules. The
+  change is complete when the CI run of the merge commit is green. A merge of only Markdown or `LICENSE`
+  starts no run.
 
-3. **Run Tests**
+For anything larger than a small fix, open an issue or a
+[discussion](https://github.com/localstack-dotnet/localstack-dotnet-client/discussions) first, so that the
+approach is agreed before you spend the time.
 
-   ```powershell
-   # Default unit and client-construction tests (functional tests are skipped)
-   .\build.ps1 --target tests
-   ```
+The issue list holds work that a person outside the project can act on or follow. The maintainer's
+own backlog is in the public
+[organization roadmap](https://github.com/localstack-dotnet/.github/blob/main/ROADMAP.md).
 
-   ```bash
-   # Linux/macOS
-   ./build.sh --target tests
-   ```
+To ask a question, use the
+[Q&A discussions](https://github.com/localstack-dotnet/localstack-dotnet-client/discussions/categories/q-a).
+To report a bug, [open an issue](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/new)
+with a small reproduction, the emulator and its version. To report a vulnerability, follow
+[SECURITY.md](SECURITY.md); never open a public issue for one.
 
-   To run one test project directly, pass it with `--project`, the documented form when `global.json` selects Microsoft.Testing.Platform:
+## Set up for a code change
 
-   ```bash
-   dotnet test --project tests/LocalStack.Client.Tests/LocalStack.Client.Tests.csproj -c Release -f net10.0
-   ```
+You need:
 
-   Functional tests are opt-in and start LocalStack and Floci containers through Testcontainers, so they need a running Docker engine. The tests against the current LocalStack image also need a `LOCALSTACK_AUTH_TOKEN` environment variable; without one, exclude them as [quality gates](https://github.com/localstack-dotnet/localstack-dotnet-client/blob/master/docs/engineering/quality-gates.md) describes.
+- the .NET SDK that [`global.json`](../global.json) pins, and the latest .NET 10 runtime patch for
+  the `net10.0` tests (the .NET 10 SDK carries it);
+- [Docker](https://docs.docker.com/get-docker/), for the functional tests only;
+- Git.
 
-### Sandbox Applications
+In your clone:
 
-The LocalStack .NET repository includes several sandbox console applications in [tests/sandboxes](https://github.com/localstack-dotnet/localstack-dotnet-client/tree/master/tests/sandboxes). These applications serve as testing tools and examples.
+```bash
+git clone https://github.com/YOUR-USERNAME/localstack-dotnet-client.git
+cd localstack-dotnet-client
+dotnet tool restore
+```
 
-## 🐛 Reporting Issues
+`dotnet tool restore` installs the repository's local tools.
 
-### Before Creating an Issue
+The functional tests start LocalStack and Floci containers. When Docker is missing, they fail with an
+error that says so. The tests against the current LocalStack image also need the environment variable
+`LOCALSTACK_AUTH_TOKEN`; without it they fail with a message that names it, and
+[quality gates](../docs/engineering/quality-gates.md) says how to leave them out. That result is local
+evidence only. CI runs them for a branch of this repository. A pull request from a fork cannot read the token,
+so there they run after the merge.
 
-1. **Search existing issues** to avoid duplicates
-2. **Check [Discussions](https://github.com/localstack-dotnet/localstack-dotnet-client/discussions)** - your question might already be answered
-3. **Verify the issue** occurs with LocalStack (not real AWS services)
-4. **Test with latest version** when possible
+The console applications in [`tests/sandboxes`](../tests/sandboxes) show the library from a consumer's
+side.
 
-### Creating a Bug Report
+## Build and test
 
-Use our [Issue Template](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/new) which will guide you through providing:
+Build, then run the tests you are working on. This runs every test whose full name contains
+`SetClientRegion`:
 
-- **Environment details** (LocalStack version, .NET version, OS)
-- **Minimal reproduction** case
-- **Expected vs actual** behavior
-- **Configuration** and error messages
+```bash
+./build.sh --target build
+dotnet test --project tests/LocalStack.Client.Integration.Tests/LocalStack.Client.Integration.Tests.csproj --configuration Release --framework net10.0 --no-build --filter "FullyQualifiedName~SetClientRegion"
+```
 
-## 💡 Suggesting Features
+On Windows, use `.\build.ps1` in place of `./build.sh`. The tests use [xUnit v3](https://xunit.net/) on
+Microsoft.Testing.Platform.
 
-We love new ideas! Here's how to suggest features:
+**Before you open a pull request for a code change, run the local check.**
+[Completion gate](../docs/engineering/quality-gates.md#completion-gate) lists its steps and their
+commands. It also says which extra steps a change to packaging or to the generator needs. Run it on a
+machine that is doing nothing else, because several tests start real processes and have time limits.
 
-1. **Check [existing discussions](https://github.com/localstack-dotnet/localstack-dotnet-client/discussions/categories/ideas)** for similar requests
-2. **Start a [Discussion](https://github.com/localstack-dotnet/localstack-dotnet-client/discussions/new?category=ideas)** to gauge community interest
-3. **Create an issue** if there's positive feedback and clear requirements
+The local check is not the verdict: CI is.
 
-## 🔧 Contributing Code
+## What the analyzers ask of you
 
-### Before You Start
+Every compiler and analyzer warning is an error, so the first build of new code can fail. A
+diagnostic names the rule id and what the rule wants. Example diagnostic:
 
-1. **Discuss significant changes** in [Discussions](https://github.com/localstack-dotnet/localstack-dotnet-client/discussions) first
-2. **Check for existing work** - someone might already be working on it
-3. **Create an issue** if one doesn't exist (for tracking)
+```text
+error CA2007: Consider calling ConfigureAwait on the awaited task
+```
 
-### Pull Request Process
+| Rule id | What it asks |
+|---|---|
+| `CA2007`, `MA0004` | Product code awaits with `ConfigureAwait(false)`. Tests are exempt. |
+| `RS0030` | The code calls a banned API. The message names the replacement. [`BannedSymbols.txt`](../BannedSymbols.txt) holds the list: for example, `DateTime.Now` is banned there. |
 
-1. **Create a feature branch**
+Other ids come from the .NET SDK's analyzers (`CA`, `IDE`), Meziantou (`MA`), Roslynator (`RCS`),
+Sonar (`S`), Visual Studio Threading (`VSTHRD`), and, in tests, xUnit (`xUnit`).
 
-   ```bash
-   git checkout -b feature/your-feature-name
-   # or
-   git checkout -b fix/issue-number-description
-   ```
+When a rule fires:
 
-2. **Make your changes**
-   - Follow existing code style and conventions
-   - Add a test when it catches a defect that nothing else catches ([testing style](../docs/engineering/testing-style.md#a-test-protects-the-product))
-   - Update documentation as needed
-   - Ensure all analyzers pass without warnings
+1. **Fix the code.** The message nearly always says how.
+2. **If the rule is wrong for valid code, say so** in your issue or pull request, with the rule id
+   and a small example. The maintainer decides. The answer is a narrow exception for that one rule
+   that names its reason.
+3. **Do not silence the rule yourself.** A suppression of any kind (`#pragma warning disable`,
+   `[SuppressMessage]`, `<NoWarn>`) needs the maintainer's approval and is named in the pull request
+   description.
 
-3. **Test thoroughly**
+Two failures that are not analyzers:
 
-   ```bash
-   # Run the default suite (functional tests skipped)
-   ./build.sh --target tests
-   
-   # Test specific scenarios with LocalStack
-   # (see sandbox projects for examples)
-   ```
+- **Package validation.** `dotnet pack` compares both packages with the last published release. A
+  deliberate break is recorded in the project's `CompatibilitySuppressions.xml` in the same commit, and the
+  maintainer decides about it. An accidental one fails the pack.
+- **A target that does not compile.** The packages target `netstandard2.0`, `net472` (`LocalStack.Client`
+  only), `net10.0` and `net11.0`. Code must build on every one of them. The `net472` tests run only on
+  Windows, so on Linux or macOS your pull request's CI is the first place that runs them.
 
-4. **Commit with conventional commits**
+## What slopwatch asks of you
 
-   ```bash
-   git commit -m "feat: add support for XYZ service"
-   git commit -m "fix: resolve timeout issue in DynamoDB client"
-   git commit -m "docs: update installation guide"
-   ```
+Slopwatch is a .NET tool that [`dotnet-tools.json`](../.config/dotnet-tools.json) pins. It is a
+step of the local check, and CI runs it on every code change. It looks for shortcuts that make a
+build or a test pass without fixing the cause. Its rules include:
 
-5. **Submit the Pull Request**
-   - Use our [PR Template](https://github.com/localstack-dotnet/localstack-dotnet-client/compare)
-   - Provide clear description of changes
-   - Link related issues
-   - Target the current `release/*` integration branch, not `master`
+- an empty `catch` block (`SW003`);
+- an arbitrary delay in a test (`SW004`);
+- a warning that a project file switches off (`SW005`).
 
-### Code Quality Standards
+It applies to every change, whoever or whatever wrote it. If it flags your change, fix the cause it
+names. Where the flagged code is right, such as cleanup after the outcome is already decided, the
+code carries a comment `slopwatch-ignore: SW003 …` with a reason that says where the failure is
+observed. That is a suppression, so it needs the maintainer's approval like any other.
+[`docs/engineering/slop-review.md`](../docs/engineering/slop-review.md#suppression-policy) owns the
+policy.
 
-- ✅ **Follow existing patterns** and architectural decisions
-- ✅ **Prove your change**, and keep only the tests that protect the product
-- ✅ **Add XML documentation** for public APIs
-- ✅ **No analyzer warnings** - we treat warnings as errors
-- ✅ **Maintain backward compatibility** (unless it's a breaking change PR)
-- ✅ **Performance considerations** - avoid introducing regressions
+## Rules for every change
 
-### Testing Guidelines
+- **Generated code changes through the generator.** The registry that a consumer's build gets comes from
+  `src/LocalStack.Client.Generators`. Change the generator, never its output.
+- **A behaviour change is proven.**
+  [Testing style](../docs/engineering/testing-style.md#1-a-test-protects-the-product) says when the
+  proof stays as a test, and has the conventions. No test is skipped, weakened or deleted to make
+  the tests pass. A test from a published release stays; ask the maintainer when you think one should go.
+- **A change that a consumer can see** updates the README section that describes it, and adds an entry
+  under "Unreleased" in `CHANGELOG.md`, in the same pull request.
+- **Follow the code around your change.** [Coding style](../docs/engineering/coding-style.md) has
+  the rules for hand-written code.
+- **Keep scratch files** outside the tracked tree.
 
-We have multiple test types:
+## Commits
 
-- **Unit Tests** - Fast, isolated, no external dependencies
-- **Integration Tests** - Test AWS SDK integration and client creation
-- **Functional Tests** - Full end-to-end with LocalStack containers
+- Use [Conventional Commits](https://www.conventionalcommits.org/): `feat`, `fix`, `perf`, `docs`,
+  `test`, `refactor`, `build`, `ci` or `chore`. For example:
+  `fix: keep the bucket region when RegionName is blank`.
+- Commit messages and pull request descriptions carry no AI-attribution trailers: no co-author
+  line for a tool, no session link, no "generated with" note.
+- Never put `[skip ci]` in a commit. The `CI result` check would not report.
 
-When adding tests:
+## License and conduct
 
-- Place them in the appropriate test project
-- Follow existing naming conventions
-- Name the defect each new test catches
-- Extend an existing test before writing a new one
-
-## 📚 Documentation
-
-- **Code comments** - Explain the "why", not the "what"
-- **XML documentation** - Required for all public APIs
-- **README updates** - For feature additions or breaking changes
-- **CHANGELOG** - Add entries for user-facing changes
-
-## 🔍 Review Process
-
-1. **Automated checks** must pass (build, tests, code analysis)
-2. **Maintainer review** - we aim to review within 48 hours
-3. **Community feedback** - other contributors may provide input
-4. **Iterative improvements** - address feedback promptly
-5. **Final approval** and merge
-
-## ❓ Getting Help
-
-- **Questions about usage** → [Q&A Discussions](https://github.com/localstack-dotnet/localstack-dotnet-client/discussions/categories/q-a)
-- **Ideas for features** → [Ideas Discussions](https://github.com/localstack-dotnet/localstack-dotnet-client/discussions/categories/ideas)
-- **General discussion** → [General Discussions](https://github.com/localstack-dotnet/localstack-dotnet-client/discussions/categories/general)
-- **Show your work** → [Show and Tell](https://github.com/localstack-dotnet/localstack-dotnet-client/discussions/categories/show-and-tell)
-
-## 🎉 Recognition
-
-Contributors are recognized in:
-
-- Our [Contributors](https://github.com/localstack-dotnet/localstack-dotnet-client/graphs/contributors) page
-- Release notes for significant contributions
-- Project documentation for major features
-
----
-
-**By contributing to this project, you agree to abide by our [Code of Conduct](CODE_OF_CONDUCT.md) and understand that your contributions will be licensed under the MIT License.**
-
-Thank you for making LocalStack .NET Client better! 🚀
+By submitting a pull request, you agree to license your contribution under the
+[MIT License](../LICENSE), the same terms as the rest of the project. The project is pursuing .NET
+Foundation membership, so contributors may be asked to sign a Contributor License Agreement (CLA).
+Everyone who takes part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+Contributors appear on the
+[Contributors](https://github.com/localstack-dotnet/localstack-dotnet-client/graphs/contributors) page,
+and the release notes name significant contributions.

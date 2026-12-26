@@ -1,156 +1,238 @@
-# Slop review
+# Slop Review
 
-Date: 2026-12-22
+Date: 2026-12-26
 
-What slop means here, how to recognize it, and the checklist every change and every review
-applies. [Coding style](coding-style.md) and [testing style](testing-style.md) say how to write
-code and tests; this page says how to recognize what should not have been written.
+What slop means in this repository, how to recognize it, and the rubric that every change and
+every review applies. It complements [coding style](coding-style.md) and
+[testing style](testing-style.md): they say how to write code and tests, and this file says how to
+recognize text that should not have been written.
 
 ## Definition
 
-**Slop** is code, a test, configuration, or prose that costs more to check and maintain than it
-gives. It compiles, passes the checks, and looks plausible, yet at least one of these is true:
+**Slop** is code, a test, configuration or prose whose cost to verify and maintain exceeds the
+value it adds. It compiles, passes the gate and looks plausible, yet it has at least one of these
+properties:
 
-- **Removable:** deleting or simplifying it loses no behavior and no information.
-- **Unrequested:** no stated purpose of the change needs it.
-- **Out of place:** it ignores an existing API, seam, convention, or rule.
-- **Unproven:** no check would fail if it were wrong, or its author cannot explain it.
+- **removable:** deleting or simplifying it loses no behaviour and no information;
+- **unrequested:** no stated purpose of the change needs it;
+- **out of place:** it ignores an existing API, seam, convention or canon rule;
+- **unproven:** no check would fail if it were wrong, or its author cannot explain it.
 
-Every merged line needs someone who can vouch for it. Slop is not debt: debt is a deliberate
-trade-off with a name, an owner, and a closing condition.
+Every line that reaches `master` needs someone who can vouch for it.
+
+Slop differs from technical debt. Debt is a deliberate, priced trade-off that announces itself
+through friction. Slop is usually nobody's decision. It looks clean and green, and it grows with
+volume and with parallel work that cannot see its own prior art. It is prevented at the gate and
+swept continuously; it is not paid down later.
 
 ## Not slop here
 
-- A test that shipped in a published release ([gardening](#gardening)).
+These look like slop to a generic pass and are not:
+
+- A test that shipped in a published release ([Gardening](#gardening)).
+- `ConfigureAwait(false)` in product code: the analyzer policy requires it.
+- A one-implementation internal interface that tests substitute. It is a seam (`coding-style.md`
+  §2), though R2 below still applies when it duplicates a BCL abstraction.
+- Generated output's own shape. It is judged as shipped product, and fixed in the generator, never by
+  hand.
+- A faithful copy of AWS SDK behaviour that canon records
+  ([client runtime](../architecture/client-runtime.md)).
+- One case per creation path or target framework, where each path has its own code.
 - Similar literals that stand for different contracts, such as the pins of an independent package
   consumer.
-- One case per creation path or target framework, where each path has its own code.
-- A compatibility member that protects a caller of an earlier release.
-- A narrow upstream workaround recorded as [coding style](coding-style.md) asks.
-- A suppression that follows the [suppression policy](#suppression-policy).
+- An `#if` that an analyzer rule forces on one target framework.
+- A suppression that follows the suppression policy below.
 
 ## Catalog
 
-Reviews and findings cite these IDs. Severity follows impact: **H** hides wrong behavior or makes
-a check lie, **M** costs maintainability, **L** is noise.
+Each pattern has an ID that reviews and findings cite. Severity follows impact: **H** hides wrong
+behaviour or makes a gate lie, **M** costs maintainability or consistency across slices, and **L**
+is noise.
 
-### Code
+### Production code
 
-| ID | Pattern | Severity |
-| --- | --- | --- |
-| C01 | A second way to do what an existing API, the AWS SDK, or the base class library already does | M |
-| C02 | A near copy of a helper or rule on another creation path or in the other package | M |
-| C03 | An interface, factory, option, or layer with no caller that needs it | M |
-| C04 | A wrapper that renames a call and adds no rule | L |
-| C05 | A chain of private helpers that hides a rule or threads state | M |
-| C06 | An error that is caught and ignored, or turned into a default | H |
-| C07 | A fallback to another endpoint that looks like success | H |
-| C08 | A client that can reach real AWS while LocalStack is enabled | H |
-| C09 | Cancellation that is dropped, or `CancellationToken.None` without a reason | M |
-| C10 | Background work, a process, or a disposable without a named owner; a changed DI lifetime | H |
-| C11 | A null-forgiving `!` without a stated guarantee | M |
-| C12 | A guard on something the types already prove, or no guard at a public boundary | L / H |
-| C13 | An option, feature, or rewrite that the change did not ask for | M |
-| C14 | Dead code, or what an abandoned approach left behind | M |
-| C15 | A rule value or key repeated instead of one named owner | M |
-| C16 | A claim, setting, or number that nobody checked | H |
-| C17 | A suppression that hides a valid finding, or no longer suppresses anything | H |
+| ID | Pattern | Sev |
+|---|---|---|
+| SLOP-01 | A parallel abstraction for a concern that an existing API, the AWS SDK or a seam already covers | M |
+| SLOP-02 | A near-duplicate helper or idiom in another slice | M |
+| SLOP-03 | A speculative abstraction: an interface, factory or options type with no named reason | M |
+| SLOP-04 | A one-call wrapper that adds no policy, or a half-applied abstraction | L–M |
+| SLOP-05 | Misplaced defence: guards on internal invariants, missing guards at real boundaries | L / H |
+| SLOP-06 | Error masking: catch and continue, catch and return a default, a comment-only catch | H |
+| SLOP-07 | A silent fallback chain that turns a failure into a valid-looking result | H |
+| SLOP-08 | A null-forgiving `!` with no stated guarantee | M |
+| SLOP-09 | Comment slop: restating, history narration, plan residue, a stale rationale | L / M when stale |
+| SLOP-10 | Dead code and leftovers from an abandoned approach | M |
+| SLOP-11 | Scope creep: a drive-by rewrite, an unrequested option or feature | M |
+| SLOP-12 | `CancellationToken.None` or `default` passed to get past a rule | M |
+| SLOP-13 | Background work with no owner and no fault path | M–H |
+| SLOP-14 | A policy literal repeated instead of one named constant | L–M |
+| SLOP-15 | Private-method soup: stateful chains spread over many small members | M |
+| SLOP-16 | Suppression sprawl: thresholds raised, one rule silenced through several channels | H |
+| SLOP-17 | An unverified claim: a knob, flag, rule ID or number nobody checked | M–H |
+| SLOP-18 | Generic naming and boolean parameters that hide intent | L |
+| SLOP-19 | Reinventing what the BCL or the AWS SDK already provides | L–M |
+| SLOP-20 | Async elision applied inconsistently | L |
+| SLOP-21 | A target-framework or OS `#if` that duplicates a platform helper | M |
+| SLOP-22 | A process, handle or disposable with no named owner | H |
+| SLOP-23 | Suppression rot: an exemption that no longer suppresses anything, or whose reason is false | M |
+| SLOP-24 | A client that can reach real AWS while LocalStack is enabled | H |
 
 ### Tests
 
-| ID | Pattern | Severity |
-| --- | --- | --- |
-| T01 | An expected value copied from the output of the code under test | H |
-| T02 | A test weakened, skipped, or removed to make a run green | H |
-| T03 | An assertion that reports only `false`, or checks presence instead of the outcome | M |
-| T04 | A test that repeats what another test, the compiler, or a baseline already checks | M |
-| T05 | A result decided by elapsed time instead of an event | H |
-| T06 | A test of private shape, of upstream behavior, or of a case no caller can produce | L |
-| T07 | A copied arrangement instead of a shared fixture or scenario body | M |
-| T08 | A test of a test helper that could not silently give a wrong result | M |
+| ID | Pattern | Sev |
+|---|---|---|
+| SLOP-T01 | An expected value taken from running our own implementation | H |
+| SLOP-T02 | A test weakened or edited to go green, or production code special-cased for a test | H |
+| SLOP-T03 | A hollow or boolean-collapsed assertion, or a branch whose defect no check would catch | M–H |
+| SLOP-T04 | Copy-pasted arrange instead of a builder | M |
+| SLOP-T05 | Redundant tests and oversized test classes | M |
+| SLOP-T06 | Asserting implementation detail instead of the contract | L–M |
+| SLOP-T07 | A verdict decided by the clock | M–H |
+| SLOP-T08 | A test for a case the public contract cannot produce | L |
+| SLOP-T09 | Snapshot auto-accept | H |
+| SLOP-T10 | A test of a test helper that could not silently give a wrong result | M |
 
-### Build, CI, and prose
+### Prose, configuration and generator
 
-| ID | Pattern | Severity |
-| --- | --- | --- |
-| B01 | A framework list, version, or branch name copied from the file that owns it | M |
-| B02 | Build, test, or package logic in a workflow instead of Cake | M |
-| B03 | A hand-written setup step beside a supported tool or SDK mechanism | M |
-| D01 | A rule or fact written in a second place | M |
-| D02 | A comment that restates the code, tells its history, or carries a plan, task, or question code | L |
-| D03 | An XML summary that only repeats the member's name | L |
-| D04 | Filler in a commit, a pull request, or a document | L |
+| ID | Pattern | Sev |
+|---|---|---|
+| SLOP-P01 | A copied canon rule that drifts from its owner | M |
+| SLOP-P02 | Configuration appended instead of merged: duplicate globs, repeated reasons | L |
+| SLOP-P03 | Filler in commits, pull requests and ADRs | L |
+| SLOP-P04 | An XML summary that only restates the member name | L |
+| SLOP-P05 | Mechanism narrated in a public `<summary>`, where it reads as contract | M |
+| SLOP-G2 | A generator input row whose value the generator can already derive | M |
+| SLOP-G3 | A magic marker written in several generator files instead of one owner | L–M |
+| SLOP-G4 | A fixed per-item template that a shared base could carry | M |
+| SLOP-G5 | Placeholder XML summaries in generated output | M |
 
 ## Rubric
 
-Apply it after the checks are green, and do not repeat what they already report. Each item
-passes, fails, or does not apply. A failure names its reason.
+Apply the rubric per file or per slice, after the gate is green. Do not flag what the gate already
+catches. Each item is pass, fail or not applicable, and a fail names its reason.
 
-### Code
+### Production code
 
-- **R1. It earns its place.** Deleting or simplifying it would lose behavior or information.
-- **R2. One way per concern.** The AWS SDK, the base class library, and existing seams were checked first.
-- **R3. Every interface and option has a caller** that substitutes it or sets it.
-- **R4. Guard at boundaries, trust the types inside.**
-- **R5. No hidden error and no silent fallback.** A degraded path is visible to the caller.
-- **R6. Every path agrees.** The generic factory, the generated registry, the fallback, and both
-  packages give the same endpoint, region, credentials, and errors, and none silently leaves for AWS.
-- **R7. Success, failure, cancellation, and cleanup** were each followed to their end, and
-  everything started has an owner.
-- **R8. One owner per value and rule.**
-- **R9. Comments say why, in the present tense,** and stand on their own.
-- **R10. Scope.** Every hunk serves the stated purpose.
-- **R11. Suppressions follow the policy below.**
+- **R1. It earns its place.** Deleting or simplifying the construct would lose behaviour or
+  information. A wrapper exists because it adds policy, such as error mapping that callers rely on.
+- **R2. One abstraction per concern.** Look in the BCL, the AWS SDK and the existing seams first. A
+  substituted seam that duplicates `TimeProvider`, for example, fails this item even though it
+  passes R3.
+- **R3. Every interface names its reason:** a seam that tests substitute, a public extension
+  point, or DI composition.
+- **R4. Guard at boundaries, trust nullable annotations inside.** Public entry points guard their
+  arguments. Internal code does not re-check what the annotations prove.
+- **R5. No masked errors.** A catch rethrows, filters, or converts the error into a typed outcome
+  the caller sees. It never returns a default. A best-effort swallow follows the suppression policy
+  below.
+- **R6. No silent fallback.** A degraded path is visible to the caller or in the result.
+- **R7. Every `!` states its guarantee** in one sentence, or it goes.
+- **R8. Cancellation flows.** `CancellationToken.None` appears only with a stated reason, for
+  example a shutdown that must finish after the caller cancelled.
+- **R9. Comments say why, in the present tense.** No restating, no plan numbers, no history, no
+  documentation paths (`documentation.md`, References). A rationale stays true for the code beside
+  it.
+- **R10. One source per policy constant,** including values that the AWS SDK fixes.
+- **R11. Scope.** Every hunk traces to the stated purpose of the change.
+- **R12. Suppressions follow the policy below.**
+- **R13. Background work has an owner and a fault path.** A task that is started and not awaited
+  is either stored and observed by its owner, or its comment states what owns it and where its
+  faults go, and the code backs that claim.
+- **R14. A multi-target fork earns its place.** Each `#if` names the API gap that the
+  target boundary helpers do not cover, or the analyzer rule that forces it. A gap that stays open is
+  recorded in [platform and packaging](../architecture/platform-and-packaging.md), with what was tried.
+- **R15. Every process, handle and disposable has a named owner.** No disposable is captured by a
+  discarded task.
+- **R16. Every creation path agrees.** The generic factory, the generated registry, the fallback and
+  both packages give the same endpoint, region, credentials and errors, and none silently leaves for
+  AWS.
 
 ### Tests
 
-- **V1. It protects something** that [testing style](testing-style.md#a-test-protects-the-product) names.
-- **V2. It fails when the change is reverted,** for the asserted reason.
-- **V3. The expected result comes from the contract,** not from our own output.
-- **V4. A failure says what was seen:** the client, the framework, and the value.
-- **V5. The event decides, never the clock.**
-- **V6. Existing assertions are not weakened** without evidence that the old expectation was wrong.
-- **V7. The case can happen** through the public contract.
+- **T1. The oracle comes from upstream evidence:** the AWS SDK's source or documentation, the
+  published release, or an observed request kept as test data. It is never pasted from our own output.
+- **T2. The test fails if the change is reverted.** A fix shows red, then green. Characterization
+  tests that pin behaviour a rewrite keeps are proven by a named mutant instead of T2's
+  red-then-green.
+- **T3. Assertions state intent and print a useful failure.** A collection assertion reports the
+  elements it saw; `Assert.True(x.Any(…))` reports only `False`.
+- **T4. Arrange goes through builders.**
+- **T5. Existing assertions are not weakened** in a fix without a recorded decision and the upstream
+  evidence that the old expectation was wrong.
+- **T6. Assert the contract,** not implementation detail.
+- **T7. The event decides, never the clock** (`testing-style.md` §6).
+- **T8. The case is reachable** through the public contract.
+- **T9. Tests of string-shaping code cover the boundaries:** separators at both ends, and escape
+  characters next to quotes.
+- **T10. It earns its place.** Deleting the test would let a named defect through unnoticed
+  (`testing-style.md` §1).
 
-### What can be deleted?
+### Prose and configuration
 
-Every review answers this for the code, tests, configuration, and prose in the diff. A finding that
-asks for one more guard or test names the realistic failure it prevents. A diff that removes or
-weakens a test follows the [gardening](#gardening) rules.
-
-## Gardening
-
-Slop grows back from the instruction that asks for it. After each wave of work, and after every release, the project lead makes one pass over the commits, the review findings and the tests added:
-
-1. A mistake that happened twice is a class. Fix the class: remove the second way of doing it, then use a type or an analyzer, then a repository check, then a test. Prose comes last.
-2. Show that a new check fails on the real mistake, and delete the prose it replaces.
-3. Find the instruction that asked for the slop (a template, a brief, a rule here) and change it.
-
-Tests are pruned under these rules:
-
-- **Published tests stay.** A test that shipped in a published release is not removed, merged, skipped or weakened, and what it runs on stays with it. A preview is no release. A test that was moved, renamed or split since then is still published. That another test catches the same defect changes nothing. Whoever thinks that one should go asks the maintainer.
-- **Newer tests are pruned without asking.** One goes when it protects nothing that [testing style](testing-style.md#a-test-protects-the-product) names. The pull request names it, the defect it caught, and what catches that defect now.
-- **In bulk, two readers judge each test,** agents from two different model families. Only a test that both would remove is a candidate. Then break the behavior it covers with all proposed removals applied: when no other check fails, the test stays. Without a second model family there is no bulk removal.
+- **P1.** One canonical home, with relays elsewhere. No duplicated globs or conditions, and one
+  shared reason instead of copies.
+- **P2.** A `<summary>` says what the member is for, in more than its name, in about 40 words or
+  fewer. Mechanism detail goes in `<remarks>`.
+- **P3.** A new claim that the AWS SDK, LocalStack or Floci cannot do something gives or links the
+  result of each check ([workflow](workflow.md#claims-about-the-aws-sdk-localstack-and-floci)).
 
 ## Suppression policy
 
-Fix the code first. When rules conflict or a tool is wrong, use the narrowest suppression:
+A suppression silences a gate, so it is rare and visible:
 
-- It names the rule and its reason, and the reason is true for the code beside it. A baseline is not a reason.
-- It uses one mechanism per rule and file, and is never widened to cover a new failure.
-- It names the condition that removes it, and goes when that condition holds.
-- The maintainer approves each new one. The pull request lists it, with the exact diagnostic and the
-  affected scope.
+- **It names the rule and its reason,** and the reason is true for the code beside it.
+- **It has the maintainer's approval.** A new suppression is called out in the pull request body.
+- **One channel per rule per file.** The channels are:
+  - `slopwatch-ignore`;
+  - `#pragma warning disable`;
+  - `[SuppressMessage]`;
+  - `<NoWarn>` in a project file or a shared build file;
+  - `.editorconfig` severities and `.globalconfig`.
+- **A best-effort swallow** is a failure the caller cannot act on, such as cleanup after the
+  outcome is already decided. It uses a reason-bearing `slopwatch-ignore: SW003` comment that
+  says where the failure is observed. A discarded `Try…` result is not a substitute.
+- **A suppression that no longer suppresses anything is removed,** and so is one whose reason is
+  no longer true.
 
-## Apply the rubric to the diff
+The preferred order is the code fix, then a narrow per-rule arbitration that names the winning rule
+([analyzer policy](quality-gates.md#analyzer-policy)), then a suppression.
 
-1. Read the complete diff before its description: deletions, project files, and workflow conditions included.
-2. For a design, plan, or feature, compare it with the [vision](../VISION.md) first.
-3. Compare the scenarios that actually ran, not just the exit codes. A catalog entry or a constructed client is no evidence that an emulator operation works.
-4. Report each finding at its file and line, with its ID, its impact, and the smallest correction. A finding that stays open gets a record with its owner and closing condition.
+## How review uses this
 
-A scanner checks only its own patterns. Review covers the rest.
+- A review of a design, a plan or a feature first compares it with the [vision](../VISION.md): which
+  services, creation paths or behaviour it serves, and what it leaves out without saying so.
+- Every review also answers "what can be deleted?". A finding that asks for one more guard or test
+  names the realistic failure it prevents.
+- A reviewer judges independently before reading the pull request description, cites catalog IDs
+  and rubric items, and flags only what is above a confidence bar.
+- A reviewer from a different model family than the author's reviews every change that a model
+  drafted.
+- Every finding the change does not fix gets a record ([findings](workflow.md#findings)).
 
-## Known scanner limits
+## Gardening
 
-Slopwatch 0.5.0 reports both the polling interval and `ConfigureAwait(false)` for one CloudFormation delay ([upstream #169](https://github.com/Aaronontheweb/dotnet-slopwatch/issues/169)). Once #169 is fixed **and the repository pin includes the fix**, remove the duplicate-report check. Review the actual polling intervals separately: each waits for a service state, not for elapsed time to prove success.
+After a wave of work, one pass over the commits, reverts and review findings:
+
+1. A mistake that happened twice is a class. Fix the class, not the instance.
+2. Take the highest level that works: remove the second way of doing it, then a type or analyzer,
+   then a guard whose message names the fix, then a test of behaviour. Prose comes last, and only
+   for a judgement call, because nothing fails when a contributor skips it.
+3. Show that a new guard fails on the real mistake.
+4. Delete the prose that a guard now enforces.
+5. When a kind of slop keeps coming back, find the instruction that asks for it (a template, a brief,
+   a rule here) and fix that too. Deletion alone does not last.
+
+**Published tests stay.** A test that shipped in a published release is not removed, merged, skipped or
+weakened, and what it runs on stays with it. A preview is no release. A test that was moved, renamed or
+split since then is still published. That another test catches the same defect changes nothing. Whoever
+thinks that one should go asks the maintainer. The rest of this section is about newer tests.
+
+After every release, prune the tests once. Count the tests and lines added since the last release,
+find out why they were added, and delete those that protect nothing [testing style](testing-style.md#1-a-test-protects-the-product) §1 names. The
+pull request names each one, the defect it caught, and what catches that defect now.
+
+Before tests are deleted in bulk, two independent readers judge each one, agents from two different
+model families. Only a test that both would delete is a candidate. If it covers something that §1
+protects, break that with all the proposed deletions applied: when no other check fails, the test
+stays.

@@ -1,46 +1,102 @@
-# Documentation ownership
+# Documentation
 
-Date: 2026-12-22
+Date: 2026-12-26
 
-The public repository must explain its current behavior and accepted decisions without requiring access to a private archive. Give each current fact one owner. Other documents can briefly describe the fact for their reader and link to its owner; they must not become a second place to maintain the rule.
+Canonical rules for documentation ownership, authority, lifecycle, references, and lossless
+maintenance.
 
-| Question | Current owner |
-| --- | --- |
-| What is the product, and when is it done? | [Vision](../VISION.md); only the maintainer changes it |
-| How do contributors change code, select assertions and review a diff? | [Coding style](coding-style.md), [testing style](testing-style.md), [workflow](workflow.md) and [slop review](slop-review.md) |
-| What does the core session do, and how is a service mapped? | [Client runtime](../architecture/client-runtime.md) |
-| How does application configuration choose a LocalStack or ordinary AWS client? | [Extensions and composition](../architecture/extensions-and-composition.md) |
-| How does each client's endpoint, signing and region behave, and what changed from 3.0? | [Endpoint behavior reference](../reference/endpoint-behavior.md), indexing [ADR 0005](../adr/0005-endpoint-precedence-and-signing-region.md) |
-| What is shipped, on which frameworks, and what is the Native AOT boundary? | [Platform and packaging](../architecture/platform-and-packaging.md) |
-| Which words distinguish the library, emulator, service identity, and client? | [Root glossary](../../GLOSSARY.md) |
-| What checks and safety constraints apply to builds and tests? | [Quality gates](quality-gates.md); actual commands in the [build tasks](../../build/LocalStack.Build/CakeTasks/) and [workflows](../../.github/workflows/) |
-| How does a maintainer refresh dependencies, mappings, images, releases, and consumers? | [Maintenance playbook](maintenance-playbook.md) |
-| What happens when a current document conflicts with source or another rule? | [Deviation protocol](deviation-protocol.md) |
-| Why is a hard-to-reverse, surprising trade-off the current accepted choice? | [Decision records](../adr/README.md) |
-| How does a consumer install and configure the packages? | [Root README](../../README.md), also copied into both NuGet packages |
-| What changed in a release? | [Changelog](../../CHANGELOG.md) |
-| Which releases receive security patches, and how are vulnerabilities reported? | [Security policy](../../.github/SECURITY.md) |
-| How does a contributor submit a change? | [Contribution guide](../../.github/CONTRIBUTING.md) and GitHub forms |
-| Which package, SDK, framework, and CI values apply now? | `Directory.Build.props`, `Directory.Packages.props`, `global.json`, each `.csproj`, `BannedSymbols.txt`, and the relevant workflow—not a copied prose value |
+## Document roles
 
-## Lifecycles
+| Role | Homes | Meaning |
+|---|---|---|
+| Agent entry point | `AGENTS.md` | Universal operating rules and task-to-canon routing only |
+| Vision | `docs/VISION.md` | What the product is, who it is for and when it is done; only the maintainer changes it |
+| Current architecture | `docs/architecture/` | Normative current technical decisions |
+| Current engineering practice | `docs/engineering/` | Normative current authoring, quality, workflow, and documentation rules |
+| Decision rationale | `docs/adr/` | Accepted decision context, trade-offs, consequences, and reversal triggers |
+| Domain vocabulary | `GLOSSARY.md` | Current terms and explicitly avoided synonyms |
+| Operational state | The [organization roadmap](https://github.com/localstack-dotnet/.github/blob/main/ROADMAP.md) | What is done, next, open, and known to be incomplete; shrinks as work lands |
+| Behavior reference | `docs/reference/endpoint-behavior.md` | Which endpoint, region and signature a client gets for each input |
+| Consumer documentation | `README.md`, `CHANGELOG.md` | How to use the shipped packages, complete on its own (Consumer documentation, below) |
+| Package, SDK, framework and CI values | `Directory.Build.props`, `Directory.Packages.props`, `global.json`, the project files, the workflows | The value itself, never a copy in prose |
+| Security support | `.github/SECURITY.md` | Which releases receive security patches, and how to report a vulnerability |
 
-- **Current architecture and engineering** describe the checked-in behavior. They change when the behavior changes. A `Date:` on these living documents is the latest substantive update, not a claim that the source was verified today by a live test.
-- **ADRs** are evergreen descriptions of current accepted decisions and their rationale. When a decision changes, rewrite its existing ADR in place; Git retains the history. The [ADR guide](../adr/README.md) owns the format and eligibility rules, including the one exception for an accepted decision whose implementation has not shipped.
-- **Release history** belongs to `CHANGELOG.md`. An announced future release or a tag is not a test result or proof of a package feed upload.
-- **Research, temporary plans, handoffs, and ledgers** are dated evidence, not current policy. An organization-wide private archive now retains individually reviewed historical copies; its access and retention rules live there, while this public repository remains complete without it. Locally ignored `artifacts/` files remain local unless individually admitted and are not a canonical source. Classify and validate each one before considering transfer; never treat a title such as “APPROVED” as acceptance without the corresponding decision event.
-- **Open work** lives in the [organization roadmap](https://github.com/localstack-dotnet/.github/blob/main/ROADMAP.md), not in this repository. GitHub issues and the relevant source are leads; do not create a roadmap by copying checkboxes from an ignored plan.
+Dated research evidence and session operations live in a private companion repository
+(`localstack-dotnet/localstack-internal`); the canonical documentation here is complete without it.
 
-Write short, plain sentences that describe the current state, not its history. Keep a table cell to a phrase; a paragraph belongs below the table. Documents may cite code, but code never cites a document: comments and XML docs explain the current state on their own, without a plan, task code, or document path. Two exceptions: code and tests may name a row of the [endpoint behavior reference](../reference/endpoint-behavior.md), and `expected-differences.json` names the task a row waits for.
+Repository files and current canonical documents beat memory, dated research, transient plans, and
+handoffs. If two current canonical sources appear to disagree, do not pick a winner silently; use
+the [deviation protocol](deviation-protocol.md).
 
-Useful information survives a documentation move: verify each unique claim, put it under its correct owner or retain it as dated evidence outside the ADR, then replace old current-text copies with short pointers. Shortening alone is not a reason to discard rationale. Public ADRs state the current decision and reason in full without depending on private evidence. `AGENTS.md` routes agents to the relevant public owner rather than repeating its contents.
+## One canonical home
 
-## Companion repositories
+Every current fact has one canonical owner. Other appearances are short relays that link to the
+owner instead of restating the full rule. Change-prone values are read from their mechanical source
+instead of copied into prose.
 
-Documentation is part of the change, not follow-up work. The client's documentation spans three repositories, and a change keeps each of them current:
+Documentation refactors are lossless relocations, not summarization exercises. Preserve useful,
+unique information in an appropriate canonical, rationale, evidence, or operational home. Delete a
+passage only after proving it is an exact duplicate, obsolete without historical value, or retained
+in a more authoritative source. Git history is not a substitute for accessible, useful canon.
 
-- **This repository** holds current canon and consumer documentation, complete for a reader without access to the private archive.
-- **`localstack-dotnet/localstack-internal`** (private) holds individually reviewed dated evidence under `products/localstack-dotnet-client/`. New research, plans, and handoffs that are worth keeping go there under its ingestion policy, in the same working session as the change they support; archived text is never current policy or approval.
-- **`localstack-dotnet/.github`** holds the [organization roadmap](https://github.com/localstack-dotnet/.github/blob/main/ROADMAP.md). When work starts, lands, or is deferred, update it in a companion pull request.
+Current-state documents describe the status quo rather than narrating their amendment history.
+Dated research preserves the history and may state decisions later superseded; it must never be
+used as current policy without following its links to current canon. ADRs record decision rationale,
+not work-queue state.
 
-Cite private evidence from public canon by date and title, never by a private path.
+## Dates and lifecycle
+
+Every hand-written document under `docs/` carries a `Date:` line.
+
+- In current-state and operational documents, `Date:` is the latest substantive update.
+- In ADRs, `Date:` is the date of the decision represented by the current record; a material
+  decision revision moves it, while an editorial link correction does not.
+- Where a `Date:` records a historical snapshot rather than a current state, an editorial
+  correction does not rewrite it.
+
+A sentence that must change when a task completes belongs in the organization roadmap or a temporary
+handoff, not in evergreen architecture or engineering canon. Keep affected documentation current in
+the same change as code; documentation is not follow-up work. A change that makes the roadmap untrue
+corrects it there, in the same working session.
+
+## References
+
+References point one way: documentation may cite code, but code artifacts never cite documentation.
+Comments in source, project files, workflows, and generated files explain the status quo locally; they
+do not point to movable prose or narrate decision history. One exception: code and tests may name a row
+id of the [endpoint behavior reference](../reference/endpoint-behavior.md).
+
+Canonical documents — architecture, engineering, ADRs, and `GLOSSARY.md` — never point at the
+private companion repository's paths or numbering (research-log questions, sessions, document
+numbers) or at the roadmap's content, which moves as work lands. Dated evidence is cited inline
+by date and title, for example: internal research, 2026-11-29, "Endpoint precedence
+design". Naming the roadmap as the home of operational state, as the table above and `AGENTS.md` do, is
+routing, not a reference.
+
+Audience decides placement. Knowledge for consumers of the packages belongs in the consumer
+documentation; knowledge shared by maintainers and agents belongs in architecture, engineering,
+ADR, domain, or operational documents; guidance needed only by coding agents belongs in
+`AGENTS.md` or the private companion repository.
+
+ADRs are created lazily under the criteria in the [ADR guide](../adr/README.md). Handovers are consumed against live
+Git and GitHub, then deleted when the follow-up ships or a newer handoff supersedes them.
+
+## Consumer documentation
+
+`README.md` and `CHANGELOG.md` speak to people using the packages.
+
+- A change that alters what a consumer sees updates the README section that describes it, in the same
+  pull request. Both packages ship the README: the copies in `src/LocalStack.Client/` and
+  `src/LocalStack.Client.Extensions/` stay byte for byte equal to the one at the root.
+- `CHANGELOG.md` gets an entry under "Unreleased" for every user-facing change, in the same pull
+  request. A released section is the delta from the previous published package: it states the
+  status quo a consumer upgrading from that package meets, never the order of intermediate commits
+  or previews. A break stands under "Breaking changes" and nowhere else.
+- The README shows the project's status through BadgeSmith (`api.localstackfor.net`): one test-result
+  badge per CI operating system, and one nuget.org badge and one GitHub Packages badge per package a
+  consumer installs. CI posts each operating system's test counts from `master` pushes, and a failed
+  post never fails CI; the workflow's comments own the mechanics. Each badge URL is checked live before
+  it is committed. Check the actual package feed before claiming that a version is published.
+- Consumer documentation names the AWS SDK or an emulator where its behaviour matters, but never sends
+  a reader to upstream's code, issues or documentation to learn how this library behaves; what a
+  consumer needs is stated here.

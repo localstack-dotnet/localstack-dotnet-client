@@ -1,5 +1,7 @@
 # Use the LocalStack edge port and remove legacy per-service ports
 
+Date: 2026-11-29
+
 The edge port is the only port model. The library removes `UseLegacyPorts` and the per-service port APIs and metadata listed in the [changelog](../../CHANGELOG.md#breaking-changes). `EdgePort` stays, because the host port of a container is often remapped. The service catalog itself (service IDs, CLI names and catalog keys) stays.
 
 ## Why

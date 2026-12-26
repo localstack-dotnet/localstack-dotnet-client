@@ -1,5 +1,7 @@
 # Run CI on `release/**` and publish preview packages from it
 
+Date: 2026-11-29
+
 `release/**` is a declared integration-branch convention: pull requests into any `release/**` branch run the CI and dependency-review workflows, and a push to such a branch runs CI and publishes preview packages to GitHub Packages after the same gates a `master` push passes. A release that changes behavior in several steps is built and consumed on that branch, and `master` stays on the last release until the owner merges the branch.
 
 ## Decision

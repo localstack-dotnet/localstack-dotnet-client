@@ -241,7 +241,6 @@
     <PackageVersion Include="NuGet.Versioning" Version="8.0.0" />
     <!-- Test-only servicing for CborProtocol and Configuration.Json. Keep net472 harnesses on JSON 10. -->
     <PackageVersion Include="System.Formats.Cbor" Version="11.0.1" />
-    <PackageVersion Include="System.Text.Json" Version="10.0.16" Condition="'$(TargetFramework)' == 'net472'" />
     <PackageVersion Include="System.Text.Json" Version="11.0.1" Condition="'$(TargetFramework)' == 'net10.0'" />
     <PackageVersion Include="System.ValueTuple" Version="4.6.2" />
     <!-- test packages -->

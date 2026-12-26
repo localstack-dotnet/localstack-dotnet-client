@@ -6,8 +6,10 @@ namespace LocalStack.Client.Utils;
 
 internal static class ClientRoute
 {
-    // ClientConfig's URL and region setters clear one another. Restoring them would lose the
-    // SDK's mixed state for a configured AWS endpoint, so reject a changed route instead.
+    /// <summary>
+    /// ClientConfig's URL and region setters clear one another. Restoring them would lose the
+    /// SDK's mixed state for a configured AWS endpoint, so reject a changed route instead.
+    /// </summary>
     internal static void Configure(ClientConfig config, Action<ClientConfig> configureClient)
     {
         var url = config.ServiceURL;

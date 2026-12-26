@@ -71,7 +71,7 @@ internal static class EmulatorEgressGuard
             "which is not a test emulator. It was stopped before any network I/O.");
     }
 
-    // The proxy the SDK's own transport sends this request to, or null when it connects directly or a custom factory decides.
+    /// <summary>The proxy the SDK's own transport sends this request to, or null when it connects directly or a custom factory decides.</summary>
     private static Uri? TransportProxy(IClientConfig config, Uri target)
     {
 #if NET
@@ -97,7 +97,7 @@ internal static class EmulatorEgressGuard
     {
         public string UniqueName => "LocalStack.Client.Tests.EmulatorEgressGuard";
 
-        // The handler sits directly before the transport, after the endpoint is resolved and the request is signed.
+        /// <summary>The handler sits directly before the transport, after the endpoint is resolved and the request is signed.</summary>
         public void Customize(Type type, RuntimePipeline pipeline) => pipeline.AddHandlerBefore<HttpHandler<TransportContent>>(new GuardHandler());
     }
 

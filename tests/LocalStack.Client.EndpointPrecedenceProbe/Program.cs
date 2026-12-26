@@ -30,7 +30,7 @@ internal static class Program
     private const string Region = "eu-central-1";
     private const string AmbientRegion = "us-west-2";
     private const string MarkerKey = "marker.txt";
-    // The SDK's default shared config file; the scenario maps it into the container for the profile case.
+    /// <summary>The SDK's default shared config file; the scenario maps it into the container for the profile case.</summary>
     private static readonly string ProfileFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".aws", "config");
 
     private static readonly string[] InputVariables =
@@ -39,7 +39,7 @@ internal static class Program
         "AWS_USE_DUALSTACK_ENDPOINT", SettingVariable,
     ];
 
-    // LocalStack:Config:UseServiceUrl as an environment variable; only P8 sets it, every other case runs both modes.
+    /// <summary>LocalStack:Config:UseServiceUrl as an environment variable; only P8 sets it, every other case runs both modes.</summary>
     private const string SettingVariable = "LocalStack__Config__UseServiceUrl";
 
     public static async Task Main(string[] args)
@@ -104,7 +104,7 @@ internal static class Program
         Console.WriteLine(args[3]);
     }
 
-    // The same container runs the case with the setting off and on, so both modes share the seeds and the ambient inputs.
+    /// <summary>The same container runs the case with the setting off and on, so both modes share the seeds and the ambient inputs.</summary>
     private static async Task RunModesAsync(ProbeRun run, IConfiguration configuration, ProbeCase probeCase, string factory, Emulator a, Emulator b, string suffix,
                                             CancellationToken cancellationToken)
     {
@@ -167,7 +167,7 @@ internal static class Program
         }
     }
 
-    // In the identical cases the library has the credentials of the plain SDK clients. In the others it keeps its own defaults.
+    /// <summary>In the identical cases the library has the credentials of the plain SDK clients. In the others it keeps its own defaults.</summary>
     private static SessionOptions CreateSessionOptions(IConfiguration configuration, ProbeCase probeCase)
     {
         var region = Required(configuration, "LocalStack:Session:RegionName");

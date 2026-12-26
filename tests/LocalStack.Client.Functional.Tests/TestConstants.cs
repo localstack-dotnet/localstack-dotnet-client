@@ -4,11 +4,11 @@ internal static class TestConstants
 {
     public const string LocalStackConfig = "appsettings.LocalStack.json";
 
-    // Frozen token-free LocalStack image.
+    /// <summary>Frozen token-free LocalStack image.</summary>
     public const string LocalStackV414 = "localstack/localstack:4.14.0";
-    // Current LocalStack image that requires authentication.
+    /// <summary>Current LocalStack image that requires authentication.</summary>
     public const string LocalStackCurrent = "localstack/localstack:2026.12.2";
-    // Floci backend image.
+    /// <summary>Floci backend image.</summary>
     public const string FlociImage = "floci/floci:2.5.0";
     public const string LocalStackAuthTokenVariable = "LOCALSTACK_AUTH_TOKEN";
 

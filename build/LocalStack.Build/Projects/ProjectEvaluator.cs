@@ -9,7 +9,7 @@ internal sealed class ProjectEvaluator(ICakeContext context)
     private const string TargetFrameworks = "TargetFrameworks";
     private const string AssemblyName = "AssemblyName";
 
-    // Projects with this property are published and run as native executables by CI, not by 'dotnet test'.
+    /// <summary>Projects with this property are published and run as native executables by CI, not by 'dotnet test'.</summary>
     private const string RunsAsPublishedExecutable = "LocalStackTestRunsAsPublishedExecutable";
 
     public string GetProperty(FilePath project, string name)

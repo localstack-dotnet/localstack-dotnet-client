@@ -5,13 +5,13 @@ namespace LocalStack.Client.Functional.Tests.CloudFormation;
 
 internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation cloudFormationClient, CloudFormationResource cloudFormationResource, ILogger logger)
 {
-    // Name of the Tag for the stack to store the SHA256 of the CloudFormation template
+    /// <summary>Name of the Tag for the stack to store the SHA256 of the CloudFormation template</summary>
     private const string SHA256_TAG = "LocalStackAppHost_SHA256";
 
-    // CloudFormation statuses for when the stack is in transition all end with IN_PROGRESS
+    /// <summary>CloudFormation statuses for when the stack is in transition all end with IN_PROGRESS</summary>
     private const string IN_PROGRESS_SUFFIX = "IN_PROGRESS";
 
-    // Polling interval for checking status of CloudFormation stack when creating or updating the stack.
+    /// <summary>Polling interval for checking status of CloudFormation stack when creating or updating the stack.</summary>
     private TimeSpan StackPollingDelay { get; } = TimeSpan.FromSeconds(cloudFormationResource.StackPollingInterval);
 
     /// <summary>

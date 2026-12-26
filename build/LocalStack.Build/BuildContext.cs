@@ -12,7 +12,7 @@ public sealed class BuildContext : FrostingContext
 
     private readonly ProjectEvaluator _projects;
 
-    // Kept, because a development version holds the time of day when git gives no commit.
+    /// <summary>Kept, because a development version holds the time of day when git gives no commit.</summary>
     private string? _effectivePackageVersion;
 
     /// <summary>Reads the arguments of the run.</summary>

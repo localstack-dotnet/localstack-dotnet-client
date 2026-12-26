@@ -3,8 +3,10 @@ using System.Linq;
 
 namespace LocalStack.Client.Extensions;
 
-// This is the fixed LocalStack schema, not a replacement for the general configuration binder.
-// Keep evaluation inside Configure callbacks so the framework owns order, validation and caching.
+/// <summary>
+/// This is the fixed LocalStack schema, not a replacement for the general configuration binder.
+/// Keep evaluation inside Configure callbacks so the framework owns order, validation and caching.
+/// </summary>
 internal static class LocalStackOptionsBinder
 {
     public static void Bind(IConfiguration section, LocalStackOptions options)

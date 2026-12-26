@@ -21,7 +21,7 @@ public sealed class EverySdkClientCreationTests : IDisposable
 {
     private const string StandardEndpoint = "http://b-host:4566/";
 
-    // Written out independently of the library's detection.
+    /// <summary>Written out independently of the library's detection.</summary>
     private static readonly HashSet<string> RegionRejectingServiceIds = [with(StringComparer.Ordinal), "IoT Data Plane", "IoT Jobs Data Plane", "MediaStore Data"];
 
     private readonly RegionTestEnvironment _environment = new();

@@ -27,7 +27,7 @@ public sealed class AwsStandardEndpointContractTests : IDisposable
     private const string S3Variable = "AWS_ENDPOINT_URL_S3";
     private const string IotDataVariable = "AWS_ENDPOINT_URL_IOT_DATA_PLANE";
 
-    // The temporary directory comes first, so a failure there cannot leave the variables cleared.
+    /// <summary>The temporary directory comes first, so a failure there cannot leave the variables cleared.</summary>
     private readonly TemporaryProfiles _profiles = new();
     private readonly ProcessEnvironmentScope _environment = ProcessEnvironmentScope.ForEndpointTests();
 
@@ -182,16 +182,18 @@ public sealed class AwsStandardEndpointContractTests : IDisposable
         Assert.Equal(string.Empty, Resolve(config));
     }
 
-    // Written out independently of the SDK. The SDK derives both names in TransformServiceId.TransformServiceIdToEnvVariable
-    // and TransformServiceIdToConfigVariable (sdk/src/Core/Amazon.Runtime/Internal/Util/TransformServiceId.cs at tag 4.1.5.0):
-    // the AWS_ENDPOINT_URL_ prefix plus the ServiceId upper-cased, or the ServiceId lower-cased, with spaces turned into '_'.
-    // AmazonIotDataConfig.ServiceId is "IoT Data Plane".
+    /// <summary>
+    /// Written out independently of the SDK. The SDK derives both names in TransformServiceId.TransformServiceIdToEnvVariable
+    /// and TransformServiceIdToConfigVariable (sdk/src/Core/Amazon.Runtime/Internal/Util/TransformServiceId.cs at tag 4.1.5.0):
+    /// the AWS_ENDPOINT_URL_ prefix plus the ServiceId upper-cased, or the ServiceId lower-cased, with spaces turned into '_'.
+    /// AmazonIotDataConfig.ServiceId is "IoT Data Plane".
+    /// </summary>
     private static (string Variable, string ProfileKey) ExpectedNames(string serviceId) =>
         string.Equals(serviceId, "S3", StringComparison.Ordinal) ? (S3Variable, "s3") : (IotDataVariable, "iot_data_plane");
 
     private static string OtherService(string serviceId) => string.Equals(serviceId, "S3", StringComparison.Ordinal) ? "IoT Data Plane" : "S3";
 
-    // The library sets the region before its first ServiceURL read; the read runs the SDK's lazy resolution once.
+    /// <summary>The library sets the region before its first ServiceURL read; the read runs the SDK's lazy resolution once.</summary>
     private static string? Resolve(ClientConfig config)
     {
         config.RegionEndpoint = RegionEndpoint.EUCentral1;

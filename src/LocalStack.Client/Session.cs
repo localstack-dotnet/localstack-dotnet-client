@@ -97,7 +97,7 @@ public class Session : IConfigurableSession
     }
 
 #if NET10_0_OR_GREATER
-    // A custom helper keeps the way through its own methods.
+    /// <summary>A custom helper keeps the way through its own methods.</summary>
     private IServiceClientFactory FactoryFor<TClient>() where TClient : IAmazonService =>
         _sessionReflection.GetType() == typeof(SessionReflection)
             ? new StaticClientFactory<TClient>()
@@ -115,7 +115,7 @@ public class Session : IConfigurableSession
     }
 
 #if NET10_0_OR_GREATER
-    // The generated code of a consumer calls these two by name through UnsafeAccessor, so they stay on this type.
+    /// <summary>The generated code of a consumer calls these two by name through UnsafeAccessor, so they stay on this type.</summary>
     private static void RegisterGeneratedClient(Type type, Func<IServiceMetadata> metadata, Func<ClientConfig> config,
                                                 Func<AWSCredentials, ClientConfig, AmazonServiceClient?> create) =>
         GeneratedClientRegistry.RegisterClient(type, metadata, config, create);

@@ -151,7 +151,7 @@ public class SessionReflection : ISessionReflection
         }
     }
 
-    // As in 3.0: the generated and the plain path wrap the SDK's exception, and the reflection path does not.
+    /// <summary>As in 3.0: the generated and the plain path wrap the SDK's exception, and the reflection path does not.</summary>
     private static bool WrapsRegionErrors(ClientConfig clientConfig)
     {
         var isPlain = GeneratedClientRegistry.TryGetConfig(clientConfig.GetType(), out var entry) && entry.PlainRegion;

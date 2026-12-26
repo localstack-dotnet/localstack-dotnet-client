@@ -15,7 +15,7 @@ internal sealed class CloneGate(BuildContext context)
     private const string Reports = "artifacts/clones";
 
     /// <summary>Each ceiling is the measurement plus 0.25 points, rounded up to the next half. It only falls.</summary>
-    private static readonly CloneScope[] Scopes = [new("src", Ceiling: null), new("build", 0.5), new("tests", 5.0)];
+    private static readonly CloneScope[] Scopes = [new("src", Ceiling: null), new("build", 0.5), new("tests", 4.5)];
 
     /// <summary>A line of <c>using</c> and a guard of one line hold no logic, so they make no copy on their own.</summary>
     private static readonly string[] IgnoredCode =

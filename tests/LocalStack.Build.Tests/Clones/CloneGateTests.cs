@@ -26,7 +26,7 @@ public sealed class CloneGateTests
 
     [Fact]
     public void Gate_Should_Refuse_More_Copies_Than_The_Ceiling() =>
-        Assert.Contains("the ceiling is 5 %", Assert.Single(Find(run => run.Percentage = 5.01)), StringComparison.Ordinal);
+        Assert.Contains("the ceiling is 4.5 %", Assert.Single(Find(run => run.Percentage = 5.01)), StringComparison.Ordinal);
 
     [Fact]
     public void Gate_Should_Refuse_A_Run_That_Read_No_File() => Assert.Contains("read no file", Assert.Single(Find(run => run.Sources = 0)), StringComparison.Ordinal);

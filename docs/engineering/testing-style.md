@@ -196,11 +196,11 @@ exports anything to make that true; the only exception is the LocalStack token, 
 current image.
 
 - **One environment policy.** `ProcessEnvironmentScope` in `tests/common/` is the only place that changes the
-  process environment of an offline test. It clears every variable that can choose an endpoint, a region or a
-  profile, switches the EC2 metadata service off, and restores everything at the end. `RegionTestEnvironment`
-  adds empty profile files and an invariant culture. A variable that can steer a client at the developer's
-  account belongs there. What it leaves out today is in the list of
-  [rules that are not in force yet](quality-gates.md#analyzer-policy).
+  process environment of an offline test. As a fixture of each offline test project it clears every variable
+  that can choose an endpoint, a region, a profile or credentials, pins the SDK's profile files to empty ones,
+  and restores everything at the end. A test that sets such a variable uses a scope of its own, which also
+  switches the EC2 metadata service off. A variable that can steer a client at the developer's account belongs
+  there.
 - **The host's own environment is scrubbed first.** A child process inherits whatever is not set, so a
   test that starts one builds the child's environment and names what it passes. It prints names, never
   values.

@@ -6,6 +6,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/LocalStack.Client.Generators/LocalStack.Client.Generators.csproj" />
     <ProjectReference Include="../../src/LocalStack.Client/LocalStack.Client.csproj" />
+    <ProjectReference Include="../common/LocalStack.Tests.Common/LocalStack.Tests.Common.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="AWSSDK.S3" />

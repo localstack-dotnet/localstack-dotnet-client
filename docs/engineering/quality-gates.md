@@ -59,9 +59,7 @@ Accepted, and not in force yet. Until each one lands, a reviewer holds its rule:
 - **Suppressions** are counted: a list in the repository names each one.
 - **Analyzers:** `.globalconfig`, a numeric `AnalysisLevel`, `MA0053`, `VSTHRD111`, and MSBuild task warnings
   as errors (`MSBuildTreatWarningsAsErrors`).
-- **Tests:** a time limit and a hang dump for a test session; the ban of the system clock; and an environment
-  scope in every test project that also clears the variables for credentials and points the profile files at
-  empty ones.
+- **Tests:** a time limit and a hang dump for a test session, and the ban of the system clock.
 - **Documents:** the C# examples compile in CI.
 
 ## Completion gate

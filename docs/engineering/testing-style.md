@@ -185,7 +185,7 @@ observed fixture count rather than projecting completeness onto it.
 ## 6. Owned emulators are hermetic
 
 A live test runs against an emulator its fixture owns, and that emulator may read nothing the
-fixture did not put there. The last section names the one exception. No test, and no developer
+fixture did not put there. The last section names the two exceptions. No test, and no developer
 running `dotnet test`, exports anything to make that true; the fixture hands the boundary to the
 container it starts.
 
@@ -226,10 +226,10 @@ container it starts.
 - Count assertions against the service catalog — a count describes one snapshot, and a count test
   turns every legitimate refresh into noise.
 - `Skip`. This document sanctions no skip mechanism; a missing prerequisite is an instructive
-  failure (§6). A platform-gated live leg is not a skip: it asserts the arm the platform can reach
-  (`SetClientRegion_Should_Keep_The_3_0_Exception_Shape_Of_This_Framework_In_Every_Mode` asserts one
-  shape on `net472` and the other on .NET 10 and later), names the branch it took, and both branches
-  assert.
+  failure (§6). A platform-gated live leg is not a skip: it asserts the arm the platform can reach,
+  names the branch it took, and both branches assert. An offline test does the same for a framework:
+  `SetClientRegion_Should_Keep_The_3_0_Exception_Shape_Of_This_Framework_In_Every_Mode` asserts one
+  shape on `net472` and the other on .NET 10 and later.
 - Retrying, widening a bound for, or quarantining a flaky test. A flaky test is fixed at its root
   cause; a test is deleted only with evidence that its subject is gone, that another test proves the
   same thing, or that it protects nothing §1 names. A test from a published release is not deleted
@@ -289,14 +289,16 @@ against a real emulator stays for each service family and backend. Its promoted 
 emulator that runs them. A new base class is called `Base*Scenario`.
 
 - **A request of a test never reaches AWS.** `EmulatorEgressGuard` stands in the pipeline of every AWS SDK client of a test
-  process and the probes, and rejects a target that is neither loopback nor a registered emulator, unless the proxy of the client is one. An offline test
+  process and the probes, and rejects a target that is neither loopback nor a registered emulator, unless the SDK sends the request through a proxy that is one. A client with an
+  HTTP factory of its own gets no such allowance. An offline test
   stops the signed request in `RequestCapture`. A test that breaks the rule in between is a wrong result in the sense of §8.
 - A developer exports one thing for a managed run: the LocalStack token, which activates the current image. A run without it
   excludes those tests by trait, and its report names them as not run.
 - Fixtures and probes set their own test credentials. With LocalStack on, the library takes credentials only from its session options, never from
   the developer's profile. With it off, the AWS SDK finds them as in any application, so such a test sends no request.
-- **The one exception to §6 and to the rule about skips in §7:** the live cases of the published `NativeAotTests` run against the emulator that
-  `LOCALSTACK_NATIVE_AOT_HOST` names, and skip in their body when it is not set. A skipped live case is not evidence.
+- **The two exceptions to §6:** the live cases of the published `NativeAotTests` and of the package consumer run against an emulator that somebody
+  else started, when `LOCALSTACK_NATIVE_AOT_HOST` is set. Without it the package consumer sends nothing, and the cases of `NativeAotTests` skip in
+  their body, which is the one exception to the rule about skips in §7. A live case that did not run is not evidence.
 - Pass `TestContext.Current.CancellationToken` to each call that accepts a token, as `xUnit1051` requires.
   The analyzer inspects test methods, not the helpers they call, so a helper takes a `CancellationToken`
   parameter and passes it to every call inside. Teardown that must still remove resources after a

@@ -100,7 +100,7 @@ on Microsoft.Testing.Platform.
 
 **Before you open a pull request for a code change, run the local check.**
 [Completion gate](../docs/engineering/quality-gates.md#completion-gate) lists its steps and their
-commands: the static steps, the repository's own checks, and every test project except the
+commands: the static steps, the repository's own checks, and every managed test project except the
 functional tests. It also says which extra steps a change to packaging, to the generator or to the
 creation of clients needs. Run it on a machine that is doing nothing else, because the tests with
 containers have time limits.
@@ -139,7 +139,7 @@ When a rule fires:
    exception stands with its reason in `.editorconfig`, or in `.globalconfig` for a rule that must
    not even run.
 
-Two failures that are not analyzers:
+Three other failures of the build and of the packing:
 
 - **The public API text.** Text files in `PublicAPI/` of each package hold the public API. A
   deliberate change updates them in the same commit

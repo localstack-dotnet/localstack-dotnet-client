@@ -77,11 +77,13 @@ was asked for. Scratch notes, session messages, and review reports are evidence,
 ## Dependency refresh
 
 Versions live in `Directory.Packages.props`, the SDK in `global.json`, and repository tools in
-`.config/dotnet-tools.json`. A refresh takes the latest stable versions, except for `AWSSDK.Core`
-and the minimums of the two packages
-([maintenance playbook](maintenance-playbook.md#1-refresh-dependencies-deliberately)); a prerelease
-arrives only with the work that needs it. It lands as one pull request with one commit per class, in
-this order, so a class can be reverted alone, and the pull request passes the full completion gate:
+`.config/dotnet-tools.json`. A refresh takes the latest stable versions, except for four that stay
+behind on purpose
+([maintenance playbook](maintenance-playbook.md#1-refresh-dependencies-deliberately)):
+`AWSSDK.Core`, the minimums of the two packages, the S3 that `LocalStack.Client` compiles against,
+and the Roslyn of the generator; a prerelease arrives only with the work that needs it. It lands as
+one pull request with one commit per class, in this order, so a class can be reverted alone, and the
+pull request passes the full completion gate:
 
 1. **Servicing and shipped dependencies** — the SDK feature band, the runtime's servicing packages,
    and the AWS SDK. The CHANGELOG names every raised dependency floor of a shipped package and the

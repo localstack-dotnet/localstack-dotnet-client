@@ -21,7 +21,7 @@ public class MisconfiguredClientException : LocalStackClientException
 
     /// <inheritdoc />
 #if NET8_0_OR_GREATER
-    [Obsolete(DiagnosticId = "SYSLIB0051")] // add this attribute to the serialization ctor
+    [Obsolete("This API supports obsolete formatter-based serialization. It should not be called or extended by application code.", DiagnosticId = "SYSLIB0051")]
 #endif
     protected MisconfiguredClientException(SerializationInfo serializationInfo, StreamingContext streamingContext) : base(serializationInfo, streamingContext)
     {

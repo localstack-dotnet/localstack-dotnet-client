@@ -826,7 +826,6 @@ dotnet_diagnostic.MA0048.severity = none
 # and the last one takes the section.
 # =============================================================================
 [*.cs]
-dotnet_diagnostic.CA1041.severity = none
 dotnet_diagnostic.CA1502.severity = none
 dotnet_diagnostic.CS1573.severity = none
 dotnet_diagnostic.CS8604.severity = none
@@ -839,10 +838,8 @@ dotnet_diagnostic.IDE0040.severity = none
 dotnet_diagnostic.IDE0048.severity = none
 dotnet_diagnostic.IDE0055.severity = none
 dotnet_diagnostic.IDE0057.severity = none
-dotnet_diagnostic.IDE0065.severity = none
 dotnet_diagnostic.IDE0072.severity = none
 dotnet_diagnostic.IDE0130.severity = none
-dotnet_diagnostic.IDE0161.severity = none
 dotnet_diagnostic.IDE0200.severity = none
 dotnet_diagnostic.IDE0300.severity = none
 dotnet_diagnostic.IDE0303.severity = none
@@ -852,7 +849,6 @@ dotnet_diagnostic.IDE2000.severity = none
 dotnet_diagnostic.MA0042.severity = none
 dotnet_diagnostic.MA0045.severity = none
 dotnet_diagnostic.MA0053.severity = none
-dotnet_diagnostic.MA0070.severity = none
 dotnet_diagnostic.MA0075.severity = none
 dotnet_diagnostic.MA0089.severity = none
 dotnet_diagnostic.RCS1181.severity = none

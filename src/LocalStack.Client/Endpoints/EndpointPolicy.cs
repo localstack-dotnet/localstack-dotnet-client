@@ -1,3 +1,7 @@
+#if !NETFRAMEWORK
+using System.Net;
+
+#endif
 namespace LocalStack.Client.Endpoints;
 
 /// <summary>
@@ -30,6 +34,11 @@ internal sealed class EndpointPolicy(ClientEndpoint endpoint, bool useSsl, bool 
         {
             clientConfig.ServiceURL = endpoint.ServiceUrl.AbsoluteUri;
             CompleteExplicitEndpoint(clientConfig, region);
+#if !NETFRAMEWORK
+            // A proxy without an address: the requests go directly, whatever the default proxy of the machine is. The SDK for
+            // .NET Framework keeps only the host and the port of a proxy, so it cannot take this one.
+            clientConfig.SetWebProxy(new WebProxy());
+#endif
         }
         else
         {
@@ -40,7 +49,7 @@ internal sealed class EndpointPolicy(ClientEndpoint endpoint, bool useSsl, bool 
                 clientConfig.RegionEndpoint = region;
             }
 
-            // Only here, because the proxy setters cannot be undone on every target.
+            // Only here, because ProxyHost and ProxyPort cannot be undone on every target.
             clientConfig.ProxyHost = endpoint.Host;
             clientConfig.ProxyPort = endpoint.Port;
         }

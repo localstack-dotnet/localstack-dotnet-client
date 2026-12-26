@@ -41,8 +41,8 @@ The steps:
 1. Set `RegionEndpoint` from `RegionName`, or `ServiceURL` to null when it is blank. Either setter drops a `ServiceURL` that an injected helper set before, and the second one also stops the SDK from probing a default region later.
 2. Read `ServiceURL` once. This makes the SDK resolve its standard endpoint settings.
 3. A value is **standard-endpoint mode**. The client keeps `RegionEndpoint`, except when its configuration rejects one.
-4. No value, and `UseServiceUrl` or `UseSsl` is on or the configuration rejects a region: **service-URL mode**. The SDK clears `RegionEndpoint` when `ServiceURL` is set.
-5. Otherwise **proxy mode**. An empty value, from an empty `AWS_ENDPOINT_URL`, is cleared first. The proxy is set only here, because its setters cannot be undone on every target.
+4. No value, and `UseServiceUrl` or `UseSsl` is on or the configuration rejects a region: **service-URL mode**. The SDK clears `RegionEndpoint` when `ServiceURL` is set. Except on .NET Framework, the client gets a `WebProxy` without an address, which bypasses the default proxy of the machine.
+5. Otherwise **proxy mode**. An empty value, from an empty `AWS_ENDPOINT_URL`, is cleared first. `ProxyHost` and `ProxyPort` are set only here, because they cannot be undone on every target.
 
 A client with a `ServiceURL` also gets `AuthenticationRegion`, and has host prefixes, FIPS and dual-stack off. The signing region is the one that the `RegionEndpoint` setter keeps, which maps a `fips-` name to its base region.
 

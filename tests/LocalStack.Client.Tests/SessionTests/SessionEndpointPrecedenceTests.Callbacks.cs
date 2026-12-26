@@ -206,6 +206,15 @@ public sealed partial class SessionEndpointPrecedenceTests
         Assert.DoesNotContain("other.invalid", error.Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void In_Place_Proxy_Address_In_Service_Url_Mode_Should_Fail_Before_Construction()
+    {
+        var session = CreateSession("", true, Region, null);
+        var error = Assert.Throws<MisconfiguredClientException>(() => session.CreateClientByInterface<IMockAmazonService>(config =>
+            Assert.IsType<WebProxy>(config.GetWebProxy()).Address = new Uri("http://other.invalid/")));
+        Assert.Contains("Address", error.Message, StringComparison.Ordinal);
+    }
+
     [Theory]
     [MemberData(nameof(PathsAndModes))]
     public void Explicit_Endpoint_Should_Allow_A_Custom_Http_Factory(bool byInterface, bool serviceUrlSetting)

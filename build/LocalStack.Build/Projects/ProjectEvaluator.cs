@@ -55,14 +55,20 @@ internal sealed class ProjectEvaluator(ICakeContext context)
 
     private string Evaluate(FilePath project, string[] names)
     {
-        var settings = new DotNetMSBuildSettings();
+        var output = string.Empty;
+        var settings = new DotNetMSBuildSettings
+        {
+            // MSBuild writes the reason of a failure into the output that is read here, so the console does not show it.
+            HandleExitCode = exitCode => exitCode == 0
+                ? true
+                : throw new InvalidOperationException($"'dotnet msbuild {project}' exited with code {exitCode}: {output}"),
+        };
 
         foreach (var name in names)
         {
             settings.WithGetProperty(name);
         }
 
-        var output = string.Empty;
         context.DotNetMSBuild(project.FullPath, settings, lines => output = string.Join('\n', lines));
 
         return output;

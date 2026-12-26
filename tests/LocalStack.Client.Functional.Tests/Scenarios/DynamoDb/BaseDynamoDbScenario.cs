@@ -102,7 +102,7 @@ public abstract class BaseDynamoDbScenario : BaseScenario
         // Fix: Use ScanConfig instead of DynamoDBOperationConfig
         var scanConfig = new ScanConfig() { OverrideTableName = tableName, IndexName = TestConstants.MovieTableMovieIdGsi };
 
-        var returnedMovieEntities = await DynamoDbContext.ScanAsync<MovieEntity>(new List<ScanCondition>(), scanConfig).GetRemainingAsync(TestContext.Current.CancellationToken);
+        var returnedMovieEntities = await DynamoDbContext.ScanAsync<MovieEntity>([], scanConfig).GetRemainingAsync(TestContext.Current.CancellationToken);
 
         Assert.NotNull(movieEntities);
         Assert.NotEmpty(movieEntities);

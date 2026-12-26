@@ -22,7 +22,7 @@ public sealed class CatalogEndpointPrecedenceTests : IDisposable
     private const string ProfileEndpoint = "http://b-host:4566/";
 
     // Written out independently of the library's detection.
-    private static readonly HashSet<string> RegionRejectingServiceIds = new(StringComparer.Ordinal) { "IoT Data Plane", "IoT Jobs Data Plane", "MediaStore Data" };
+    private static readonly HashSet<string> RegionRejectingServiceIds = [with(StringComparer.Ordinal), "IoT Data Plane", "IoT Jobs Data Plane", "MediaStore Data"];
 
     private readonly TemporaryProfiles _profiles = new();
 

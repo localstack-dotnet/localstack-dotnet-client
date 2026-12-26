@@ -46,7 +46,7 @@ internal static class ReferencedClients
                 continue;
             }
 
-            var models = cache.GetValue(reference, _ => new Dictionary<string, ReferenceModel>(StringComparer.Ordinal));
+            var models = cache.GetValue(reference, _ => [with(StringComparer.Ordinal)]);
             lock (models)
             {
                 if (!models.ContainsKey(coreIdentity))

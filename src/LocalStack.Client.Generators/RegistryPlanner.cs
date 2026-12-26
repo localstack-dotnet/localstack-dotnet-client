@@ -11,8 +11,8 @@ namespace LocalStack.Client.Generators;
 /// <summary>Decides which clients and configurations of a compilation get generated operations, and which ones.</summary>
 internal sealed class RegistryPlanner(Compilation compilation, INamedTypeSymbol clientBase, INamedTypeSymbol configBase, INamedTypeSymbol credentials)
 {
-    private readonly HashSet<INamedTypeSymbol> _clients = new(SymbolEqualityComparer.Default);
-    private readonly HashSet<INamedTypeSymbol> _configs = new(SymbolEqualityComparer.Default);
+    private readonly HashSet<INamedTypeSymbol> _clients = [with(SymbolEqualityComparer.Default)];
+    private readonly HashSet<INamedTypeSymbol> _configs = [with(SymbolEqualityComparer.Default)];
     private readonly ClientConstructors _constructors = new(compilation, credentials, configBase);
 
     /// <summary>Returns null for a compilation that the generated code does not work in.</summary>

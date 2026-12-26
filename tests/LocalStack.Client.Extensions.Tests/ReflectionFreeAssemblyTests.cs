@@ -15,7 +15,7 @@ public class ReflectionFreeAssemblyTests
         var violations = new List<string>();
         var allowedCoreCalls = new List<string>();
         Scan(typeof(Session).Assembly.Location, violations, allowedCoreCalls);
-        Scan(typeof(ServiceCollectionExtensions).Assembly.Location, violations, new List<string>());
+        Scan(typeof(ServiceCollectionExtensions).Assembly.Location, violations, []);
 
         Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
         // The JIT-only fallback exists, so a scanner that finds nothing cannot pass.

@@ -37,7 +37,7 @@ public sealed class AwsStandardEndpointContractTests : IDisposable
         _profiles.Dispose();
     }
 
-    public static TheoryData<string> Services => new() { "S3", "IoT Data Plane" };
+    public static TheoryData<string> Services => ["S3", "IoT Data Plane"];
 
     [Theory, MemberData(nameof(Services))]
     public void Service_Id_Should_Derive_The_Service_Specific_Variable_Name(string serviceId)

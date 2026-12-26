@@ -115,7 +115,7 @@ public abstract class BaseSqsScenario : BaseScenario
         var attributes = await AmazonSqs.GetQueueAttributesAsync(new GetQueueAttributesRequest
         {
             QueueUrl = createDlqResult.QueueUrl,
-            AttributeNames = new List<string> { "QueueArn" },
+            AttributeNames = ["QueueArn"],
         }, cancellationToken).ConfigureAwait(false);
 
         var redrivePolicy = new { maxReceiveCount = "1", deadLetterTargetArn = attributes.Attributes["QueueArn"] };

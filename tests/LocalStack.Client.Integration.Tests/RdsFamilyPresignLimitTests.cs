@@ -47,7 +47,7 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
     private readonly TemporaryProfiles _profiles = new();
     private readonly ProcessEnvironmentScope _environment = ProcessEnvironmentScope.ForEndpointTests();
 
-    public static TheoryData<string> Services => new() { "RDS", "Neptune", "DocDB" };
+    public static TheoryData<string> Services => ["RDS", "Neptune", "DocDB"];
 
     public void Dispose()
     {

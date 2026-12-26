@@ -8,7 +8,7 @@ internal sealed class CloudFormationResource : ICloudFormationResource
         TemplatePath = templatePath;
         CloudFormationParameters = new Dictionary<string, string>(StringComparer.Ordinal);
         StackPollingInterval = 3;
-        DisabledCapabilities = new List<string>();
+        DisabledCapabilities = [];
     }
 
     public IDictionary<string, string> CloudFormationParameters { get; }

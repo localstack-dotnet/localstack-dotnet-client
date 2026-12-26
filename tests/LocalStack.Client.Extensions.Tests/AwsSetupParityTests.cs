@@ -5,10 +5,10 @@ namespace LocalStack.Client.Extensions.Tests;
 
 public sealed class AwsSetupParityTests
 {
-    private static readonly MethodInfo[] Aws = typeof(AWSOptions).Assembly.GetExportedTypes()
+    private static readonly MethodInfo[] Aws = [.. typeof(AWSOptions).Assembly.GetExportedTypes()
         .Where(type => type.IsAbstract && type.IsSealed)
         .SelectMany(type => type.GetMethods(BindingFlags.Public | BindingFlags.Static))
-        .Where(method => method.IsDefined(typeof(ExtensionAttribute))).ToArray();
+        .Where(method => method.IsDefined(typeof(ExtensionAttribute)))];
 
     private static readonly MethodInfo[] Local = typeof(ServiceCollectionExtensions).GetMethods(BindingFlags.Public | BindingFlags.Static);
 

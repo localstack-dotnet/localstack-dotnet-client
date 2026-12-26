@@ -44,7 +44,7 @@ public sealed class EndpointReadOrderContractTests : IDisposable
 
     private readonly RegionTestEnvironment _environment = new();
 
-    public static TheoryData<string> Sources => new() { Source.Variable, Source.Profile };
+    public static TheoryData<string> Sources => [Source.Variable, Source.Profile];
 
     public static TheoryData<string, string, bool, bool> LibraryRows
     {

@@ -69,7 +69,7 @@ internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation 
 
         if (changeSetType == ChangeSetType.UPDATE && existingStack != null)
         {
-            tags = existingStack.Tags ?? new List<Tag>();
+            tags = existingStack.Tags ?? [];
         }
 
         var shaTag = tags.Find(x => string.Equals(x.Key, SHA256_TAG, StringComparison.Ordinal));

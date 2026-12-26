@@ -14,7 +14,7 @@ internal static class SigningRegion
     }
 
     /// <summary>A configuration of no service, because a service's own configuration may not be constructible here.</summary>
-    private sealed class Probe() : ClientConfig(new DefaultConfigurationProvider(new[] { new DefaultConfiguration() }))
+    private sealed class Probe() : ClientConfig(new DefaultConfigurationProvider([new DefaultConfiguration()]))
     {
         public override string ServiceVersion => string.Empty;
 

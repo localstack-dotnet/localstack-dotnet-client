@@ -29,7 +29,7 @@ public sealed class SetClientRegionTests : IDisposable
 
     private readonly RegionTestEnvironment _environment = new();
 
-    public static TheoryData<string> ExplicitModes => new() { Mode.ServiceUrlSetting, Mode.AwsStandardEndpoint };
+    public static TheoryData<string> ExplicitModes => [Mode.ServiceUrlSetting, Mode.AwsStandardEndpoint];
 
     public void Dispose() => _environment.Dispose();
 

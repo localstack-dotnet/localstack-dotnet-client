@@ -51,7 +51,7 @@ public class ConfigurationTests
         const string localStackHost = "myLocalHost";
 
         var config = new Config(new ConfigOptions(localStackHost));
-        IList<AwsServiceEndpoint> awsServiceEndpoints = config.GetAwsServiceEndpoints().ToList();
+        IList<AwsServiceEndpoint> awsServiceEndpoints = [.. config.GetAwsServiceEndpoints()];
 
         Assert.NotNull(awsServiceEndpoints);
         Assert.NotEmpty(awsServiceEndpoints);
@@ -82,7 +82,7 @@ public class ConfigurationTests
             bool useSsl, string expectedProtocol)
     {
         var config = new Config(new ConfigOptions(useSsl: useSsl));
-        IList<AwsServiceEndpoint> awsServiceEndpoints = config.GetAwsServiceEndpoints().ToList();
+        IList<AwsServiceEndpoint> awsServiceEndpoints = [.. config.GetAwsServiceEndpoints()];
 
         Assert.NotNull(awsServiceEndpoints);
         Assert.NotEmpty(awsServiceEndpoints);
@@ -137,7 +137,7 @@ public class ConfigurationTests
     {
         var config = new Config(new ConfigOptions(localStackHost, useSsl, edgePort));
 
-        IList<AwsServiceEndpoint> awsServiceEndpoints = config.GetAwsServiceEndpoints().ToList();
+        IList<AwsServiceEndpoint> awsServiceEndpoints = [.. config.GetAwsServiceEndpoints()];
 
         Assert.NotNull(awsServiceEndpoints);
         Assert.NotEmpty(awsServiceEndpoints);
@@ -152,7 +152,7 @@ public class ConfigurationTests
 
         var config = new Config(new ConfigOptions(edgePort: edgePort));
 
-        IList<AwsServiceEndpoint> awsServiceEndpoints = config.GetAwsServiceEndpoints().ToList();
+        IList<AwsServiceEndpoint> awsServiceEndpoints = [.. config.GetAwsServiceEndpoints()];
 
         Assert.NotNull(awsServiceEndpoints);
         Assert.NotEmpty(awsServiceEndpoints);

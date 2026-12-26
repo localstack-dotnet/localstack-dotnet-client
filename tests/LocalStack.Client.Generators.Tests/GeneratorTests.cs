@@ -70,9 +70,9 @@ public class GeneratorTests
         }
     }
 
-    private static string[] ReviewRegistrations(GeneratorDriverRunResult result, string kind) => result.GeneratedTrees.Single().ToString().Split('\n')
+    private static string[] ReviewRegistrations(GeneratorDriverRunResult result, string kind) => [.. result.GeneratedTrees.Single().ToString().Split('\n')
         .Where(line => line.Contains("Register" + kind + "(null!, typeof(global::Review.", StringComparison.Ordinal))
-        .Select(line => line.Split("typeof(global::Review.", StringSplitOptions.None)[1].Split(')')[0]).ToArray();
+        .Select(line => line.Split("typeof(global::Review.", StringSplitOptions.None)[1].Split(')')[0])];
 
     [Fact]
     public void Generator_Should_Register_Only_Accessible_Concrete_NonGeneric_Clients()
@@ -112,7 +112,7 @@ public class GeneratorTests
         RuntimeHelpers.RunModuleConstructor(assembly.ManifestModule.ModuleHandle);
         var client = assembly.GetType("Exotic", true)!;
         var registry = typeof(Session).Assembly.GetType("LocalStack.Client.Utils.GeneratedClientRegistry", true)!;
-        object?[] args = { client, null };
+        object?[] args = [client, null];
         Assert.False((bool)registry.GetMethod("TryGetClient")!.Invoke(null, args)!);
         // A positive companion defeats a generator that skips everything.
         Assert.Equal("SQS", Operation<Func<IServiceMetadata>>(Entry(assembly.GetType("MetadataClient", true)!, "TryGetClient"), "Metadata")().ServiceId);
@@ -179,7 +179,7 @@ public class GeneratorTests
         var clientType = (Type)fixture.GetProperty("ClientType")!.GetValue(null)!;
         // Excluded shapes retain their behavior through the JIT fallback.
         var registry = typeof(Session).Assembly.GetType("LocalStack.Client.Utils.GeneratedClientRegistry", throwOnError: true)!;
-        object?[] lookup = { clientType, null };
+        object?[] lookup = [clientType, null];
         Assert.False((bool)registry.GetMethod("TryGetClient")!.Invoke(null, lookup)!);
         Assert.Equal(0, fixture.GetField("MetadataCalls")!.GetValue(null));
         Assert.Equal(0, fixture.GetField("ConfigCalls")!.GetValue(null));
@@ -206,7 +206,7 @@ public class GeneratorTests
         var assembly = Load(output);
         var clientType = (Type)assembly.GetType("Fixture", throwOnError: true)!.GetProperty("ClientType")!.GetValue(null)!;
         var registry = typeof(Session).Assembly.GetType("LocalStack.Client.Utils.GeneratedClientRegistry", throwOnError: true)!;
-        object?[] lookup = { clientType, null };
+        object?[] lookup = [clientType, null];
         Assert.False((bool)registry.GetMethod("TryGetClient")!.Invoke(null, lookup)!);
         var session = new Session(new Options.SessionOptions("fixture-id", "fixture-secret", "fixture-token", "eu-west-2"),
             new Config(new Options.ConfigOptions(localStackHost: "fixture-host", useSsl: false, edgePort: 4566, useServiceUrl: true)),
@@ -381,7 +381,7 @@ public class GeneratorTests
         var options = new CSharpParseOptions(LanguageVersion.CSharp9);
         var compilation = CreateCompilation(EligibleFixture);
         compilation = compilation.ReplaceSyntaxTree(compilation.SyntaxTrees.Single(), CSharpSyntaxTree.ParseText(EligibleFixture, options, cancellationToken: TestContext.Current.CancellationToken));
-        GeneratorDriver driver = CSharpGeneratorDriver.Create(new[] { new AwsRegistryGenerator().AsSourceGenerator() }, parseOptions: options);
+        GeneratorDriver driver = CSharpGeneratorDriver.Create([new AwsRegistryGenerator().AsSourceGenerator()], parseOptions: options);
         driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out var diagnostics, TestContext.Current.CancellationToken);
         Assert.Empty(driver.GetRunResult().Diagnostics);
         Assert.Empty(diagnostics);
@@ -411,7 +411,7 @@ public class GeneratorTests
         var library = CreateCompilation(externalSource);
         var reference = ImageReference(library);
         var compilation = CreateCompilation(EligibleFixture, reference);
-        GeneratorDriver driver = CSharpGeneratorDriver.Create(new[] { new AwsRegistryGenerator().AsSourceGenerator() },
+        GeneratorDriver driver = CSharpGeneratorDriver.Create([new AwsRegistryGenerator().AsSourceGenerator()],
             driverOptions: new GeneratorDriverOptions(IncrementalGeneratorOutputKind.None, trackIncrementalGeneratorSteps: true));
         driver = driver.RunGenerators(compilation, TestContext.Current.CancellationToken);
         Assert.Equal("External", Assert.Single(ReviewRegistrations(driver.GetRunResult(), "Client")));
@@ -639,7 +639,7 @@ public class GeneratorTests
     private static object CachedReferenceDiscovery(MetadataReference reference)
     {
         var cache = typeof(AwsRegistryGenerator).GetField("References", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
-        object?[] arguments = { reference, null };
+        object?[] arguments = [reference, null];
         Assert.True((bool)cache.GetType().GetMethod("TryGetValue")!.Invoke(cache, arguments)!);
         return Assert.Single(((IDictionary)arguments[1]!).Values.Cast<object>());
     }
@@ -648,7 +648,7 @@ public class GeneratorTests
     {
         RuntimeHelpers.RunModuleConstructor(type.Assembly.ManifestModule.ModuleHandle);
         var registry = typeof(Session).Assembly.GetType("LocalStack.Client.Utils.GeneratedClientRegistry", true)!;
-        object?[] args = { type, null };
+        object?[] args = [type, null];
         Assert.True((bool)registry.GetMethod(lookupName)!.Invoke(null, args)!, type.FullName);
         return args[1]!;
     }
@@ -697,7 +697,7 @@ public class GeneratorTests
         {
             using var stream = new MemoryStream();
             Assert.True(compilation.Emit(stream).Success);
-            return MetadataReference.CreateFromImage(stream.ToArray(), new MetadataReferenceProperties(aliases: ImmutableArray.Create(alias)));
+            return MetadataReference.CreateFromImage(stream.ToArray(), new MetadataReferenceProperties(aliases: [alias]));
         }
 
         (_, var output) = Generate("""
@@ -718,7 +718,7 @@ public class GeneratorTests
         var registry = typeof(Session).Assembly.GetType("LocalStack.Client.Utils.GeneratedClientRegistry", throwOnError: true)!;
         foreach (var type in new[] { firstType, secondType })
         {
-            object?[] lookup = { type, null };
+            object?[] lookup = [type, null];
             Assert.False((bool)registry.GetMethod("TryGetConfig")!.Invoke(null, lookup)!);
             var config = (ClientConfig)Activator.CreateInstance(type)!;
             Assert.True(new Utils.SessionReflection().SetForcePathStyle(config));
@@ -743,7 +743,7 @@ public class GeneratorTests
         AssertNoCompilationErrors(output);
         var config = (ClientConfig)Load(output).GetType("Consumer", throwOnError: true)!.GetMethod("Create")!.Invoke(null, null)!;
         var registry = typeof(Session).Assembly.GetType("LocalStack.Client.Utils.GeneratedClientRegistry", throwOnError: true)!;
-        object?[] lookup = { config.GetType(), null };
+        object?[] lookup = [config.GetType(), null];
         Assert.False((bool)registry.GetMethod("TryGetConfig")!.Invoke(null, lookup)!);
         Assert.True(new Utils.SessionReflection().SetForcePathStyle(config));
         Assert.True(((AmazonS3Config)config).ForcePathStyle);
@@ -767,16 +767,16 @@ public class GeneratorTests
         var calls = libraryAssembly.GetType("Calls", throwOnError: true)!;
         var clientDefinition = libraryAssembly.GetType("MyClient`1", throwOnError: true)!;
         var configDefinition = libraryAssembly.GetType("MyConfig`1", throwOnError: true)!;
-        Type[] arguments = { typeof(string), typeof(byte), typeof(int), typeof(short), typeof(long) };
+        Type[] arguments = [typeof(string), typeof(byte), typeof(int), typeof(short), typeof(long)];
         foreach (var argument in arguments)
         {
-            object?[] lookup = { clientDefinition.MakeGenericType(argument), null };
+            object?[] lookup = [clientDefinition.MakeGenericType(argument), null];
             Assert.False((bool)registry.GetMethod("TryGetClient")!.Invoke(null, lookup)!);
-            object?[] configLookup = { configDefinition.MakeGenericType(argument), null };
+            object?[] configLookup = [configDefinition.MakeGenericType(argument), null];
             Assert.False((bool)registry.GetMethod("TryGetConfig")!.Invoke(null, configLookup)!);
         }
 
-        object?[] signatureConfigLookup = { configDefinition.MakeGenericType(typeof(decimal)), null };
+        object?[] signatureConfigLookup = [configDefinition.MakeGenericType(typeof(decimal)), null];
         Assert.False((bool)registry.GetMethod("TryGetConfig")!.Invoke(null, signatureConfigLookup)!);
         Assert.Equal(0, calls.GetField("Metadata")!.GetValue(null));
         Assert.Equal(0, calls.GetField("Config")!.GetValue(null));
@@ -820,7 +820,7 @@ public class GeneratorTests
         var consumer = Load(output).GetType("Consumer", throwOnError: true)!;
         var type = (Type)consumer.GetProperty("ClientType")!.GetValue(null)!;
         var registry = typeof(Session).Assembly.GetType("LocalStack.Client.Utils.GeneratedClientRegistry", throwOnError: true)!;
-        object?[] lookup = { type, null };
+        object?[] lookup = [type, null];
         Assert.False((bool)registry.GetMethod("TryGetClient")!.Invoke(null, lookup)!);
         Assert.IsType<AmazonS3Config>(new Utils.SessionReflection().CreateClientConfig(type));
         Assert.Throws<InvalidOperationException>(() => new Utils.SessionReflection().ExtractServiceMetadata(type));
@@ -910,7 +910,7 @@ public class GeneratorTests
         paths.Add(typeof(AmazonS3Client).Assembly.Location);
         var references = paths.Select(path => MetadataReference.CreateFromFile(path));
         return CSharpCompilation.Create("GeneratedConsumer" + Guid.NewGuid().ToString("N"),
-            new[] { CSharpSyntaxTree.ParseText(source) }, references.Concat(additionalReferences),
+            [CSharpSyntaxTree.ParseText(source)], references.Concat(additionalReferences),
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
     }
 

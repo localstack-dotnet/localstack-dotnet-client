@@ -38,7 +38,7 @@ public abstract class BaseRealLife : BaseScenario
         Assert.Equal(HttpStatusCode.OK, createQueueResponse.HttpStatusCode);
 
         const string queueArnAttribute = "QueueArn";
-        var getQueueAttributesRequest = new GetQueueAttributesRequest(createQueueResponse.QueueUrl, new List<string> { queueArnAttribute });
+        var getQueueAttributesRequest = new GetQueueAttributesRequest(createQueueResponse.QueueUrl, [queueArnAttribute]);
         var getQueueAttributesResponse = await AmazonSqs.GetQueueAttributesAsync(getQueueAttributesRequest, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, getQueueAttributesResponse.HttpStatusCode);

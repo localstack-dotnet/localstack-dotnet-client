@@ -20,7 +20,7 @@ public sealed class RegionRejectionProbeTests : IDisposable
 
     private readonly RegionTestEnvironment _environment = new();
 
-    public static TheoryData<bool> Modes => new() { false, true };
+    public static TheoryData<bool> Modes => [false, true];
 
     public void Dispose() => _environment.Dispose();
 

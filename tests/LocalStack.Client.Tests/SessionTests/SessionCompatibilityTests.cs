@@ -4,7 +4,7 @@ namespace LocalStack.Client.Tests.SessionTests;
 
 public class SessionCompatibilityTests
 {
-    private static readonly string[] ExpectedCalls = { "metadata", "config", "style" };
+    private static readonly string[] ExpectedCalls = ["metadata", "config", "style"];
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -127,7 +127,7 @@ public class SessionCompatibilityTests
 
     private sealed class RecordingReflection : ISessionReflection
     {
-        public List<string> Calls { get; } = new();
+        public List<string> Calls { get; } = [];
         public StyleConfig Config { get; } = new() { Timeout = TimeSpan.FromSeconds(42) };
         public Exception? Failure { get; set; }
         public Type ExpectedType { get; set; } = typeof(MockAmazonServiceClient);

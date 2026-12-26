@@ -132,7 +132,7 @@ public class OptionsBindingCompatibilityTests
         services.AddSingleton<IValidateOptions<SessionOptions>>(new RegionValidator());
         using var provider = services.BuildServiceProvider();
         Assert.Equal("bound", provider.GetRequiredService<IOptionsMonitor<SessionOptions>>().CurrentValue.RegionName);
-        Assert.Equal(new[] { "before:" + new SessionOptions().RegionName, "after:bound", "post:bound" }, observed, StringComparer.Ordinal);
+        Assert.Equal(["before:" + new SessionOptions().RegionName, "after:bound", "post:bound"], observed, StringComparer.Ordinal);
         observed.Clear();
         var error = Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptionsMonitor<SessionOptions>>().Get("other"));
         Assert.Equal("region must be bound", Assert.Single(error.Failures));
@@ -143,7 +143,7 @@ public class OptionsBindingCompatibilityTests
     public void AddLocalStack_Should_Keep_All_Defaults_When_Sections_Are_Missing()
     {
         var services = new ServiceCollection();
-        services.AddLocalStack(Configuration(new Dictionary<string, string?>(StringComparer.Ordinal)));
+        services.AddLocalStack(Configuration([with(StringComparer.Ordinal)]));
         using var provider = services.BuildServiceProvider();
         var parent = provider.GetRequiredService<IOptions<LocalStackOptions>>().Value;
         var session = provider.GetRequiredService<IOptions<SessionOptions>>().Value;
@@ -188,7 +188,7 @@ public class OptionsBindingCompatibilityTests
     {
         var configuration = Configuration(hasChildren
             ? new Dictionary<string, string?>(StringComparer.Ordinal) { ["LocalStack:Session:RegionName"] = "bound", ["LocalStack:Config:UseSsl"] = "true" }
-            : new Dictionary<string, string?>(StringComparer.Ordinal));
+            : [with(StringComparer.Ordinal)]);
         // Characterize the pinned general binder as well as the public registration seam.
         foreach (var originalBinder in new[] { true, false })
         {

@@ -26,13 +26,7 @@ trim_trailing_whitespace = true
 # CI pairs the in-build IDE0055 wall with whitespace and warning-level style formatter passes.
 max_line_length = 150
 
-[*.{xml,config,*proj,nuspec,props,resx,targets,yml,tasks}]
-indent_size = 2
-
-[*.{props,targets,ruleset,config,nuspec,resx,vsixmanifest,vsct}]
-indent_size = 2
-
-[*.json]
+[*.{xml,config,*proj,nuspec,props,resx,targets,yml,tasks,ruleset,vsixmanifest,vsct,json}]
 indent_size = 2
 
 [*.{ps1,psm1}]
@@ -775,12 +769,14 @@ dotnet_diagnostic.S1133.severity = none
 # file compiles for them too. Winner: one source for every target.
 [src/LocalStack.Client/{Config,Session,Clients/InterfaceClientFactory,Enums/AwsServiceEndpointMetadata,Utils/SessionReflection}.cs]
 dotnet_diagnostic.CA1510.severity = none
+
+[src/LocalStack.Client/Clients/InterfaceClientFactory.cs]
 dotnet_diagnostic.IDE0057.severity = none
 
 [src/LocalStack.Client.Extensions/ServiceCollectionExtensions.Registrations.cs]
 dotnet_diagnostic.CA1510.severity = none
 
-# The same winner: before .NET 10 no collection expression can make a ConditionalWeakTable.
+# The same winner: on net472 and netstandard2.0 no collection expression can make a ConditionalWeakTable (CS9174).
 [src/LocalStack.Client/Utils/{RegionEndpointRejection,S3BucketRegion}.cs]
 dotnet_diagnostic.IDE0028.severity = none
 
@@ -821,8 +817,10 @@ dotnet_diagnostic.CA1031.severity = none
 [tests/LocalStack.Client.Tests/SessionTests/SessionLocalStackTests.cs]
 dotnet_diagnostic.CA2263.severity = none
 
-# A published test keeps its form: another Dispose or an asynchronous helper would be another test, and the helper names only
-# the operation codes that have an operand. Winner: the published test.
+# These tests stood in 3.0.0 and keep their form. Winner: the published test.
+# NativeAotTests: MA0042 would give the two live tests of that release another Dispose.
+# ReflectionFreeAssemblyTests: MA0045 would make the test asynchronous. IDE0072 asks for each of the more than 200 operation
+# codes, and the helper names those that have an operand.
 [tests/LocalStack.Client.NativeAot.Tests/NativeAotTests.cs]
 dotnet_diagnostic.MA0042.severity = none
 
@@ -837,4 +835,3 @@ dotnet_diagnostic.CA1031.severity = none
 dotnet_diagnostic.CA1303.severity = none
 dotnet_diagnostic.CA1848.severity = none
 dotnet_diagnostic.CA1873.severity = none
-dotnet_diagnostic.MA0048.severity = none

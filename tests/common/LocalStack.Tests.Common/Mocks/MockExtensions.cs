@@ -18,6 +18,7 @@ public static class MockExtensions
         mock.SetupGet(options => options.AwsAccessKeyId).Returns(awsAccessKeyId);
         mock.SetupGet(options => options.AwsAccessKey).Returns(awsAccessKey);
         mock.SetupGet(options => options.AwsSessionToken).Returns(awsSessionToken);
+        // Null on purpose: a test hands it over to see what the library does with a region that is missing.
         mock.SetupGet(options => options.RegionName).Returns(regionName!);
 
         return (awsAccessKeyId, awsAccessKey, awsSessionToken, regionName);

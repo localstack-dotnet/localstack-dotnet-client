@@ -212,7 +212,7 @@ public sealed class NativeAotTests
         var services = new ServiceCollection();
         services.AddLocalStack(configuration);
         services.AddAwsService<IAmazonS3>();
-        using var provider = services.BuildServiceProvider();
+        await using var provider = services.BuildServiceProvider();
         var s3 = provider.GetRequiredService<IAmazonS3>();
         var bucket = $"native-aot-region-{Guid.NewGuid():N}";
 

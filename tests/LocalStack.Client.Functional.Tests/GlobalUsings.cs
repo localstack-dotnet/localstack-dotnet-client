@@ -45,6 +45,8 @@ global using LocalStack.Client.Functional.Tests.Scenarios.DynamoDb.Entities;
 global using LocalStack.Client.Functional.Tests.Scenarios.SQS.Models;
 global using LocalStack.Client.Functional.Tests.Scenarios.SNS.Models;
 
+global using LocalStack.Tests.Common;
+
 global using Microsoft.Extensions.Logging;
 
 global using Testcontainers.LocalStack;

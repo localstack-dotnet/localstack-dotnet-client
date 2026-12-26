@@ -54,7 +54,7 @@ A Native AOT publish of an application without `AWSSDK.S3` prints that the S3 bu
 
 ## Consumer README and release channels
 
-The [root README](../../README.md) is also the README of both packages. A build copies it into each package project; edit only the root one.
+The [root README](../../README.md) is also the README of both packages.
 
 | Channel | What it gets | From |
 | --- | --- | --- |

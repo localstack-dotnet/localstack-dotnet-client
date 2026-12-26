@@ -15,8 +15,8 @@ using Amazon.SimpleNotificationService.Model;
 using LocalStack.Client;
 using LocalStack.Client.Contracts;
 using LocalStack.Client.Extensions;
-using LocalStack.Client.Functional.Tests.Fixtures;
 using LocalStack.Client.Options;
+using LocalStack.Tests.Common;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 

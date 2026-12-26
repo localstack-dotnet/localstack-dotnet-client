@@ -4,6 +4,7 @@ using Amazon.SQS;
 using Amazon.SQS.Model;
 using LocalStack.Client.Contracts;
 using LocalStack.Client.Extensions;
+using LocalStack.Tests.Common;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -12,6 +13,9 @@ if (RuntimeFeature.IsDynamicCodeSupported)
     Console.Error.WriteLine("Expected a Native AOT executable.");
     return 1;
 }
+
+// Before anything of the AWS SDK, because the SDK keeps what it once read.
+using var environment = new TestProcessEnvironment();
 
 var configuration = new ConfigurationBuilder()
     .SetBasePath(AppContext.BaseDirectory)
@@ -55,6 +59,7 @@ if (!((AmazonS3Config)s3.Config).ForcePathStyle || serviceId != "SQS" || sqs.Con
 
 if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("LOCALSTACK_NATIVE_AOT_HOST")))
 {
+    EmulatorEgressGuard.Allow(new Uri("http://localhost:4566"));
     await s3.ListBucketsAsync();
     await sqs.ListQueuesAsync(new ListQueuesRequest());
 }

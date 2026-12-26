@@ -24,4 +24,15 @@
     <ProjectReference Include="../../src/LocalStack.Client.Extensions/LocalStack.Client.Extensions.csproj" />
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The source and not the project, which brings Moq: no mock works under Native AOT. -->
+    <Compile Include="../common/LocalStack.Tests.Common/EgressBlockedException.cs" Link="Environment/EgressBlockedException.cs" />
+    <Compile Include="../common/LocalStack.Tests.Common/EmulatorEgressGuard.cs" Link="Environment/EmulatorEgressGuard.cs" />
+    <Compile Include="../common/LocalStack.Tests.Common/ProcessEnvironmentScope.cs" Link="Environment/ProcessEnvironmentScope.cs" />
+    <Compile Include="../common/LocalStack.Tests.Common/TestProcessEnvironment.cs" Link="Environment/TestProcessEnvironment.cs" />
+    <Using Include="System" />
+    <Using Include="System.Collections.Generic" />
+    <Using Include="Amazon.Runtime" />
+    <Using Include="Amazon.Runtime.Internal" />
+  </ItemGroup>
 </Project>

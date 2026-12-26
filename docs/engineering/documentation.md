@@ -86,8 +86,7 @@ Git and GitHub, then deleted when the follow-up ships or a newer handoff superse
 `README.md` and `CHANGELOG.md` speak to people using the packages.
 
 - A change that alters what a consumer sees updates the README section that describes it, in the same
-  pull request. Both packages ship the README: the copies in `src/LocalStack.Client/` and
-  `src/LocalStack.Client.Extensions/` stay byte for byte equal to the one at the root.
+  pull request. Both packages ship the README of the root.
 - `CHANGELOG.md` gets an entry under "Unreleased" for every user-facing change, in the same pull
   request. A released section is the delta from the previous published package: it states the
   status quo a consumer upgrading from that package meets, never the order of intermediate commits

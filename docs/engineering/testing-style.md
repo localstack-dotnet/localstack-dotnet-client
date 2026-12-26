@@ -195,17 +195,16 @@ did not put there. No request of a test may reach AWS. No test, and no developer
 exports anything to make that true; the only exception is the LocalStack token, which activates the
 current image.
 
-- **One environment policy.** `ProcessEnvironmentScope` in `tests/common/` is the only place that changes the
-  process environment of an offline test. As a fixture of each offline test project it clears every variable
-  that can choose an endpoint, a region, a profile or credentials, pins the SDK's profile files to empty ones,
-  and restores everything at the end. A test that sets such a variable uses a scope of its own, which also
-  switches the EC2 metadata service off. A variable that can steer a client at the developer's account belongs
-  there.
+- **One environment policy.** `TestProcessEnvironment` in `tests/common/` is the assembly fixture of every test
+  project, the Native AOT one included, and the package consumer creates it in its first lines. It clears every variable that begins with `AWS_`, switches the EC2 metadata
+  service off, pins the SDK's profile files to empty ones, skips the credential store of the SDK on Windows, and
+  puts the developer's variables back at the end. A test that sets such a variable uses a `ProcessEnvironmentScope`
+  of its own.
 - **The host's own environment is scrubbed first.** A child process inherits whatever is not set, so a
   test that starts one builds the child's environment and names what it passes. It prints names, never
   values.
 - **The boundary is checked, not assumed.** `EmulatorEgressGuard` stands in the pipeline of every AWS SDK
-  client of the functional tests and the probes. Just before the request leaves, it rejects a target that is
+  client of these test projects and of the probe. Just before the request leaves, it rejects a target that is
   neither a loopback host nor a registered emulator, unless the client sends it through a registered
   emulator as proxy, and it switches redirects off. An offline test stops the signed request in
   `RequestCapture`, so nothing is sent.

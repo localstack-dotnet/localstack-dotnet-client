@@ -3,6 +3,7 @@
 namespace LocalStack.Build;
 
 [TaskName("nuget-pack")]
+[IsDependentOn(typeof(CheckCatalogTask))]
 #pragma warning disable CA1515 // Cake Frosting discovers tasks using Assembly.GetExportedTypes().
 public sealed class NugetPackTask : FrostingTask<BuildContext>
 #pragma warning restore CA1515

@@ -61,8 +61,8 @@ internal sealed class ProjectEvaluator(ICakeEnvironment environment)
 
         var startInfo = new ProcessStartInfo(dotnet)
         {
+            // Only one redirected output: with two, the build waits for ever when MSBuild fills the one that nobody reads yet.
             RedirectStandardOutput = true,
-            RedirectStandardError = true,
             UseShellExecute = false,
             CreateNoWindow = true,
         };
@@ -76,11 +76,10 @@ internal sealed class ProjectEvaluator(ICakeEnvironment environment)
 
         using Process process = Process.Start(startInfo) ?? throw new InvalidOperationException($"Could not start '{dotnet} msbuild'.");
         string output = process.StandardOutput.ReadToEnd();
-        string error = process.StandardError.ReadToEnd();
         process.WaitForExit();
 
         return process.ExitCode == 0
             ? output
-            : throw new InvalidOperationException($"'dotnet msbuild {project}' exited with code {process.ExitCode}: {output}{error}");
+            : throw new InvalidOperationException($"'dotnet msbuild {project}' exited with code {process.ExitCode}: {output}");
     }
 }

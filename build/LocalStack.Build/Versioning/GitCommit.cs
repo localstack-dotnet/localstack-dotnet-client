@@ -19,7 +19,6 @@ internal sealed class GitCommit(ICakeContext context)
             var startInfo = new ProcessStartInfo("git", "rev-parse --short HEAD")
             {
                 RedirectStandardOutput = true,
-                RedirectStandardError = true,
                 UseShellExecute = false,
                 CreateNoWindow = true,
             };

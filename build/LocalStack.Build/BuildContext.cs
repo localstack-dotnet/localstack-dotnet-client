@@ -195,6 +195,9 @@ public sealed class BuildContext : FrostingContext
         return string.Join(", ", frameworks);
     }
 
+    /// <summary>Returns the version that the project of a package declares, without the one of this run.</summary>
+    internal string GetDeclaredVersion(string packageId) => _projects.GetProperty(PackageIdProjMap[packageId], "Version");
+
     private string CreateDevelopmentVersion(string versionProperty)
     {
         ValidateArgument("default-branch", DefaultBranch);

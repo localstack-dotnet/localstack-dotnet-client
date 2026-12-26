@@ -65,12 +65,11 @@ public class Session : IConfigurableSession
         }
 
         ClientEndpoint endpoint = ClientEndpoint.Find(_config, options, factory.ServiceId);
-        var endpointPolicy = new EndpointPolicy(endpoint, options.UseSsl, useServiceUrl, _sessionOptions.RegionName);
         var credentials = new SessionAWSCredentials(_sessionOptions.AwsAccessKeyId, _sessionOptions.AwsAccessKey, _sessionOptions.AwsSessionToken);
 
         ClientConfig clientConfig = factory.CreateConfig();
         factory.ForcePathStyle(clientConfig);
-        endpointPolicy.Apply(clientConfig, factory);
+        new EndpointPolicy(endpoint, options.UseSsl, useServiceUrl, _sessionOptions.RegionName).Apply(clientConfig, factory);
 
         if (configureClient is not null)
         {

@@ -7,571 +7,571 @@ namespace LocalStack.Client.Enums;
 
 public partial class AwsServiceEndpointMetadata
 {
-    /// <summary>API Gateway, <c>aws apigateway</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>API Gateway, CLI name <c>apigateway</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata ApiGateway =
         new("API Gateway", "apigateway", AwsService.ApiGateway, AwsServiceLifecycle.Active);
-    /// <summary>ApiGatewayV2, <c>aws apigatewayv2</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>ApiGatewayV2, CLI name <c>apigatewayv2</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata ApiGatewayV2 =
         new("ApiGatewayV2", "apigatewayv2", AwsService.ApiGatewayV2, AwsServiceLifecycle.Active);
-    /// <summary>Kinesis, <c>aws kinesis</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Kinesis, CLI name <c>kinesis</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Kinesis =
         new("Kinesis", "kinesis", AwsService.Kinesis, AwsServiceLifecycle.Active);
-    /// <summary>DynamoDB, <c>aws dynamodb</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>DynamoDB, CLI name <c>dynamodb</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata DynamoDb =
         new("DynamoDB", "dynamodb", AwsService.DynamoDb, AwsServiceLifecycle.Active);
-    /// <summary>DynamoDB Streams, <c>aws dynamodbstreams</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>DynamoDB Streams, CLI name <c>dynamodbstreams</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata DynamoDbStreams =
         new("DynamoDB Streams", "dynamodbstreams", AwsService.DynamoDbStreams, AwsServiceLifecycle.Active);
-    /// <summary>Elasticsearch Service, <c>aws es</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>Elasticsearch Service, CLI name <c>es</c>. Listed by LocalStack.</summary>
     public static readonly AwsServiceEndpointMetadata ElasticSearch =
         new("Elasticsearch Service", "es", AwsService.ElasticSearch, AwsServiceLifecycle.Active);
-    /// <summary>OpenSearch, <c>aws opensearch</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>OpenSearch, CLI name <c>opensearch</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata OpenSearch =
         new("OpenSearch", "opensearch", AwsService.OpenSearch, AwsServiceLifecycle.Active);
-    /// <summary>S3, <c>aws s3</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>S3, CLI name <c>s3</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata S3 =
         new("S3", "s3", AwsService.S3, AwsServiceLifecycle.Active);
-    /// <summary>Firehose, <c>aws firehose</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Firehose, CLI name <c>firehose</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Firehose =
         new("Firehose", "firehose", AwsService.Firehose, AwsServiceLifecycle.Active);
-    /// <summary>Lambda, <c>aws lambda</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Lambda, CLI name <c>lambda</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Lambda =
         new("Lambda", "lambda", AwsService.Lambda, AwsServiceLifecycle.Active);
-    /// <summary>SNS, <c>aws sns</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>SNS, CLI name <c>sns</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Sns =
         new("SNS", "sns", AwsService.Sns, AwsServiceLifecycle.Active);
-    /// <summary>SQS, <c>aws sqs</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>SQS, CLI name <c>sqs</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Sqs =
         new("SQS", "sqs", AwsService.Sqs, AwsServiceLifecycle.Active);
-    /// <summary>Redshift, <c>aws redshift</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Redshift, CLI name <c>redshift</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Redshift =
         new("Redshift", "redshift", AwsService.Redshift, AwsServiceLifecycle.Active);
-    /// <summary>Redshift Data, <c>aws redshift-data</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Redshift Data, CLI name <c>redshift-data</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata RedshiftData =
         new("Redshift Data", "redshift-data", AwsService.RedshiftData, AwsServiceLifecycle.Active);
-    /// <summary>ES, <c>aws es</c> in the AWS CLI. No emulator lists it. The current AWS SDK for .NET has no client for it.</summary>
+    /// <summary>ES, CLI name <c>es</c>. Neither LocalStack nor Floci lists it. The current AWS SDK for .NET has no client for it.</summary>
     public static readonly AwsServiceEndpointMetadata Es =
         new("ES", "es", AwsService.Es, AwsServiceLifecycle.RemovedFromAwsSdk);
-    /// <summary>SES, <c>aws ses</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>SES, CLI name <c>ses</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Ses =
         new("SES", "ses", AwsService.Ses, AwsServiceLifecycle.Active);
-    /// <summary>SESv2, <c>aws sesv2</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>SESv2, CLI name <c>sesv2</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Sesv2 =
         new("SESv2", "sesv2", AwsService.Sesv2, AwsServiceLifecycle.Active);
-    /// <summary>Route 53, <c>aws route53</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Route 53, CLI name <c>route53</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Route53 =
         new("Route 53", "route53", AwsService.Route53, AwsServiceLifecycle.Active);
-    /// <summary>Route53Resolver, <c>aws route53resolver</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Route53Resolver, CLI name <c>route53resolver</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Route53Resolver =
         new("Route53Resolver", "route53resolver", AwsService.Route53Resolver, AwsServiceLifecycle.Active);
-    /// <summary>Route 53 Domains, <c>aws route53domains</c> in the AWS CLI. No emulator lists it.</summary>
+    /// <summary>Route 53 Domains, CLI name <c>route53domains</c>. Neither LocalStack nor Floci lists it.</summary>
     public static readonly AwsServiceEndpointMetadata Route53Domains =
         new("Route 53 Domains", "route53domains", AwsService.Route53Domains, AwsServiceLifecycle.Active);
-    /// <summary>CloudFormation, <c>aws cloudformation</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>CloudFormation, CLI name <c>cloudformation</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata CloudFormation =
         new("CloudFormation", "cloudformation", AwsService.CloudFormation, AwsServiceLifecycle.Active);
-    /// <summary>CloudWatch, <c>aws cloudwatch</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>CloudWatch, CLI name <c>cloudwatch</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata CloudWatch =
         new("CloudWatch", "cloudwatch", AwsService.CloudWatch, AwsServiceLifecycle.Active);
-    /// <summary>SSM, <c>aws ssm</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>SSM, CLI name <c>ssm</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Ssm =
         new("SSM", "ssm", AwsService.Ssm, AwsServiceLifecycle.Active);
-    /// <summary>Secrets Manager, <c>aws secretsmanager</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Secrets Manager, CLI name <c>secretsmanager</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata SecretsManager =
         new("Secrets Manager", "secretsmanager", AwsService.SecretsManager, AwsServiceLifecycle.Active);
-    /// <summary>SFN, <c>aws stepfunctions</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>SFN, CLI name <c>stepfunctions</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata StepFunctions =
         new("SFN", "stepfunctions", AwsService.StepFunctions, AwsServiceLifecycle.Active);
-    /// <summary>CloudWatch Logs, <c>aws logs</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>CloudWatch Logs, CLI name <c>logs</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Logs =
         new("CloudWatch Logs", "logs", AwsService.Logs, AwsServiceLifecycle.Active);
-    /// <summary>CloudWatch Events, <c>aws events</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>CloudWatch Events, CLI name <c>events</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Events =
         new("CloudWatch Events", "events", AwsService.Events, AwsServiceLifecycle.Active);
-    /// <summary>Elastic Load Balancing, <c>aws elb</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Elastic Load Balancing, CLI name <c>elb</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Elb =
         new("Elastic Load Balancing", "elb", AwsService.Elb, AwsServiceLifecycle.Active);
-    /// <summary>IoT, <c>aws iot</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>IoT, CLI name <c>iot</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Iot =
         new("IoT", "iot", AwsService.Iot, AwsServiceLifecycle.Active);
-    /// <summary>IoTAnalytics, <c>aws iotanalytics</c> in the AWS CLI. No emulator lists it. The current AWS SDK for .NET has no client for it.</summary>
+    /// <summary>IoTAnalytics, CLI name <c>iotanalytics</c>. Neither LocalStack nor Floci lists it. The current AWS SDK for .NET has no client for it.</summary>
     public static readonly AwsServiceEndpointMetadata IoTAnalytics =
         new("IoTAnalytics", "iotanalytics", AwsService.IoTAnalytics, AwsServiceLifecycle.RemovedFromAwsSdk);
-    /// <summary>IoT Events, <c>aws iotevents</c> in the AWS CLI. No emulator lists it. The current AWS SDK for .NET has no client for it.</summary>
+    /// <summary>IoT Events, CLI name <c>iotevents</c>. Neither LocalStack nor Floci lists it. The current AWS SDK for .NET has no client for it.</summary>
     public static readonly AwsServiceEndpointMetadata IoTEvents =
         new("IoT Events", "iotevents", AwsService.IoTEvents, AwsServiceLifecycle.RemovedFromAwsSdk);
-    /// <summary>IoT Events Data, <c>aws iotevents-data</c> in the AWS CLI. No emulator lists it. The current AWS SDK for .NET has no client for it.</summary>
+    /// <summary>IoT Events Data, CLI name <c>iotevents-data</c>. Neither LocalStack nor Floci lists it. The current AWS SDK for .NET has no client for it.</summary>
     public static readonly AwsServiceEndpointMetadata IoTEventsData =
         new("IoT Events Data", "iotevents-data", AwsService.IoTEventsData, AwsServiceLifecycle.RemovedFromAwsSdk);
-    /// <summary>IoT Wireless, <c>aws iotwireless</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>IoT Wireless, CLI name <c>iotwireless</c>. Listed by LocalStack.</summary>
     public static readonly AwsServiceEndpointMetadata IoTWireless =
         new("IoT Wireless", "iotwireless", AwsService.IoTWireless, AwsServiceLifecycle.Active);
-    /// <summary>IoT Data Plane, <c>aws iot-data</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>IoT Data Plane, CLI name <c>iot-data</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata IoTDataPlane =
         new("IoT Data Plane", "iot-data", AwsService.IoTDataPlane, AwsServiceLifecycle.Active);
-    /// <summary>IoT Jobs Data Plane, <c>aws iot-jobs-data</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>IoT Jobs Data Plane, CLI name <c>iot-jobs-data</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata IoTJobsDataPlane =
         new("IoT Jobs Data Plane", "iot-jobs-data", AwsService.IoTJobsDataPlane, AwsServiceLifecycle.Active);
-    /// <summary>Cognito Identity Provider, <c>aws cognito-idp</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Cognito Identity Provider, CLI name <c>cognito-idp</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata CognitoIdp =
         new("Cognito Identity Provider", "cognito-idp", AwsService.CognitoIdp, AwsServiceLifecycle.Active);
-    /// <summary>Cognito Identity, <c>aws cognito-identity</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Cognito Identity, CLI name <c>cognito-identity</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata CognitoIdentity =
         new("Cognito Identity", "cognito-identity", AwsService.CognitoIdentity, AwsServiceLifecycle.Active);
-    /// <summary>STS, <c>aws sts</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>STS, CLI name <c>sts</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Sts =
         new("STS", "sts", AwsService.Sts, AwsServiceLifecycle.Active);
-    /// <summary>IAM, <c>aws iam</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>IAM, CLI name <c>iam</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Iam =
         new("IAM", "iam", AwsService.Iam, AwsServiceLifecycle.Active);
-    /// <summary>RDS, <c>aws rds</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>RDS, CLI name <c>rds</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Rds =
         new("RDS", "rds", AwsService.Rds, AwsServiceLifecycle.Active);
-    /// <summary>RDS Data, <c>aws rds-data</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>RDS Data, CLI name <c>rds-data</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata RdsData =
         new("RDS Data", "rds-data", AwsService.RdsData, AwsServiceLifecycle.Active);
-    /// <summary>CloudSearch, <c>aws cloudsearch</c> in the AWS CLI. No emulator lists it.</summary>
+    /// <summary>CloudSearch, CLI name <c>cloudsearch</c>. Neither LocalStack nor Floci lists it.</summary>
     public static readonly AwsServiceEndpointMetadata CloudSearch =
         new("CloudSearch", "cloudsearch", AwsService.CloudSearch, AwsServiceLifecycle.Active);
-    /// <summary>SWF, <c>aws swf</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>SWF, CLI name <c>swf</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Swf =
         new("SWF", "swf", AwsService.Swf, AwsServiceLifecycle.Active);
-    /// <summary>EC2, <c>aws ec2</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>EC2, CLI name <c>ec2</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Ec2 =
         new("EC2", "ec2", AwsService.Ec2, AwsServiceLifecycle.Active);
-    /// <summary>ElastiCache, <c>aws elasticache</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>ElastiCache, CLI name <c>elasticache</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata ElastiCache =
         new("ElastiCache", "elasticache", AwsService.ElastiCache, AwsServiceLifecycle.Active);
-    /// <summary>KMS, <c>aws kms</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>KMS, CLI name <c>kms</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Kms =
         new("KMS", "kms", AwsService.Kms, AwsServiceLifecycle.Active);
-    /// <summary>EMR, <c>aws emr</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>EMR, CLI name <c>emr</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Emr =
         new("EMR", "emr", AwsService.Emr, AwsServiceLifecycle.Active);
-    /// <summary>ECS, <c>aws ecs</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>ECS, CLI name <c>ecs</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Ecs =
         new("ECS", "ecs", AwsService.Ecs, AwsServiceLifecycle.Active);
-    /// <summary>EKS, <c>aws eks</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>EKS, CLI name <c>eks</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Eks =
         new("EKS", "eks", AwsService.Eks, AwsServiceLifecycle.Active);
-    /// <summary>XRay, <c>aws xray</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>XRay, CLI name <c>xray</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata XRay =
         new("XRay", "xray", AwsService.XRay, AwsServiceLifecycle.Active);
-    /// <summary>Elastic Beanstalk, <c>aws elasticbeanstalk</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Elastic Beanstalk, CLI name <c>elasticbeanstalk</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata ElasticBeanstalk =
         new("Elastic Beanstalk", "elasticbeanstalk", AwsService.ElasticBeanstalk, AwsServiceLifecycle.Active);
-    /// <summary>AppSync, <c>aws appsync</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>AppSync, CLI name <c>appsync</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata AppSync =
         new("AppSync", "appsync", AwsService.AppSync, AwsServiceLifecycle.Active);
-    /// <summary>CloudFront, <c>aws cloudfront</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>CloudFront, CLI name <c>cloudfront</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata CloudFront =
         new("CloudFront", "cloudfront", AwsService.CloudFront, AwsServiceLifecycle.Active);
-    /// <summary>Athena, <c>aws athena</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Athena, CLI name <c>athena</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Athena =
         new("Athena", "athena", AwsService.Athena, AwsServiceLifecycle.Active);
-    /// <summary>Glue, <c>aws glue</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Glue, CLI name <c>glue</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Glue =
         new("Glue", "glue", AwsService.Glue, AwsServiceLifecycle.Active);
-    /// <summary>SageMaker, <c>aws sagemaker</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>SageMaker, CLI name <c>sagemaker</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata SageMaker =
         new("SageMaker", "sagemaker", AwsService.SageMaker, AwsServiceLifecycle.Active);
-    /// <summary>SageMaker Runtime, <c>aws sagemaker-runtime</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>SageMaker Runtime, CLI name <c>sagemaker-runtime</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata SageMakerRuntime =
         new("SageMaker Runtime", "sagemaker-runtime", AwsService.SageMakerRuntime, AwsServiceLifecycle.Active);
-    /// <summary>ECR, <c>aws ecr</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>ECR, CLI name <c>ecr</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Ecr =
         new("ECR", "ecr", AwsService.Ecr, AwsServiceLifecycle.Active);
-    /// <summary>QLDB, <c>aws qldb</c> in the AWS CLI. No emulator lists it. The current AWS SDK for .NET has no client for it.</summary>
+    /// <summary>QLDB, CLI name <c>qldb</c>. Neither LocalStack nor Floci lists it. The current AWS SDK for .NET has no client for it.</summary>
     public static readonly AwsServiceEndpointMetadata Qldb =
         new("QLDB", "qldb", AwsService.Qldb, AwsServiceLifecycle.RemovedFromAwsSdk);
-    /// <summary>QLDB Session, <c>aws qldb-session</c> in the AWS CLI. No emulator lists it. The current AWS SDK for .NET has no client for it.</summary>
+    /// <summary>QLDB Session, CLI name <c>qldb-session</c>. Neither LocalStack nor Floci lists it. The current AWS SDK for .NET has no client for it.</summary>
     public static readonly AwsServiceEndpointMetadata QldbSession =
         new("QLDB Session", "qldb-session", AwsService.QldbSession, AwsServiceLifecycle.RemovedFromAwsSdk);
-    /// <summary>CloudTrail, <c>aws cloudtrail</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>CloudTrail, CLI name <c>cloudtrail</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata CloudTrail =
         new("CloudTrail", "cloudtrail", AwsService.CloudTrail, AwsServiceLifecycle.Active);
-    /// <summary>Glacier, <c>aws glacier</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>Glacier, CLI name <c>glacier</c>. Listed by LocalStack.</summary>
     public static readonly AwsServiceEndpointMetadata Glacier =
         new("Glacier", "glacier", AwsService.Glacier, AwsServiceLifecycle.Active);
-    /// <summary>Batch, <c>aws batch</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Batch, CLI name <c>batch</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Batch =
         new("Batch", "batch", AwsService.Batch, AwsServiceLifecycle.Active);
-    /// <summary>Organizations, <c>aws organizations</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Organizations, CLI name <c>organizations</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Organizations =
         new("Organizations", "organizations", AwsService.Organizations, AwsServiceLifecycle.Active);
-    /// <summary>Auto Scaling, <c>aws autoscaling</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Auto Scaling, CLI name <c>autoscaling</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata AutoScaling =
         new("Auto Scaling", "autoscaling", AwsService.AutoScaling, AwsServiceLifecycle.Active);
-    /// <summary>MediaStore, <c>aws mediastore</c> in the AWS CLI. No emulator lists it.</summary>
+    /// <summary>MediaStore, CLI name <c>mediastore</c>. Neither LocalStack nor Floci lists it.</summary>
     public static readonly AwsServiceEndpointMetadata MediaStore =
         new("MediaStore", "mediastore", AwsService.MediaStore, AwsServiceLifecycle.Active);
-    /// <summary>MediaStore Data, <c>aws mediastore-data</c> in the AWS CLI. No emulator lists it.</summary>
+    /// <summary>MediaStore Data, CLI name <c>mediastore-data</c>. Neither LocalStack nor Floci lists it.</summary>
     public static readonly AwsServiceEndpointMetadata MediaStoreData =
         new("MediaStore Data", "mediastore-data", AwsService.MediaStoreData, AwsServiceLifecycle.Active);
-    /// <summary>Transfer, <c>aws transfer</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Transfer, CLI name <c>transfer</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Transfer =
         new("Transfer", "transfer", AwsService.Transfer, AwsServiceLifecycle.Active);
-    /// <summary>ACM, <c>aws acm</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>ACM, CLI name <c>acm</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Acm =
         new("ACM", "acm", AwsService.Acm, AwsServiceLifecycle.Active);
-    /// <summary>CodeCommit, <c>aws codecommit</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>CodeCommit, CLI name <c>codecommit</c>. Listed by LocalStack.</summary>
     public static readonly AwsServiceEndpointMetadata CodeCommit =
         new("CodeCommit", "codecommit", AwsService.CodeCommit, AwsServiceLifecycle.Active);
-    /// <summary>Kinesis Analytics, <c>aws kinesisanalytics</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>Kinesis Analytics, CLI name <c>kinesisanalytics</c>. Listed by LocalStack.</summary>
     public static readonly AwsServiceEndpointMetadata KinesisAnalytics =
         new("Kinesis Analytics", "kinesisanalytics", AwsService.KinesisAnalytics, AwsServiceLifecycle.Active);
-    /// <summary>Kinesis Analytics V2, <c>aws kinesisanalyticsv2</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Kinesis Analytics V2, CLI name <c>kinesisanalyticsv2</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata KinesisAnalyticsV2 =
         new("Kinesis Analytics V2", "kinesisanalyticsv2", AwsService.KinesisAnalyticsV2, AwsServiceLifecycle.Active);
-    /// <summary>Amplify, <c>aws amplify</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>Amplify, CLI name <c>amplify</c>. Listed by LocalStack.</summary>
     public static readonly AwsServiceEndpointMetadata Amplify =
         new("Amplify", "amplify", AwsService.Amplify, AwsServiceLifecycle.Active);
-    /// <summary>Application Auto Scaling, <c>aws application-autoscaling</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Application Auto Scaling, CLI name <c>application-autoscaling</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata ApplicationAutoscaling =
         new("Application Auto Scaling", "application-autoscaling", AwsService.ApplicationAutoscaling, AwsServiceLifecycle.Active);
-    /// <summary>Kafka, <c>aws kafka</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Kafka, CLI name <c>kafka</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Kafka =
         new("Kafka", "kafka", AwsService.Kafka, AwsServiceLifecycle.Active);
-    /// <summary>ApiGatewayManagementApi, <c>aws apigatewaymanagementapi</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>ApiGatewayManagementApi, CLI name <c>apigatewaymanagementapi</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata ApiGatewayManagementApi =
         new("ApiGatewayManagementApi", "apigatewaymanagementapi", AwsService.ApiGatewayManagementApi, AwsServiceLifecycle.Active);
-    /// <summary>Timestream Query, <c>aws timestream-query</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>Timestream Query, CLI name <c>timestream-query</c>. Listed by LocalStack.</summary>
     public static readonly AwsServiceEndpointMetadata TimeStreamQuery =
         new("Timestream Query", "timestream-query", AwsService.TimeStreamQuery, AwsServiceLifecycle.Active);
-    /// <summary>Timestream Write, <c>aws timestream-write</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>Timestream Write, CLI name <c>timestream-write</c>. Listed by LocalStack.</summary>
     public static readonly AwsServiceEndpointMetadata TimeStreamWrite =
         new("Timestream Write", "timestream-write", AwsService.TimeStreamWrite, AwsServiceLifecycle.Active);
-    /// <summary>S3 Control, <c>aws s3control</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>S3 Control, CLI name <c>s3control</c>. Listed by LocalStack.</summary>
     public static readonly AwsServiceEndpointMetadata S3Control =
         new("S3 Control", "s3control", AwsService.S3Control, AwsServiceLifecycle.Active);
-    /// <summary>Elastic Load Balancing v2, <c>aws elbv2</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Elastic Load Balancing v2, CLI name <c>elbv2</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata ElbV2 =
         new("Elastic Load Balancing v2", "elbv2", AwsService.ElbV2, AwsServiceLifecycle.Active);
-    /// <summary>Support, <c>aws support</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>Support, CLI name <c>support</c>. Listed by LocalStack.</summary>
     public static readonly AwsServiceEndpointMetadata Support =
         new("Support", "support", AwsService.Support, AwsServiceLifecycle.Active);
-    /// <summary>Neptune, <c>aws neptune</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Neptune, CLI name <c>neptune</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Neptune =
         new("Neptune", "neptune", AwsService.Neptune, AwsServiceLifecycle.Active);
-    /// <summary>DocDB, <c>aws docdb</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>DocDB, CLI name <c>docdb</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata DocDb =
         new("DocDB", "docdb", AwsService.DocDb, AwsServiceLifecycle.Active);
-    /// <summary>ServiceDiscovery, <c>aws servicediscovery</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>ServiceDiscovery, CLI name <c>servicediscovery</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata ServiceDiscovery =
         new("ServiceDiscovery", "servicediscovery", AwsService.ServiceDiscovery, AwsServiceLifecycle.Active);
-    /// <summary>ServerlessApplicationRepository, <c>aws serverlessrepo</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>ServerlessApplicationRepository, CLI name <c>serverlessrepo</c>. Listed by LocalStack.</summary>
     public static readonly AwsServiceEndpointMetadata ServerlessApplicationRepository =
         new("ServerlessApplicationRepository", "serverlessrepo", AwsService.ServerlessApplicationRepository, AwsServiceLifecycle.Active);
-    /// <summary>AppConfig, <c>aws appconfig</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>AppConfig, CLI name <c>appconfig</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata AppConfig =
         new("AppConfig", "appconfig", AwsService.AppConfig, AwsServiceLifecycle.Active);
-    /// <summary>Cost Explorer, <c>aws ce</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Cost Explorer, CLI name <c>ce</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata CostExplorer =
         new("Cost Explorer", "ce", AwsService.CostExplorer, AwsServiceLifecycle.Active);
-    /// <summary>MediaConvert, <c>aws mediaconvert</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>MediaConvert, CLI name <c>mediaconvert</c>. Listed by LocalStack.</summary>
     public static readonly AwsServiceEndpointMetadata MediaConvert =
         new("MediaConvert", "mediaconvert", AwsService.MediaConvert, AwsServiceLifecycle.Active);
-    /// <summary>Resource Groups Tagging API, <c>aws resourcegroupstaggingapi</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Resource Groups Tagging API, CLI name <c>resourcegroupstaggingapi</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata ResourceGroupsTaggingApi =
         new("Resource Groups Tagging API", "resourcegroupstaggingapi", AwsService.ResourceGroupsTaggingApi, AwsServiceLifecycle.Active);
-    /// <summary>Resource Groups, <c>aws resource-groups</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Resource Groups, CLI name <c>resource-groups</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata ResourceGroups =
         new("Resource Groups", "resource-groups", AwsService.ResourceGroups, AwsServiceLifecycle.Active);
-    /// <summary>EFS, <c>aws efs</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>EFS, CLI name <c>efs</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Efs =
         new("EFS", "efs", AwsService.Efs, AwsServiceLifecycle.Active);
-    /// <summary>Backup, <c>aws backup</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Backup, CLI name <c>backup</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Backup =
         new("Backup", "backup", AwsService.Backup, AwsServiceLifecycle.Active);
-    /// <summary>LakeFormation, <c>aws lakeformation</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>LakeFormation, CLI name <c>lakeformation</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata LakeFormation =
         new("LakeFormation", "lakeformation", AwsService.LakeFormation, AwsServiceLifecycle.Active);
-    /// <summary>WAF, <c>aws waf</c> in the AWS CLI. No emulator lists it.</summary>
+    /// <summary>WAF, CLI name <c>waf</c>. Neither LocalStack nor Floci lists it.</summary>
     public static readonly AwsServiceEndpointMetadata Waf =
         new("WAF", "waf", AwsService.Waf, AwsServiceLifecycle.Active);
-    /// <summary>WAFV2, <c>aws wafv2</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>WAFV2, CLI name <c>wafv2</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata WafV2 =
         new("WAFV2", "wafv2", AwsService.WafV2, AwsServiceLifecycle.Active);
-    /// <summary>Config Service, <c>aws config</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Config Service, CLI name <c>config</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata ConfigService =
         new("Config Service", "config", AwsService.ConfigService, AwsServiceLifecycle.Active);
-    /// <summary>MWAA, <c>aws mwaa</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>MWAA, CLI name <c>mwaa</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Mwaa =
         new("MWAA", "mwaa", AwsService.Mwaa, AwsServiceLifecycle.Active);
-    /// <summary>EventBridge, <c>aws events</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>EventBridge, CLI name <c>events</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata EventBridge =
         new("EventBridge", "events", AwsService.EventBridge, AwsServiceLifecycle.Active);
-    /// <summary>fis, <c>aws fis</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>fis, CLI name <c>fis</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Fis =
         new("fis", "fis", AwsService.Fis, AwsServiceLifecycle.Active);
-    /// <summary>Marketplace Metering, <c>aws meteringmarketplace</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Marketplace Metering, CLI name <c>meteringmarketplace</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata MarketplaceMetering =
         new("Marketplace Metering", "meteringmarketplace", AwsService.MarketplaceMetering, AwsServiceLifecycle.Active);
-    /// <summary>Transcribe, <c>aws transcribe</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Transcribe, CLI name <c>transcribe</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Transcribe =
         new("Transcribe", "transcribe", AwsService.Transcribe, AwsServiceLifecycle.Active);
-    /// <summary>mq, <c>aws mq</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>mq, CLI name <c>mq</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Mq =
         new("mq", "mq", AwsService.Mq, AwsServiceLifecycle.Active);
-    /// <summary>EMR Serverless, <c>aws emr-serverless</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>EMR Serverless, CLI name <c>emr-serverless</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata EmrServerless =
         new("EMR Serverless", "emr-serverless", AwsService.EmrServerless, AwsServiceLifecycle.Active);
-    /// <summary>Appflow, <c>aws appflow</c> in the AWS CLI. No emulator lists it.</summary>
+    /// <summary>Appflow, CLI name <c>appflow</c>. Neither LocalStack nor Floci lists it.</summary>
     public static readonly AwsServiceEndpointMetadata Appflow =
         new("Appflow", "appflow", AwsService.Appflow, AwsServiceLifecycle.Active);
-    /// <summary>Keyspaces, <c>aws keyspaces</c> in the AWS CLI. No emulator lists it.</summary>
+    /// <summary>Keyspaces, CLI name <c>keyspaces</c>. Neither LocalStack nor Floci lists it.</summary>
     public static readonly AwsServiceEndpointMetadata Keyspaces =
         new("Keyspaces", "keyspaces", AwsService.Keyspaces, AwsServiceLifecycle.Active);
-    /// <summary>Scheduler, <c>aws scheduler</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Scheduler, CLI name <c>scheduler</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Scheduler =
         new("Scheduler", "scheduler", AwsService.Scheduler, AwsServiceLifecycle.Active);
-    /// <summary>RAM, <c>aws ram</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>RAM, CLI name <c>ram</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Ram =
         new("RAM", "ram", AwsService.Ram, AwsServiceLifecycle.Active);
-    /// <summary>AppConfigData, <c>aws appconfigdata</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>AppConfigData, CLI name <c>appconfigdata</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata AppConfigData =
         new("AppConfigData", "appconfigdata", AwsService.AppConfigData, AwsServiceLifecycle.Active);
-    /// <summary>Pinpoint, <c>aws pinpoint</c> in the AWS CLI. No emulator lists it.</summary>
+    /// <summary>Pinpoint, CLI name <c>pinpoint</c>. Neither LocalStack nor Floci lists it.</summary>
     public static readonly AwsServiceEndpointMetadata Pinpoint =
         new("Pinpoint", "pinpoint", AwsService.Pinpoint, AwsServiceLifecycle.Active);
-    /// <summary>Pipes, <c>aws pipes</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Pipes, CLI name <c>pipes</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Pipes =
         new("Pipes", "pipes", AwsService.Pipes, AwsServiceLifecycle.Active);
-    /// <summary>Account, <c>aws account</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Account, CLI name <c>account</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Account =
         new("Account", "account", AwsService.Account, AwsServiceLifecycle.Active);
-    /// <summary>ACM PCA, <c>aws acm-pca</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>ACM PCA, CLI name <c>acm-pca</c>. Listed by LocalStack.</summary>
     public static readonly AwsServiceEndpointMetadata ACMPCA =
         new("ACM PCA", "acm-pca", AwsService.ACMPCA, AwsServiceLifecycle.Active);
-    /// <summary>Bedrock, <c>aws bedrock</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Bedrock, CLI name <c>bedrock</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Bedrock =
         new("Bedrock", "bedrock", AwsService.Bedrock, AwsServiceLifecycle.Active);
-    /// <summary>CloudControl, <c>aws cloudcontrol</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>CloudControl, CLI name <c>cloudcontrol</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata CloudControl =
         new("CloudControl", "cloudcontrol", AwsService.CloudControl, AwsServiceLifecycle.Active);
-    /// <summary>CodeBuild, <c>aws codebuild</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>CodeBuild, CLI name <c>codebuild</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata CodeBuild =
         new("CodeBuild", "codebuild", AwsService.CodeBuild, AwsServiceLifecycle.Active);
-    /// <summary>CodeConnections, <c>aws codeconnections</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>CodeConnections, CLI name <c>codeconnections</c>. Listed by LocalStack.</summary>
     public static readonly AwsServiceEndpointMetadata CodeConnections =
         new("CodeConnections", "codeconnections", AwsService.CodeConnections, AwsServiceLifecycle.Active);
-    /// <summary>CodeDeploy, <c>aws codedeploy</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>CodeDeploy, CLI name <c>codedeploy</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata CodeDeploy =
         new("CodeDeploy", "codedeploy", AwsService.CodeDeploy, AwsServiceLifecycle.Active);
-    /// <summary>CodePipeline, <c>aws codepipeline</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>CodePipeline, CLI name <c>codepipeline</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata CodePipeline =
         new("CodePipeline", "codepipeline", AwsService.CodePipeline, AwsServiceLifecycle.Active);
-    /// <summary>Elastic Transcoder, <c>aws elastictranscoder</c> in the AWS CLI. Listed by LocalStack. The current AWS SDK for .NET has no client for it.</summary>
+    /// <summary>Elastic Transcoder, CLI name <c>elastictranscoder</c>. Listed by LocalStack. The current AWS SDK for .NET has no client for it.</summary>
     public static readonly AwsServiceEndpointMetadata ElasticTranscoder =
         new("Elastic Transcoder", "elastictranscoder", AwsService.ElasticTranscoder, AwsServiceLifecycle.RemovedFromAwsSdk);
-    /// <summary>MemoryDB, <c>aws memorydb</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>MemoryDB, CLI name <c>memorydb</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata MemoryDb =
         new("MemoryDB", "memorydb", AwsService.MemoryDb, AwsServiceLifecycle.Active);
-    /// <summary>Shield, <c>aws shield</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>Shield, CLI name <c>shield</c>. Listed by LocalStack.</summary>
     public static readonly AwsServiceEndpointMetadata Shield =
         new("Shield", "shield", AwsService.Shield, AwsServiceLifecycle.Active);
-    /// <summary>VerifiedPermissions, <c>aws verifiedpermissions</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>VerifiedPermissions, CLI name <c>verifiedpermissions</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata VerifiedPermissions =
         new("VerifiedPermissions", "verifiedpermissions", AwsService.VerifiedPermissions, AwsServiceLifecycle.Active);
-    /// <summary>DSQL, <c>aws dsql</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>DSQL, CLI name <c>dsql</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Dsql =
         new("DSQL", "dsql", AwsService.Dsql, AwsServiceLifecycle.Active);
-    /// <summary>S3Tables, <c>aws s3tables</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>S3Tables, CLI name <c>s3tables</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata S3Tables =
         new("S3Tables", "s3tables", AwsService.S3Tables, AwsServiceLifecycle.Active);
-    /// <summary>Bedrock Runtime, <c>aws bedrock-runtime</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Bedrock Runtime, CLI name <c>bedrock-runtime</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata BedrockRuntime =
         new("Bedrock Runtime", "bedrock-runtime", AwsService.BedrockRuntime, AwsServiceLifecycle.Active);
-    /// <summary>codeartifact, <c>aws codeartifact</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>codeartifact, CLI name <c>codeartifact</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata CodeArtifact =
         new("codeartifact", "codeartifact", AwsService.CodeArtifact, AwsServiceLifecycle.Active);
-    /// <summary>Database Migration Service, <c>aws dms</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Database Migration Service, CLI name <c>dms</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata DatabaseMigrationService =
         new("Database Migration Service", "dms", AwsService.DatabaseMigrationService, AwsServiceLifecycle.Active);
-    /// <summary>identitystore, <c>aws identitystore</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>identitystore, CLI name <c>identitystore</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata IdentityStore =
         new("identitystore", "identitystore", AwsService.IdentityStore, AwsServiceLifecycle.Active);
-    /// <summary>ManagedBlockchain, <c>aws managedblockchain</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>ManagedBlockchain, CLI name <c>managedblockchain</c>. Listed by LocalStack.</summary>
     public static readonly AwsServiceEndpointMetadata ManagedBlockchain =
         new("ManagedBlockchain", "managedblockchain", AwsService.ManagedBlockchain, AwsServiceLifecycle.Active);
-    /// <summary>SSO Admin, <c>aws sso-admin</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>SSO Admin, CLI name <c>sso-admin</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata SsoAdmin =
         new("SSO Admin", "sso-admin", AwsService.SsoAdmin, AwsServiceLifecycle.Active);
-    /// <summary>Textract, <c>aws textract</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Textract, CLI name <c>textract</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Textract =
         new("Textract", "textract", AwsService.Textract, AwsServiceLifecycle.Active);
-    /// <summary>Lambda Web, <c>aws lambda-web</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Lambda Web, CLI name <c>lambda-web</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata LambdaWeb =
         new("Lambda Web", "lambda-web", AwsService.LambdaWeb, AwsServiceLifecycle.Active);
-    /// <summary>S3Files, <c>aws s3files</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>S3Files, CLI name <c>s3files</c>. Listed by LocalStack.</summary>
     public static readonly AwsServiceEndpointMetadata S3Files =
         new("S3Files", "s3files", AwsService.S3Files, AwsServiceLifecycle.Active);
-    /// <summary>AccessAnalyzer, <c>aws accessanalyzer</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>AccessAnalyzer, CLI name <c>accessanalyzer</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata AccessAnalyzer =
         new("AccessAnalyzer", "accessanalyzer", AwsService.AccessAnalyzer, AwsServiceLifecycle.Active);
-    /// <summary>amp, <c>aws amp</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>amp, CLI name <c>amp</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Amp =
         new("amp", "amp", AwsService.Amp, AwsServiceLifecycle.Active);
-    /// <summary>AppIntegrations, <c>aws appintegrations</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>AppIntegrations, CLI name <c>appintegrations</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata AppIntegrations =
         new("AppIntegrations", "appintegrations", AwsService.AppIntegrations, AwsServiceLifecycle.Active);
-    /// <summary>BCM Data Exports, <c>aws bcm-data-exports</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>BCM Data Exports, CLI name <c>bcm-data-exports</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata BcmDataExports =
         new("BCM Data Exports", "bcm-data-exports", AwsService.BcmDataExports, AwsServiceLifecycle.Active);
-    /// <summary>BCM Pricing Calculator, <c>aws bcm-pricing-calculator</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>BCM Pricing Calculator, CLI name <c>bcm-pricing-calculator</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata BcmPricingCalculator =
         new("BCM Pricing Calculator", "bcm-pricing-calculator", AwsService.BcmPricingCalculator, AwsServiceLifecycle.Active);
-    /// <summary>Bedrock AgentCore, <c>aws bedrock-agentcore</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Bedrock AgentCore, CLI name <c>bedrock-agentcore</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata BedrockAgentCore =
         new("Bedrock AgentCore", "bedrock-agentcore", AwsService.BedrockAgentCore, AwsServiceLifecycle.Active);
-    /// <summary>Bedrock AgentCore Control, <c>aws bedrock-agentcore-control</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Bedrock AgentCore Control, CLI name <c>bedrock-agentcore-control</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata BedrockAgentCoreControl =
         new("Bedrock AgentCore Control", "bedrock-agentcore-control", AwsService.BedrockAgentCoreControl, AwsServiceLifecycle.Active);
-    /// <summary>Budgets, <c>aws budgets</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Budgets, CLI name <c>budgets</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Budgets =
         new("Budgets", "budgets", AwsService.Budgets, AwsServiceLifecycle.Active);
-    /// <summary>CloudFront KeyValueStore, <c>aws cloudfront-keyvaluestore</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>CloudFront KeyValueStore, CLI name <c>cloudfront-keyvaluestore</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata CloudFrontKeyValueStore =
         new("CloudFront KeyValueStore", "cloudfront-keyvaluestore", AwsService.CloudFrontKeyValueStore, AwsServiceLifecycle.Active);
-    /// <summary>CloudHSM V2, <c>aws cloudhsmv2</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>CloudHSM V2, CLI name <c>cloudhsmv2</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata CloudHSMV2 =
         new("CloudHSM V2", "cloudhsmv2", AwsService.CloudHSMV2, AwsServiceLifecycle.Active);
-    /// <summary>CodeGuru Reviewer, <c>aws codeguru-reviewer</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>CodeGuru Reviewer, CLI name <c>codeguru-reviewer</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata CodeGuruReviewer =
         new("CodeGuru Reviewer", "codeguru-reviewer", AwsService.CodeGuruReviewer, AwsServiceLifecycle.Active);
-    /// <summary>CodeStar connections, <c>aws codestar-connections</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>CodeStar connections, CLI name <c>codestar-connections</c>. Listed by LocalStack.</summary>
     public static readonly AwsServiceEndpointMetadata CodeStarConnections =
         new("CodeStar connections", "codestar-connections", AwsService.CodeStarConnections, AwsServiceLifecycle.Active);
-    /// <summary>Comprehend, <c>aws comprehend</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Comprehend, CLI name <c>comprehend</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Comprehend =
         new("Comprehend", "comprehend", AwsService.Comprehend, AwsServiceLifecycle.Active);
-    /// <summary>Connect, <c>aws connect</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Connect, CLI name <c>connect</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Connect =
         new("Connect", "connect", AwsService.Connect, AwsServiceLifecycle.Active);
-    /// <summary>ControlCatalog, <c>aws controlcatalog</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>ControlCatalog, CLI name <c>controlcatalog</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata ControlCatalog =
         new("ControlCatalog", "controlcatalog", AwsService.ControlCatalog, AwsServiceLifecycle.Active);
-    /// <summary>ControlTower, <c>aws controltower</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>ControlTower, CLI name <c>controltower</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata ControlTower =
         new("ControlTower", "controltower", AwsService.ControlTower, AwsServiceLifecycle.Active);
-    /// <summary>Cost and Usage Report Service, <c>aws cur</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Cost and Usage Report Service, CLI name <c>cur</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata CostAndUsageReportService =
         new("Cost and Usage Report Service", "cur", AwsService.CostAndUsageReportService, AwsServiceLifecycle.Active);
-    /// <summary>DataSync, <c>aws datasync</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>DataSync, CLI name <c>datasync</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata DataSync =
         new("DataSync", "datasync", AwsService.DataSync, AwsServiceLifecycle.Active);
-    /// <summary>Detective, <c>aws detective</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Detective, CLI name <c>detective</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Detective =
         new("Detective", "detective", AwsService.Detective, AwsServiceLifecycle.Active);
-    /// <summary>DLM, <c>aws dlm</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>DLM, CLI name <c>dlm</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Dlm =
         new("DLM", "dlm", AwsService.Dlm, AwsServiceLifecycle.Active);
-    /// <summary>EC2 Instance Connect, <c>aws ec2-instance-connect</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>EC2 Instance Connect, CLI name <c>ec2-instance-connect</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Ec2InstanceConnect =
         new("EC2 Instance Connect", "ec2-instance-connect", AwsService.Ec2InstanceConnect, AwsServiceLifecycle.Active);
-    /// <summary>EKS Auth, <c>aws eks-auth</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>EKS Auth, CLI name <c>eks-auth</c>. Listed by LocalStack.</summary>
     public static readonly AwsServiceEndpointMetadata EksAuth =
         new("EKS Auth", "eks-auth", AwsService.EksAuth, AwsServiceLifecycle.Active);
-    /// <summary>EventBridgeV2, <c>aws eventbridgev2</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>EventBridgeV2, CLI name <c>eventbridgev2</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata EventBridgeV2 =
         new("EventBridgeV2", "eventbridgev2", AwsService.EventBridgeV2, AwsServiceLifecycle.Active);
-    /// <summary>Global Accelerator, <c>aws globalaccelerator</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Global Accelerator, CLI name <c>globalaccelerator</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata GlobalAccelerator =
         new("Global Accelerator", "globalaccelerator", AwsService.GlobalAccelerator, AwsServiceLifecycle.Active);
-    /// <summary>GuardDuty, <c>aws guardduty</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>GuardDuty, CLI name <c>guardduty</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata GuardDuty =
         new("GuardDuty", "guardduty", AwsService.GuardDuty, AwsServiceLifecycle.Active);
-    /// <summary>Inspector2, <c>aws inspector2</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Inspector2, CLI name <c>inspector2</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Inspector2 =
         new("Inspector2", "inspector2", AwsService.Inspector2, AwsServiceLifecycle.Active);
-    /// <summary>Lambda Core, <c>aws lambda-core</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Lambda Core, CLI name <c>lambda-core</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata LambdaCore =
         new("Lambda Core", "lambda-core", AwsService.LambdaCore, AwsServiceLifecycle.Active);
-    /// <summary>Lambda Microvms, <c>aws lambda-microvms</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Lambda Microvms, CLI name <c>lambda-microvms</c>. Listed by LocalStack and Floci.</summary>
     public static readonly AwsServiceEndpointMetadata LambdaMicrovms =
         new("Lambda Microvms", "lambda-microvms", AwsService.LambdaMicrovms, AwsServiceLifecycle.Active);
-    /// <summary>Lightsail, <c>aws lightsail</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Lightsail, CLI name <c>lightsail</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Lightsail =
         new("Lightsail", "lightsail", AwsService.Lightsail, AwsServiceLifecycle.Active);
-    /// <summary>Macie2, <c>aws macie2</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Macie2, CLI name <c>macie2</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Macie2 =
         new("Macie2", "macie2", AwsService.Macie2, AwsServiceLifecycle.Active);
-    /// <summary>Marketplace Agreement, <c>aws marketplace-agreement</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Marketplace Agreement, CLI name <c>marketplace-agreement</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata MarketplaceAgreement =
         new("Marketplace Agreement", "marketplace-agreement", AwsService.MarketplaceAgreement, AwsServiceLifecycle.Active);
-    /// <summary>Marketplace Catalog, <c>aws marketplace-catalog</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Marketplace Catalog, CLI name <c>marketplace-catalog</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata MarketplaceCatalog =
         new("Marketplace Catalog", "marketplace-catalog", AwsService.MarketplaceCatalog, AwsServiceLifecycle.Active);
-    /// <summary>Marketplace Deployment, <c>aws marketplace-deployment</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Marketplace Deployment, CLI name <c>marketplace-deployment</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata MarketplaceDeployment =
         new("Marketplace Deployment", "marketplace-deployment", AwsService.MarketplaceDeployment, AwsServiceLifecycle.Active);
-    /// <summary>Marketplace Discovery, <c>aws marketplace-discovery</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Marketplace Discovery, CLI name <c>marketplace-discovery</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata MarketplaceDiscovery =
         new("Marketplace Discovery", "marketplace-discovery", AwsService.MarketplaceDiscovery, AwsServiceLifecycle.Active);
-    /// <summary>Marketplace Entitlement Service, <c>aws marketplace-entitlement</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Marketplace Entitlement Service, CLI name <c>marketplace-entitlement</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata MarketplaceEntitlementService =
         new("Marketplace Entitlement Service", "marketplace-entitlement", AwsService.MarketplaceEntitlementService, AwsServiceLifecycle.Active);
-    /// <summary>Marketplace Reporting, <c>aws marketplace-reporting</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Marketplace Reporting, CLI name <c>marketplace-reporting</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata MarketplaceReporting =
         new("Marketplace Reporting", "marketplace-reporting", AwsService.MarketplaceReporting, AwsServiceLifecycle.Active);
-    /// <summary>Network Firewall, <c>aws network-firewall</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Network Firewall, CLI name <c>network-firewall</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata NetworkFirewall =
         new("Network Firewall", "network-firewall", AwsService.NetworkFirewall, AwsServiceLifecycle.Active);
-    /// <summary>OAM, <c>aws oam</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>OAM, CLI name <c>oam</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Oam =
         new("OAM", "oam", AwsService.Oam, AwsServiceLifecycle.Active);
-    /// <summary>Payment Cryptography, <c>aws payment-cryptography</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Payment Cryptography, CLI name <c>payment-cryptography</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata PaymentCryptography =
         new("Payment Cryptography", "payment-cryptography", AwsService.PaymentCryptography, AwsServiceLifecycle.Active);
-    /// <summary>Payment Cryptography Data, <c>aws payment-cryptography-data</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Payment Cryptography Data, CLI name <c>payment-cryptography-data</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata PaymentCryptographyData =
         new("Payment Cryptography Data", "payment-cryptography-data", AwsService.PaymentCryptographyData, AwsServiceLifecycle.Active);
-    /// <summary>Pricing, <c>aws pricing</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Pricing, CLI name <c>pricing</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Pricing =
         new("Pricing", "pricing", AwsService.Pricing, AwsServiceLifecycle.Active);
-    /// <summary>QuickSight, <c>aws quicksight</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>QuickSight, CLI name <c>quicksight</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata QuickSight =
         new("QuickSight", "quicksight", AwsService.QuickSight, AwsServiceLifecycle.Active);
-    /// <summary>Redshift Serverless, <c>aws redshift-serverless</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Redshift Serverless, CLI name <c>redshift-serverless</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata RedshiftServerless =
         new("Redshift Serverless", "redshift-serverless", AwsService.RedshiftServerless, AwsServiceLifecycle.Active);
-    /// <summary>Rekognition, <c>aws rekognition</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Rekognition, CLI name <c>rekognition</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Rekognition =
         new("Rekognition", "rekognition", AwsService.Rekognition, AwsServiceLifecycle.Active);
-    /// <summary>Resource Explorer 2, <c>aws resource-explorer-2</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Resource Explorer 2, CLI name <c>resource-explorer-2</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata ResourceExplorer2 =
         new("Resource Explorer 2", "resource-explorer-2", AwsService.ResourceExplorer2, AwsServiceLifecycle.Active);
-    /// <summary>RUM, <c>aws rum</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>RUM, CLI name <c>rum</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Rum =
         new("RUM", "rum", AwsService.Rum, AwsServiceLifecycle.Active);
-    /// <summary>S3Vectors, <c>aws s3vectors</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>S3Vectors, CLI name <c>s3vectors</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata S3Vectors =
         new("S3Vectors", "s3vectors", AwsService.S3Vectors, AwsServiceLifecycle.Active);
-    /// <summary>SecurityHub, <c>aws securityhub</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>SecurityHub, CLI name <c>securityhub</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata SecurityHub =
         new("SecurityHub", "securityhub", AwsService.SecurityHub, AwsServiceLifecycle.Active);
-    /// <summary>Service Catalog, <c>aws servicecatalog</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Service Catalog, CLI name <c>servicecatalog</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata ServiceCatalog =
         new("Service Catalog", "servicecatalog", AwsService.ServiceCatalog, AwsServiceLifecycle.Active);
-    /// <summary>Service Quotas, <c>aws service-quotas</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Service Quotas, CLI name <c>service-quotas</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata ServiceQuotas =
         new("Service Quotas", "service-quotas", AwsService.ServiceQuotas, AwsServiceLifecycle.Active);
-    /// <summary>signer, <c>aws signer</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>signer, CLI name <c>signer</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Signer =
         new("signer", "signer", AwsService.Signer, AwsServiceLifecycle.Active);
-    /// <summary>Signin, <c>aws signin</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Signin, CLI name <c>signin</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Signin =
         new("Signin", "signin", AwsService.Signin, AwsServiceLifecycle.Active);
-    /// <summary>SSO, <c>aws sso</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>SSO, CLI name <c>sso</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Sso =
         new("SSO", "sso", AwsService.Sso, AwsServiceLifecycle.Active);
-    /// <summary>SSO OIDC, <c>aws sso-oidc</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>SSO OIDC, CLI name <c>sso-oidc</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata SsoOidc =
         new("SSO OIDC", "sso-oidc", AwsService.SsoOidc, AwsServiceLifecycle.Active);
-    /// <summary>Timestream InfluxDB, <c>aws timestream-influxdb</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Timestream InfluxDB, CLI name <c>timestream-influxdb</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata TimestreamInfluxDB =
         new("Timestream InfluxDB", "timestream-influxdb", AwsService.TimestreamInfluxDB, AwsServiceLifecycle.Active);
-    /// <summary>Translate, <c>aws translate</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Translate, CLI name <c>translate</c>. Listed by Floci.</summary>
     public static readonly AwsServiceEndpointMetadata Translate =
         new("Translate", "translate", AwsService.Translate, AwsServiceLifecycle.Active);
 

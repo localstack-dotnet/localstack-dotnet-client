@@ -26,7 +26,7 @@ The service list comes from a release of the [AWS Service Ledger](https://github
 2. Replace [`catalog/ledger.json`](../../catalog/ledger.json) byte for byte. Write tag, commit, schema version and the SHA-256 from `SHA256SUMS` to [`catalog/catalog.lock.json`](../../catalog/catalog.lock.json).
 3. Run `./build.sh --target generate-catalog`. It refuses a ledger that is not the one of the lock file. Never edit a `.g.cs` file by hand.
 4. Read the difference: a released enum name, number or service ID never changes. Package validation fails on a changed enum member.
-5. Name the ledger release and the added services in [CHANGELOG.md](../../CHANGELOG.md).
+5. Name the ledger release in [CHANGELOG.md](../../CHANGELOG.md) and link its service matrix.
 
 CI runs `check-catalog`, which fails when the list and the ledger differ. A new catalog pin needs no emulator image change in this repository or in Hosting.
 

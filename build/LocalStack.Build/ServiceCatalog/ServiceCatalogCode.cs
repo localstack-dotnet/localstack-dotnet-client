@@ -11,8 +11,8 @@ internal static class ServiceCatalogCode
         StringBuilder code = Start(source);
         code.Append("/// <summary>The AWS services that this library knows by name.</summary>\n");
         code.Append("/// <remarks>\n");
-        code.Append("/// A client can be created for every other AWS service too. \"Listed by\" names the emulators whose own list has the service. It is no\n");
-        code.Append("/// promise that an operation works.\n");
+        code.Append("/// A service that is not here gets a client too, when the AWS SDK for .NET has one. \"Listed by\" names the emulators whose own list\n");
+        code.Append("/// has the service. It is no promise that an operation works.\n");
         code.Append("/// </remarks>\n");
         code.Append("public enum AwsService\n{\n");
 
@@ -69,12 +69,12 @@ internal static class ServiceCatalogCode
             (true, true) => "Listed by LocalStack and Floci.",
             (true, false) => "Listed by LocalStack.",
             (false, true) => "Listed by Floci.",
-            _ => "No emulator lists it.",
+            _ => "Neither LocalStack nor Floci lists it.",
         };
         bool isActive = string.Equals(service.Lifecycle, "Active", StringComparison.Ordinal);
         string lifecycle = isActive ? string.Empty : " The current AWS SDK for .NET has no client for it.";
         string serviceId = SecurityElement.Escape(service.ServiceId);
 
-        code.Append(CultureInfo.InvariantCulture, $"    /// <summary>{serviceId}, <c>aws {service.CliName}</c> in the AWS CLI. {listedBy}{lifecycle}</summary>\n");
+        code.Append(CultureInfo.InvariantCulture, $"    /// <summary>{serviceId}, CLI name <c>{service.CliName}</c>. {listedBy}{lifecycle}</summary>\n");
     }
 }

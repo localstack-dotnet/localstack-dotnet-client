@@ -7,387 +7,387 @@ namespace LocalStack.Client.Enums;
 
 /// <summary>The AWS services that this library knows by name.</summary>
 /// <remarks>
-/// A client can be created for every other AWS service too. "Listed by" names the emulators whose own list has the service. It is no
-/// promise that an operation works.
+/// A service that is not here gets a client too, when the AWS SDK for .NET has one. "Listed by" names the emulators whose own list
+/// has the service. It is no promise that an operation works.
 /// </remarks>
 public enum AwsService
 {
-    /// <summary>API Gateway, <c>aws apigateway</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>API Gateway, CLI name <c>apigateway</c>. Listed by LocalStack and Floci.</summary>
     ApiGateway = 0,
-    /// <summary>ApiGatewayV2, <c>aws apigatewayv2</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>ApiGatewayV2, CLI name <c>apigatewayv2</c>. Listed by LocalStack and Floci.</summary>
     ApiGatewayV2 = 1,
-    /// <summary>Kinesis, <c>aws kinesis</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Kinesis, CLI name <c>kinesis</c>. Listed by LocalStack and Floci.</summary>
     Kinesis = 2,
-    /// <summary>DynamoDB, <c>aws dynamodb</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>DynamoDB, CLI name <c>dynamodb</c>. Listed by LocalStack and Floci.</summary>
     DynamoDb = 3,
-    /// <summary>DynamoDB Streams, <c>aws dynamodbstreams</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>DynamoDB Streams, CLI name <c>dynamodbstreams</c>. Listed by LocalStack and Floci.</summary>
     DynamoDbStreams = 4,
-    /// <summary>Elasticsearch Service, <c>aws es</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>Elasticsearch Service, CLI name <c>es</c>. Listed by LocalStack.</summary>
     ElasticSearch = 5,
-    /// <summary>OpenSearch, <c>aws opensearch</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>OpenSearch, CLI name <c>opensearch</c>. Listed by LocalStack and Floci.</summary>
     OpenSearch = 6,
-    /// <summary>S3, <c>aws s3</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>S3, CLI name <c>s3</c>. Listed by LocalStack and Floci.</summary>
     S3 = 7,
-    /// <summary>Firehose, <c>aws firehose</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Firehose, CLI name <c>firehose</c>. Listed by LocalStack and Floci.</summary>
     Firehose = 8,
-    /// <summary>Lambda, <c>aws lambda</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Lambda, CLI name <c>lambda</c>. Listed by LocalStack and Floci.</summary>
     Lambda = 9,
-    /// <summary>SNS, <c>aws sns</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>SNS, CLI name <c>sns</c>. Listed by LocalStack and Floci.</summary>
     Sns = 10,
-    /// <summary>SQS, <c>aws sqs</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>SQS, CLI name <c>sqs</c>. Listed by LocalStack and Floci.</summary>
     Sqs = 11,
-    /// <summary>Redshift, <c>aws redshift</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Redshift, CLI name <c>redshift</c>. Listed by LocalStack and Floci.</summary>
     Redshift = 12,
-    /// <summary>Redshift Data, <c>aws redshift-data</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Redshift Data, CLI name <c>redshift-data</c>. Listed by LocalStack and Floci.</summary>
     RedshiftData = 13,
-    /// <summary>ES, <c>aws es</c> in the AWS CLI. No emulator lists it. The current AWS SDK for .NET has no client for it.</summary>
+    /// <summary>ES, CLI name <c>es</c>. Neither LocalStack nor Floci lists it. The current AWS SDK for .NET has no client for it.</summary>
     Es = 14,
-    /// <summary>SES, <c>aws ses</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>SES, CLI name <c>ses</c>. Listed by LocalStack and Floci.</summary>
     Ses = 15,
-    /// <summary>SESv2, <c>aws sesv2</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>SESv2, CLI name <c>sesv2</c>. Listed by LocalStack and Floci.</summary>
     Sesv2 = 16,
-    /// <summary>Route 53, <c>aws route53</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Route 53, CLI name <c>route53</c>. Listed by LocalStack and Floci.</summary>
     Route53 = 17,
-    /// <summary>Route53Resolver, <c>aws route53resolver</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Route53Resolver, CLI name <c>route53resolver</c>. Listed by LocalStack and Floci.</summary>
     Route53Resolver = 18,
-    /// <summary>Route 53 Domains, <c>aws route53domains</c> in the AWS CLI. No emulator lists it.</summary>
+    /// <summary>Route 53 Domains, CLI name <c>route53domains</c>. Neither LocalStack nor Floci lists it.</summary>
     Route53Domains = 19,
-    /// <summary>CloudFormation, <c>aws cloudformation</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>CloudFormation, CLI name <c>cloudformation</c>. Listed by LocalStack and Floci.</summary>
     CloudFormation = 20,
-    /// <summary>CloudWatch, <c>aws cloudwatch</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>CloudWatch, CLI name <c>cloudwatch</c>. Listed by LocalStack and Floci.</summary>
     CloudWatch = 21,
-    /// <summary>SSM, <c>aws ssm</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>SSM, CLI name <c>ssm</c>. Listed by LocalStack and Floci.</summary>
     Ssm = 22,
-    /// <summary>Secrets Manager, <c>aws secretsmanager</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Secrets Manager, CLI name <c>secretsmanager</c>. Listed by LocalStack and Floci.</summary>
     SecretsManager = 23,
-    /// <summary>SFN, <c>aws stepfunctions</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>SFN, CLI name <c>stepfunctions</c>. Listed by LocalStack and Floci.</summary>
     StepFunctions = 24,
-    /// <summary>CloudWatch Logs, <c>aws logs</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>CloudWatch Logs, CLI name <c>logs</c>. Listed by LocalStack and Floci.</summary>
     Logs = 25,
-    /// <summary>CloudWatch Events, <c>aws events</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>CloudWatch Events, CLI name <c>events</c>. Listed by LocalStack and Floci.</summary>
     Events = 26,
-    /// <summary>Elastic Load Balancing, <c>aws elb</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Elastic Load Balancing, CLI name <c>elb</c>. Listed by LocalStack and Floci.</summary>
     Elb = 27,
-    /// <summary>IoT, <c>aws iot</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>IoT, CLI name <c>iot</c>. Listed by LocalStack and Floci.</summary>
     Iot = 28,
-    /// <summary>IoTAnalytics, <c>aws iotanalytics</c> in the AWS CLI. No emulator lists it. The current AWS SDK for .NET has no client for it.</summary>
+    /// <summary>IoTAnalytics, CLI name <c>iotanalytics</c>. Neither LocalStack nor Floci lists it. The current AWS SDK for .NET has no client for it.</summary>
     IoTAnalytics = 29,
-    /// <summary>IoT Events, <c>aws iotevents</c> in the AWS CLI. No emulator lists it. The current AWS SDK for .NET has no client for it.</summary>
+    /// <summary>IoT Events, CLI name <c>iotevents</c>. Neither LocalStack nor Floci lists it. The current AWS SDK for .NET has no client for it.</summary>
     IoTEvents = 30,
-    /// <summary>IoT Events Data, <c>aws iotevents-data</c> in the AWS CLI. No emulator lists it. The current AWS SDK for .NET has no client for it.</summary>
+    /// <summary>IoT Events Data, CLI name <c>iotevents-data</c>. Neither LocalStack nor Floci lists it. The current AWS SDK for .NET has no client for it.</summary>
     IoTEventsData = 31,
-    /// <summary>IoT Wireless, <c>aws iotwireless</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>IoT Wireless, CLI name <c>iotwireless</c>. Listed by LocalStack.</summary>
     IoTWireless = 32,
-    /// <summary>IoT Data Plane, <c>aws iot-data</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>IoT Data Plane, CLI name <c>iot-data</c>. Listed by LocalStack and Floci.</summary>
     IoTDataPlane = 33,
-    /// <summary>IoT Jobs Data Plane, <c>aws iot-jobs-data</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>IoT Jobs Data Plane, CLI name <c>iot-jobs-data</c>. Listed by Floci.</summary>
     IoTJobsDataPlane = 34,
-    /// <summary>Cognito Identity Provider, <c>aws cognito-idp</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Cognito Identity Provider, CLI name <c>cognito-idp</c>. Listed by LocalStack and Floci.</summary>
     CognitoIdp = 35,
-    /// <summary>Cognito Identity, <c>aws cognito-identity</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Cognito Identity, CLI name <c>cognito-identity</c>. Listed by LocalStack and Floci.</summary>
     CognitoIdentity = 36,
-    /// <summary>STS, <c>aws sts</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>STS, CLI name <c>sts</c>. Listed by LocalStack and Floci.</summary>
     Sts = 37,
-    /// <summary>IAM, <c>aws iam</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>IAM, CLI name <c>iam</c>. Listed by LocalStack and Floci.</summary>
     Iam = 38,
-    /// <summary>RDS, <c>aws rds</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>RDS, CLI name <c>rds</c>. Listed by LocalStack and Floci.</summary>
     Rds = 39,
-    /// <summary>RDS Data, <c>aws rds-data</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>RDS Data, CLI name <c>rds-data</c>. Listed by LocalStack and Floci.</summary>
     RdsData = 40,
-    /// <summary>CloudSearch, <c>aws cloudsearch</c> in the AWS CLI. No emulator lists it.</summary>
+    /// <summary>CloudSearch, CLI name <c>cloudsearch</c>. Neither LocalStack nor Floci lists it.</summary>
     CloudSearch = 41,
-    /// <summary>SWF, <c>aws swf</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>SWF, CLI name <c>swf</c>. Listed by LocalStack and Floci.</summary>
     Swf = 42,
-    /// <summary>EC2, <c>aws ec2</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>EC2, CLI name <c>ec2</c>. Listed by LocalStack and Floci.</summary>
     Ec2 = 43,
-    /// <summary>ElastiCache, <c>aws elasticache</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>ElastiCache, CLI name <c>elasticache</c>. Listed by LocalStack and Floci.</summary>
     ElastiCache = 44,
-    /// <summary>KMS, <c>aws kms</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>KMS, CLI name <c>kms</c>. Listed by LocalStack and Floci.</summary>
     Kms = 45,
-    /// <summary>EMR, <c>aws emr</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>EMR, CLI name <c>emr</c>. Listed by LocalStack and Floci.</summary>
     Emr = 46,
-    /// <summary>ECS, <c>aws ecs</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>ECS, CLI name <c>ecs</c>. Listed by LocalStack and Floci.</summary>
     Ecs = 47,
-    /// <summary>EKS, <c>aws eks</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>EKS, CLI name <c>eks</c>. Listed by LocalStack and Floci.</summary>
     Eks = 48,
-    /// <summary>XRay, <c>aws xray</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>XRay, CLI name <c>xray</c>. Listed by LocalStack and Floci.</summary>
     XRay = 49,
-    /// <summary>Elastic Beanstalk, <c>aws elasticbeanstalk</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Elastic Beanstalk, CLI name <c>elasticbeanstalk</c>. Listed by LocalStack and Floci.</summary>
     ElasticBeanstalk = 50,
-    /// <summary>AppSync, <c>aws appsync</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>AppSync, CLI name <c>appsync</c>. Listed by LocalStack and Floci.</summary>
     AppSync = 51,
-    /// <summary>CloudFront, <c>aws cloudfront</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>CloudFront, CLI name <c>cloudfront</c>. Listed by LocalStack and Floci.</summary>
     CloudFront = 52,
-    /// <summary>Athena, <c>aws athena</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Athena, CLI name <c>athena</c>. Listed by LocalStack and Floci.</summary>
     Athena = 53,
-    /// <summary>Glue, <c>aws glue</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Glue, CLI name <c>glue</c>. Listed by LocalStack and Floci.</summary>
     Glue = 54,
-    /// <summary>SageMaker, <c>aws sagemaker</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>SageMaker, CLI name <c>sagemaker</c>. Listed by LocalStack and Floci.</summary>
     SageMaker = 55,
-    /// <summary>SageMaker Runtime, <c>aws sagemaker-runtime</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>SageMaker Runtime, CLI name <c>sagemaker-runtime</c>. Listed by LocalStack and Floci.</summary>
     SageMakerRuntime = 56,
-    /// <summary>ECR, <c>aws ecr</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>ECR, CLI name <c>ecr</c>. Listed by LocalStack and Floci.</summary>
     Ecr = 57,
-    /// <summary>QLDB, <c>aws qldb</c> in the AWS CLI. No emulator lists it. The current AWS SDK for .NET has no client for it.</summary>
+    /// <summary>QLDB, CLI name <c>qldb</c>. Neither LocalStack nor Floci lists it. The current AWS SDK for .NET has no client for it.</summary>
     Qldb = 58,
-    /// <summary>QLDB Session, <c>aws qldb-session</c> in the AWS CLI. No emulator lists it. The current AWS SDK for .NET has no client for it.</summary>
+    /// <summary>QLDB Session, CLI name <c>qldb-session</c>. Neither LocalStack nor Floci lists it. The current AWS SDK for .NET has no client for it.</summary>
     QldbSession = 59,
-    /// <summary>CloudTrail, <c>aws cloudtrail</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>CloudTrail, CLI name <c>cloudtrail</c>. Listed by LocalStack and Floci.</summary>
     CloudTrail = 60,
-    /// <summary>Glacier, <c>aws glacier</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>Glacier, CLI name <c>glacier</c>. Listed by LocalStack.</summary>
     Glacier = 61,
-    /// <summary>Batch, <c>aws batch</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Batch, CLI name <c>batch</c>. Listed by LocalStack and Floci.</summary>
     Batch = 62,
-    /// <summary>Organizations, <c>aws organizations</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Organizations, CLI name <c>organizations</c>. Listed by LocalStack and Floci.</summary>
     Organizations = 63,
-    /// <summary>Auto Scaling, <c>aws autoscaling</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Auto Scaling, CLI name <c>autoscaling</c>. Listed by LocalStack and Floci.</summary>
     AutoScaling = 64,
-    /// <summary>MediaStore, <c>aws mediastore</c> in the AWS CLI. No emulator lists it.</summary>
+    /// <summary>MediaStore, CLI name <c>mediastore</c>. Neither LocalStack nor Floci lists it.</summary>
     MediaStore = 65,
-    /// <summary>MediaStore Data, <c>aws mediastore-data</c> in the AWS CLI. No emulator lists it.</summary>
+    /// <summary>MediaStore Data, CLI name <c>mediastore-data</c>. Neither LocalStack nor Floci lists it.</summary>
     MediaStoreData = 66,
-    /// <summary>Transfer, <c>aws transfer</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Transfer, CLI name <c>transfer</c>. Listed by LocalStack and Floci.</summary>
     Transfer = 67,
-    /// <summary>ACM, <c>aws acm</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>ACM, CLI name <c>acm</c>. Listed by LocalStack and Floci.</summary>
     Acm = 68,
-    /// <summary>CodeCommit, <c>aws codecommit</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>CodeCommit, CLI name <c>codecommit</c>. Listed by LocalStack.</summary>
     CodeCommit = 69,
-    /// <summary>Kinesis Analytics, <c>aws kinesisanalytics</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>Kinesis Analytics, CLI name <c>kinesisanalytics</c>. Listed by LocalStack.</summary>
     KinesisAnalytics = 70,
-    /// <summary>Kinesis Analytics V2, <c>aws kinesisanalyticsv2</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Kinesis Analytics V2, CLI name <c>kinesisanalyticsv2</c>. Listed by LocalStack and Floci.</summary>
     KinesisAnalyticsV2 = 71,
-    /// <summary>Amplify, <c>aws amplify</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>Amplify, CLI name <c>amplify</c>. Listed by LocalStack.</summary>
     Amplify = 72,
-    /// <summary>Application Auto Scaling, <c>aws application-autoscaling</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Application Auto Scaling, CLI name <c>application-autoscaling</c>. Listed by LocalStack and Floci.</summary>
     ApplicationAutoscaling = 73,
-    /// <summary>Kafka, <c>aws kafka</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Kafka, CLI name <c>kafka</c>. Listed by LocalStack and Floci.</summary>
     Kafka = 74,
-    /// <summary>ApiGatewayManagementApi, <c>aws apigatewaymanagementapi</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>ApiGatewayManagementApi, CLI name <c>apigatewaymanagementapi</c>. Listed by LocalStack and Floci.</summary>
     ApiGatewayManagementApi = 75,
-    /// <summary>Timestream Query, <c>aws timestream-query</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>Timestream Query, CLI name <c>timestream-query</c>. Listed by LocalStack.</summary>
     TimeStreamQuery = 76,
-    /// <summary>Timestream Write, <c>aws timestream-write</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>Timestream Write, CLI name <c>timestream-write</c>. Listed by LocalStack.</summary>
     TimeStreamWrite = 77,
-    /// <summary>S3 Control, <c>aws s3control</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>S3 Control, CLI name <c>s3control</c>. Listed by LocalStack.</summary>
     S3Control = 78,
-    /// <summary>Elastic Load Balancing v2, <c>aws elbv2</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Elastic Load Balancing v2, CLI name <c>elbv2</c>. Listed by LocalStack and Floci.</summary>
     ElbV2 = 79,
-    /// <summary>Support, <c>aws support</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>Support, CLI name <c>support</c>. Listed by LocalStack.</summary>
     Support = 80,
-    /// <summary>Neptune, <c>aws neptune</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Neptune, CLI name <c>neptune</c>. Listed by LocalStack and Floci.</summary>
     Neptune = 81,
-    /// <summary>DocDB, <c>aws docdb</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>DocDB, CLI name <c>docdb</c>. Listed by LocalStack and Floci.</summary>
     DocDb = 82,
-    /// <summary>ServiceDiscovery, <c>aws servicediscovery</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>ServiceDiscovery, CLI name <c>servicediscovery</c>. Listed by LocalStack and Floci.</summary>
     ServiceDiscovery = 83,
-    /// <summary>ServerlessApplicationRepository, <c>aws serverlessrepo</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>ServerlessApplicationRepository, CLI name <c>serverlessrepo</c>. Listed by LocalStack.</summary>
     ServerlessApplicationRepository = 84,
-    /// <summary>AppConfig, <c>aws appconfig</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>AppConfig, CLI name <c>appconfig</c>. Listed by LocalStack and Floci.</summary>
     AppConfig = 85,
-    /// <summary>Cost Explorer, <c>aws ce</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Cost Explorer, CLI name <c>ce</c>. Listed by LocalStack and Floci.</summary>
     CostExplorer = 86,
-    /// <summary>MediaConvert, <c>aws mediaconvert</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>MediaConvert, CLI name <c>mediaconvert</c>. Listed by LocalStack.</summary>
     MediaConvert = 87,
-    /// <summary>Resource Groups Tagging API, <c>aws resourcegroupstaggingapi</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Resource Groups Tagging API, CLI name <c>resourcegroupstaggingapi</c>. Listed by LocalStack and Floci.</summary>
     ResourceGroupsTaggingApi = 88,
-    /// <summary>Resource Groups, <c>aws resource-groups</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Resource Groups, CLI name <c>resource-groups</c>. Listed by LocalStack and Floci.</summary>
     ResourceGroups = 89,
-    /// <summary>EFS, <c>aws efs</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>EFS, CLI name <c>efs</c>. Listed by LocalStack and Floci.</summary>
     Efs = 90,
-    /// <summary>Backup, <c>aws backup</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Backup, CLI name <c>backup</c>. Listed by LocalStack and Floci.</summary>
     Backup = 91,
-    /// <summary>LakeFormation, <c>aws lakeformation</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>LakeFormation, CLI name <c>lakeformation</c>. Listed by LocalStack and Floci.</summary>
     LakeFormation = 92,
-    /// <summary>WAF, <c>aws waf</c> in the AWS CLI. No emulator lists it.</summary>
+    /// <summary>WAF, CLI name <c>waf</c>. Neither LocalStack nor Floci lists it.</summary>
     Waf = 93,
-    /// <summary>WAFV2, <c>aws wafv2</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>WAFV2, CLI name <c>wafv2</c>. Listed by LocalStack and Floci.</summary>
     WafV2 = 94,
-    /// <summary>Config Service, <c>aws config</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Config Service, CLI name <c>config</c>. Listed by LocalStack and Floci.</summary>
     ConfigService = 95,
-    /// <summary>MWAA, <c>aws mwaa</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>MWAA, CLI name <c>mwaa</c>. Listed by LocalStack and Floci.</summary>
     Mwaa = 96,
-    /// <summary>EventBridge, <c>aws events</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>EventBridge, CLI name <c>events</c>. Listed by LocalStack and Floci.</summary>
     EventBridge = 97,
-    /// <summary>fis, <c>aws fis</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>fis, CLI name <c>fis</c>. Listed by LocalStack and Floci.</summary>
     Fis = 98,
-    /// <summary>Marketplace Metering, <c>aws meteringmarketplace</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Marketplace Metering, CLI name <c>meteringmarketplace</c>. Listed by Floci.</summary>
     MarketplaceMetering = 99,
-    /// <summary>Transcribe, <c>aws transcribe</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Transcribe, CLI name <c>transcribe</c>. Listed by LocalStack and Floci.</summary>
     Transcribe = 100,
-    /// <summary>mq, <c>aws mq</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>mq, CLI name <c>mq</c>. Listed by LocalStack and Floci.</summary>
     Mq = 101,
-    /// <summary>EMR Serverless, <c>aws emr-serverless</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>EMR Serverless, CLI name <c>emr-serverless</c>. Listed by LocalStack and Floci.</summary>
     EmrServerless = 102,
-    /// <summary>Appflow, <c>aws appflow</c> in the AWS CLI. No emulator lists it.</summary>
+    /// <summary>Appflow, CLI name <c>appflow</c>. Neither LocalStack nor Floci lists it.</summary>
     Appflow = 103,
-    /// <summary>Keyspaces, <c>aws keyspaces</c> in the AWS CLI. No emulator lists it.</summary>
+    /// <summary>Keyspaces, CLI name <c>keyspaces</c>. Neither LocalStack nor Floci lists it.</summary>
     Keyspaces = 104,
-    /// <summary>Scheduler, <c>aws scheduler</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Scheduler, CLI name <c>scheduler</c>. Listed by LocalStack and Floci.</summary>
     Scheduler = 105,
-    /// <summary>RAM, <c>aws ram</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>RAM, CLI name <c>ram</c>. Listed by LocalStack and Floci.</summary>
     Ram = 106,
-    /// <summary>AppConfigData, <c>aws appconfigdata</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>AppConfigData, CLI name <c>appconfigdata</c>. Listed by LocalStack and Floci.</summary>
     AppConfigData = 107,
-    /// <summary>Pinpoint, <c>aws pinpoint</c> in the AWS CLI. No emulator lists it.</summary>
+    /// <summary>Pinpoint, CLI name <c>pinpoint</c>. Neither LocalStack nor Floci lists it.</summary>
     Pinpoint = 108,
-    /// <summary>Pipes, <c>aws pipes</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Pipes, CLI name <c>pipes</c>. Listed by LocalStack and Floci.</summary>
     Pipes = 109,
-    /// <summary>Account, <c>aws account</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Account, CLI name <c>account</c>. Listed by LocalStack and Floci.</summary>
     Account = 110,
-    /// <summary>ACM PCA, <c>aws acm-pca</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>ACM PCA, CLI name <c>acm-pca</c>. Listed by LocalStack.</summary>
     ACMPCA = 111,
-    /// <summary>Bedrock, <c>aws bedrock</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Bedrock, CLI name <c>bedrock</c>. Listed by LocalStack and Floci.</summary>
     Bedrock = 112,
-    /// <summary>CloudControl, <c>aws cloudcontrol</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>CloudControl, CLI name <c>cloudcontrol</c>. Listed by LocalStack and Floci.</summary>
     CloudControl = 113,
-    /// <summary>CodeBuild, <c>aws codebuild</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>CodeBuild, CLI name <c>codebuild</c>. Listed by LocalStack and Floci.</summary>
     CodeBuild = 114,
-    /// <summary>CodeConnections, <c>aws codeconnections</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>CodeConnections, CLI name <c>codeconnections</c>. Listed by LocalStack.</summary>
     CodeConnections = 115,
-    /// <summary>CodeDeploy, <c>aws codedeploy</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>CodeDeploy, CLI name <c>codedeploy</c>. Listed by LocalStack and Floci.</summary>
     CodeDeploy = 116,
-    /// <summary>CodePipeline, <c>aws codepipeline</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>CodePipeline, CLI name <c>codepipeline</c>. Listed by LocalStack and Floci.</summary>
     CodePipeline = 117,
-    /// <summary>Elastic Transcoder, <c>aws elastictranscoder</c> in the AWS CLI. Listed by LocalStack. The current AWS SDK for .NET has no client for it.</summary>
+    /// <summary>Elastic Transcoder, CLI name <c>elastictranscoder</c>. Listed by LocalStack. The current AWS SDK for .NET has no client for it.</summary>
     ElasticTranscoder = 118,
-    /// <summary>MemoryDB, <c>aws memorydb</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>MemoryDB, CLI name <c>memorydb</c>. Listed by LocalStack and Floci.</summary>
     MemoryDb = 119,
-    /// <summary>Shield, <c>aws shield</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>Shield, CLI name <c>shield</c>. Listed by LocalStack.</summary>
     Shield = 120,
-    /// <summary>VerifiedPermissions, <c>aws verifiedpermissions</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>VerifiedPermissions, CLI name <c>verifiedpermissions</c>. Listed by LocalStack and Floci.</summary>
     VerifiedPermissions = 121,
-    /// <summary>DSQL, <c>aws dsql</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>DSQL, CLI name <c>dsql</c>. Listed by LocalStack and Floci.</summary>
     Dsql = 122,
-    /// <summary>S3Tables, <c>aws s3tables</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>S3Tables, CLI name <c>s3tables</c>. Listed by LocalStack and Floci.</summary>
     S3Tables = 123,
-    /// <summary>Bedrock Runtime, <c>aws bedrock-runtime</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Bedrock Runtime, CLI name <c>bedrock-runtime</c>. Listed by LocalStack and Floci.</summary>
     BedrockRuntime = 124,
-    /// <summary>codeartifact, <c>aws codeartifact</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>codeartifact, CLI name <c>codeartifact</c>. Listed by LocalStack and Floci.</summary>
     CodeArtifact = 125,
-    /// <summary>Database Migration Service, <c>aws dms</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Database Migration Service, CLI name <c>dms</c>. Listed by LocalStack and Floci.</summary>
     DatabaseMigrationService = 126,
-    /// <summary>identitystore, <c>aws identitystore</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>identitystore, CLI name <c>identitystore</c>. Listed by LocalStack and Floci.</summary>
     IdentityStore = 127,
-    /// <summary>ManagedBlockchain, <c>aws managedblockchain</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>ManagedBlockchain, CLI name <c>managedblockchain</c>. Listed by LocalStack.</summary>
     ManagedBlockchain = 128,
-    /// <summary>SSO Admin, <c>aws sso-admin</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>SSO Admin, CLI name <c>sso-admin</c>. Listed by LocalStack and Floci.</summary>
     SsoAdmin = 129,
-    /// <summary>Textract, <c>aws textract</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Textract, CLI name <c>textract</c>. Listed by LocalStack and Floci.</summary>
     Textract = 130,
-    /// <summary>Lambda Web, <c>aws lambda-web</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Lambda Web, CLI name <c>lambda-web</c>. Listed by LocalStack and Floci.</summary>
     LambdaWeb = 131,
-    /// <summary>S3Files, <c>aws s3files</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>S3Files, CLI name <c>s3files</c>. Listed by LocalStack.</summary>
     S3Files = 132,
-    /// <summary>AccessAnalyzer, <c>aws accessanalyzer</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>AccessAnalyzer, CLI name <c>accessanalyzer</c>. Listed by Floci.</summary>
     AccessAnalyzer = 133,
-    /// <summary>amp, <c>aws amp</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>amp, CLI name <c>amp</c>. Listed by Floci.</summary>
     Amp = 134,
-    /// <summary>AppIntegrations, <c>aws appintegrations</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>AppIntegrations, CLI name <c>appintegrations</c>. Listed by Floci.</summary>
     AppIntegrations = 135,
-    /// <summary>BCM Data Exports, <c>aws bcm-data-exports</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>BCM Data Exports, CLI name <c>bcm-data-exports</c>. Listed by Floci.</summary>
     BcmDataExports = 136,
-    /// <summary>BCM Pricing Calculator, <c>aws bcm-pricing-calculator</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>BCM Pricing Calculator, CLI name <c>bcm-pricing-calculator</c>. Listed by Floci.</summary>
     BcmPricingCalculator = 137,
-    /// <summary>Bedrock AgentCore, <c>aws bedrock-agentcore</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Bedrock AgentCore, CLI name <c>bedrock-agentcore</c>. Listed by LocalStack and Floci.</summary>
     BedrockAgentCore = 138,
-    /// <summary>Bedrock AgentCore Control, <c>aws bedrock-agentcore-control</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Bedrock AgentCore Control, CLI name <c>bedrock-agentcore-control</c>. Listed by LocalStack and Floci.</summary>
     BedrockAgentCoreControl = 139,
-    /// <summary>Budgets, <c>aws budgets</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Budgets, CLI name <c>budgets</c>. Listed by Floci.</summary>
     Budgets = 140,
-    /// <summary>CloudFront KeyValueStore, <c>aws cloudfront-keyvaluestore</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>CloudFront KeyValueStore, CLI name <c>cloudfront-keyvaluestore</c>. Listed by LocalStack and Floci.</summary>
     CloudFrontKeyValueStore = 141,
-    /// <summary>CloudHSM V2, <c>aws cloudhsmv2</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>CloudHSM V2, CLI name <c>cloudhsmv2</c>. Listed by Floci.</summary>
     CloudHSMV2 = 142,
-    /// <summary>CodeGuru Reviewer, <c>aws codeguru-reviewer</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>CodeGuru Reviewer, CLI name <c>codeguru-reviewer</c>. Listed by Floci.</summary>
     CodeGuruReviewer = 143,
-    /// <summary>CodeStar connections, <c>aws codestar-connections</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>CodeStar connections, CLI name <c>codestar-connections</c>. Listed by LocalStack.</summary>
     CodeStarConnections = 144,
-    /// <summary>Comprehend, <c>aws comprehend</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Comprehend, CLI name <c>comprehend</c>. Listed by Floci.</summary>
     Comprehend = 145,
-    /// <summary>Connect, <c>aws connect</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Connect, CLI name <c>connect</c>. Listed by Floci.</summary>
     Connect = 146,
-    /// <summary>ControlCatalog, <c>aws controlcatalog</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>ControlCatalog, CLI name <c>controlcatalog</c>. Listed by Floci.</summary>
     ControlCatalog = 147,
-    /// <summary>ControlTower, <c>aws controltower</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>ControlTower, CLI name <c>controltower</c>. Listed by Floci.</summary>
     ControlTower = 148,
-    /// <summary>Cost and Usage Report Service, <c>aws cur</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Cost and Usage Report Service, CLI name <c>cur</c>. Listed by Floci.</summary>
     CostAndUsageReportService = 149,
-    /// <summary>DataSync, <c>aws datasync</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>DataSync, CLI name <c>datasync</c>. Listed by Floci.</summary>
     DataSync = 150,
-    /// <summary>Detective, <c>aws detective</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Detective, CLI name <c>detective</c>. Listed by Floci.</summary>
     Detective = 151,
-    /// <summary>DLM, <c>aws dlm</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>DLM, CLI name <c>dlm</c>. Listed by Floci.</summary>
     Dlm = 152,
-    /// <summary>EC2 Instance Connect, <c>aws ec2-instance-connect</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>EC2 Instance Connect, CLI name <c>ec2-instance-connect</c>. Listed by Floci.</summary>
     Ec2InstanceConnect = 153,
-    /// <summary>EKS Auth, <c>aws eks-auth</c> in the AWS CLI. Listed by LocalStack.</summary>
+    /// <summary>EKS Auth, CLI name <c>eks-auth</c>. Listed by LocalStack.</summary>
     EksAuth = 154,
-    /// <summary>EventBridgeV2, <c>aws eventbridgev2</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>EventBridgeV2, CLI name <c>eventbridgev2</c>. Listed by LocalStack and Floci.</summary>
     EventBridgeV2 = 155,
-    /// <summary>Global Accelerator, <c>aws globalaccelerator</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Global Accelerator, CLI name <c>globalaccelerator</c>. Listed by Floci.</summary>
     GlobalAccelerator = 156,
-    /// <summary>GuardDuty, <c>aws guardduty</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>GuardDuty, CLI name <c>guardduty</c>. Listed by Floci.</summary>
     GuardDuty = 157,
-    /// <summary>Inspector2, <c>aws inspector2</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Inspector2, CLI name <c>inspector2</c>. Listed by Floci.</summary>
     Inspector2 = 158,
-    /// <summary>Lambda Core, <c>aws lambda-core</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Lambda Core, CLI name <c>lambda-core</c>. Listed by LocalStack and Floci.</summary>
     LambdaCore = 159,
-    /// <summary>Lambda Microvms, <c>aws lambda-microvms</c> in the AWS CLI. Listed by LocalStack and Floci.</summary>
+    /// <summary>Lambda Microvms, CLI name <c>lambda-microvms</c>. Listed by LocalStack and Floci.</summary>
     LambdaMicrovms = 160,
-    /// <summary>Lightsail, <c>aws lightsail</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Lightsail, CLI name <c>lightsail</c>. Listed by Floci.</summary>
     Lightsail = 161,
-    /// <summary>Macie2, <c>aws macie2</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Macie2, CLI name <c>macie2</c>. Listed by Floci.</summary>
     Macie2 = 162,
-    /// <summary>Marketplace Agreement, <c>aws marketplace-agreement</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Marketplace Agreement, CLI name <c>marketplace-agreement</c>. Listed by Floci.</summary>
     MarketplaceAgreement = 163,
-    /// <summary>Marketplace Catalog, <c>aws marketplace-catalog</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Marketplace Catalog, CLI name <c>marketplace-catalog</c>. Listed by Floci.</summary>
     MarketplaceCatalog = 164,
-    /// <summary>Marketplace Deployment, <c>aws marketplace-deployment</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Marketplace Deployment, CLI name <c>marketplace-deployment</c>. Listed by Floci.</summary>
     MarketplaceDeployment = 165,
-    /// <summary>Marketplace Discovery, <c>aws marketplace-discovery</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Marketplace Discovery, CLI name <c>marketplace-discovery</c>. Listed by Floci.</summary>
     MarketplaceDiscovery = 166,
-    /// <summary>Marketplace Entitlement Service, <c>aws marketplace-entitlement</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Marketplace Entitlement Service, CLI name <c>marketplace-entitlement</c>. Listed by Floci.</summary>
     MarketplaceEntitlementService = 167,
-    /// <summary>Marketplace Reporting, <c>aws marketplace-reporting</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Marketplace Reporting, CLI name <c>marketplace-reporting</c>. Listed by Floci.</summary>
     MarketplaceReporting = 168,
-    /// <summary>Network Firewall, <c>aws network-firewall</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Network Firewall, CLI name <c>network-firewall</c>. Listed by Floci.</summary>
     NetworkFirewall = 169,
-    /// <summary>OAM, <c>aws oam</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>OAM, CLI name <c>oam</c>. Listed by Floci.</summary>
     Oam = 170,
-    /// <summary>Payment Cryptography, <c>aws payment-cryptography</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Payment Cryptography, CLI name <c>payment-cryptography</c>. Listed by Floci.</summary>
     PaymentCryptography = 171,
-    /// <summary>Payment Cryptography Data, <c>aws payment-cryptography-data</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Payment Cryptography Data, CLI name <c>payment-cryptography-data</c>. Listed by Floci.</summary>
     PaymentCryptographyData = 172,
-    /// <summary>Pricing, <c>aws pricing</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Pricing, CLI name <c>pricing</c>. Listed by Floci.</summary>
     Pricing = 173,
-    /// <summary>QuickSight, <c>aws quicksight</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>QuickSight, CLI name <c>quicksight</c>. Listed by Floci.</summary>
     QuickSight = 174,
-    /// <summary>Redshift Serverless, <c>aws redshift-serverless</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Redshift Serverless, CLI name <c>redshift-serverless</c>. Listed by Floci.</summary>
     RedshiftServerless = 175,
-    /// <summary>Rekognition, <c>aws rekognition</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Rekognition, CLI name <c>rekognition</c>. Listed by Floci.</summary>
     Rekognition = 176,
-    /// <summary>Resource Explorer 2, <c>aws resource-explorer-2</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Resource Explorer 2, CLI name <c>resource-explorer-2</c>. Listed by Floci.</summary>
     ResourceExplorer2 = 177,
-    /// <summary>RUM, <c>aws rum</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>RUM, CLI name <c>rum</c>. Listed by Floci.</summary>
     Rum = 178,
-    /// <summary>S3Vectors, <c>aws s3vectors</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>S3Vectors, CLI name <c>s3vectors</c>. Listed by Floci.</summary>
     S3Vectors = 179,
-    /// <summary>SecurityHub, <c>aws securityhub</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>SecurityHub, CLI name <c>securityhub</c>. Listed by Floci.</summary>
     SecurityHub = 180,
-    /// <summary>Service Catalog, <c>aws servicecatalog</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Service Catalog, CLI name <c>servicecatalog</c>. Listed by Floci.</summary>
     ServiceCatalog = 181,
-    /// <summary>Service Quotas, <c>aws service-quotas</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Service Quotas, CLI name <c>service-quotas</c>. Listed by Floci.</summary>
     ServiceQuotas = 182,
-    /// <summary>signer, <c>aws signer</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>signer, CLI name <c>signer</c>. Listed by Floci.</summary>
     Signer = 183,
-    /// <summary>Signin, <c>aws signin</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Signin, CLI name <c>signin</c>. Listed by Floci.</summary>
     Signin = 184,
-    /// <summary>SSO, <c>aws sso</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>SSO, CLI name <c>sso</c>. Listed by Floci.</summary>
     Sso = 185,
-    /// <summary>SSO OIDC, <c>aws sso-oidc</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>SSO OIDC, CLI name <c>sso-oidc</c>. Listed by Floci.</summary>
     SsoOidc = 186,
-    /// <summary>Timestream InfluxDB, <c>aws timestream-influxdb</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Timestream InfluxDB, CLI name <c>timestream-influxdb</c>. Listed by Floci.</summary>
     TimestreamInfluxDB = 187,
-    /// <summary>Translate, <c>aws translate</c> in the AWS CLI. Listed by Floci.</summary>
+    /// <summary>Translate, CLI name <c>translate</c>. Listed by Floci.</summary>
     Translate = 188,
 }

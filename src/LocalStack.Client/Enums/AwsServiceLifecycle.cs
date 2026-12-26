@@ -6,6 +6,6 @@ public enum AwsServiceLifecycle
     /// <summary>The current AWS SDK for .NET has a client for the service.</summary>
     Active = 0,
 
-    /// <summary>The current AWS SDK for .NET has no client for the service. The last package that had one still works with this library.</summary>
+    /// <summary>The current AWS SDK for .NET has no client for the service.</summary>
     RemovedFromAwsSdk = 1,
 }

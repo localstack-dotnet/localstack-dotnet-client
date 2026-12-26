@@ -26,11 +26,12 @@ internal sealed class ServiceCatalogFiles(BuildContext context)
         }
 
         using JsonDocument ledger = JsonDocument.Parse(Read(LedgerPath));
+        string? pinnedSchema = pin.GetProperty("schemaVersion").GetString();
         string? schema = ledger.RootElement.GetProperty("schemaVersion").GetString();
 
-        if (schema is null || !schema.StartsWith("1.", StringComparison.Ordinal))
+        if (schema?.StartsWith("1.", StringComparison.Ordinal) != true || !string.Equals(schema, pinnedSchema, StringComparison.Ordinal))
         {
-            throw new CakeException($"The ledger has schema {schema}, and the generator reads schema 1.");
+            throw new CakeException($"The ledger has schema {schema}. {LockPath} names {pinnedSchema}, and the generator reads schema 1.");
         }
 
         CatalogService[] services = [.. ledger.RootElement.GetProperty("services").EnumerateArray().Select(CatalogService.Read)];
@@ -42,20 +43,9 @@ internal sealed class ServiceCatalogFiles(BuildContext context)
         };
     }
 
-    internal string Read(string path)
-    {
-        using Stream stream = GetFile(path).OpenRead();
-        using var reader = new StreamReader(stream);
+    internal string Read(string path) => GetFile(path).ReadAllText();
 
-        return reader.ReadToEnd();
-    }
-
-    internal void Write(string path, string content)
-    {
-        using Stream stream = GetFile(path).Open(FileMode.Create, FileAccess.Write, FileShare.None);
-        using var writer = new StreamWriter(stream);
-        writer.Write(content);
-    }
+    internal void Write(string path, string content) => GetFile(path).WriteAllText(content);
 
     private IFile GetFile(string path) => context.FileSystem.GetFile(_root.CombineWithFilePath(path));
 }

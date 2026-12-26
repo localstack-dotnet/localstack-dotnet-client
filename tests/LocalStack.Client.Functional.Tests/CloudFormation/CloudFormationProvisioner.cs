@@ -13,21 +13,8 @@ internal sealed partial class CloudFormationProvisioner
 
     internal async Task ConfigureCloudFormationAsync(CloudFormationResource resource, CancellationToken cancellationToken = default)
     {
-        try
-        {
-            await ProcessCloudFormationStackResourceAsync(resource, cancellationToken).ConfigureAwait(false);
-            await ProcessCloudFormationTemplateResourceAsync(resource, cancellationToken).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException exception)
-        {
-            resource.ProvisioningTaskCompletionSource?.TrySetCanceled(exception.CancellationToken);
-            throw;
-        }
-        catch (Exception exception)
-        {
-            resource.ProvisioningTaskCompletionSource?.TrySetException(exception);
-            throw;
-        }
+        await ProcessCloudFormationStackResourceAsync(resource, cancellationToken).ConfigureAwait(false);
+        await ProcessCloudFormationTemplateResourceAsync(resource, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task ProcessCloudFormationStackResourceAsync(CloudFormationResource resource, CancellationToken cancellationToken = default)
@@ -78,7 +65,6 @@ internal sealed partial class CloudFormationProvisioner
             LogProvisioningComplete(_logger);
 
             resource.Outputs = stack.Outputs;
-            resource.ProvisioningTaskCompletionSource?.TrySetResult();
         }
         else
         {

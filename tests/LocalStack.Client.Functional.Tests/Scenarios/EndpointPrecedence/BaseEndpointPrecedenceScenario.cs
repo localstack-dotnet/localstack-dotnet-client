@@ -52,7 +52,8 @@ public abstract class BaseEndpointPrecedenceScenario
         string endpointB = $"http://{_emulatorB.Host}:4566";
 
         // Outside the identical cases, a region that differs from the Client's RegionName, so a request signed with it is visible.
-        string ambientRegion = caseName is "identical" or "identical-service" ? "eu-central-1" : "us-west-2";
+        bool isIdentical = caseName is "identical" or "identical-service";
+        string ambientRegion = isIdentical ? "eu-central-1" : "us-west-2";
 
         ContainerBuilder builder = ProbeContainer.Create(probeNetwork, "LocalStack.Client.EndpointPrecedenceProbe", SuccessMessage,
                 caseName, factory, Guid.NewGuid().ToString("N"))
@@ -87,6 +88,14 @@ public abstract class BaseEndpointPrecedenceScenario
             // p9 configures nothing AWS-standard.
             _ => builder,
         };
+
+        if (isIdentical)
+        {
+            // The library and the plain SDK clients have the same credentials, as Aspire Hosting sets them.
+            builder = builder.WithEnvironment("LocalStack__Session__AwsAccessKeyId", "test")
+                             .WithEnvironment("LocalStack__Session__AwsAccessKey", "test")
+                             .WithEnvironment("LocalStack__Session__AwsSessionToken", "test");
+        }
 
         await ProbeContainer.RunAsync(builder, SuccessMessage, TestContext.Current.CancellationToken).ConfigureAwait(true);
     }

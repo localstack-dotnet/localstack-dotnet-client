@@ -31,8 +31,6 @@ internal sealed class CloudFormationResource : ICloudFormationResource
 
     public IList<Output>? Outputs { get; set; }
 
-    public TaskCompletionSource? ProvisioningTaskCompletionSource { get; set; }
-
     public void AddParameter(string parameterName, string parameterValue)
     {
         CloudFormationParameters[parameterName] = parameterValue;

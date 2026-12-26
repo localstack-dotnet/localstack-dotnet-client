@@ -17,6 +17,4 @@ internal interface ICloudFormationResource
     IAmazonCloudFormation? CloudFormationClient { get; set; }
 
     IList<Output>? Outputs { get; }
-
-    TaskCompletionSource? ProvisioningTaskCompletionSource { get; set; }
 }

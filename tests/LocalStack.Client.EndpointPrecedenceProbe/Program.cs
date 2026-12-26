@@ -137,7 +137,7 @@ internal static class Program
         services.AddAwsService<IAmazonSimpleNotificationService>();
         using ServiceProvider provider = services.BuildServiceProvider();
         ISession session = SessionStandalone.Init()
-            .WithSessionOptions(new SessionOptions(regionName: Required(configuration, "LocalStack:Session:RegionName")))
+            .WithSessionOptions(CreateSessionOptions(configuration, probeCase))
             .WithConfigurationOptions(new ConfigOptions(
                 Required(configuration, "LocalStack:Config:LocalStackHost"),
                 bool.Parse(Required(configuration, "LocalStack:Config:UseSsl")),
@@ -169,6 +169,20 @@ internal static class Program
             await CheckBucketsAsync(failures, plainS3, probeCase.S3.Recipient, a, b, cancellationToken).ConfigureAwait(false);
             await CheckTopicAsync(run, failures, plainSns, topic + "-plain", probeCase.Sns.Recipient, a, b, cancellationToken).ConfigureAwait(false);
         }
+    }
+
+    // In the identical cases the library has the credentials of the plain SDK clients. In the others it keeps its own defaults.
+    private static SessionOptions CreateSessionOptions(IConfiguration configuration, ProbeCase probeCase)
+    {
+        string region = Required(configuration, "LocalStack:Session:RegionName");
+
+        return probeCase.PlainSdkAgrees
+            ? new SessionOptions(
+                Required(configuration, "LocalStack:Session:AwsAccessKeyId"),
+                Required(configuration, "LocalStack:Session:AwsAccessKey"),
+                Required(configuration, "LocalStack:Session:AwsSessionToken"),
+                region)
+            : new SessionOptions(regionName: region);
     }
 
     private static void CheckLogical(List<string> failures, string service, ClientConfig config, Route expected, Emulator a)
@@ -245,7 +259,9 @@ internal static class Program
     private static string? ArnRegion(string arn)
     {
         string[] parts = arn.Split(':');
-        return parts.Length > 3 ? parts[3] : null;
+        bool isSnsArn = parts.Length >= 6 && string.Equals(parts[0], "arn", StringComparison.Ordinal) && string.Equals(parts[2], "sns", StringComparison.Ordinal);
+
+        return isSnsArn ? parts[3] : null;
     }
 
     private static async Task CheckPresignAsync(List<string> failures, IAmazonS3 s3, Presign presign, Emulator expected, string putKey, CancellationToken cancellationToken)

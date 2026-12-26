@@ -83,7 +83,7 @@ public abstract class BaseSnsScenario : BaseScenario
         var amazonSimpleNotificationService = ServiceProvider.GetRequiredService<IAmazonSimpleNotificationService>();
 
         sessionReflection.SetClientRegion((AmazonSimpleNotificationServiceClient)amazonSimpleNotificationService, systemName);
-        // The region change keeps the client on the emulator (B26): an explicit endpoint stays and signs for the new region,
+        // The region change keeps the client on the emulator: an explicit endpoint stays and signs for the new region,
         // and a proxy-mode client keeps its proxy. Checked before any request; the egress guard is the second line.
         AssertRoutedToEmulator(amazonSimpleNotificationService);
 

@@ -6,11 +6,11 @@ using LocalStack.Client.Integration.Tests.SdkContract;
 namespace LocalStack.Client.Integration.Tests;
 
 /// <summary>
-/// Pins what a region change after creation does (rows B26 and KL-1 of <c>docs/reference/endpoint-behavior.md</c>). <see cref="ISessionReflection.SetClientRegion" /> keeps
+/// Pins what a region change after creation does. <see cref="ISessionReflection.SetClientRegion" /> keeps
 /// every client that has a <c>ServiceURL</c> on that endpoint and moves only its signing region, whichever mode supplied the
 /// endpoint: the <c>UseServiceUrl</c> setting, the automatic service URL of a client that rejects <c>RegionEndpoint</c>, or the
 /// user's own AWS-standard endpoint. A proxy-mode client changes its <c>RegionEndpoint</c> and stays on the proxy. The one
-/// remaining limit, KL-1, is a direct assignment of <c>Config.RegionEndpoint</c>, which makes the SDK clear <c>ServiceURL</c>.
+/// remaining limit is a direct assignment of <c>Config.RegionEndpoint</c>, which makes the SDK clear <c>ServiceURL</c>.
 /// </summary>
 /// <remarks>
 /// Every request is stopped after signing by <see cref="RequestCapture" />, which records the URL it would have gone to and
@@ -190,9 +190,9 @@ public sealed class SetClientRegionTests : IDisposable
     }
 
     [Theory, MemberData(nameof(ExplicitModes))]
-    public async Task Direct_RegionEndpoint_Assignment_Should_Leave_The_Emulator_Known_Limit_KL1_Async(string mode)
+    public async Task Direct_RegionEndpoint_Assignment_Should_Leave_The_Emulator_Async(string mode)
     {
-        // KL-1: the SDK's RegionEndpoint setter clears ServiceURL, so the request names the regional AWS host and has no proxy.
+        // The known limit: the SDK's RegionEndpoint setter clears ServiceURL, so the request names the regional AWS host and has no proxy.
         using var capture = new RequestCapture();
         using var client = CreateClient<IAmazonSimpleNotificationService>(mode);
 
@@ -205,9 +205,9 @@ public sealed class SetClientRegionTests : IDisposable
     }
 
     [Fact]
-    public async Task Direct_RegionEndpoint_Assignment_Should_Move_A_Client_That_Rejects_It_Off_The_Emulator_Known_Limit_KL1_Async()
+    public async Task Direct_RegionEndpoint_Assignment_Should_Move_A_Client_That_Rejects_It_Off_The_Emulator_Async()
     {
-        // KL-1 for the automatic service URL: the SDK clears ServiceURL, and the endpoint rules name the regional AWS host.
+        // The known limit for the automatic service URL: the SDK clears ServiceURL, and the endpoint rules name the regional AWS host.
         using var capture = new RequestCapture();
         using var client = CreateClient<IAmazonIotData>(Mode.Proxy);
 

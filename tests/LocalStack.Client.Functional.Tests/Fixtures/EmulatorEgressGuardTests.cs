@@ -20,7 +20,7 @@ public sealed class EmulatorEgressGuardTests
     [Fact]
     public void RegionEndpoint_Assignment_Should_Move_A_Service_Url_Client_To_The_Regional_Aws_Host()
     {
-        // Known limit KL-1: a direct assignment clears ServiceURL, so without the guard the request would leave the emulator.
+        // A known limit: a direct assignment clears ServiceURL, so without the guard the request would leave the emulator.
         // Resolved offline; nothing is sent.
         using var client = CreateSnsClient(useServiceUrl: true, port: 9);
         ((ClientConfig)client.Config).RegionEndpoint = RegionEndpoint.APSoutheast1;

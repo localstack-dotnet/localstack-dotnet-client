@@ -12,7 +12,7 @@ Terms:
 - **AWS-standard endpoint**: `AWS_ENDPOINT_URL_<SERVICE>`, `AWS_ENDPOINT_URL` or a profile `endpoint_url`, resolved by the AWS SDK.
 - **Explicit endpoint**: a client's `ServiceURL`, supplied by the library or an AWS-standard endpoint.
 - In the table, **A** is the configured emulator and **B** is a different AWS-standard endpoint.
-- A row id with a suffix (`B4/blank-region`) is a variant of its row. A `KL` row is a known limit. An id never changes its meaning, because code and tests name it.
+- A row id with a suffix (`B4/blank-region`) is a variant of its row. A `KL` row is a known limit. An id never changes its meaning, because the rows name each other.
 - `p1-global` and the like are the names of the [functional endpoint cases](../../tests/LocalStack.Client.Functional.Tests/Scenarios/EndpointPrecedence/BaseEndpointPrecedenceScenario.cs).
 
 | Id | Input | 3.0.x | 4.0 | Rule | Covered by |

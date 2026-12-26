@@ -8,7 +8,7 @@ using LocalStack.Client.Integration.Tests.SdkContract;
 namespace LocalStack.Client.Integration.Tests;
 
 /// <summary>
-/// Pins the known limit of row B29 in <c>docs/reference/endpoint-behavior.md</c> (README, "Known issues"): with the <c>UseServiceUrl</c> setting, an RDS, Neptune or DocumentDB
+/// Pins a known issue of the README: with the <c>UseServiceUrl</c> setting, an RDS, Neptune or DocumentDB
 /// operation that has <c>SourceRegion</c> set and <c>PreSignedUrl</c> null throws <see cref="NullReferenceException" /> in the
 /// SDK's <c>PreSignedUrlRequestHandler</c>, because that handler reads <c>ClientConfig.RegionEndpoint.SystemName</c> and the
 /// <c>ServiceURL</c> setter has cleared <c>RegionEndpoint</c>. An AWS-standard endpoint keeps <c>RegionEndpoint</c>, so the
@@ -21,7 +21,7 @@ namespace LocalStack.Client.Integration.Tests;
 /// (the data-plane detection) never applies to them.
 /// </para>
 /// <para>
-/// If the SDK stops dereferencing <c>RegionEndpoint</c> there, the limit test fails: review row B29 and its README entry. The
+/// If the SDK stops dereferencing <c>RegionEndpoint</c> there, the limit test fails: review the entry of the README. The
 /// cases change process environment variables, so they run in the collection that never runs in parallel, and restore the
 /// variables without reading their values.
 /// </para>
@@ -54,7 +54,7 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
     }
 
     [Fact]
-    public void Presigned_Operations_Should_Be_The_Ones_Known_Limit_KL6_Lists()
+    public void Presigned_Operations_Should_Be_The_Ones_That_The_Readme_Names()
     {
         var operations = new List<string>();
         foreach ((var service, var marker) in new[]
@@ -72,7 +72,7 @@ public sealed class RdsFamilyPresignLimitTests : IDisposable
     }
 
     [Theory, MemberData(nameof(Services))]
-    public async Task Service_Url_Setting_Should_Hit_Known_Limit_KL6_In_The_Sdk_Presign_Handler_Async(string service)
+    public async Task Service_Url_Setting_Should_Fail_In_The_Sdk_Presign_Handler_Async(string service)
     {
         using var culture = new CultureScope();
         using var capture = new RequestCapture();

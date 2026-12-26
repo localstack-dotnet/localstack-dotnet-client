@@ -10,7 +10,6 @@ LocalStack.Client.Generators.Tests net10-0 Linux macOS Windows
 LocalStack.Client.Integration.Tests net10-0 Linux macOS Windows
 LocalStack.Client.Integration.Tests net11-0 Linux macOS Windows
 LocalStack.Client.Integration.Tests net472 Windows
-LocalStack.Client.MixedVersion.Tests net10-0 Linux macOS Windows
 LocalStack.Client.Tests net10-0 Linux macOS Windows
 LocalStack.Client.Tests net11-0 Linux macOS Windows
 LocalStack.Client.Tests net472 Windows

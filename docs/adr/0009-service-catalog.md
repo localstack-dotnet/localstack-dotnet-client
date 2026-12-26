@@ -1,6 +1,6 @@
 # Share AWS service identities and keep client creation independent
 
-Status: accepted (3.1; the generated catalog is pending)
+Status: accepted (4.0; the generated catalog is pending)
 
 The [session](../architecture/client-runtime.md#endpoint-catalog) creates a client for an AWS service with or without a catalog entry. AWS adds services faster than any list here can follow, and only the emulator knows what it supports. The session asks `IConfig.GetAwsServiceEndpoint` first, so a custom mapping keeps working. If that returns null, it uses the configured host, scheme and edge port without inventing an enum member. [Endpoint precedence and signing](0005-endpoint-precedence-and-signing-region.md) apply on either path. The public lookup can still return null.
 

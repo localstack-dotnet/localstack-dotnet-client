@@ -162,7 +162,7 @@ public sealed class SetClientRegionTests : IDisposable
     public void SetClientRegion_Should_Keep_The_3_0_Exception_Shape_Of_This_Framework_In_Every_Mode(string mode)
     {
         // A known limit since 3.0.0: the generated path on net10+ wraps the SDK's AmazonClientException in a
-        // TargetInvocationException, while the reflection path on net472 and netstandard2.0 lets it through. 3.1 keeps both
+        // TargetInvocationException, while the reflection path on net472 and netstandard2.0 lets it through. 4.0 keeps both
         // shapes, and every mode within one framework throws the same one; unifying them would be a deliberate change here.
         using AmazonServiceClient client = CreateClient<IAmazonSimpleNotificationService>(mode);
 

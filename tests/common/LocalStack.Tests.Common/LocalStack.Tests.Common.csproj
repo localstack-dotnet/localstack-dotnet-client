@@ -18,6 +18,8 @@
     </ItemGroup>
 
     <ItemGroup>
+      <InternalsVisibleTo Include="LocalStack.Client.Extensions.Tests" />
+      <InternalsVisibleTo Include="LocalStack.Client.Generators.Tests" />
       <InternalsVisibleTo Include="LocalStack.Client.Integration.Tests" />
       <InternalsVisibleTo Include="LocalStack.Client.Tests" />
     </ItemGroup>

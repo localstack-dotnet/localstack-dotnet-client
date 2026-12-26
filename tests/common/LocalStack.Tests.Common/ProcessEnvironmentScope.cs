@@ -21,6 +21,7 @@ internal sealed class ProcessEnvironmentScope : IDisposable
         ConfigFileVariable, CredentialsFileVariable, "AWS_PROFILE", "AWS_REGION", "AWS_DEFAULT_REGION",
         "AWS_ENDPOINT_URL", "AWS_ENDPOINT_URL_S3", "AWS_ENDPOINT_URL_IOT_DATA_PLANE",
         IgnoreEndpointVariables, "AWS_USE_FIPS_ENDPOINT", "AWS_USE_DUALSTACK_ENDPOINT",
+        "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN",
     ];
 
     private readonly Dictionary<string, string?> _saved = new(StringComparer.Ordinal);
@@ -54,18 +55,16 @@ internal sealed class ProcessEnvironmentScope : IDisposable
             _saved.Clear();
         }
 
+        Clear(EndpointTestVariables());
         // Ordinary creation tests assert the configured emulator. The endpoint test scopes clear this SDK switch.
-        SaveAndSet(IgnoreEndpointVariables, "true");
+        Environment.SetEnvironmentVariable(IgnoreEndpointVariables, "true");
     }
 
     internal ProcessEnvironmentScope(IEnumerable<string> variables)
     {
         try
         {
-            foreach (string variable in variables)
-            {
-                SaveAndSet(variable, null);
-            }
+            Clear(variables);
 
             SaveAndSet("AWS_EC2_METADATA_DISABLED", "true");
             ResetSdkCaches();
@@ -77,10 +76,12 @@ internal sealed class ProcessEnvironmentScope : IDisposable
         }
     }
 
-    public static ProcessEnvironmentScope ForEndpointTests() =>
-        new(EndpointTestVariables().Distinct(Path.DirectorySeparatorChar == '\\' ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal));
+    public static ProcessEnvironmentScope ForEndpointTests() => new(EndpointTestVariables());
 
-    private static IEnumerable<string> EndpointTestVariables()
+    private static IEnumerable<string> EndpointTestVariables() =>
+        VariablesByName().Distinct(Path.DirectorySeparatorChar == '\\' ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+
+    private static IEnumerable<string> VariablesByName()
     {
         foreach (string variable in ScopedVariables)
         {
@@ -93,6 +94,14 @@ internal sealed class ProcessEnvironmentScope : IDisposable
             {
                 yield return variable;
             }
+        }
+    }
+
+    private void Clear(IEnumerable<string> variables)
+    {
+        foreach (string variable in variables)
+        {
+            SaveAndSet(variable, null);
         }
     }
 

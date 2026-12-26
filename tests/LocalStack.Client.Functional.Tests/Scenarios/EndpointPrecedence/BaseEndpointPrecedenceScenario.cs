@@ -2,7 +2,8 @@ namespace LocalStack.Client.Functional.Tests.Scenarios.EndpointPrecedence;
 
 /// <summary>
 /// Runs the endpoint precedence probe for each case and factory: emulator A is the Client's configured endpoint and
-/// emulator B is what the AWS-standard endpoint settings name, with an ambient <c>AWS_REGION</c> that must not sign.
+/// emulator B is what the AWS-standard endpoint settings name, with an ambient <c>AWS_REGION</c> that must not sign. In the
+/// identical cases the environment names A and the Client's region, as Aspire Hosting 17.0 does, and a plain SDK client agrees.
 /// </summary>
 // slopwatch-ignore: SW002 Public xUnit scenarios inherit this shared test.
 [SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "Public xUnit scenarios inherit this test.")]
@@ -13,7 +14,7 @@ public abstract class BaseEndpointPrecedenceScenario
     private static readonly string[] CaseNames =
     [
         "p1-global", "p2-service", "p3-both", "p4-profile", "p5-ignore", "p6-empty", "p7-empty-service", "p8-service-url", "p9-default", "p11-fips",
-        "p11-dualstack", "p12-identical-region",
+        "p11-dualstack", "p12-identical-region", "identical", "identical-service",
     ];
 
     private readonly Func<Task<ProbeNetwork>> _getNetwork;
@@ -50,6 +51,9 @@ public abstract class BaseEndpointPrecedenceScenario
         string endpointA = $"http://{hostA}:4566";
         string endpointB = $"http://{_emulatorB.Host}:4566";
 
+        // Outside the identical cases, a region that differs from the Client's RegionName, so a request signed with it is visible.
+        string ambientRegion = caseName is "identical" or "identical-service" ? "eu-central-1" : "us-west-2";
+
         ContainerBuilder builder = ProbeContainer.Create(probeNetwork, "LocalStack.Client.EndpointPrecedenceProbe", SuccessMessage,
                 caseName, factory, Guid.NewGuid().ToString("N"))
             .WithEnvironment("HOME", "/tmp")
@@ -57,8 +61,7 @@ public abstract class BaseEndpointPrecedenceScenario
             .WithEnvironment("AWS_ACCESS_KEY_ID", "test")
             .WithEnvironment("AWS_SECRET_ACCESS_KEY", "test")
             .WithEnvironment("AWS_SESSION_TOKEN", "test")
-            // R2: an ambient region that differs from the Client's RegionName, so a request signed with it is visible.
-            .WithEnvironment("AWS_REGION", "us-west-2")
+            .WithEnvironment("AWS_REGION", ambientRegion)
             .WithEnvironment("LocalStack__UseLocalStack", "true")
             .WithEnvironment("LocalStack__Config__LocalStackHost", hostA)
             .WithEnvironment("LocalStack__Config__EdgePort", "4566")
@@ -77,7 +80,8 @@ public abstract class BaseEndpointPrecedenceScenario
             "p7-empty-service" => builder.WithEnvironment("AWS_ENDPOINT_URL", endpointB).WithEnvironment("AWS_ENDPOINT_URL_S3", string.Empty),
             "p11-fips" => builder.WithEnvironment("AWS_ENDPOINT_URL", endpointA).WithEnvironment("AWS_USE_FIPS_ENDPOINT", "true"),
             "p11-dualstack" => builder.WithEnvironment("AWS_ENDPOINT_URL", endpointA).WithEnvironment("AWS_USE_DUALSTACK_ENDPOINT", "true"),
-            "p12-identical-region" => builder.WithEnvironment("AWS_ENDPOINT_URL", endpointA),
+            "p12-identical-region" or "identical" => builder.WithEnvironment("AWS_ENDPOINT_URL", endpointA),
+            "identical-service" => builder.WithEnvironment("AWS_ENDPOINT_URL", endpointA).WithEnvironment("AWS_ENDPOINT_URL_S3", endpointA),
             // P8 sets LocalStack:Config:UseServiceUrl through the environment, as an application would.
             "p8-service-url" => builder.WithEnvironment("LocalStack__Config__UseServiceUrl", "true"),
             // p9 configures nothing AWS-standard.

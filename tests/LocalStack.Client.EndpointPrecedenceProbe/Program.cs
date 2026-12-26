@@ -161,6 +161,14 @@ internal static class Program
         {
             await CheckPresignAsync(failures, s3, presign, probeCase.S3.Recipient, putKey, cancellationToken).ConfigureAwait(false);
         }
+
+        if (probeCase.PlainSdkAgrees)
+        {
+            using var plainS3 = new AmazonS3Client();
+            using var plainSns = new AmazonSimpleNotificationServiceClient();
+            await CheckBucketsAsync(failures, plainS3, probeCase.S3.Recipient, a, b, cancellationToken).ConfigureAwait(false);
+            await CheckTopicAsync(run, failures, plainSns, topic + "-plain", probeCase.Sns.Recipient, a, b, cancellationToken).ConfigureAwait(false);
+        }
     }
 
     private static void CheckLogical(List<string> failures, string service, ClientConfig config, Route expected, Emulator a)
@@ -345,6 +353,12 @@ internal static class Program
     private sealed record ProbeCase(string Name, IReadOnlyDictionary<string, string?> Inputs, bool ProfileEndpoint, bool SettingInput, Route S3, Route Sns,
                                     Presign? Presign)
     {
+        /// <summary>
+        /// Whether the environment names the Client's own endpoint and region, as Aspire Hosting sets it. A plain SDK client then
+        /// reaches the same emulator and signs for the same region.
+        /// </summary>
+        public bool PlainSdkAgrees { get; private init; }
+
         /// <summary>P8 takes the setting from its environment; every other case runs with the setting off, then on.</summary>
         public IReadOnlyList<bool> Modes => SettingInput ? [true] : [false, true];
 
@@ -384,6 +398,11 @@ internal static class Program
                 "p11-fips" => new(name, Env(("AWS_ENDPOINT_URL", endpointA), ("AWS_USE_FIPS_ENDPOINT", "true")), false, false, urlA, urlA, null),
                 "p11-dualstack" => new(name, Env(("AWS_ENDPOINT_URL", endpointA), ("AWS_USE_DUALSTACK_ENDPOINT", "true")), false, false, urlA, urlA, null),
                 "p12-identical-region" => new(name, Env(("AWS_ENDPOINT_URL", endpointA)), false, false, urlA, urlA, null),
+                "identical" => new(name, Env(("AWS_ENDPOINT_URL", endpointA)), false, false, urlA, urlA, null) { PlainSdkAgrees = true },
+                "identical-service" => new(name, Env(("AWS_ENDPOINT_URL", endpointA), ("AWS_ENDPOINT_URL_S3", endpointA)), false, false, urlA, urlA, null)
+                {
+                    PlainSdkAgrees = true,
+                },
                 _ => throw new ArgumentException($"Unknown endpoint precedence case {name}.", nameof(name)),
             };
         }
@@ -400,8 +419,10 @@ internal static class Program
                 }
             }
 
+            string expectedRegion = PlainSdkAgrees ? Region : AmbientRegion;
+
             if (File.Exists(ProfileFile) != ProfileEndpoint ||
-                !string.Equals(Environment.GetEnvironmentVariable("AWS_REGION"), AmbientRegion, StringComparison.Ordinal))
+                !string.Equals(Environment.GetEnvironmentVariable("AWS_REGION"), expectedRegion, StringComparison.Ordinal))
             {
                 throw new InvalidOperationException($"Case {Name}: the shared config file or the ambient region does not match the case definition.");
             }

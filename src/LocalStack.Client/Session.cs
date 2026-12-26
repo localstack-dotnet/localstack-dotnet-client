@@ -1,11 +1,17 @@
 ﻿namespace LocalStack.Client;
 
+/// <summary>Creates AWS SDK clients that send their requests to the emulator.</summary>
+/// <remarks>Use <see cref="SessionStandalone" /> to build one without dependency injection.</remarks>
 public class Session : IConfigurableSession
 {
     private readonly IConfig _config;
     private readonly ISessionOptions _sessionOptions;
     private readonly ISessionReflection _sessionReflection;
 
+    /// <summary>Creates a session from its three parts.</summary>
+    /// <param name="sessionOptions">The credentials and the region of the clients.</param>
+    /// <param name="config">The endpoint of each service.</param>
+    /// <param name="sessionReflection">Creates and changes the AWS SDK types.</param>
 #if NET10_0_OR_GREATER
     [DynamicDependency(nameof(RegisterGeneratedClient), typeof(Session))]
     [DynamicDependency(nameof(RegisterGeneratedConfig), typeof(Session))]
@@ -17,15 +23,19 @@ public class Session : IConfigurableSession
         _sessionReflection = sessionReflection;
     }
 
+    /// <inheritdoc />
     public TClient CreateClientByImplementation<TClient>() where TClient : AmazonServiceClient =>
         (TClient)CreateClientByImplementation(typeof(TClient));
 
+    /// <inheritdoc />
     public TClient CreateClientByImplementation<TClient>(Action<ClientConfig> configureClient) where TClient : AmazonServiceClient =>
         (TClient)CreateClientByImplementation(typeof(TClient), configureClient);
 
+    /// <inheritdoc />
     public AmazonServiceClient CreateClientByImplementation(Type implType) =>
         Create(new ImplementationClientFactory(implType, _sessionReflection));
 
+    /// <inheritdoc />
     public AmazonServiceClient CreateClientByImplementation(Type implType, Action<ClientConfig> configureClient)
     {
         ThrowIfNull(configureClient);
@@ -33,8 +43,10 @@ public class Session : IConfigurableSession
         return Create(new ImplementationClientFactory(implType, _sessionReflection), configureClient);
     }
 
+    /// <inheritdoc />
     public AmazonServiceClient CreateClientByInterface<TClient>() where TClient : IAmazonService => Create(FactoryFor<TClient>());
 
+    /// <inheritdoc />
     public AmazonServiceClient CreateClientByInterface<TClient>(Action<ClientConfig> configureClient) where TClient : IAmazonService
     {
         ThrowIfNull(configureClient);
@@ -42,9 +54,11 @@ public class Session : IConfigurableSession
         return Create(FactoryFor<TClient>(), configureClient);
     }
 
+    /// <inheritdoc />
     public AmazonServiceClient CreateClientByInterface(Type serviceInterfaceType) =>
         Create(new InterfaceClientFactory(serviceInterfaceType, _sessionReflection));
 
+    /// <inheritdoc />
     public AmazonServiceClient CreateClientByInterface(Type serviceInterfaceType, Action<ClientConfig> configureClient)
     {
         ThrowIfNull(configureClient);

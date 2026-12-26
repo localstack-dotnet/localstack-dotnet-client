@@ -1,7 +1,9 @@
 ﻿namespace LocalStack.Client.Utils;
 
+/// <summary>Uses the code that the source generator wrote for the application, and reflection where there is none.</summary>
 public class SessionReflection : ISessionReflection
 {
+    /// <inheritdoc />
     public IServiceMetadata ExtractServiceMetadata<TClient>() where TClient : AmazonServiceClient
     {
         Type clientType = typeof(TClient);
@@ -9,6 +11,7 @@ public class SessionReflection : ISessionReflection
         return ExtractServiceMetadata(clientType);
     }
 
+    /// <inheritdoc />
     public IServiceMetadata ExtractServiceMetadata(Type clientType)
     {
         if (clientType == null)
@@ -49,6 +52,7 @@ public class SessionReflection : ISessionReflection
                                   throw new InvalidOperationException($"Service metadata is null for service type {clientType}"));
     }
 
+    /// <inheritdoc />
     public ClientConfig CreateClientConfig<TClient>() where TClient : AmazonServiceClient
     {
         Type clientType = typeof(TClient);
@@ -56,6 +60,7 @@ public class SessionReflection : ISessionReflection
         return CreateClientConfig(clientType);
     }
 
+    /// <inheritdoc />
     public ClientConfig CreateClientConfig(Type clientType)
     {
         if (clientType == null)
@@ -94,6 +99,7 @@ public class SessionReflection : ISessionReflection
                               throw new InvalidOperationException($"Cannot create client configuration type {clientConfigParam.ParameterType}"));
     }
 
+    /// <inheritdoc />
     public void SetClientRegion(AmazonServiceClient amazonServiceClient, string systemName)
     {
         if (amazonServiceClient == null)
@@ -177,6 +183,7 @@ public class SessionReflection : ISessionReflection
         regionEndpointProperty?.SetValue(amazonServiceClient.Config, RegionEndpoint.GetBySystemName(systemName));
     }
 
+    /// <inheritdoc />
     public bool SetForcePathStyle(ClientConfig clientConfig, bool value = true)
     {
         if (clientConfig == null)

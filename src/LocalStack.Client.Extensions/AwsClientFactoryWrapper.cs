@@ -1,7 +1,9 @@
 namespace LocalStack.Client.Extensions;
 
+/// <summary>Creates clients with the factory of <c>AWSSDK.Extensions.NETCore.Setup</c>.</summary>
 public sealed class AwsClientFactoryWrapper : IAwsClientFactoryWrapper
 {
+    /// <inheritdoc />
     public AmazonServiceClient CreateServiceClient<TClient>(IServiceProvider provider, AWSOptions? awsOptions) where TClient : IAmazonService =>
         Create<TClient>(provider, awsOptions, null);
 

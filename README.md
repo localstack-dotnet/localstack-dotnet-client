@@ -176,7 +176,7 @@ The library chooses the endpoint separately for each client it builds, in this o
 3. **Otherwise, a client whose configuration does not accept a region gets the service URL automatically.** These are data-plane clients: today IoT Data Plane, IoT Jobs Data Plane and MediaStore Data.
 4. **Otherwise**, the client keeps `RegionEndpoint` and reaches the configured LocalStack endpoint through the HTTP proxy. An empty `AWS_ENDPOINT_URL` or `AWS_ENDPOINT_URL_<SERVICE>` counts as unset.
 
-Because the choice is made per client, `AWS_ENDPOINT_URL_S3` alone moves only S3 clients. To turn on the service URL for all of them:
+A `ServiceURL` from one of the first three is called an explicit endpoint below. Because the choice is made per client, `AWS_ENDPOINT_URL_S3` alone moves only S3 clients. To turn on the service URL for all of them:
 
 ```json
 { "LocalStack": { "UseLocalStack": true, "Config": { "UseServiceUrl": true } } }

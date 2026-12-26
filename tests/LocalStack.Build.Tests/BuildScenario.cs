@@ -22,15 +22,17 @@ internal sealed class BuildScenario
         _disk = new FakeFileSystem(environment);
         _disk.CreateDirectory(environment.WorkingDirectory);
 
-        // The one program that a check asks is MSBuild, for the declared version.
+        // MSBuild answers with the declared version. Any other program is the one of the test.
         _disk.CreateFile("/usr/bin/dotnet");
         var tools = new Mock<IToolLocator>();
         tools.Setup(locator => locator.Resolve(It.IsAny<string>())).Returns("/usr/bin/dotnet");
         tools.Setup(locator => locator.Resolve(It.IsAny<IEnumerable<string>>())).Returns("/usr/bin/dotnet");
         var process = new Mock<IProcess>();
         process.Setup(running => running.GetStandardOutput()).Returns(() => [DeclaredVersion]);
+        process.Setup(running => running.GetExitCode()).Returns(() => ExitCode);
         var programs = new Mock<IProcessRunner>();
-        programs.Setup(runner => runner.Start(It.IsAny<FilePath>(), It.IsAny<ProcessSettings>())).Returns(process.Object);
+        programs.Setup(runner => runner.Start(It.IsAny<FilePath>(), It.IsAny<ProcessSettings>()))
+                .Callback((FilePath _, ProcessSettings settings) => OnStart(settings)).Returns(process.Object);
 
         var context = new CakeContext(_disk, environment, new Globber(_disk, environment), new FakeLog(), new CakeArguments(Array.Empty<string>().ToLookup(argument => argument, StringComparer.Ordinal)),
                                       programs.Object, Mock.Of<IRegistry>(), tools.Object, Mock.Of<ICakeDataService>(), Mock.Of<ICakeConfiguration>(),
@@ -42,6 +44,12 @@ internal sealed class BuildScenario
 
     /// <summary>What <c>Directory.Build.props</c> says as the version of both packages.</summary>
     public string DeclaredVersion { get; set; } = "4.0.0";
+
+    /// <summary>What a program does when the build starts it.</summary>
+    public Action<ProcessSettings> OnStart { get; set; } = _ => { };
+
+    /// <summary>The exit code of every program.</summary>
+    public int ExitCode { get; set; }
 
     /// <summary>Reads a file of this repository from the real disk.</summary>
     public static Task<string> ReadRealAsync(string path)

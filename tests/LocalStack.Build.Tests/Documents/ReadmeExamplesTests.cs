@@ -14,6 +14,7 @@ public sealed partial class ReadmeExamplesTests
     /// <summary>What the .NET SDK gives a web application without a line of its own.</summary>
     private const string ImplicitUsings = "global using System; global using System.Collections.Generic; global using System.Linq; global using System.Threading.Tasks;";
 
+    // Keeps a limit: each example that is never closed is searched to the end of the file, so the time grows with the square of their number.
     [GeneratedRegex(@"^```csharp\n(?<code>.*?)^```$", RegexOptions.Multiline | RegexOptions.Singleline, matchTimeoutMilliseconds: 1000)]
     private static partial Regex Example { get; }
 

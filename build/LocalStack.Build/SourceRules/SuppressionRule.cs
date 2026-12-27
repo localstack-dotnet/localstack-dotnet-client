@@ -1,15 +1,19 @@
+using System.Threading;
+
 namespace LocalStack.Build.SourceRules;
 
 /// <summary>Refuses the ways to silence an analyzer outside <c>.editorconfig</c>, the one place for it.</summary>
 internal static partial class SuppressionRule
 {
     /// <summary>The attributes by name, so that a second line or an alias does not hide them.</summary>
-    [GeneratedRegex(@"^#\s*(pragma\s+warning|nullable\s+disable)\b|\b(Unconditional)?SuppressMessage(Attribute)?\b|\bGeneratedCode(Attribute)?\b", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
+    [GeneratedRegex(@"^#\s*(pragma\s+warning|nullable\s+disable)\b|\b(Unconditional)?SuppressMessage(Attribute)?\b|\bGeneratedCode(Attribute)?\b", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: Timeout.Infinite)]
     private static partial Regex InCode { get; }
 
+    // Keeps a limit: each tag without its '>' is searched to the end of the line, so the time grows with the square of their number.
     [GeneratedRegex(@"<(NoWarn|WarningsNotAsErrors|MSBuildWarningsAsMessages|CodeAnalysisRuleSet|GlobalAnalyzerConfigFiles|EditorConfigFiles)\b|<(Analyzer|PackageReference)\s+Remove\b|<(TreatWarningsAsErrors|MSBuildTreatWarningsAsErrors|CodeAnalysisTreatWarningsAsErrors|RunAnalyzers|RunAnalyzersDuringBuild|EnableNETAnalyzers|EnforceCodeStyleInBuild|GenerateDocumentationFile|EnablePackageValidation)\b[^>]*>\s*false\b|<AnalysisMode\w*\b[^>]*>(?!\s*All\b)|<Nullable\b[^>]*>(?!\s*enable\b)", RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
     private static partial Regex InProject { get; }
 
+    // Keeps a limit: each quote that is never closed is searched to the end of the line, so the time grows with the square of their number.
     [GeneratedRegex("\"(\\\\.|[^\"\\\\])*\"", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
     private static partial Regex Text { get; }
 

@@ -1,3 +1,5 @@
+using System.Threading;
+
 namespace LocalStack.Build.SourceRules;
 
 /// <summary>Keeps the settings of the analyzers readable: each section once, each path alive, and a winner for each rule that is lowered.</summary>
@@ -6,13 +8,13 @@ internal static partial class AnalyzerSettingsRule
     /// <summary>The section that gives each rule its level. What it lowers is a choice for the whole repository and needs no winner.</summary>
     private const string Levels = "*.cs";
 
-    [GeneratedRegex(@"^\[(?<glob>.+)\]$", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
+    [GeneratedRegex(@"^\[(?<glob>.+)\]$", RegexOptions.None, matchTimeoutMilliseconds: Timeout.Infinite)]
     private static partial Regex Section { get; }
 
-    [GeneratedRegex(@"(?:\.severity\s*=|:)\s*(?:none|silent|refactoring|suggestion)\b|^generated_code\s*=\s*true\b", RegexOptions.IgnoreCase, matchTimeoutMilliseconds: 1000)]
+    [GeneratedRegex(@"(?:\.severity\s*=|:)\s*(?:none|silent|refactoring|suggestion)\b|^generated_code\s*=\s*true\b", RegexOptions.IgnoreCase, matchTimeoutMilliseconds: Timeout.Infinite)]
     private static partial Regex Lowers { get; }
 
-    [GeneratedRegex(@"(?:\.severity\s*=|:)\s*default\b", RegexOptions.IgnoreCase, matchTimeoutMilliseconds: 1000)]
+    [GeneratedRegex(@"(?:\.severity\s*=|:)\s*default\b", RegexOptions.IgnoreCase, matchTimeoutMilliseconds: Timeout.Infinite)]
     private static partial Regex HidesItsLevel { get; }
 
     /// <summary>Returns a line for each section that stands twice or names no file, and for each entry that lowers a rule in silence.</summary>

@@ -38,11 +38,13 @@ worth keeping.
 Reality contradicts a current non-decision claim — operational state, `GLOSSARY.md`, an active
 plan's binding constraint, or a verified research fact — and no fallback is recorded: upstream
 behaves differently, an API does not exist, a count is wrong, a detail cannot be built as written.
-**Stop the affected task** (neighboring tasks may continue if untouched). Capture the evidence —
-commands, output, source references. Propose the correction to the maintainer; on approval, the
-document is corrected in place and the task resumes. Evidence worth keeping goes to the private
-companion repository; a correction that does not land in this change gets a record under the
-findings rule in `workflow.md`.
+Capture the evidence — commands, output, source references. When only a fact is wrong, correct the
+document in the same change, name the correction and its evidence in the pull request, and go on.
+When the correction would change a decision, a binding constraint of the approved plan, a promise to
+users or the vision, **stop the affected task** (neighboring tasks may continue if untouched).
+Propose the correction to the maintainer; on approval, the document is corrected in place and the
+task resumes. Evidence worth keeping goes to the private companion repository; a correction that
+does not land in this change gets a record under the findings rule in `workflow.md`.
 
 Vision and reference documents in the private companion repository (design explorations and
 specs that no approved plan binds) are not protocol subjects: contradicting one is a level-0 note
@@ -62,13 +64,12 @@ by convenience.
 
 ## Rules that apply at every level
 
-- **Escalation path:** a subagent reports the contradiction to its orchestrating session;
-  the session classifies the level and, at level 2+, stops and involves the maintainer.
-  Subagents never self-resolve level 2+.
+- **Escalation path:** a subagent reports the contradiction to its orchestrating session; the
+  session classifies the level, and stops and involves the maintainer where level 2 or 3 asks for
+  it. Subagents never self-resolve level 2+.
 - **A deviation without a trace is a defect**, even when the deviation itself was right.
-- **The docs pass is part of the deviation, not follow-up work:** whichever document
-  carried the contradicted claim is corrected in the same change
-  (`documentation.md`).
+- **The docs pass is part of the deviation, not follow-up work:** whichever document carried the
+  contradicted claim is corrected in the same change (`documentation.md`).
 
 ## Rules of this repository
 

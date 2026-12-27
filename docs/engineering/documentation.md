@@ -111,6 +111,7 @@ These roles stand beside those of [Document roles](#document-roles):
 | Security support | `.github/SECURITY.md` | Which releases receive security patches, and how to report a vulnerability |
 
 - A change that makes the roadmap untrue corrects it there, in the same working session.
+- In `CHANGELOG.md` a break stands under "Breaking changes" and nowhere else.
 - Both packages ship the README of the root. It has no second copy in the repository.
 - A merged change is not a published package. Check the actual package feed before claiming that a
   version is published.

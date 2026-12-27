@@ -102,6 +102,8 @@ A change limited to Markdown, `LICENSE`, and the workflows and templates under `
 local check. The C# examples of the root `README.md` are the exception. A change to one runs the
 test that compiles them, after a build:
 `dotnet test --project tests/LocalStack.Build.Tests/LocalStack.Build.Tests.csproj --configuration Release --no-build`.
+CI does not check documents, so check the links of such a change by hand, and its claims against the
+source.
 
 A fresh clone or worktree is prepared once before its first local check or gate.
 `dotnet tool restore` makes the repository's local tools, slopwatch among them, available:
@@ -198,7 +200,8 @@ Suppressions answer the current baseline only: the change that moves the baselin
 removes every suppression that release already shipped, and a project with none keeps no
 `CompatibilitySuppressions.xml`. A break needs a major and the maintainer's decision, and
 cross-asset suppressions are never accepted. No check reads the suppression file for these two
-rules, so the reviewer does.
+rules, so the reviewer does. Before a publication on NuGet.org, the functional tests, the Native AOT
+jobs and the package consumer are green for the commit that the release packs.
 
 ## Performance
 

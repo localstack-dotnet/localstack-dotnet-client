@@ -207,4 +207,5 @@ page, and the release notes name significant contributions.
 
 ## Rules of this repository
 
+- The console applications in [`tests/sandboxes`](../tests/sandboxes) show the library from a consumer's side.
 - **A test from a published release stays.** Ask the maintainer when you think one should go.

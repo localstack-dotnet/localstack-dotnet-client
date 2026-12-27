@@ -87,12 +87,11 @@ sized to need:
 ### Test layout
 
 - A test mirrors its subject's source path with every `Internal` segment dropped:
-  `Endpoints/Internal/X.cs` is tested in `Endpoints/XTests.cs`, and a root `Internal/X.cs` would be
-  tested in `XTests.cs`. Test namespaces follow test folders, so a test folder named like a BCL type
-  shadows it there: tests under `Environment/` would have to qualify `System.Environment`. Two
-  source types never project onto one test path.
-- A helper or fixture used by one slice lives in that slice's `Support/` or `Fixtures/`. Helpers and
-  fixtures used by several slices stay in the test project's root `Support/` and `Fixtures/`. The
+  `Clones/CloneGate.cs` of the build is tested in `Clones/CloneGateTests.cs`. Test namespaces follow
+  test folders, so a test folder named like a BCL type shadows it there: tests under `Environment/`
+  would have to qualify `System.Environment`. Two source types never project onto one test path.
+- A helper or fixture used by one slice lives in that slice's folder. Those used by several slices
+  stay in the root of the test project, and the fixtures of the emulators in `Fixtures/`. The
   doubles that several test projects share are in `tests/common/LocalStack.Tests.Common`. Files
   another test project links are compiled through explicit links.
 - Where a test helper earns its own test (above), the mirror rule applies:
@@ -125,10 +124,10 @@ the build uses already (`BannedSymbols.Build.txt` refuses `File`, `Directory` an
 **Raw JSON/XML/string-literal dumps pasted inline in test methods are forbidden.** A
 test body states *intent*; the data it runs on lives in one of three sanctioned homes:
 
-1. **Embedded fixture files** — in the `Fixtures/` folder of the slice that uses them, or the test
-   project's root `Fixtures/` when several slices share them, loaded through a resource-loader
-   helper by name. The default for wire-shaped data: one small file per quirk, named for the
-   construct it isolates, reviewable on its own.
+1. **Embedded fixture files** — beside the test that uses them, or in the root of the test project
+   when several slices share them, embedded as a resource and loaded by name. The default for
+   wire-shaped data: one small file per quirk, named for the construct it isolates, reviewable on
+   its own.
 2. **Typed builders** — for variation families where files would multiply: red tests composing a
    valid base plus exactly one offending construct through the builder. The variation reads as a
    domain statement in the test body, not as a diff between two pasted strings.
@@ -141,7 +140,8 @@ test body states *intent*; the data it runs on lives in one of three sanctioned 
    1 or 2. A fragment that is not a complete JSON value stays only while something uses it.
 
 A short literal is acceptable only when the literal *is* the subject under test (a service id in a
-test of the service list). Structured data beyond the boundary in item 3 goes through 1 or 2.
+test of the service list, or the C# source that a test compiles). Structured data beyond the
+boundary in item 3 goes through 1 or 2.
 
 A response of an emulator proves what that emulator does, not what AWS promises. Real observed
 requests and responses are promoted into the fixtures when available. Documentation states the
@@ -291,7 +291,7 @@ emulator that runs them. A new base class is called `Base*Scenario`.
 - **A request of a test never reaches AWS.** `EmulatorEgressGuard` stands in the pipeline of every AWS SDK client of a test
   process and the probes, and rejects a target that is neither loopback nor a registered emulator, unless the SDK sends the request through a proxy that is one. A client with an
   HTTP factory of its own gets no such allowance. An offline test
-  stops the signed request in `RequestCapture`. A test that breaks the rule in between is a wrong result in the sense of §8.
+  stops the signed request in `RequestCapture`. A change to a rule that keeps a request away from AWS carries a mutation proof (§8).
 - A developer exports one thing for a managed run: the LocalStack token, which activates the current image. A run without it
   excludes those tests by trait, and its report names them as not run.
 - Fixtures and probes set their own test credentials. With LocalStack on, the library takes credentials only from its session options, never from
@@ -299,6 +299,11 @@ emulator that runs them. A new base class is called `Base*Scenario`.
 - **The two exceptions to §6:** the live cases of the published `NativeAotTests` and of the package consumer run against an emulator that somebody
   else started, when `LOCALSTACK_NATIVE_AOT_HOST` is set. Without it the package consumer sends nothing, and the cases of `NativeAotTests` skip in
   their body, which is the one exception to the rule about skips in §7. A live case that did not run is not evidence.
+- A test that changes the environment of its process belongs to the collection that never runs in parallel
+  (`ProcessEnvironmentCollectionDefinition`; `FixtureEnvironmentCollectionDefinition` in the functional tests).
+- A test of a composition starts from `AddLocalStack` and `AddAwsService` and replaces a seam after it. It never repeats the list of
+  registrations.
+- The rules for names (§5) and places (Test layout) are for new tests. A published test keeps its name and its place.
 - Pass `TestContext.Current.CancellationToken` to each call that accepts a token, as `xUnit1051` requires.
   The analyzer inspects test methods, not the helpers they call, so a helper takes a `CancellationToken`
   parameter and passes it to every call inside. Teardown that must still remove resources after a

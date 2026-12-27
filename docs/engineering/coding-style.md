@@ -38,8 +38,8 @@ for a pile of static steps.
 
 - **Interfaces exist at seams**: filesystem, process, network, console, clock, environment, any
   external system, and cross-module boundaries — the places a test substitutes (Moq) or a
-  composition swaps. A seam's interface lives in the owning slice's `Abstractions/` folder, next to
-  what it abstracts.
+  composition swaps. A seam's interface lives in the folder of the slice that owns it, next to what
+  it abstracts.
 - **Everything else is a `sealed class`.** Pure logic a test can construct directly gets no
   interface ceremony — no `IThing` for a single implementation nobody substitutes. The analyzer wall
   already enforces sealed-by-default (MA0053).
@@ -58,12 +58,12 @@ for a pile of static steps.
 - **DI-first composition.** Every executable has exactly one composition root, which hands over each
   collaborator behind its seam. For the build project that is `CakeHost` in
   `build/LocalStack.Build/Program.cs`, which creates the context and every task. Tasks and services
-  receive dependencies through constructors — no service locators, no static mutable state, and no
-  behavior on static classes beyond the stateless policies above. The composition root is wiring
-  only: it may construct/register concrete adapters but performs no I/O itself. A project under
-  `tests/sandboxes/` shows the shape a consumer writes, with the client calls in view: a console
-  sample is exempt from this composition rule, and an app keeps its host's DI but need not extract
-  policies for readability's sake.
+  receive dependencies through constructors or through the context that Cake hands them — no service
+  locators, no static mutable state, and no behavior on static classes beyond the stateless policies
+  above. The composition root is wiring only: it may construct/register concrete adapters but
+  performs no I/O itself. A project under `tests/sandboxes/` shows the shape a consumer writes, with
+  the client calls in view: a console sample is exempt from this composition rule, and an app keeps
+  its host's DI but need not extract policies for readability's sake.
 
 - **Build composition is full-battery, not skeletal.** The single root owns configuration and
   mutable invocation options where needed, every external seam (`IFileSystem`, `IProcessRunner`,
@@ -103,10 +103,9 @@ for a pile of static steps.
 
 - **Vertical feature slices as folders**: a feature's types live together under its folder
   (`Clients/`, `Endpoints/`, …), never in horizontal type-kind buckets spanning the project.
-- **Within a slice, conventional groups**: `Models/` (or the slice's domain-record folder) for data
-  shapes, `Abstractions/` for its seams, `Internal/` for the slice's implementation where the slice
-  also has a public surface. Similar things sit together; a reader predicts where a type lives
-  before opening the tree.
+- **What a release published stays in its folder by kind** (`Contracts/`, `Enums/`, `Exceptions/`,
+  `Models/`, `Options/`, `Utils/`). New internal code goes into the slice of its feature. Similar
+  things sit together; a reader predicts where a type lives before opening the tree.
 - **Namespaces are API surface.** A public type keeps the namespace that a release gave it
   (`LocalStack.Client.Contracts`, `.Options`, `.Models`, `.Enums`, `.Exceptions`, `.Utils`). Here
   the folder gives the namespace (IDE0130), so its file stays in the folder of that name.
@@ -146,8 +145,9 @@ agent's plan carries these rules as constraints, so violations are defects, not 
 
 - **A line reads in one step.** A nested or awaited expression gets its own variable, an empty line stands before an
   `if`, and a `using` directive replaces a qualified type name, unless two types share the name.
-- **A public interface of a package lives in its `Contracts/` folder,** the namespace that a release published. The `Abstractions/`
-  folder of §2 is for internal seams.
+- **A public interface of a package lives in its `Contracts/` folder,** the namespace that a release published.
+- **Start with the consumer call.** `LocalStack.Client` owns the service list, the session and the choice of the endpoint;
+  `LocalStack.Client.Extensions` owns registration and configuration binding.
 - **Shared code that also compiles for `net472` and `netstandard2.0` guards by hand** where those frameworks lack the
   throw-helper of §3.
 - **Review a change to client creation on every path:** the generic factory, the generated registry and

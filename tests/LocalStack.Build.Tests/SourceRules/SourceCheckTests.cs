@@ -37,6 +37,7 @@ public sealed class SourceCheckTests
     [InlineData("src/A/.globalconfig")]
     [InlineData("src/A/review.globalconfig")]
     [InlineData("review.globalconfig")]
+    [InlineData("Directory.Build.rsp")]
     public void Check_Should_Refuse_A_Second_Settings_File(string path)
     {
         var found = Assert.Single(new SourceCheck(_scenario.With(path, "is_global = true\n").Context).Find());

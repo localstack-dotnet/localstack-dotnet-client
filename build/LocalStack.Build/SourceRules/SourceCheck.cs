@@ -32,10 +32,12 @@ internal sealed class SourceCheck(BuildContext context)
         [
             .. files.SelectMany(CheckFile),
             .. Settings.SelectMany(CheckSettings),
+            // A response file gives switches to every build, such as -p:TreatWarningsAsErrors=false.
             .. Folders.Select(folder => $"{folder}/**/").Prepend(string.Empty)
-                      .SelectMany(folder => GetFiles($"{folder}.editorconfig").Concat(GetFiles($"{folder}.globalconfig")).Concat(GetFiles($"{folder}*.globalconfig")))
+                      .SelectMany(folder => GetFiles($"{folder}.editorconfig").Concat(GetFiles($"{folder}.globalconfig")).Concat(GetFiles($"{folder}*.globalconfig"))
+                                                                              .Concat(GetFiles($"{folder}*.rsp")))
                       .Select(GetPath).Except(Settings, StringComparer.Ordinal)
-                      .Select(path => $"{path}: only {string.Join(" and ", Settings)} of the root may set an analyzer."),
+                      .Select(path => $"{path}: only {string.Join(" and ", Settings)} of the root may change what the build checks."),
         ];
     }
 

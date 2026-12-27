@@ -139,7 +139,7 @@ single-owner rules.
 - Only the maintainer decides: a stable release and a publication on NuGet.org; anything on `master`; a force-push of a
   shared branch; repository settings, secrets and workflow permissions; a post outside the `localstack-dotnet`
   organization; the [vision](../VISION.md); a new suppression; a test that shipped in a published release; a consumer
-  minimum; and every level 2 and 3 question of the [deviation protocol](deviation-protocol.md).
+  minimum; and what the [deviation protocol](deviation-protocol.md) leaves to the maintainer at level 2 and 3.
 - Cake Frosting owns the reusable build, test and package logic. GitHub Actions owns event selection, runners,
   permissions, credential delivery and artifact transport. A workflow step that builds, checks or runs the managed tests calls a
   Cake target. The Native AOT job, the package consumer and the comparison of the test runs are steps of the workflow itself.

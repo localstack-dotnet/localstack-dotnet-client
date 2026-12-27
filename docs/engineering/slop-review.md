@@ -210,7 +210,7 @@ After a wave of work, one pass over the commits, reverts and review findings:
 5. When a kind of slop keeps coming back, find the instruction that asks for it (a template, a brief,
    a rule here) and fix that too. Deletion alone does not last.
 
-After every release, prune the tests once. The maintainer decided that a test from a published
+Before every release, prune the tests once. The maintainer decided that a test from a published
 release is not part of this (Published tests stay, below). Count the tests and lines added since the
 last release, find out why they were added, and delete those that protect nothing `testing-style.md`
 §1 names.

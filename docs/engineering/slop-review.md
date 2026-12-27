@@ -65,7 +65,7 @@ is noise.
 | SLOP-16 | Suppression sprawl: thresholds raised, one rule silenced through several channels | H |
 | SLOP-17 | An unverified claim: a knob, flag, rule ID or number nobody checked | M–H |
 | SLOP-18 | Generic naming and boolean parameters that hide intent | L |
-| SLOP-19 | Reinventing what the BCL already provides | L–M |
+| SLOP-19 | Reinventing what the BCL or the AWS SDK already provides | L–M |
 | SLOP-20 | Async elision applied inconsistently | L |
 | SLOP-21 | A target-framework or OS `#if` that duplicates a platform helper | M |
 | SLOP-22 | A process, handle or disposable with no named owner | H |
@@ -108,8 +108,9 @@ catches. Each item is pass, fail or not applicable, and a fail names its reason.
 
 - **R1. It earns its place.** Deleting or simplifying the construct would lose behaviour or
   information. A wrapper exists because it adds policy, such as error mapping that callers rely on.
-- **R2. One abstraction per concern.** Look in the BCL and the existing seams first. A substituted
-  seam that duplicates `TimeProvider`, for example, fails this item even though it passes R3.
+- **R2. One abstraction per concern.** Look in the BCL, the AWS SDK and the existing seams first. A
+  substituted seam that duplicates `TimeProvider`, for example, fails this item even though it
+  passes R3.
 - **R3. Every interface names its reason:** a seam that tests substitute, a public extension point,
   or DI composition.
 - **R4. Guard at boundaries, trust nullable annotations inside.** Public entry points guard their
@@ -187,12 +188,12 @@ The preferred order is the code fix, then a narrow per-rule arbitration that nam
 
 ## How review uses this
 
-- A review of a design, a plan or a feature first compares it with `../VISION.md`: which operations or
-  upstream behaviour it serves, and what it leaves out without saying so.
+- A review of a design, a plan or a feature first compares it with `../VISION.md`: which services,
+  creation paths or upstream behaviour it serves, and what it leaves out without saying so.
 - Every review also answers "what can be deleted?". A finding that asks for one more guard or test
   names the realistic failure it prevents.
-- A reviewer judges independently before reading the pull request description, cites catalog IDs
-  and rubric items, and flags only what is above a confidence bar.
+- A reviewer judges independently before reading the pull request description, cites catalog IDs and
+  rubric items, and flags only what is above a confidence bar.
 - A reviewer from a different model family than the author's reviews every change that a model
   drafted.
 - Every finding the change does not fix gets a record (`workflow.md`, Findings).

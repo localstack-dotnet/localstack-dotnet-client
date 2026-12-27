@@ -7,6 +7,7 @@ namespace LocalStack.Build.CakeTasks.Nuget.Services;
 /// </summary>
 internal static partial class PackageOperations
 {
+    // Keeps a limit: the version comes from the command line, and the repeated last group doubles the time with each dot or hyphen when the match fails.
     [GeneratedRegex(@"^(\d+)\.(\d+)\.(\d+)([\.\-].*)*$", RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 5000)]
     private static partial Regex PackageVersionPattern { get; }
 

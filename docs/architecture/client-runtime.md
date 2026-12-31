@@ -1,6 +1,6 @@
 # Client runtime and service mapping
 
-Date: 2026-12-26
+Date: 2026-12-31
 
 The core package creates AWS SDK service clients that talk to a local emulator. The [glossary](../../GLOSSARY.md) tells an AWS service, an SDK client and a configured endpoint apart.
 
@@ -51,6 +51,8 @@ A client with a `ServiceURL` also gets `AuthenticationRegion`, and has host pref
 **Region change after creation.** [`SessionReflection.SetClientRegion`](../../src/LocalStack.Client/Utils/SessionReflection.cs) keeps the endpoint of a client with a `ServiceURL` and moves only `AuthenticationRegion`. A client in proxy mode gets the new `RegionEndpoint` and keeps its proxy. The [endpoint reference](../reference/endpoint-behavior.md#known-limit-the-exception-shape-of-an-invalid-region-change) describes what an invalid name throws.
 
 **S3 bucket region.** For a client with a `ServiceURL`, [`S3BucketRegion`](../../src/LocalStack.Client/Utils/S3BucketRegion.cs) gives `PutBucket` the library's region as `BucketRegionName` and turns off `DeleteBucket`'s `UseClientRegion`, unless the request chose a region or opted out. It is an outermost pipeline handler, registered once for the process before the first such client is constructed, and it passes every other S3 client through. The project compiles against `AWSSDK.S3`; the package does not depend on it.
+
+**S3 in proxy mode.** [`EmulatorEndpointProvider`](../../src/LocalStack.Client/Endpoints/EmulatorEndpointProvider.cs) wraps the `EndpointProvider` of an S3 configuration and gives the URL of the emulator to the SDK's endpoint rules as their custom endpoint. `ServiceURL` stays empty, so the client keeps `RegionEndpoint` and the proxy. The wrapper turns FIPS and dual-stack off in the parameters of the rules, not in the configuration. It stands there before the callback of the caller, and [`ClientRoute`](../../src/LocalStack.Client/Utils/ClientRoute.cs) lets no callback replace it. [ADR 0005](../adr/0005-endpoint-precedence-and-signing-region.md) says why S3 needs it.
 
 **SDK code that reads `RegionEndpoint` fails in service-URL mode**, because it is null there. The README lists the operations of RDS, Neptune and DocumentDB under [known issues](../../README.md#known-issues).
 

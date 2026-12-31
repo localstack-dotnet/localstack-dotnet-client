@@ -106,7 +106,7 @@ The AWS configuration a host selects for a workload: LocalStack.Client with matc
 _Avoid_: Client mode, for the host's choice; mode, profile, lane.
 
 **Proxy**:
-The HTTP forward proxy, configured through the SDK's proxy host and port, that sends requests addressed to the regional AWS host to the emulator. It is the transport of proxy mode only, and it never applies to an explicit endpoint.
+The HTTP forward proxy, configured through the SDK's proxy host and port, that sends requests to the emulator, also those that are addressed to the regional AWS host. It is the transport of proxy mode only, and it never applies to an explicit endpoint.
 _Avoid_: Gateway, tunnel, or the edge port, for the proxy; proxy mode, for any use of an emulator.
 
 ## Release

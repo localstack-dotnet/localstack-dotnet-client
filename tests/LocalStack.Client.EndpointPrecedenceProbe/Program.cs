@@ -267,7 +267,7 @@ internal static class Program
         return isSnsArn ? parts[3] : null;
     }
 
-    private static async Task CheckPresignAsync(List<string> failures, IAmazonS3 s3, Presign presign, Emulator expected, string putKey, CancellationToken cancellationToken)
+    private static async Task CheckPresignAsync(List<string> failures, IAmazonS3 s3, string presign, Emulator expected, string putKey, CancellationToken cancellationToken)
     {
         string getUrl;
         string putUrl;
@@ -285,7 +285,7 @@ internal static class Program
         var hostsMatch = CheckPresignedUrls(failures, presign, getUrl, putUrl);
 
         // Send only to the expected emulator: a URL that names another host, such as the AWS host, is never requested.
-        if (!presign.Send || !hostsMatch)
+        if (!hostsMatch)
         {
             return;
         }
@@ -319,7 +319,7 @@ internal static class Program
     }
 
     /// <summary>Checks the host and credential scope of both presigned URLs; returns whether both name the expected host.</summary>
-    private static bool CheckPresignedUrls(List<string> failures, Presign presign, string getUrl, string putUrl)
+    private static bool CheckPresignedUrls(List<string> failures, string presign, string getUrl, string putUrl)
     {
         var hostsMatch = true;
         foreach ((var verb, var url) in new[] { ("GET", getUrl), ("PUT", putUrl) })
@@ -327,10 +327,10 @@ internal static class Program
             var uri = new Uri(url);
             var authority = uri.IsDefaultPort ? uri.Host : $"{uri.Host}:{uri.Port}";
 
-            if (!string.Equals(authority, presign.Authority, StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(authority, presign, StringComparison.OrdinalIgnoreCase))
             {
                 hostsMatch = false;
-                failures.Add($"presign: {verb} host expected {presign.Authority}; observed {authority}");
+                failures.Add($"presign: {verb} host expected {presign}; observed {authority}");
             }
 
             var credential = Uri.UnescapeDataString(uri.Query);
@@ -369,12 +369,9 @@ internal static class Program
     /// <summary>Which emulator a client must reach, and whether through the proxy or its <c>ServiceURL</c>.</summary>
     private sealed record Route(Emulator Recipient, bool ByProxy);
 
-    /// <summary>The host a presigned URL must name, and whether it is safe to send (never to the AWS host).</summary>
-    private sealed record Presign(string Authority, bool Send);
-
     /// <summary>One case: its inputs and what it expects with the setting off. <see cref="ForSetting" /> derives the setting-on expectation.</summary>
     private sealed record ProbeCase(string Name, IReadOnlyDictionary<string, string?> Inputs, bool ProfileEndpoint, bool SettingInput, Route S3, Route Sns,
-                                    Presign? Presign)
+                                    string? Presign)
     {
         /// <summary>
         /// Whether the environment names the Client's own endpoint and region, as Aspire Hosting sets it. A plain SDK client then
@@ -385,7 +382,7 @@ internal static class Program
         /// <summary>P8 takes the setting from its environment; every other case runs with the setting off, then on.</summary>
         public IReadOnlyList<bool> Modes => SettingInput ? [true] : [false, true];
 
-        /// <summary>With the setting on, a client that would use the proxy to A uses A's service URL, and so does its presigned URL.</summary>
+        /// <summary>With the setting on, a client that would use the proxy to A uses A's service URL.</summary>
         public ProbeCase ForSetting(bool setting, Emulator a)
         {
             if (!setting)
@@ -394,8 +391,7 @@ internal static class Program
             }
 
             Route Explicit(Route route) => route.ByProxy ? new Route(a, ByProxy: false) : route;
-            var presign = S3.ByProxy && Presign is not null ? new Presign(a.Authority, Send: true) : Presign;
-            return this with { S3 = Explicit(S3), Sns = Explicit(Sns), Presign = presign };
+            return this with { S3 = Explicit(S3), Sns = Explicit(Sns) };
         }
 
         public static ProbeCase Create(string name, Emulator a, Emulator b)
@@ -405,19 +401,18 @@ internal static class Program
             var proxyA = new Route(a, ByProxy: true);
             var urlA = new Route(a, ByProxy: false);
             var urlB = new Route(b, ByProxy: false);
-            var sendB = new Presign(b.Authority, Send: true);
 
             return name switch
             {
-                "p1-global" => new(name, Env(("AWS_ENDPOINT_URL", endpointB)), false, false, urlB, urlB, sendB),
+                "p1-global" => new(name, Env(("AWS_ENDPOINT_URL", endpointB)), false, false, urlB, urlB, b.Authority),
                 "p2-service" => new(name, Env(("AWS_ENDPOINT_URL_S3", endpointB)), false, false, urlB, proxyA, null),
                 "p3-both" => new(name, Env(("AWS_ENDPOINT_URL", endpointA), ("AWS_ENDPOINT_URL_S3", endpointB)), false, false, urlB, urlA, null),
                 "p4-profile" => new(name, Env(), true, false, urlB, urlB, null),
                 "p5-ignore" => new(name, Env(("AWS_ENDPOINT_URL", endpointB), ("AWS_IGNORE_CONFIGURED_ENDPOINT_URLS", "true")), false, false, proxyA, proxyA, null),
                 "p6-empty" => new(name, Env(("AWS_ENDPOINT_URL", string.Empty)), false, false, proxyA, proxyA, null),
                 "p7-empty-service" => new(name, Env(("AWS_ENDPOINT_URL", endpointB), ("AWS_ENDPOINT_URL_S3", string.Empty)), false, false, proxyA, urlB, null),
-                "p8-service-url" => new(name, Env((SettingVariable, "true")), false, true, urlA, urlA, new Presign(a.Authority, Send: true)),
-                "p9-default" => new(name, Env(), false, false, proxyA, proxyA, new Presign($"s3.{Region}.amazonaws.com", Send: false)),
+                "p8-service-url" => new(name, Env((SettingVariable, "true")), false, true, urlA, urlA, a.Authority),
+                "p9-default" => new(name, Env(), false, false, proxyA, proxyA, a.Authority),
                 "p11-fips" => new(name, Env(("AWS_ENDPOINT_URL", endpointA), ("AWS_USE_FIPS_ENDPOINT", "true")), false, false, urlA, urlA, null),
                 "p11-dualstack" => new(name, Env(("AWS_ENDPOINT_URL", endpointA), ("AWS_USE_DUALSTACK_ENDPOINT", "true")), false, false, urlA, urlA, null),
                 "p12-identical-region" => new(name, Env(("AWS_ENDPOINT_URL", endpointA)), false, false, urlA, urlA, null),

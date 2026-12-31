@@ -1,6 +1,6 @@
 # Engineering Quality Gates
 
-Date: 2026-12-26
+Date: 2026-12-31
 
 Canonical quality policy for product code, generated output, build tooling, tests, analyzers,
 performance evidence, and completion claims.
@@ -293,7 +293,7 @@ build settings, so it proves that the generator reaches a consumer through the p
 
 For registration changes, compare public signatures, descriptors and behavior with Setup, then compile representative application calls against the packed assets. Include positional null and default arguments, named options, typed callbacks and the existing aliases. Check C# 12 separately from C# 13 and the contributor compiler; a reflection comparison cannot detect ambiguous source calls. See [registering clients](../../README.md#registering-clients).
 
-For each proposed `AWSSDK.S3` package change, confirm the version actually resolved and run `S3BucketRegionTests` against that version. The version that `LocalStack.Client` compiles against is another one: it stays at the newest S3 whose `AWSSDK.Core` minimum is not above the package's own ([ADR 0005](../adr/0005-endpoint-precedence-and-signing-region.md)).
+For each proposed `AWSSDK.S3` package change, confirm the version actually resolved and run `S3BucketRegionTests` and `S3EmulatorEndpointTests` against that version. The version that `LocalStack.Client` compiles against is another one: it stays at the newest S3 whose `AWSSDK.Core` minimum is not above the package's own ([ADR 0005](../adr/0005-endpoint-precedence-and-signing-region.md)).
 
 ### Test layers
 

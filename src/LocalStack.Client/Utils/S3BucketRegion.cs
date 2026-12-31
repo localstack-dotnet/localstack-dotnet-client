@@ -27,11 +27,13 @@ internal static class S3BucketRegion
     /// <summary>Marks an S3 configuration to which the library gave an explicit endpoint.</summary>
     internal static void Track(ClientConfig clientConfig)
     {
-        if (string.Equals(clientConfig.ServiceId, AwsServiceEndpointMetadata.S3.ServiceId, StringComparison.Ordinal) && Registration.Value)
+        if (IsS3(clientConfig) && Registration.Value)
         {
             Tracked.GetValue(clientConfig, static _ => Marker);
         }
     }
+
+    internal static bool IsS3(ClientConfig clientConfig) => string.Equals(clientConfig.ServiceId, AwsServiceEndpointMetadata.S3.ServiceId, StringComparison.Ordinal);
 
     private sealed class Customizer : IRuntimePipelineCustomizer
     {

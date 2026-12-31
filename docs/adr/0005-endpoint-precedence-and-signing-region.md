@@ -34,7 +34,7 @@ The [glossary](../../GLOSSARY.md) defines the terms, the [client runtime](../arc
 ## Consequences
 
 - **Identical values give identical results.** When the library's configuration and the AWS-standard settings name the same endpoint and region, both client factories reach the same recipient and sign for the same region. The Aspire hosting integration relies on this.
-- **Presigned URLs name the emulator in every mode.** Presigning never passes through a proxy; it uses the same endpoint rules as a request.
+- **Presigned URLs name the emulator in every mode**, except those of `S3Link`, whose client the SDK builds. Presigning never passes through a proxy; it uses the same endpoint rules as a request.
 - **An application can take the S3 address away without an error:** with `GlobalEndpoints.Provider`, or with another `EndpointProvider` on a client that exists. Its requests then name AWS again, and the proxy still carries them.
 - **The proxy mode relies on the emulator** to answer requests that are addressed to AWS, which are those of every service but S3. LocalStack and Floci do; Floci does not document it.
 - **An assignment of `Config.RegionEndpoint` leaves the emulator** when the client has an explicit endpoint, because the SDK's setter clears `ServiceURL`. The library cannot intercept it. `ISessionReflection.SetClientRegion` is the way that keeps the endpoint.

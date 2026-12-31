@@ -49,7 +49,7 @@
 ### Fixed
 
 - A client type that is read by reflection and whose private `serviceMetadata` field is null gives an `InvalidOperationException` that names the type. 3.0 returned null.
-- A presigned S3 URL is signed with the session credentials with every `AWSSDK.S3` 4.x. In 3.0.0 an old `AWSSDK.S3` could take the credentials of the machine; [known issues](README.md#known-issues) names the versions.
+- A presigned S3 URL of a client that the library builds is signed with the session credentials with every `AWSSDK.S3` 4.x. In 3.0.0 an old `AWSSDK.S3` could take the credentials of the machine; [known issues](README.md#known-issues) names the versions.
 - `LocalStack.Client.Extensions` installs on .NET 8 and .NET 9 again. With 3.0.0 the restore of an application that did not name a newer `Microsoft.Extensions.DependencyInjection.Abstractions` itself failed with `NU1605` ([#144](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/144)).
 
 ### Dependencies

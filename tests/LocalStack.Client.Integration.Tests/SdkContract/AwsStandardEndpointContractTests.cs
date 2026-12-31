@@ -171,17 +171,6 @@ public sealed class AwsStandardEndpointContractTests : IDisposable
         Assert.Equal(expected, Resolve(CreateConfig(serviceId)));
     }
 
-    [Theory, MemberData(nameof(Services))]
-    public void Empty_Profile_Service_Endpoint_Should_Resolve_To_An_Empty_ServiceUrl(string serviceId)
-    {
-        using var culture = new CultureScope();
-        var profileKey = ExpectedNames(serviceId).ProfileKey;
-        // The same contract through a profile, which every platform can express. See the comment on the variable case.
-        var config = CreateConfig(serviceId, $"services = svc\n[services svc]\n{profileKey} =\n  endpoint_url =");
-
-        Assert.Equal(string.Empty, Resolve(config));
-    }
-
     /// <summary>
     /// Written out independently of the SDK. The SDK derives both names in TransformServiceId.TransformServiceIdToEnvVariable
     /// and TransformServiceIdToConfigVariable (sdk/src/Core/Amazon.Runtime/Internal/Util/TransformServiceId.cs at tag 4.1.5.0):

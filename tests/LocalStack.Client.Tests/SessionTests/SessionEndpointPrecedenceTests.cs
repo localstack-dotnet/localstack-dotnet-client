@@ -178,7 +178,7 @@ public sealed partial class SessionEndpointPrecedenceTests : IDisposable
     [Theory, MemberData(nameof(PathsAndModes))]
     public void Empty_Service_Specific_Profile_Endpoint_Should_Fall_Back_To_The_Client_Endpoint(bool byInterface, bool serviceUrlSetting)
     {
-        // The SDK resolves an empty endpoint value to an empty ServiceURL, which its endpoint rules reject.
+        // Before AWSSDK.Core 4.1.100.5 the SDK resolves this value to an empty ServiceURL, which its endpoint rules reject.
         using var client = CreateClient(byInterface, "services = svc\n[services svc]\nmock_amazon_service =\n  endpoint_url =", serviceUrlSetting);
 
         AssertClientEndpoint(client.Config, serviceUrlSetting);

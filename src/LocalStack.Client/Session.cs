@@ -84,6 +84,8 @@ public class Session : IConfigurableSession
         var clientConfig = factory.CreateConfig();
         // Without a provider the SDK takes a token from the environment or the developer's sign-in, and prefers it to the credentials.
         clientConfig.AWSTokenProvider = new AWSTokenProviderChain();
+        // The constructor of the client gets the session's credentials. Some code of the SDK reads them from the configuration.
+        clientConfig.DefaultAWSCredentials = credentials;
         factory.ForcePathStyle(clientConfig);
         new EndpointPolicy(endpoint, options.UseSsl, useServiceUrl, _sessionOptions.RegionName).Apply(clientConfig, factory);
 

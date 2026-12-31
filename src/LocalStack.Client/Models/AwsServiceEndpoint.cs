@@ -6,7 +6,7 @@ namespace LocalStack.Client.Models;
 /// <param name="AwsService">The service in the list of this library.</param>
 /// <param name="Port">The port. It is the same for every service unless an <see cref="IConfig" /> says otherwise.</param>
 /// <param name="Host">The host name or address.</param>
-/// <param name="ServiceUrl">Scheme, host and port as one URL. A client gets it as its <c>ServiceURL</c> when it does not use the proxy. The requests of an S3 client name it in both cases.</param>
+/// <param name="ServiceUrl">Scheme, host and port as one URL. A client gets it as its <c>ServiceURL</c> when it does not use the proxy. An S3 client that uses the proxy names it in its requests, too.</param>
 public record AwsServiceEndpoint(string ServiceId, string CliName, AwsService AwsService, int Port, string Host, Uri ServiceUrl)
 {
     /// <summary>Returns the service ID and the URL.</summary>

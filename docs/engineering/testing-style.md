@@ -1,6 +1,6 @@
 # Testing Style — authoring tests
 
-Date: 2026-12-26
+Date: 2026-12-31
 
 Binding authorship style for every test in this repository. `quality-gates.md` owns the current
 assurance posture and completion gates; operational build-out state belongs in the roadmap. This
@@ -290,7 +290,8 @@ emulator that runs them. A new base class is called `Base*Scenario`.
 
 - **A request of a test never reaches AWS.** `EmulatorEgressGuard` stands in the pipeline of every AWS SDK client of a test
   process and the probes, and rejects a target that is neither loopback nor a registered emulator, unless the SDK sends the request through a proxy that is one. A client with an
-  HTTP factory of its own gets no such allowance. An offline test
+  HTTP factory of its own gets no such allowance. The guard does not see what the SDK sends below its pipeline, such as the question of S3
+  for the region of a bucket (KL-18 in the [endpoint reference](../reference/endpoint-behavior.md)), so a test that can cause one needs a container without a network. An offline test
   stops the signed request in `RequestCapture`. A change to a rule that keeps a request away from AWS carries a mutation proof (§8).
 - A developer exports one thing for a managed run: the LocalStack token, which activates the current image. A run without it
   excludes those tests by trait, and its report names them as not run.

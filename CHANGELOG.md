@@ -23,7 +23,9 @@
 - **Bedrock works when the environment has an API key.** With `AWS_BEARER_TOKEN_BEDROCK` set, the AWS SDK preferred that real key to the session credentials. In 3.0 every call over HTTP failed for that reason. Now the client signs with the session credentials and never sends the key.
 - **An invalid `RegionName` throws in every mode.** A name that is not a valid host label, such as `bad_region`, gives an `AmazonClientException` when the client is created. 3.0 accepted it with `useServiceUrl: true`. An unknown but valid name is still accepted.
 - **S3 creates and deletes buckets in `RegionName` when the client has a `ServiceURL`.** 3.0 used `us-east-1` or the region of the environment. A request that chooses its own region is not changed.
-- **Service-URL mode has no proxy.** The client uses only its `ServiceURL`. On .NET Framework, a proxy of the machine can get these requests unless the host is a loopback address ([README](README.md#endpoint-precedence)); in 3.0 it did not.
+- **Service-URL mode has no proxy.** The client uses only its `ServiceURL`. On .NET Framework, a proxy of the machine can get these requests, although loopback addresses normally bypass it ([README](README.md#endpoint-precedence)); in 3.0 it did not.
+- **S3 requests in default proxy mode name the emulator.** They still go through the proxy, and the client keeps its `RegionEndpoint`. So the AWS SDK no longer asks real AWS for the region of a bucket after an error 400, except in the cases under [known issues](README.md#known-issues). It also does not repeat a call for another region that the emulator names. FIPS and dual-stack have no effect on these requests.
+- **A presigned S3 URL names the emulator in default proxy mode, too** ([#50](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/50)). 3.0 named the AWS host there. The URL begins with `https` unless the request sets `Protocol = Protocol.HTTP`, which an emulator without TLS needs.
 - **`UseSsl: true` connects directly over HTTPS**, not through the proxy, which could not carry it. The emulator needs a TLS listener and a certificate that the client process trusts. See [HTTPS and certificate trust](README.md#https-and-certificate-trust). The cross-region operations of RDS, Neptune and DocumentDB under [known issues](README.md#known-issues) now throw in this mode before they send.
 - **FIPS, dual-stack and host prefixes are off for a client with a `ServiceURL`**, because the AWS SDK rejects or changes a custom endpoint with them.
 - **A custom `IConfig` that returns null from `GetAwsServiceEndpoint` no longer refuses the service.** The client uses the host of `GetConfigOptions()`. To refuse a service, throw there.
@@ -34,7 +36,6 @@
 
 - `useServiceUrl: true` on a call: set `LocalStack:Config:UseServiceUrl` to `true`, or pass `new ConfigOptions(localStackHost, useSsl, edgePort, useServiceUrl: true)` to `SessionStandalone`.
 - The third positional argument of `ConfigOptions` is now `edgePort`. A literal `true` or `false` there no longer compiles, but `new ConfigOptions("h", false, default)` compiles and sets the port to `0`.
-- A presigned S3 URL that must name the emulator needs `UseServiceUrl: true`, `UseSsl: true` or an AWS-standard endpoint such as `AWS_ENDPOINT_URL_S3` ([#50](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/50)).
 
 ### Added
 
@@ -48,6 +49,7 @@
 ### Fixed
 
 - A client type that is read by reflection and whose private `serviceMetadata` field is null gives an `InvalidOperationException` that names the type. 3.0 returned null.
+- A presigned S3 URL of a client that the library builds is signed with the session credentials with every `AWSSDK.S3` 4.x. In 3.0.0 an old `AWSSDK.S3` could take the credentials of the machine; [known issues](README.md#known-issues) names the versions.
 - `LocalStack.Client.Extensions` installs on .NET 8 and .NET 9 again. With 3.0.0 the restore of an application that did not name a newer `Microsoft.Extensions.DependencyInjection.Abstractions` itself failed with `NU1605` ([#144](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/144)).
 
 ### Dependencies

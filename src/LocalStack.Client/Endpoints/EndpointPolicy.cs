@@ -52,6 +52,11 @@ internal sealed class EndpointPolicy(ClientEndpoint endpoint, bool useSsl, bool 
             // Only here, because ProxyHost and ProxyPort cannot be undone on every target.
             clientConfig.ProxyHost = endpoint.Host;
             clientConfig.ProxyPort = endpoint.Port;
+
+            if (S3BucketRegion.IsS3(clientConfig))
+            {
+                clientConfig.EndpointProvider = new EmulatorEndpointProvider(clientConfig.EndpointProvider, endpoint.ServiceUrl.AbsoluteUri);
+            }
         }
 
         bool RejectsRegion() =>

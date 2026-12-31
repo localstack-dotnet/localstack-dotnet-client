@@ -76,7 +76,7 @@ List any new dependencies or version changes.
 - [ ] Where a request goes and which region signs it
 - [ ] Public API and binary compatibility
 - [ ] Differences between the targets (`netstandard2.0`, `net472`, Native AOT)
-- [ ] Tests: a real defect that nothing catches, or a new test that protects nothing
+- [ ] Tests and checks: first which new one can go, then a real defect that nothing catches
 
 ---
 

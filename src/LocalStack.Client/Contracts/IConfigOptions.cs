@@ -1,12 +1,14 @@
-﻿namespace LocalStack.Client.Contracts;
+namespace LocalStack.Client.Contracts;
 
+/// <summary>Says where the emulator listens.</summary>
 public interface IConfigOptions
 {
-    string LocalStackHost { get; }
+    /// <summary>The host name or address of the emulator, without scheme and port.</summary>
+    public string LocalStackHost { get; }
 
-    bool UseSsl { get; }
+    /// <summary>Whether clients use HTTPS. They then connect to the emulator directly, not through the proxy, so it needs a TLS listener.</summary>
+    public bool UseSsl { get; }
 
-    bool UseLegacyPorts { get; }
-
-    int EdgePort { get; }
+    /// <summary>The one port on which the emulator serves every AWS service.</summary>
+    public int EdgePort { get; }
 }

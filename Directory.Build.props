@@ -5,14 +5,18 @@
         <Owners>LocalStack.NET</Owners>
         <PackageProjectUrl>https://github.com/localstack-dotnet/localstack-dotnet-client</PackageProjectUrl>
         <PackageIcon>localstack-dotnet-square.png</PackageIcon>
-        <PackageMainVersion>3.0.0</PackageMainVersion>
-        <PackageExtensionVersion>3.0.0</PackageExtensionVersion>
+        <!-- Both packages are always released together, with this version. -->
+        <LocalStackPackagesVersion>4.0.0</LocalStackPackagesVersion>
         <IncludeSymbols>true</IncludeSymbols>
         <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-        <LangVersion>13.0</LangVersion>
+        <LangVersion>15.0</LangVersion>
         <TargetLatestRuntimePatch>true</TargetLatestRuntimePatch>
-        <AnalysisLevel>latest</AnalysisLevel>
+        <!-- A number, because "latest" means another set of rules with each .NET SDK. -->
+        <AnalysisLevel>11.0</AnalysisLevel>
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <MSBuildTreatWarningsAsErrors>true</MSBuildTreatWarningsAsErrors>
+        <!-- For every project: without it a build in the shell does not report an unused using (IDE0005). -->
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <!-- Audit transitive dependencies consistently across all frameworks and build tools. -->
         <NuGetAuditMode Condition="'$(NuGetAuditMode)' == ''">all</NuGetAuditMode>
         <RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>
@@ -20,12 +24,6 @@
         <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
         <CodeAnalysisTreatWarningsAsErrors>true</CodeAnalysisTreatWarningsAsErrors>
         <Nullable>enable</Nullable>
-        <NoWarn>
-        $(NoWarn);
-        </NoWarn>
-        <NoError>
-        $(NoError);
-        </NoError>
         <ReportAnalyzer>true</ReportAnalyzer>
         <AnalysisMode>All</AnalysisMode>
         <Features>strict</Features>
@@ -35,7 +33,7 @@
         <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
 
         <!-- Which AWS SDK versions to build against: 'current' (pinned, the default) or
-             'latest' (floating, scheduled canary only). See Directory.Packages.props. -->
+             'latest' (floating, canary only). See Directory.Packages.props. -->
         <AwsSetupTrack Condition="'$(AwsSetupTrack)' == ''">current</AwsSetupTrack>
 
         <!-- Floating versions are opt-in under central package management (NU1011). -->
@@ -56,9 +54,7 @@
         <LocalStackNetFrameworkAndModernTargetFrameworks>$(LocalStackNetFrameworkTargetFramework);$(LocalStackModernTargetFrameworks)</LocalStackNetFrameworkAndModernTargetFrameworks>
 
         <!-- Package validation compares each package with this published version. -->
-        <LocalStackPackageValidationBaselineVersion>2.0.0</LocalStackPackageValidationBaselineVersion>
-        <!-- Assets the baseline has and this release drops on purpose (.NET 8/9 end of support; those apps use netstandard2.0). -->
-        <LocalStackPackageValidationDroppedTargetFrameworks>net8.0;net9.0</LocalStackPackageValidationDroppedTargetFrameworks>
+        <LocalStackPackageValidationBaselineVersion>3.0.0</LocalStackPackageValidationBaselineVersion>
 
     </PropertyGroup>
 
@@ -116,15 +112,13 @@
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-
-        <PackageReference Include="TestableIO.System.IO.Abstractions.Analyzers">
-            <PrivateAssets>all</PrivateAssets>
-            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-        </PackageReference>
     </ItemGroup>
 
     <ItemGroup>
         <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" Link="Properties/BannedSymbols.txt" />
-        <Compile Include="$(MSBuildThisFileDirectory)/AssemblyInfo.cs" Link="Properties/AssemblyInfo.common.cs" />
+        <AssemblyAttribute Include="System.CLSCompliantAttribute">
+            <_Parameter1>false</_Parameter1>
+            <_Parameter1_TypeName>System.Boolean</_Parameter1_TypeName>
+        </AssemblyAttribute>
     </ItemGroup>
 </Project>

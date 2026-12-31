@@ -1,21 +1,25 @@
-﻿using LocalStack.Build.CakeTasks.Nuget.Services;
+using LocalStack.Build.CakeTasks.Nuget.Services;
 
+namespace LocalStack.Build.CakeTasks.Nuget;
+
+/// <summary>Packs one package, or both.</summary>
 [TaskName("nuget-pack")]
+[IsDependentOn(typeof(CheckCatalogTask))]
 public sealed class NugetPackTask : FrostingTask<BuildContext>
 {
+    /// <inheritdoc />
     public override void Run(BuildContext context)
     {
-        // Display header
+        ArgumentNullException.ThrowIfNull(context);
         ConsoleHelper.WriteRule("Package Creation");
 
-        // If no specific package ID is provided, pack all packages
         if (string.IsNullOrEmpty(context.PackageId))
         {
             PackAllPackages(context);
         }
         else
         {
-            PackSinglePackage(context, context.PackageId);
+            PackageOperations.PackSinglePackage(context, context.PackageId);
         }
 
         ConsoleHelper.WriteRule();
@@ -23,15 +27,10 @@ public sealed class NugetPackTask : FrostingTask<BuildContext>
 
     private static void PackAllPackages(BuildContext context)
     {
-        foreach (string packageId in context.PackageIdProjMap.Keys)
+        foreach (var packageId in context.PackageIdProjMap.Keys)
         {
             ConsoleHelper.WriteInfo($"Creating package: {packageId}");
-            PackSinglePackage(context, packageId);
+            PackageOperations.PackSinglePackage(context, packageId);
         }
-    }
-
-    private static void PackSinglePackage(BuildContext context, string packageId)
-    {
-        PackageOperations.PackSinglePackage(context, packageId);
     }
 }

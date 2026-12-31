@@ -3,8 +3,7 @@
 
   <!-- Settings shared by every test project. -->
   <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
-    <!-- CA1707: test names follow the Member_Should_Outcome_When_Condition convention.
-         MA0006: tests compare strings with ==. -->
-    <NoWarn>$(NoWarn);CA1707;MA0006</NoWarn>
+    <!-- xUnit v3 test projects are executables that Microsoft.Testing.Platform runs; global.json selects that runner. -->
+    <OutputType>Exe</OutputType>
   </PropertyGroup>
 </Project>

@@ -2,7 +2,6 @@
 
     <PropertyGroup>
         <TargetFrameworks>$(LocalStackNetFrameworkAndModernTargetFrameworks)</TargetFrameworks>
-        <NoWarn>$(NoWarn);CA1707;MA0006;CA1510</NoWarn>
     </PropertyGroup>
 
     <ItemGroup>
@@ -19,6 +18,10 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\..\src\LocalStack.Client\LocalStack.Client.csproj" />
+      <InternalsVisibleTo Include="LocalStack.Client.Extensions.Tests" />
+      <InternalsVisibleTo Include="LocalStack.Client.Functional.Tests" />
+      <InternalsVisibleTo Include="LocalStack.Client.Generators.Tests" />
+      <InternalsVisibleTo Include="LocalStack.Client.Integration.Tests" />
+      <InternalsVisibleTo Include="LocalStack.Client.Tests" />
     </ItemGroup>
 </Project>

@@ -3,15 +3,18 @@ using System.Linq;
 
 namespace LocalStack.Client.Extensions;
 
-// This is the fixed LocalStack schema, not a replacement for the general configuration binder.
-// Keep evaluation inside Configure callbacks so the framework owns order, validation and caching.
+/// <summary>
+/// This is the fixed LocalStack schema, not a replacement for the general configuration binder.
+/// Keep evaluation inside Configure callbacks so the framework owns order, validation and caching.
+/// </summary>
 internal static class LocalStackOptionsBinder
 {
     public static void Bind(IConfiguration section, LocalStackOptions options)
     {
-        options.ApplyConfiguration(ReadBoolean(section.GetSection(nameof(LocalStackOptions.UseLocalStack))));
-        IConfigurationSection sessionSection = section.GetSection(nameof(LocalStackOptions.Session));
-        SessionOptions? session = options.Session;
+        options.ApplyConfiguration(ReadBoolean(section, nameof(LocalStackOptions.UseLocalStack)));
+        var sessionSection = section.GetSection(nameof(LocalStackOptions.Session));
+        var session = options.Session;
+
         if (session == null && sessionSection.GetChildren().Any())
         {
             session = new SessionOptions();
@@ -23,8 +26,9 @@ internal static class LocalStackOptionsBinder
             options.ApplyConfiguration(session: session);
         }
 
-        IConfigurationSection configSection = section.GetSection(nameof(LocalStackOptions.Config));
-        ConfigOptions? config = options.Config;
+        var configSection = section.GetSection(nameof(LocalStackOptions.Config));
+        var config = options.Config;
+
         if (config == null && configSection.GetChildren().Any())
         {
             config = new ConfigOptions();
@@ -48,14 +52,16 @@ internal static class LocalStackOptionsBinder
     public static void Bind(IConfiguration section, ConfigOptions options)
     {
         options.ApplyConfiguration(localStackHost: section.GetSection(nameof(ConfigOptions.LocalStackHost)).Value);
-        options.ApplyConfiguration(useSsl: ReadBoolean(section.GetSection(nameof(ConfigOptions.UseSsl))));
-        options.ApplyConfiguration(useLegacyPorts: ReadBoolean(section.GetSection(nameof(ConfigOptions.UseLegacyPorts))));
-        options.ApplyConfiguration(edgePort: ReadInt32(section.GetSection(nameof(ConfigOptions.EdgePort))));
+        options.ApplyConfiguration(useSsl: ReadBoolean(section, nameof(ConfigOptions.UseSsl)));
+        options.ApplyConfiguration(edgePort: ReadInt32(section, nameof(ConfigOptions.EdgePort)));
+        options.ApplyConfiguration(useServiceUrl: ReadBoolean(section, nameof(ConfigOptions.UseServiceUrl)));
     }
 
-    private static bool? ReadBoolean(IConfigurationSection section)
+    private static bool? ReadBoolean(IConfiguration parent, string key)
     {
-        string? value = section.Value;
+        var section = parent.GetSection(key);
+        var value = section.Value;
+
         if (value == null)
         {
             return null;
@@ -71,9 +77,11 @@ internal static class LocalStackOptionsBinder
         }
     }
 
-    private static int? ReadInt32(IConfigurationSection section)
+    private static int? ReadInt32(IConfiguration parent, string key)
     {
-        string? value = section.Value;
+        var section = parent.GetSection(key);
+        var value = section.Value;
+
         if (value == null)
         {
             return null;

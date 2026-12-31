@@ -1,3 +1,5 @@
+using Amazon.Runtime;
+
 namespace LocalStack.Client.Functional.Tests.Scenarios;
 
 /// <summary>
@@ -5,7 +7,7 @@ namespace LocalStack.Client.Functional.Tests.Scenarios;
 /// AWS resource a test creates.
 /// </summary>
 /// <remarks>
-/// All scenario classes in a collection share a single LocalStack container, so a resource left behind by
+/// All scenario classes in a collection share a single emulator container, so a resource left behind by
 /// one test is visible to every test that runs after it - including in other classes. That makes assertions
 /// about container state (for example <c>Assert.Single</c> over <c>ListTopics</c>) order dependent, and an
 /// order-dependent test is not isolated.
@@ -19,39 +21,66 @@ namespace LocalStack.Client.Functional.Tests.Scenarios;
 public abstract class BaseScenario : IAsyncLifetime
 {
     private readonly List<CleanupRegistration> _cleanups = [];
+    private readonly Uri _hostEndpoint;
 
-    protected BaseScenario(TestFixture testFixture, ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig, bool useServiceUrl = false)
+    protected BaseScenario(IEmulatorFixture emulatorFixture, string configFile = TestConstants.LocalStackConfig, bool useServiceUrl = false)
     {
-        ArgumentNullException.ThrowIfNull(testFixture);
-        ArgumentNullException.ThrowIfNull(localStackFixture);
+        ArgumentNullException.ThrowIfNull(emulatorFixture);
 
-        ushort mappedPublicPort = localStackFixture.LocalStackContainer.GetMappedPublicPort(4566);
-        ConfigurationBuilder configurationBuilder = testFixture.CreateConfigureAppConfiguration(configFile, mappedPublicPort);
+        var configurationBuilder = TestFixture.CreateConfigureAppConfiguration(configFile, emulatorFixture.HostEndpoint, useServiceUrl);
         Configuration = configurationBuilder.Build();
 
-        IServiceCollection serviceCollection = testFixture.CreateServiceCollection(Configuration);
+        var serviceCollection = TestFixture.CreateServiceCollection(Configuration);
 
-        serviceCollection.AddAwsService<IAmazonS3>(useServiceUrl: useServiceUrl)
-                         .AddAwsService<IAmazonDynamoDB>(useServiceUrl: useServiceUrl)
-                         .AddAwsService<IAmazonSQS>(useServiceUrl: useServiceUrl)
-                         .AddAwsService<IAmazonSimpleNotificationService>(useServiceUrl: useServiceUrl)
-                         .AddAwsService<IAmazonCloudFormation>(useServiceUrl: useServiceUrl);
+        serviceCollection.AddAwsService<IAmazonS3>()
+                         .AddAwsService<IAmazonDynamoDB>()
+                         .AddAwsService<IAmazonSQS>()
+                         .AddAwsService<IAmazonSimpleNotificationService>()
+                         .AddAwsService<IAmazonCloudFormation>();
 
         serviceCollection.AddLogging();
 
         ServiceProvider = serviceCollection.BuildServiceProvider();
-        LocalStackFixture = localStackFixture;
+        _hostEndpoint = emulatorFixture.HostEndpoint;
     }
-
-    protected ILocalStackFixture LocalStackFixture { get; set; }
 
     protected IConfiguration Configuration { get; set; }
 
     protected ServiceProvider ServiceProvider { get; private set; }
 
-    public virtual Task InitializeAsync()
+    protected TClient GetScenarioClient<TClient>() where TClient : class, IAmazonService
     {
-        return Task.CompletedTask;
+        var client = ServiceProvider.GetRequiredService<TClient>();
+        AssertRoutedToEmulator(client);
+
+        return client;
+    }
+
+    /// <summary>
+    /// Fails, before any service request, unless the client's requests reach the fixture's emulator: through its explicit
+    /// endpoint, or through the proxy. Call it again after a test changes a client's configuration.
+    /// </summary>
+    protected void AssertRoutedToEmulator(IAmazonService client)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+
+        var config = (ClientConfig)client.Config;
+
+        // A client with an explicit endpoint has no proxy; check whichever one carries its requests.
+        if (config.ServiceURL is { } url)
+        {
+            Assert.Equal(_hostEndpoint, new Uri(url));
+        }
+        else
+        {
+            Assert.Equal(_hostEndpoint.Host, config.ProxyHost);
+            Assert.Equal(_hostEndpoint.Port, config.ProxyPort);
+        }
+    }
+
+    public virtual ValueTask InitializeAsync()
+    {
+        return ValueTask.CompletedTask;
     }
 
     /// <summary>
@@ -62,15 +91,13 @@ public abstract class BaseScenario : IAsyncLifetime
     /// Cleanup failures are reported rather than swallowed - a leaked resource is a defect, and staying silent
     /// about it is what let the shared container drift in the first place.
     /// </remarks>
-    [SuppressMessage("Design", "CA1031:Do not catch general exception types",
-                     Justification = "Teardown must attempt every registered resource and report all failures together; narrowing the catch would let one AWS service's error abandon the rest.")]
-    public virtual async Task DisposeAsync()
+    public virtual async ValueTask DisposeAsync()
     {
         List<Exception>? failures = null;
 
-        for (int index = _cleanups.Count - 1; index >= 0; index--)
+        for (var index = _cleanups.Count - 1; index >= 0; index--)
         {
-            CleanupRegistration registration = _cleanups[index];
+            var registration = _cleanups[index];
 
             try
             {
@@ -84,11 +111,12 @@ public abstract class BaseScenario : IAsyncLifetime
 
         _cleanups.Clear();
         await ServiceProvider.DisposeAsync().ConfigureAwait(false);
+        GC.SuppressFinalize(this);
 
         if (failures is not null)
         {
             throw new AggregateException(
-                "Test resources were left behind. Scenario classes share one LocalStack container per collection, so a leak makes later tests order dependent.",
+                "Test resources were left behind. Scenario classes share one emulator container per collection, so a leak makes later tests order dependent.",
                 failures);
         }
     }

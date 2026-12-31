@@ -5,7 +5,7 @@
         <IsAotCompatible>$(IsLocalStackModernTarget)</IsAotCompatible>
         <AssemblyName>LocalStack.Client.Extensions</AssemblyName>
         <RootNamespace>LocalStack.Client.Extensions</RootNamespace>
-        <Version>$(PackageExtensionVersion)</Version>
+        <Version>$(LocalStackPackagesVersion)</Version>
 
         <Title>LocalStack.NET Client</Title>
         <Description>
@@ -18,7 +18,6 @@
         <PackageValidationBaselineVersion>$(LocalStackPackageValidationBaselineVersion)</PackageValidationBaselineVersion>
         <PublishRepositoryUrl>true</PublishRepositoryUrl>
         <EmbedUntrackedSources>true</EmbedUntrackedSources>
-        <NoWarn>$(NoWarn);CA1510</NoWarn>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
@@ -28,42 +27,34 @@
     <ItemGroup>
         <PackageReference Include="AWSSDK.Extensions.NETCore.Setup" />
 
-        <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" VersionOverride="3.1.32" />
-        <PackageReference Include="Microsoft.Extensions.Configuration.Binder" VersionOverride="3.1.32" />
-        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" VersionOverride="3.1.32" />
-        <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" VersionOverride="3.1.32" />
+        <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />
+        <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+        <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
 
         <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="All" />
     </ItemGroup>
 
     <ItemGroup Condition="'$(IsLocalStackModernTarget)' == 'true'">
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" VersionOverride="8.0.0" />
         <PackageReference Include="Microsoft.Extensions.Options" />
+        <!-- Not on netstandard2.0: .NET 8 and 9 use that build, and there Setup requires 8.0.0. NuGet takes the version that is
+             named nearest to the application, so a lower one here fails their restore (NU1605). Setup and
+             Options.ConfigurationExtensions bring the package, and NuGet takes the higher of the two. -->
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
     </ItemGroup>
-
-    <ItemGroup Condition="'$(TargetFramework)' == '$(LocalStackNetStandardTargetFramework)'">
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" VersionOverride="3.1.32" />
-    </ItemGroup>
-
 
     <Target Name="PreBuild" AfterTargets="PreBuildEvent">
         <ItemGroup>
             <LicenseFile Include="../../LICENSE" />
         </ItemGroup>
-        <ItemGroup>
-            <ReadmeFile Include="../../README.md" />
-        </ItemGroup>
         <Copy SourceFiles="@(LicenseFile)" DestinationFiles="@(LicenseFile->'./LICENSE.txt')" SkipUnchangedFiles="true" />
-        <Copy SourceFiles="@(ReadmeFile)" DestinationFiles="@(ReadmeFile->'./README.md')" SkipUnchangedFiles="true" />
     </Target>
 
     <ItemGroup>
         <None Include="LICENSE.txt" Pack="true" PackagePath="">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
-        <None Include="README.md" Pack="true" PackagePath="">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-        </None>
+        <None Include="../../README.md" Pack="true" PackagePath="" />
         <None Include="../../assets/localstack-dotnet-square.png" Pack="true" PackagePath="" />
     </ItemGroup>
 

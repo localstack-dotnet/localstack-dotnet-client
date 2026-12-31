@@ -1,12 +1,17 @@
+namespace LocalStack.Build.CakeTasks.Nuget;
+
+/// <summary>Lets the project of Extensions need the published package of the client in place of the project.</summary>
 [TaskName("nuget-prepare-extensions")]
 public sealed class NugetPrepareExtensionsTask : FrostingTask<BuildContext>
 {
+    /// <inheritdoc />
     public override void Run(BuildContext context)
     {
+        ArgumentNullException.ThrowIfNull(context);
         ConsoleHelper.WriteRule("Prepare Extensions Project");
 
         // Validate that this is for Extensions package
-        if (context.PackageId != BuildContext.LocalStackClientExtensionsProjName)
+        if (!string.Equals(context.PackageId, BuildContext.LocalStackClientExtensionsProjName, StringComparison.Ordinal))
         {
             throw new InvalidOperationException($"This task is only for {BuildContext.LocalStackClientExtensionsProjName}, but received: {context.PackageId}");
         }
@@ -33,7 +38,7 @@ public sealed class NugetPrepareExtensionsTask : FrostingTask<BuildContext>
         try
         {
             // Use the Extensions project file path directly
-            string extensionsProject = context.LocalStackClientExtProjFile.Path.FullPath;
+            var extensionsProject = context.LocalStackClientExtProjFile.Path.FullPath;
             var clientProjectRef = context.File(context.LocalStackClientProjFile.Path.FullPath);
 
             // Remove project reference
@@ -47,7 +52,7 @@ public sealed class NugetPrepareExtensionsTask : FrostingTask<BuildContext>
             };
 
             // Add source if not NuGet (GitHub Packages, MyGet, etc.)
-            if (context.PackageSource != BuildContext.NuGetPackageSource)
+            if (!string.Equals(context.PackageSource, BuildContext.NuGetPackageSource, StringComparison.Ordinal))
             {
                 packageSettings.Source = context.PackageSourceMap[context.PackageSource];
                 ConsoleHelper.WriteInfo($"Using package source: {context.PackageSource}");

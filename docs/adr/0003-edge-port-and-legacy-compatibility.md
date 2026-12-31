@@ -1,7 +1,17 @@
-# Use the LocalStack edge port by default and retain legacy ports
+# Use the LocalStack edge port and remove legacy per-service ports
 
-`ConfigOptions` defaults to the shared LocalStack edge endpoint on port 4566 with `UseLegacyPorts=false`. Keep `UseLegacyPorts` as an explicit choice for consumers that need the per-service port mappings, so the standard configuration uses one endpoint while older integrations can retain their routing.
+Date: 2026-11-29
 
-The selected route comes from `ConfigOptions`; a hostname choice does not select between edge and per-service ports. The [client runtime](../architecture/client-runtime.md) owns endpoint mapping behavior.
+The edge port is the only port model. The library has no per-service ports, and no option for them. `EdgePort` stays, because the host port of a container is often remapped.
 
-**References:** [Configuration options](../../src/LocalStack.Client/Options/ConfigOptions.cs), [endpoint configuration](../../src/LocalStack.Client/Config.cs), and [maintainer explanation](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/5#issuecomment-775340238).
+LocalStack removed per-service ports in [v0.11.6](https://github.com/localstack/localstack/releases/tag/v0.11.6), and Floci never had them. The old option needed a second port table beside the service list and suggested a capability that no emulator has ([#26](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/26)).
+
+## Alternatives
+
+- **Keep the option.** Every refresh of the service list would still have to carry its ports.
+- **Mark it `[Obsolete]` for one major version.** The option had no working use, and the compile-time break is the same one version later.
+
+## Consequences
+
+- The options binder ignores a leftover `LocalStack:Config:UseLegacyPorts` key, so an old configuration still loads.
+- The library reads no environment variable of its own. `EDGE_PORT`, `USE_SSL` and `LOCALSTACK_HOST` belong to the container ([#25](https://github.com/localstack-dotnet/localstack-dotnet-client/issues/25)). The AWS-standard endpoint variables work through the AWS SDK, as [endpoint precedence](0005-endpoint-precedence-and-signing-region.md) decides.

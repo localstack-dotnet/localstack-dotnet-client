@@ -1,11 +1,13 @@
+using System.ComponentModel;
+
 namespace LocalStack.Client.Extensions.Tests;
 
-public class OptionsBindingCompatibilityTests
+public sealed class OptionsBindingCompatibilityTests
 {
     [Fact]
     public void AddLocalStack_Should_Bind_Options_Lazily_And_Keep_Nested_Options_Independent()
     {
-        IConfigurationRoot configuration = Configuration(new Dictionary<string, string?>(StringComparer.Ordinal)
+        var configuration = Configuration(new Dictionary<string, string?>(StringComparer.Ordinal)
         {
             ["localstack:uselocalstack"] = "true",
             ["LocalStack:Session:AwsAccessKeyId"] = "fixture-id",
@@ -14,22 +16,21 @@ public class OptionsBindingCompatibilityTests
             ["LocalStack:Session:RegionName"] = "eu-west-2",
             ["LocalStack:Config:LocalStackHost"] = "fixture-host",
             ["LocalStack:Config:UseSsl"] = "true",
-            ["LocalStack:Config:UseLegacyPorts"] = "true",
             ["LocalStack:Config:EdgePort"] = "0x1234",
             ["LocalStack:Ignored"] = "ignored",
         });
         var services = new ServiceCollection();
         services.AddLocalStack(configuration);
         configuration["LocalStack:Session:RegionName"] = "eu-north-1";
-        using ServiceProvider provider = services.BuildServiceProvider();
-        LocalStackOptions parent = provider.GetRequiredService<IOptions<LocalStackOptions>>().Value;
-        SessionOptions session = provider.GetRequiredService<IOptions<SessionOptions>>().Value;
-        ConfigOptions config = provider.GetRequiredService<IOptions<ConfigOptions>>().Value;
+        using var provider = services.BuildServiceProvider();
+        var parent = provider.GetRequiredService<IOptions<LocalStackOptions>>().Value;
+        var session = provider.GetRequiredService<IOptions<SessionOptions>>().Value;
+        var config = provider.GetRequiredService<IOptions<ConfigOptions>>().Value;
 
         Assert.True(parent.UseLocalStack);
         Assert.NotSame(parent.Session, session);
         Assert.NotSame(parent.Config, config);
-        foreach (SessionOptions value in new[] { parent.Session, session })
+        foreach (var value in new[] { parent.Session, session })
         {
             Assert.Equal("fixture-id", value.AwsAccessKeyId);
             Assert.Equal("fixture-secret", value.AwsAccessKey);
@@ -37,18 +38,17 @@ public class OptionsBindingCompatibilityTests
             Assert.Equal("eu-north-1", value.RegionName);
         }
 
-        foreach (ConfigOptions value in new[] { parent.Config, config })
+        foreach (var value in new[] { parent.Config, config })
         {
             Assert.Equal("fixture-host", value.LocalStackHost);
             Assert.True(value.UseSsl);
-            Assert.True(value.UseLegacyPorts);
             Assert.Equal(4660, value.EdgePort);
         }
 
         configuration["LocalStack:Session:RegionName"] = "us-west-1";
         Assert.Same(session, provider.GetRequiredService<IOptions<SessionOptions>>().Value);
         Assert.Equal("eu-north-1", session.RegionName);
-        using IServiceScope scope = provider.CreateScope();
+        using var scope = provider.CreateScope();
         Assert.Equal("us-west-1", scope.ServiceProvider.GetRequiredService<IOptionsSnapshot<SessionOptions>>().Value.RegionName);
     }
 
@@ -60,13 +60,13 @@ public class OptionsBindingCompatibilityTests
     [InlineData("-17", -17)]
     public void AddLocalStack_Should_Convert_Integers_With_The_Invariant_Converter(string text, int expected)
     {
-        CultureInfo previous = CultureInfo.CurrentCulture;
+        var previous = CultureInfo.CurrentCulture;
         try
         {
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("tr-TR");
             var services = new ServiceCollection();
             services.AddLocalStack(Configuration(new Dictionary<string, string?>(StringComparer.Ordinal) { ["LocalStack:Config:EdgePort"] = text }));
-            using ServiceProvider provider = services.BuildServiceProvider();
+            using var provider = services.BuildServiceProvider();
             Assert.Equal(expected, provider.GetRequiredService<IOptions<ConfigOptions>>().Value.EdgePort);
         }
         finally
@@ -85,12 +85,12 @@ public class OptionsBindingCompatibilityTests
     {
         var services = new ServiceCollection();
         services.AddLocalStack(Configuration(new Dictionary<string, string?>(StringComparer.Ordinal) { [path] = text }));
-        using ServiceProvider provider = services.BuildServiceProvider();
+        using var provider = services.BuildServiceProvider();
 
-        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => provider.GetRequiredService<IOptions<ConfigOptions>>().Value);
+        var error = Assert.Throws<InvalidOperationException>(() => provider.GetRequiredService<IOptions<ConfigOptions>>().Value);
         Assert.Equal($"Failed to convert configuration value at '{path}' to type '{type}'.", error.Message);
-        var converter = type == typeof(int) ? (System.ComponentModel.TypeConverter)new System.ComponentModel.Int32Converter() : new System.ComponentModel.BooleanConverter();
-        Exception expected = Assert.ThrowsAny<Exception>(() => converter.ConvertFromInvariantString(text));
+        var converter = type == typeof(int) ? (TypeConverter)new Int32Converter() : new BooleanConverter();
+        var expected = Assert.ThrowsAny<Exception>(() => converter.ConvertFromInvariantString(text));
         Assert.NotNull(error.InnerException);
         Assert.Equal(expected.GetType(), error.InnerException.GetType());
         Assert.Equal(expected.Message, error.InnerException.Message);
@@ -110,9 +110,9 @@ public class OptionsBindingCompatibilityTests
             ["LocalStack:Config:EdgePort:Child"] = "ignored",
             ["LocalStack:Config:UseSsl"] = " tRuE ",
         }));
-        using ServiceProvider provider = services.BuildServiceProvider();
-        SessionOptions session = provider.GetRequiredService<IOptions<SessionOptions>>().Value;
-        ConfigOptions config = provider.GetRequiredService<IOptions<ConfigOptions>>().Value;
+        using var provider = services.BuildServiceProvider();
+        var session = provider.GetRequiredService<IOptions<SessionOptions>>().Value;
+        var config = provider.GetRequiredService<IOptions<ConfigOptions>>().Value;
         Assert.Equal("earlier", session.RegionName);
         Assert.Equal("", session.AwsAccessKey);
         Assert.Equal(new SessionOptions().AwsAccessKeyId, session.AwsAccessKeyId);
@@ -130,11 +130,11 @@ public class OptionsBindingCompatibilityTests
         services.Configure<SessionOptions>(options => observed.Add("after:" + options.RegionName));
         services.PostConfigure<SessionOptions>(options => observed.Add("post:" + options.RegionName));
         services.AddSingleton<IValidateOptions<SessionOptions>>(new RegionValidator());
-        using ServiceProvider provider = services.BuildServiceProvider();
+        using var provider = services.BuildServiceProvider();
         Assert.Equal("bound", provider.GetRequiredService<IOptionsMonitor<SessionOptions>>().CurrentValue.RegionName);
-        Assert.Equal(new[] { "before:" + new SessionOptions().RegionName, "after:bound", "post:bound" }, observed, StringComparer.Ordinal);
+        Assert.Equal(["before:" + new SessionOptions().RegionName, "after:bound", "post:bound"], observed, StringComparer.Ordinal);
         observed.Clear();
-        OptionsValidationException error = Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptionsMonitor<SessionOptions>>().Get("other"));
+        var error = Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptionsMonitor<SessionOptions>>().Get("other"));
         Assert.Equal("region must be bound", Assert.Single(error.Failures));
         Assert.Empty(observed);
     }
@@ -143,11 +143,11 @@ public class OptionsBindingCompatibilityTests
     public void AddLocalStack_Should_Keep_All_Defaults_When_Sections_Are_Missing()
     {
         var services = new ServiceCollection();
-        services.AddLocalStack(Configuration(new Dictionary<string, string?>(StringComparer.Ordinal)));
-        using ServiceProvider provider = services.BuildServiceProvider();
-        LocalStackOptions parent = provider.GetRequiredService<IOptions<LocalStackOptions>>().Value;
-        SessionOptions session = provider.GetRequiredService<IOptions<SessionOptions>>().Value;
-        ConfigOptions config = provider.GetRequiredService<IOptions<ConfigOptions>>().Value;
+        services.AddLocalStack(Configuration([with(StringComparer.Ordinal)]));
+        using var provider = services.BuildServiceProvider();
+        var parent = provider.GetRequiredService<IOptions<LocalStackOptions>>().Value;
+        var session = provider.GetRequiredService<IOptions<SessionOptions>>().Value;
+        var config = provider.GetRequiredService<IOptions<ConfigOptions>>().Value;
         Assert.False(parent.UseLocalStack);
         Assert.Equal(new SessionOptions().AwsAccessKeyId, session.AwsAccessKeyId);
         Assert.Equal(new SessionOptions().AwsAccessKey, session.AwsAccessKey);
@@ -156,7 +156,29 @@ public class OptionsBindingCompatibilityTests
         Assert.Equal(new ConfigOptions().LocalStackHost, config.LocalStackHost);
         Assert.Equal(new ConfigOptions().EdgePort, config.EdgePort);
         Assert.Equal(new ConfigOptions().UseSsl, config.UseSsl);
-        Assert.Equal(new ConfigOptions().UseLegacyPorts, config.UseLegacyPorts);
+    }
+
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData("false", false)]
+    [InlineData("true", true)]
+    [InlineData("True", true)]
+    public void AddLocalStack_Should_Bind_UseServiceUrl_And_Default_It_To_False(string? text, bool expected)
+    {
+        var values = new Dictionary<string, string?>(StringComparer.Ordinal) { ["LocalStack:Config:LocalStackHost"] = "binder-host" };
+
+        if (text is not null)
+        {
+            values["LocalStack:Config:UseServiceUrl"] = text;
+        }
+
+        var services = new ServiceCollection();
+        services.AddLocalStack(Configuration(values));
+        using var provider = services.BuildServiceProvider();
+
+        Assert.False(new ConfigOptions().UseServiceUrl);
+        Assert.Equal(expected, provider.GetRequiredService<IOptions<ConfigOptions>>().Value.UseServiceUrl);
+        Assert.Equal(expected, provider.GetRequiredService<IOptions<LocalStackOptions>>().Value.Config.UseServiceUrl);
     }
 
     [Theory]
@@ -164,11 +186,11 @@ public class OptionsBindingCompatibilityTests
     [InlineData(true)]
     public void AddLocalStack_Should_Create_Null_Nested_Options_Only_When_The_Section_Has_Children(bool hasChildren)
     {
-        IConfigurationRoot configuration = Configuration(hasChildren
+        var configuration = Configuration(hasChildren
             ? new Dictionary<string, string?>(StringComparer.Ordinal) { ["LocalStack:Session:RegionName"] = "bound", ["LocalStack:Config:UseSsl"] = "true" }
-            : new Dictionary<string, string?>(StringComparer.Ordinal));
+            : [with(StringComparer.Ordinal)]);
         // Characterize the pinned general binder as well as the public registration seam.
-        foreach (bool originalBinder in new[] { true, false })
+        foreach (var originalBinder in new[] { true, false })
         {
             var services = new ServiceCollection();
             services.Configure<LocalStackOptions>(options =>
@@ -176,6 +198,7 @@ public class OptionsBindingCompatibilityTests
                 SetPrivate(options, nameof(LocalStackOptions.Session), null);
                 SetPrivate(options, nameof(LocalStackOptions.Config), null);
             });
+
             if (originalBinder)
             {
                 services.Configure<LocalStackOptions>(options => configuration.GetSection("LocalStack").Bind(options, binding => binding.BindNonPublicProperties = true));
@@ -185,8 +208,9 @@ public class OptionsBindingCompatibilityTests
                 services.AddLocalStack(configuration);
             }
 
-            using ServiceProvider provider = services.BuildServiceProvider();
-            LocalStackOptions parent = provider.GetRequiredService<IOptions<LocalStackOptions>>().Value;
+            using var provider = services.BuildServiceProvider();
+            var parent = provider.GetRequiredService<IOptions<LocalStackOptions>>().Value;
+
             if (hasChildren)
             {
                 Assert.Equal("bound", parent.Session.RegionName);
@@ -203,12 +227,12 @@ public class OptionsBindingCompatibilityTests
     [Fact]
     public void AddLocalStack_Should_Not_Publish_A_Partially_Bound_Nested_Object_When_Binding_Fails()
     {
-        IConfigurationRoot configuration = Configuration(new Dictionary<string, string?>(StringComparer.Ordinal)
+        var configuration = Configuration(new Dictionary<string, string?>(StringComparer.Ordinal)
         {
             ["LocalStack:Config:UseSsl"] = "true",
             ["LocalStack:Config:EdgePort"] = "invalid",
         });
-        foreach (bool originalBinder in new[] { true, false })
+        foreach (var originalBinder in new[] { true, false })
         {
             LocalStackOptions? captured = null;
             var services = new ServiceCollection();
@@ -217,6 +241,7 @@ public class OptionsBindingCompatibilityTests
                 captured = options;
                 SetPrivate(options, nameof(LocalStackOptions.Config), null);
             });
+
             if (originalBinder)
             {
                 services.Configure<LocalStackOptions>(options => configuration.GetSection("LocalStack").Bind(options, binding => binding.BindNonPublicProperties = true));
@@ -226,7 +251,7 @@ public class OptionsBindingCompatibilityTests
                 services.AddLocalStack(configuration);
             }
 
-            using ServiceProvider provider = services.BuildServiceProvider();
+            using var provider = services.BuildServiceProvider();
             Assert.Throws<InvalidOperationException>(() => provider.GetRequiredService<IOptions<LocalStackOptions>>().Value);
             Assert.NotNull(captured);
             Assert.Null(captured.Config);
@@ -239,7 +264,7 @@ public class OptionsBindingCompatibilityTests
 
     private sealed class RegionValidator : IValidateOptions<SessionOptions>
     {
-        public ValidateOptionsResult Validate(string? name, SessionOptions options) => options.RegionName == "bound"
+        public ValidateOptionsResult Validate(string? name, SessionOptions options) => string.Equals(options.RegionName, "bound", StringComparison.Ordinal)
             ? ValidateOptionsResult.Success
             : ValidateOptionsResult.Fail("region must be bound");
     }

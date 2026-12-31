@@ -1,4 +1,3 @@
-﻿#pragma warning disable S2325,CA1822
 
 namespace LocalStack.Tests.Common.Mocks.MockServiceClients;
 
@@ -22,8 +21,10 @@ public class MockAmazonServiceClient : AmazonServiceClient, IMockAmazonService
     {
     }
 
-    // AWSSDK.Core >= 4.0.100 stores constructor-supplied credentials in ExplicitAWSCredentials.
-    // Older versions assigned them to Config.DefaultAWSCredentials, which is now left null.
+    /// <summary>
+    /// AWSSDK.Core &gt;= 4.0.100 stores constructor-supplied credentials in ExplicitAWSCredentials.
+    /// Older versions assigned them to Config.DefaultAWSCredentials, which is now left null.
+    /// </summary>
     public AWSCredentials AwsCredentials => ExplicitAWSCredentials;
 
 #if NET8_0_OR_GREATER

@@ -1,14 +1,33 @@
 #if NET10_0_OR_GREATER
 namespace LocalStack.Client.Tests.SessionTests;
 
-public class SessionStaticFactoryTests
+public sealed class SessionStaticFactoryTests
 {
+    [Fact]
+    public void Configure_Callback_Should_Run_On_The_Resolved_Config_Before_The_Static_Factory()
+    {
+        var session = CreateSession(useServiceUrl: true);
+        FactoryCreatedMockClient.RecordedConfig = null;
+        var calls = 0;
+        using var client = session.CreateClientByInterface<IMockFactoryAmazonService>(config =>
+        {
+            calls++;
+            Assert.Null(FactoryCreatedMockClient.RecordedConfig);
+            Assert.Equal("http://localhost:1234/", config.ServiceURL);
+            config.Timeout = TimeSpan.FromSeconds(9);
+        });
+
+        Assert.Equal(1, calls);
+        Assert.Same(FactoryCreatedMockClient.RecordedConfig, client.Config);
+        Assert.Equal(TimeSpan.FromSeconds(9), client.Config.Timeout);
+    }
+
     [Fact]
     public void CreateClientByInterface_Should_Use_The_Static_Factory_When_The_Client_Name_Does_Not_Follow_The_Convention()
     {
-        Session session = CreateSession();
+        var session = CreateSession();
 
-        using AmazonServiceClient client = session.CreateClientByInterface<IMockFactoryAmazonService>();
+        using var client = session.CreateClientByInterface<IMockFactoryAmazonService>();
 
         Assert.IsType<FactoryCreatedMockClient>(client);
         Assert.True(client.Config.UseHttp);
@@ -20,9 +39,9 @@ public class SessionStaticFactoryTests
     [Fact]
     public void CreateClientByInterface_Should_Wrap_Static_Factory_Failures_In_TargetInvocationException()
     {
-        Session session = CreateSession();
+        var session = CreateSession();
 
-        TargetInvocationException exception = Assert.Throws<TargetInvocationException>(() => session.CreateClientByInterface<IMockThrowingFactoryAmazonService>());
+        var exception = Assert.Throws<TargetInvocationException>(session.CreateClientByInterface<IMockThrowingFactoryAmazonService>);
 
         Assert.Same(IMockThrowingFactoryAmazonService.Failure, exception.InnerException);
     }
@@ -30,20 +49,21 @@ public class SessionStaticFactoryTests
     [Fact]
     public void CreateClientByInterface_Should_Pass_The_Configured_ClientConfig_To_The_Static_Factory()
     {
-        Session session = CreateSession();
+        var session = CreateSession(useServiceUrl: true);
         FactoryCreatedMockClient.RecordedConfig = null;
 
-        using AmazonServiceClient client = session.CreateClientByInterface<IMockFactoryAmazonService>(useServiceUrl: true);
+        using var client = session.CreateClientByInterface<IMockFactoryAmazonService>();
 
         Assert.Same(FactoryCreatedMockClient.RecordedConfig, client.Config);
         Assert.Equal("http://localhost:1234/", client.Config.ServiceURL);
     }
 
-    private static Session CreateSession()
+    private static Session CreateSession(bool useServiceUrl = false)
     {
         var config = new Mock<Contracts.IConfig>(MockBehavior.Strict);
         config.Setup(value => value.GetAwsServiceEndpoint(MockServiceMetadata.MockServiceId)).Returns(new MockAwsServiceEndpoint());
-        config.Setup(value => value.GetConfigOptions()).Returns(new ConfigOptions());
+        config.Setup(value => value.GetConfigOptions())
+              .Returns(new ConfigOptions(Constants.LocalStackHost, Constants.UseSsl, Constants.EdgePort, useServiceUrl));
         return new Session(new SessionOptions(regionName: "eu-west-2"), config.Object, new SessionReflection());
     }
 }

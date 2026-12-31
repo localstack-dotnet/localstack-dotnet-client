@@ -1,9 +1,8 @@
-﻿using Amazon.Runtime.Credentials;
+using Amazon.Runtime.Credentials;
 
-#pragma warning disable S1144, CA1823
 namespace LocalStack.Tests.Common.Mocks.MockServiceClients;
 
-public class MockAmazonServiceWithServiceMetadataClient : AmazonServiceClient, IMockAmazonServiceWithServiceMetadata
+public sealed class MockAmazonServiceWithServiceMetadataClient : AmazonServiceClient, IMockAmazonServiceWithServiceMetadata
 {
     private static IServiceMetadata serviceMetadata = new MockServiceMetadata();
 

@@ -1,19 +1,18 @@
-﻿#pragma warning disable CA2254
 
 using Tag = Amazon.CloudFormation.Model.Tag;
 
 namespace LocalStack.Client.Functional.Tests.CloudFormation;
 
-internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFormationClient, CloudFormationResource cloudFormationResource, ILogger logger)
+internal sealed partial class CloudFormationStackExecutor(IAmazonCloudFormation cloudFormationClient, CloudFormationResource cloudFormationResource, ILogger logger)
 {
-    // Name of the Tag for the stack to store the SHA256 of the CloudFormation template
-    const string SHA256_TAG = "LocalStackAppHost_SHA256";
+    /// <summary>Name of the Tag for the stack to store the SHA256 of the CloudFormation template</summary>
+    private const string SHA256_TAG = "LocalStackAppHost_SHA256";
 
-    // CloudFormation statuses for when the stack is in transition all end with IN_PROGRESS
-    const string IN_PROGRESS_SUFFIX = "IN_PROGRESS";
+    /// <summary>CloudFormation statuses for when the stack is in transition all end with IN_PROGRESS</summary>
+    private const string IN_PROGRESS_SUFFIX = "IN_PROGRESS";
 
-    // Polling interval for checking status of CloudFormation stack when creating or updating the stack.
-    TimeSpan StackPollingDelay { get; } = TimeSpan.FromSeconds(cloudFormationResource.StackPollingInterval);
+    /// <summary>Polling interval for checking status of CloudFormation stack when creating or updating the stack.</summary>
+    private TimeSpan StackPollingDelay { get; } = TimeSpan.FromSeconds(cloudFormationResource.StackPollingInterval);
 
     /// <summary>
     /// Using the template and configuration from the CloudFormationResource create or update
@@ -25,32 +24,32 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
     /// <returns></returns>
     internal async Task<Stack?> ExecuteTemplateAsync(CancellationToken cancellationToken = default)
     {
-        Stack? existingStack = await FindStackAsync().ConfigureAwait(false);
-        ChangeSetType changeSetType = await DetermineChangeSetTypeAsync(existingStack, cancellationToken).ConfigureAwait(false);
+        var existingStack = await FindStackAsync(cancellationToken).ConfigureAwait(false);
+        var changeSetType = await DetermineChangeSetTypeAsync(existingStack, cancellationToken).ConfigureAwait(false);
 
-        string templateBody = await File.ReadAllTextAsync(cloudFormationResource.TemplatePath, cancellationToken);
-        string computedSha256 = ComputeSha256(templateBody, cloudFormationResource.CloudFormationParameters);
+        var templateBody = await File.ReadAllTextAsync(cloudFormationResource.TemplatePath, cancellationToken).ConfigureAwait(false);
+        var computedSha256 = ComputeSha256(templateBody, cloudFormationResource.CloudFormationParameters);
 
-        (List<Tag> tags, string? existingSha256) = SetupTags(existingStack, changeSetType, computedSha256);
+        (var tags, var existingSha256) = SetupTags(existingStack, changeSetType, computedSha256);
 
         // Check to see if the template hasn't change. If it hasn't short circuit out.
         if (!cloudFormationResource.DisableDiffCheck && string.Equals(computedSha256, existingSha256, StringComparison.Ordinal))
         {
-            logger.LogInformation("CloudFormation Template for CloudFormation stack {StackName} has not changed", cloudFormationResource.Name);
+            LogTemplateUnchanged(logger, cloudFormationResource.Name);
 
             return existingStack;
         }
 
-        List<Parameter> templateParameters = SetupTemplateParameters();
+        var templateParameters = SetupTemplateParameters();
 
-        string? changeSetId = await CreateChangeSetAsync(changeSetType, templateParameters, templateBody, tags, cancellationToken).ConfigureAwait(false);
+        var changeSetId = await CreateChangeSetAsync(changeSetType, templateParameters, templateBody, tags, cancellationToken).ConfigureAwait(false);
 
         if (changeSetId == null)
         {
             return existingStack;
         }
 
-        Stack updatedStack = await ExecuteChangeSetAsync(changeSetId, changeSetType, cancellationToken).ConfigureAwait(false);
+        var updatedStack = await ExecuteChangeSetAsync(changeSetId, changeSetType, cancellationToken).ConfigureAwait(false);
 
         return IsStackInErrorState(updatedStack) ? null : updatedStack;
     }
@@ -70,10 +69,10 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
 
         if (changeSetType == ChangeSetType.UPDATE && existingStack != null)
         {
-            tags = existingStack.Tags ?? new List<Tag>();
+            tags = existingStack.Tags ?? [];
         }
 
-        Tag? shaTag = tags.Find(x => string.Equals(x.Key, SHA256_TAG, StringComparison.Ordinal));
+        var shaTag = tags.Find(x => string.Equals(x.Key, SHA256_TAG, StringComparison.Ordinal));
 
         if (shaTag != null)
         {
@@ -96,7 +95,7 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
     {
         var templateParameters = new List<Parameter>();
 
-        foreach (KeyValuePair<string, string> kvp in cloudFormationResource.CloudFormationParameters)
+        foreach (var kvp in cloudFormationResource.CloudFormationParameters)
         {
             templateParameters.Add(new Parameter { ParameterKey = kvp.Key, ParameterValue = kvp.Value });
         }
@@ -121,7 +120,7 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
 
         try
         {
-            logger.LogInformation("Creating CloudFormation change set.");
+            LogCreatingChangeSet(logger);
             var capabilities = new List<string>();
 
             if (cloudFormationResource.DisabledCapabilities.FirstOrDefault(x => string.Equals(x, "CAPABILITY_IAM", StringComparison.OrdinalIgnoreCase)) == null)
@@ -145,7 +144,7 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
                 Parameters = templateParameters,
 
                 // Change set name needs to be unique. Since the changeset isn't be created directly by the user the name isn't really important.
-                ChangeSetName = "LocalStack-AppHost-" + DateTime.UtcNow.Ticks,
+                ChangeSetName = "LocalStack-AppHost-" + DateTime.UtcNow.Ticks.ToString(CultureInfo.InvariantCulture),
                 ChangeSetType = changeSetType,
                 Capabilities = capabilities,
                 RoleARN = cloudFormationResource.RoleArn,
@@ -155,13 +154,15 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
 
             changeSetResponse = await cloudFormationClient.CreateChangeSetAsync(changeSetRequest, cancellationToken).ConfigureAwait(false);
         }
-        catch (Exception e)
+        catch (Exception e) when (e is not OperationCanceledException and not TimeoutException)
         {
             throw new AwsProvisioningException($"Error creating change set: {e.Message}", e);
         }
 
         // The change set can take a few seconds to be reviewed and be ready to be executed.
-        if (await WaitForChangeSetBeingAvailableAsync(changeSetResponse.Id, cancellationToken).ConfigureAwait(false))
+        var isAvailable = await WaitForChangeSetBeingAvailableAsync(changeSetResponse.Id, cancellationToken).ConfigureAwait(false);
+
+        if (isAvailable)
         {
             return changeSetResponse.Id;
         }
@@ -181,25 +182,25 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
     {
         var executeChangeSetRequest = new ExecuteChangeSetRequest { StackName = cloudFormationResource.Name, ChangeSetName = changeSetId };
 
-        DateTimeOffset timeChangeSetExecuted = DateTimeOffset.UtcNow;
+        var timeChangeSetExecuted = DateTimeOffset.UtcNow;
 
         try
         {
-            logger.LogInformation("Executing CloudFormation change set");
+            LogExecutingChangeSet(logger);
 
             // Execute the change set.
             await cloudFormationClient.ExecuteChangeSetAsync(executeChangeSetRequest, cancellationToken).ConfigureAwait(false);
 
             if (changeSetType == ChangeSetType.CREATE)
             {
-                logger.LogInformation("Initiated CloudFormation stack creation for {Name}", cloudFormationResource.Name);
+                LogStackCreation(logger, cloudFormationResource.Name);
             }
             else
             {
-                logger.LogInformation("Initiated CloudFormation stack update on {Name}", cloudFormationResource.Name);
+                LogStackUpdate(logger, cloudFormationResource.Name);
             }
         }
-        catch (Exception e)
+        catch (Exception e) when (e is not OperationCanceledException and not TimeoutException)
         {
             throw new AwsProvisioningException($"Error executing CloudFormation change set: {e.Message}", e);
         }
@@ -236,7 +237,7 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
         // Wait to see if it goes into ROLLBACK_COMPLETE status meaning everything got cleaned up and then delete it.
         else if (stack.StackStatus == StackStatus.ROLLBACK_IN_PROGRESS)
         {
-            stack = await WaitForNoLongerInProgressAsync(cancellationToken).ConfigureAwait(false);
+            stack = await WaitForNoLongerInProgressAsync(stack, cancellationToken).ConfigureAwait(false);
 
             if (stack != null && stack.StackStatus == StackStatus.ROLLBACK_COMPLETE)
             {
@@ -249,7 +250,7 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
         // If the status was DELETE_IN_PROGRESS then just wait for delete to complete
         else if (stack.StackStatus == StackStatus.DELETE_IN_PROGRESS)
         {
-            await WaitForNoLongerInProgressAsync(cancellationToken).ConfigureAwait(false);
+            await WaitForNoLongerInProgressAsync(stack, cancellationToken).ConfigureAwait(false);
             changeSetType = ChangeSetType.CREATE;
         }
 
@@ -296,16 +297,21 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
     /// <exception cref="AwsProvisioningException"></exception>
     private async Task DeleteRollbackCompleteStackAsync(Stack stack, CancellationToken cancellation)
     {
+        using var deadline = CreateStackTransitionDeadline(stack, cancellation);
+
         try
         {
-            if (stack.StackStatus == StackStatus.ROLLBACK_COMPLETE)
+            await deadline.RunAsync(async token =>
             {
-                await cloudFormationClient.DeleteStackAsync(new DeleteStackRequest { StackName = stack.StackName }, cancellation).ConfigureAwait(false);
-            }
+                if (stack.StackStatus == StackStatus.ROLLBACK_COMPLETE)
+                {
+                    await cloudFormationClient.DeleteStackAsync(new DeleteStackRequest { StackName = stack.StackName }, token).ConfigureAwait(false);
+                }
 
-            await WaitForNoLongerInProgressAsync(cancellation).ConfigureAwait(false);
+                return await PollUntilNoLongerInProgressAsync(stack, deadline, token).ConfigureAwait(false);
+            }).ConfigureAwait(false);
         }
-        catch (Exception e)
+        catch (Exception e) when (e is not OperationCanceledException and not TimeoutException)
         {
             throw new AwsProvisioningException($"Error removing previous failed stack creation {stack.StackName}: {e.Message}", e);
         }
@@ -314,34 +320,51 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
     /// <summary>
     /// Wait till the stack transitions from an in progress state to a stable state.
     /// </summary>
+    /// <param name="stack">The stack to wait for.</param>
     /// <param name="cancellation">A <see cref="CancellationToken"/>.</param>
     /// <returns></returns>
     /// <exception cref="AwsProvisioningException"></exception>
-    private async Task<Stack?> WaitForNoLongerInProgressAsync(CancellationToken cancellation)
+    private async Task<Stack?> WaitForNoLongerInProgressAsync(Stack stack, CancellationToken cancellation)
     {
+        using var deadline = CreateStackTransitionDeadline(stack, cancellation);
+
         try
         {
-            long start = DateTime.UtcNow.Ticks;
-            Stack? currentStack = null;
-
-            do
-            {
-                if (currentStack != null)
-                {
-                    logger.LogInformation(
-                        "... Waiting for stack's state to change from {CurrentStackStackStatus}: {PadLeft} secs", currentStack.StackStatus, TimeSpan.FromTicks(DateTime.UtcNow.Ticks - start).TotalSeconds.ToString("0", CultureInfo.InvariantCulture).PadLeft(3));
-                }
-
-                await Task.Delay(StackPollingDelay, cancellation).ConfigureAwait(false);
-                currentStack = await FindStackAsync().ConfigureAwait(false);
-            } while (currentStack != null && currentStack.StackStatus.ToString(CultureInfo.InvariantCulture).EndsWith(IN_PROGRESS_SUFFIX, StringComparison.Ordinal));
-
-            return currentStack;
+            return await deadline.RunAsync(token => PollUntilNoLongerInProgressAsync(stack, deadline, token)).ConfigureAwait(false);
         }
-        catch (Exception e)
+        catch (Exception e) when (e is not OperationCanceledException and not TimeoutException)
         {
             throw new AwsProvisioningException($"Error waiting for stack state change: {e.Message}", e);
         }
+    }
+
+    private CloudFormationPollingDeadline CreateStackTransitionDeadline(Stack stack, CancellationToken cancellation)
+    {
+        return new CloudFormationPollingDeadline(
+            cloudFormationResource.Name, "a status not ending in IN_PROGRESS", stack.StackStatus.ToString(CultureInfo.InvariantCulture),
+            cloudFormationResource.StackPollingTimeout, cancellation);
+    }
+
+    private async Task<Stack?> PollUntilNoLongerInProgressAsync(Stack stack, CloudFormationPollingDeadline deadline, CancellationToken token)
+    {
+        var start = DateTime.UtcNow.Ticks;
+        var currentStack = stack;
+
+        do
+        {
+            if (currentStack != null && logger.IsEnabled(LogLevel.Information))
+            {
+                LogWaitingForStateChange(logger, currentStack.StackStatus,
+                    TimeSpan.FromTicks(DateTime.UtcNow.Ticks - start).TotalSeconds.ToString("0", CultureInfo.InvariantCulture).PadLeft(3));
+            }
+
+            // slopwatch-ignore: SW004 Poll until the existing stack leaves an in-progress state; the SDK has no stack waiter. Duplicate: https://github.com/Aaronontheweb/dotnet-slopwatch/issues/169
+            await Task.Delay(StackPollingDelay, token).ConfigureAwait(false);
+            currentStack = await FindStackAsync(token).ConfigureAwait(false);
+            deadline.LastStatus = currentStack?.StackStatus.ToString(CultureInfo.InvariantCulture) ?? "not found";
+        } while (currentStack != null && currentStack.StackStatus.ToString(CultureInfo.InvariantCulture).EndsWith(IN_PROGRESS_SUFFIX, StringComparison.Ordinal));
+
+        return currentStack;
     }
 
     /// <summary>
@@ -353,36 +376,46 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
     /// <exception cref="AwsProvisioningException"></exception>
     private async Task<bool> WaitForChangeSetBeingAvailableAsync(string changeSetId, CancellationToken cancellation)
     {
+        using var deadline = new CloudFormationPollingDeadline(
+            cloudFormationResource.Name, "change set review completion", "not yet observed",
+            cloudFormationResource.StackPollingTimeout, cancellation);
+
         try
         {
-            var request = new DescribeChangeSetRequest { ChangeSetName = changeSetId };
-
-            logger.LogInformation("... Waiting for change set to be reviewed");
-            DescribeChangeSetResponse response;
-
-            do
+            // slopwatch-ignore: SW004 Slopwatch 0.5.0 attributes the nested polling delay to this outer ConfigureAwait(false); remove after the pinned fix for https://github.com/Aaronontheweb/dotnet-slopwatch/issues/169.
+            return await deadline.RunAsync(async token =>
             {
-                await Task.Delay(this.StackPollingDelay, cancellation).ConfigureAwait(false);
-                response = await cloudFormationClient.DescribeChangeSetAsync(request, cancellation).ConfigureAwait(false);
-            } while (response.Status == ChangeSetStatus.CREATE_IN_PROGRESS || response.Status == ChangeSetStatus.CREATE_PENDING);
+                var request = new DescribeChangeSetRequest { ChangeSetName = changeSetId };
 
-            if (response.Status != ChangeSetStatus.FAILED)
-            {
-                return true;
-            }
+                LogWaitingForChangeSet(logger);
+                DescribeChangeSetResponse response;
 
-            // There is no code returned from CloudFormation to tell if failed because there is no changes so
-            // the status reason has to be check for the string.
-            if (response.StatusReason?.Contains("The submitted information didn't contain changes", StringComparison.InvariantCultureIgnoreCase) != true)
-            {
-                throw new AwsProvisioningException($"Failed to create CloudFormation change set: {response.StatusReason}");
-            }
+                do
+                {
+                    // slopwatch-ignore: SW004 Poll DescribeChangeSet until creation finishes so its status and failure reason can be inspected. Duplicate: https://github.com/Aaronontheweb/dotnet-slopwatch/issues/169
+                    await Task.Delay(StackPollingDelay, token).ConfigureAwait(false);
+                    response = await cloudFormationClient.DescribeChangeSetAsync(request, token).ConfigureAwait(false);
+                    deadline.LastStatus = response.Status.ToString(CultureInfo.InvariantCulture);
+                } while (response.Status == ChangeSetStatus.CREATE_IN_PROGRESS || response.Status == ChangeSetStatus.CREATE_PENDING);
 
-            logger.LogInformation("No changes detected for change set");
+                if (response.Status != ChangeSetStatus.FAILED)
+                {
+                    return true;
+                }
 
-            return false;
+                // There is no code returned from CloudFormation to tell if failed because there is no changes so
+                // the status reason has to be check for the string.
+                if (response.StatusReason?.Contains("The submitted information didn't contain changes", StringComparison.InvariantCultureIgnoreCase) != true)
+                {
+                    throw new AwsProvisioningException($"Failed to create CloudFormation change set: {response.StatusReason}");
+                }
+
+                LogNoChangeSetChanges(logger);
+
+                return false;
+            }).ConfigureAwait(false);
         }
-        catch (Exception e)
+        catch (Exception e) when (e is not OperationCanceledException and not TimeoutException)
         {
             throw new AwsProvisioningException($"Error getting status of change set: {e.Message}", e);
         }
@@ -396,58 +429,79 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
     /// <returns></returns>
     private async Task<Stack> WaitStackToCompleteAsync(DateTimeOffset minTimeStampForEvents, CancellationToken cancellationToken)
     {
-        const int TIMESTAMP_WIDTH = 20;
-        const int LOGICAL_RESOURCE_WIDTH = 40;
-        const int RESOURCE_STATUS = 40;
-        var mostRecentEventId = string.Empty;
+        using var deadline = new CloudFormationPollingDeadline(
+            cloudFormationResource.Name, "stack completion", "not yet observed",
+            cloudFormationResource.StackPollingTimeout, cancellationToken);
 
-        var waitingMessage = $"... Waiting for CloudFormation stack {cloudFormationResource.Name} to be ready";
-        logger.LogInformation(waitingMessage);
-        logger.LogInformation(new string('-', waitingMessage.Length));
-
-        Stack stack;
-
-        do
+        // slopwatch-ignore: SW004 Slopwatch 0.5.0 attributes the nested polling delay to this outer ConfigureAwait(false); remove after the pinned fix for https://github.com/Aaronontheweb/dotnet-slopwatch/issues/169.
+        return await deadline.RunAsync(async token =>
         {
-            await Task.Delay(StackPollingDelay, cancellationToken).ConfigureAwait(false);
+            var mostRecentEventId = string.Empty;
 
-            // If we are in the WaitStackToCompleteAsync then we already know the stack exists.
-            stack = (await FindStackAsync().ConfigureAwait(false))!;
-
-            List<StackEvent> events = await GetLatestEventsAsync(minTimeStampForEvents, mostRecentEventId, cancellationToken).ConfigureAwait(false);
-
-            if (events.Count > 0)
+            if (logger.IsEnabled(LogLevel.Information))
             {
-                mostRecentEventId = events[0].EventId;
+                LogWaitingForStack(logger, cloudFormationResource.Name);
+                var waitingMessage = $"... Waiting for CloudFormation stack {cloudFormationResource.Name} to be ready";
+                LogSeparator(logger, new string('-', waitingMessage.Length));
             }
 
-            for (int i = events.Count - 1; i >= 0; i--)
+            Stack stack;
+
+            do
             {
-                var line = new StringBuilder();
-                line.Append(events[i].Timestamp?.ToString("g", CultureInfo.InvariantCulture).PadRight(TIMESTAMP_WIDTH));
-                line.Append(' ');
-                line.Append(events[i].LogicalResourceId.PadRight(LOGICAL_RESOURCE_WIDTH));
-                line.Append(' ');
-                line.Append(events[i].ResourceStatus.ToString(CultureInfo.InvariantCulture).PadRight(RESOURCE_STATUS));
+                // slopwatch-ignore: SW004 Poll for terminal stack status and read intervening stack events; the SDK has no completion waiter. Duplicate: https://github.com/Aaronontheweb/dotnet-slopwatch/issues/169
+                await Task.Delay(StackPollingDelay, token).ConfigureAwait(false);
 
-                if (!events[i].ResourceStatus.ToString(CultureInfo.InvariantCulture).EndsWith(IN_PROGRESS_SUFFIX, StringComparison.Ordinal) &&
-                    !string.IsNullOrEmpty(events[i].ResourceStatusReason))
+                // If we are in the WaitStackToCompleteAsync then we already know the stack exists.
+                var found = await FindStackAsync(token).ConfigureAwait(false);
+                stack = found!;
+                deadline.LastStatus = stack.StackStatus.ToString(CultureInfo.InvariantCulture);
+
+                var events = await GetLatestEventsAsync(minTimeStampForEvents, mostRecentEventId, token).ConfigureAwait(false);
+
+                if (events.Count > 0)
                 {
-                    line.Append(' ');
-                    line.Append(events[i].ResourceStatusReason);
+                    mostRecentEventId = events[0].EventId;
                 }
 
-                if (minTimeStampForEvents < events[i].Timestamp && events[i].Timestamp != null)
+                for (var i = events.Count - 1; i >= 0; i--)
                 {
-                    minTimeStampForEvents = (DateTimeOffset)events[i].Timestamp!;
+                    if (minTimeStampForEvents < events[i].Timestamp && events[i].Timestamp != null)
+                    {
+                        minTimeStampForEvents = (DateTimeOffset)events[i].Timestamp!;
+                    }
+
+                    if (logger.IsEnabled(LogLevel.Information))
+                    {
+                        LogStackEvent(logger, FormatStackEvent(events[i]));
+                    }
                 }
+            } while (stack.StackStatus.ToString(CultureInfo.InvariantCulture).EndsWith(IN_PROGRESS_SUFFIX, StringComparison.Ordinal));
 
-                logger.LogInformation(line.ToString());
-            }
-        } while (!cancellationToken.IsCancellationRequested &&
-                 stack.StackStatus.ToString(CultureInfo.InvariantCulture).EndsWith(IN_PROGRESS_SUFFIX, StringComparison.Ordinal));
+            return stack;
+        }).ConfigureAwait(false);
+    }
 
-        return stack;
+    private static string FormatStackEvent(StackEvent stackEvent)
+    {
+        const int timestampWidth = 20;
+        const int logicalResourceWidth = 40;
+        const int resourceStatusWidth = 40;
+        var line = new StringBuilder();
+        line.Append(stackEvent.Timestamp?.ToString("g", CultureInfo.InvariantCulture).PadRight(timestampWidth));
+        line.Append(' ');
+        line.Append(stackEvent.LogicalResourceId.PadRight(logicalResourceWidth));
+        line.Append(' ');
+        line.Append(stackEvent.ResourceStatus.ToString(CultureInfo.InvariantCulture).PadRight(resourceStatusWidth));
+
+        if (!stackEvent.ResourceStatus.ToString(CultureInfo.InvariantCulture).EndsWith(IN_PROGRESS_SUFFIX, StringComparison.Ordinal) &&
+            !string.IsNullOrEmpty(stackEvent.ResourceStatusReason))
+        {
+            line.Append(' ');
+            line.Append(stackEvent.ResourceStatusReason);
+        }
+
+        return line.ToString();
     }
 
     private async Task<List<StackEvent>> GetLatestEventsAsync(DateTimeOffset minTimeStampForEvents, string mostRecentEventId, CancellationToken cancellationToken)
@@ -469,12 +523,12 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
             {
                 response = await cloudFormationClient.DescribeStackEventsAsync(request, cancellationToken).ConfigureAwait(false);
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not OperationCanceledException and not TimeoutException)
             {
                 throw new AwsProvisioningException($"Error getting events for CloudFormation stack: {e.Message}", e);
             }
 
-            foreach (StackEvent? evnt in response.StackEvents)
+            foreach (var evnt in response.StackEvents)
             {
                 if (string.Equals(evnt.EventId, mostRecentEventId, StringComparison.Ordinal) || evnt.Timestamp < minTimeStampForEvents)
                 {
@@ -492,21 +546,21 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
 
     private static string ComputeSha256(string templateBody, IDictionary<string, string> parameters)
     {
-        string content = templateBody;
+        var content = templateBody;
 
         if (parameters != null)
         {
             content += string.Join(';', parameters.Select(x => x.Key + "=" + x.Value).ToArray());
         }
 
-        byte[] bytes = SHA256.HashData(Encoding.UTF8.GetBytes(content));
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(content));
 
         return Convert.ToHexString(bytes).ToUpperInvariant();
     }
 
-    private async Task<Stack?> FindStackAsync()
+    private async Task<Stack?> FindStackAsync(CancellationToken cancellationToken)
     {
-        await foreach (Stack? stack in cloudFormationClient.Paginators.DescribeStacks(new DescribeStacksRequest()).Stacks.ConfigureAwait(false))
+        await foreach (var stack in cloudFormationClient.Paginators.DescribeStacks(new DescribeStacksRequest()).Stacks.WithCancellation(cancellationToken).ConfigureAwait(false))
         {
             if (string.Equals(cloudFormationResource.Name, stack.StackName, StringComparison.Ordinal))
             {
@@ -516,4 +570,37 @@ internal sealed class CloudFormationStackExecutor(IAmazonCloudFormation cloudFor
 
         return null;
     }
+
+    [LoggerMessage(LogLevel.Information, "CloudFormation Template for CloudFormation stack {StackName} has not changed")]
+    private static partial void LogTemplateUnchanged(ILogger logger, string stackName);
+
+    [LoggerMessage(LogLevel.Information, "Creating CloudFormation change set.")]
+    private static partial void LogCreatingChangeSet(ILogger logger);
+
+    [LoggerMessage(LogLevel.Information, "Executing CloudFormation change set")]
+    private static partial void LogExecutingChangeSet(ILogger logger);
+
+    [LoggerMessage(LogLevel.Information, "Initiated CloudFormation stack creation for {Name}")]
+    private static partial void LogStackCreation(ILogger logger, string name);
+
+    [LoggerMessage(LogLevel.Information, "Initiated CloudFormation stack update on {Name}")]
+    private static partial void LogStackUpdate(ILogger logger, string name);
+
+    [LoggerMessage(LogLevel.Information, "... Waiting for stack's state to change from {CurrentStackStackStatus}: {PadLeft} secs")]
+    private static partial void LogWaitingForStateChange(ILogger logger, StackStatus currentStackStackStatus, string padLeft);
+
+    [LoggerMessage(LogLevel.Information, "... Waiting for change set to be reviewed")]
+    private static partial void LogWaitingForChangeSet(ILogger logger);
+
+    [LoggerMessage(LogLevel.Information, "No changes detected for change set")]
+    private static partial void LogNoChangeSetChanges(ILogger logger);
+
+    [LoggerMessage(LogLevel.Information, "... Waiting for CloudFormation stack {StackName} to be ready")]
+    private static partial void LogWaitingForStack(ILogger logger, string stackName);
+
+    [LoggerMessage(LogLevel.Information, "{Separator}")]
+    private static partial void LogSeparator(ILogger logger, string separator);
+
+    [LoggerMessage(LogLevel.Information, "{StackEvent}")]
+    private static partial void LogStackEvent(ILogger logger, string stackEvent);
 }

@@ -1,13 +1,20 @@
-﻿using LocalStack.Build.CakeTasks.Nuget.Services;
+using LocalStack.Build.CakeTasks.Nuget.Services;
 
+namespace LocalStack.Build.CakeTasks.Nuget;
+
+/// <summary>Packs one package and publishes it.</summary>
 [TaskName("nuget-pack-and-publish")]
+[IsDependentOn(typeof(CheckCatalogTask))]
 public sealed class NugetPackAndPublishTask : FrostingTask<BuildContext>
 {
+    /// <inheritdoc />
     public override void Run(BuildContext context)
     {
+        ArgumentNullException.ThrowIfNull(context);
+        BuildContext.ValidateArgument("package-id", context.PackageId);
         ConsoleHelper.WriteRule("Pack & Publish Pipeline");
 
-        string effectiveVersion = context.GetEffectivePackageVersion(context.PackageId);
+        var effectiveVersion = context.EffectivePackageVersion;
         ConsoleHelper.WriteInfo($"Using consistent version: {effectiveVersion}");
 
         ConsoleHelper.WriteProcessing("Step 1: Creating package...");

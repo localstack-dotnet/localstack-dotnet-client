@@ -3,8 +3,10 @@ using System.Collections.Concurrent;
 
 namespace LocalStack.Client.Utils;
 
-// Generated initializers only register operations. Metadata, configuration and client creation
-// stay lazy, at the original Session/ISessionReflection call sites (including on JIT).
+/// <summary>
+/// Generated initializers only register operations. Metadata, configuration and client creation
+/// stay lazy, at the original Session/ISessionReflection call sites (including on JIT).
+/// </summary>
 internal static class GeneratedClientRegistry
 {
     private static readonly ConcurrentDictionary<Type, ClientEntry> Clients = new();
@@ -15,6 +17,7 @@ internal static class GeneratedClientRegistry
                                       Func<AWSCredentials, ClientConfig, AmazonServiceClient?> create)
     {
         Clients.TryAdd(type, new ClientEntry(metadata, config, create));
+
         if (type.FullName is string name)
         {
             ClientNames.TryAdd((type.Assembly, name), type);
@@ -24,7 +27,7 @@ internal static class GeneratedClientRegistry
     public static void RegisterConfig(Type type, Func<ClientConfig, bool, bool>? style, bool plainRegion) =>
         Configs.TryAdd(type, new ConfigEntry(style, plainRegion));
 
-    public static Type? FindClient(Assembly assembly, string name) => ClientNames.TryGetValue((assembly, name), out Type? type) ? type : null;
+    public static Type? FindClient(Assembly assembly, string name) => ClientNames.TryGetValue((assembly, name), out var type) ? type : null;
 
     public static bool TryGetClient(Type type, [NotNullWhen(true)] out ClientEntry? entry)
     {

@@ -1,8 +1,10 @@
-﻿<Solution>
+<Solution>
   <Folder Name="/build/">
     <Project Path="build\LocalStack.Build\LocalStack.Build.csproj" />
   </Folder>
   <Folder Name="/test/">
+    <Project Path="tests\LocalStack.Build.Tests\LocalStack.Build.Tests.csproj" />
+    <Project Path="tests\LocalStack.Client.EndpointPrecedenceProbe\LocalStack.Client.EndpointPrecedenceProbe.csproj" />
     <Project Path="tests\LocalStack.Client.Generators.Tests\LocalStack.Client.Generators.Tests.csproj" />
     <Project Path="tests\LocalStack.Client.Extensions.Tests\LocalStack.Client.Extensions.Tests.csproj" />
     <Project Path="tests\LocalStack.Client.Functional.Tests\LocalStack.Client.Functional.Tests.csproj" />
@@ -20,9 +22,6 @@
     <Project Path="tests\sandboxes\LocalStack.Container\LocalStack.Container.csproj" />
   </Folder>
   <Folder Name="/_Solution Items/">
-    <File Path=".github\workflows\build-macos.yml" />
-    <File Path=".github\workflows\build-ubuntu.yml" />
-    <File Path=".github\workflows\build-windows.yml" />
     <File Path="build.ps1" />
     <File Path="build.sh" />
     <File Path=".github\workflows\publish-nuget.yml" />

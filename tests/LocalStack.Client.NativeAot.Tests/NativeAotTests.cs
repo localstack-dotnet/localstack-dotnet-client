@@ -1,8 +1,6 @@
-﻿using System;
 using System.Threading.Tasks;
 using Amazon;
 using Amazon.Extensions.NETCore.Setup;
-using Amazon.Runtime;
 using Amazon.S3;
 using Amazon.S3.Model;
 using Amazon.SQS;
@@ -12,6 +10,7 @@ using LocalStack.Client.Enums;
 using LocalStack.Client.Extensions;
 using LocalStack.Client.Options;
 using LocalStack.Client.Utils;
+using LocalStack.Tests.Common;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -20,20 +19,47 @@ namespace LocalStack.Client.NativeAot.Tests;
 
 public sealed class NativeAotTests
 {
-    // The Type-based overloads are part of the public contract under test.
+    /// <summary>The Type-based overloads are part of the public contract under test.</summary>
     private static readonly Type S3Interface = typeof(IAmazonS3);
     private static readonly Type S3Implementation = typeof(AmazonS3Client);
     private static readonly Type SqsInterface = typeof(IAmazonSQS);
     private static readonly Type SqsImplementation = typeof(AmazonSQSClient);
 
     [Fact]
+    public void Configurable_Session_Should_Reject_An_In_Place_Proxy_Change()
+    {
+        var session = Assert.IsAssignableFrom<IConfigurableSession>(SessionStandalone.Init().Create());
+        var error = Assert.Throws<Exceptions.MisconfiguredClientException>(() => session.CreateClientByInterface<IAmazonS3>(config =>
+        {
+            var proxy = Assert.IsType<Amazon.Runtime.Internal.Util.WebProxy>(config.GetWebProxy());
+            proxy.ProxyUri = null;
+        }));
+        Assert.Contains("ProxyUri", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Configurable_Session_Should_Keep_Path_Style_And_Reject_Rerouting()
+    {
+        var session = Assert.IsAssignableFrom<IConfigurableSession>(SessionStandalone.Init().Create());
+        using var client = session.CreateClientByInterface<IAmazonS3>(config =>
+        {
+            config.Timeout = TimeSpan.FromSeconds(17);
+            ((AmazonS3Config)config).ForcePathStyle = false;
+        });
+        Assert.Equal(TimeSpan.FromSeconds(17), client.Config.Timeout);
+        Assert.True(((AmazonS3Config)client.Config).ForcePathStyle);
+        Assert.Throws<Exceptions.MisconfiguredClientException>(() =>
+            session.CreateClientByInterface<IAmazonS3>(config => config.ServiceURL = "https://other.invalid/"));
+    }
+
+    [Fact]
     public void AddAwsService_Should_Configure_S3_For_LocalStack_With_Existing_Consumer_Calls()
     {
-        using ConfigurationRoot configuration = LoadConfiguration();
+        using var configuration = LoadConfiguration();
         var services = new ServiceCollection();
         services.AddLocalStack(configuration);
         services.AddAwsService<IAmazonS3>();
-        using ServiceProvider provider = services.BuildServiceProvider();
+        using var provider = services.BuildServiceProvider();
         var s3 = provider.GetRequiredService<IAmazonS3>();
 
         var client = Assert.IsType<AmazonS3Client>(s3);
@@ -60,7 +86,9 @@ public sealed class NativeAotTests
     [InlineData("try-alias-options", true)]
     public static void Registration_Overloads_Should_Configure_S3_For_LocalStack(string overload, bool useServiceUrl)
     {
-        using ConfigurationRoot configuration = LoadConfiguration();
+        using var configuration = LoadConfiguration();
+        // The binder key, read through the AOT-safe LocalStack binder.
+        configuration["LocalStack:Config:UseServiceUrl"] = useServiceUrl ? "true" : "false";
         var services = new ServiceCollection();
         services.AddLocalStack(configuration);
         var options = new AWSOptions { Region = RegionEndpoint.USWest2, Credentials = new AnonymousAWSCredentials() };
@@ -69,34 +97,34 @@ public sealed class NativeAotTests
         switch (overload)
         {
             case "add":
-                services.AddAwsService<IAmazonS3>(lifetime, useServiceUrl);
+                services.AddAwsService<IAmazonS3>(lifetime);
                 break;
             case "add-options":
-                services.AddAwsService<IAmazonS3>(options, lifetime, useServiceUrl);
+                services.AddAwsService<IAmazonS3>(options, lifetime);
                 break;
             case "alias":
-                services.AddAWSServiceLocalStack<IAmazonS3>(lifetime, useServiceUrl);
+                services.AddAWSServiceLocalStack<IAmazonS3>(lifetime);
                 break;
             case "alias-options":
-                services.AddAWSServiceLocalStack<IAmazonS3>(options, lifetime, useServiceUrl);
+                services.AddAWSServiceLocalStack<IAmazonS3>(options, lifetime);
                 break;
             case "try-add":
-                services.TryAddAwsService<IAmazonS3>(lifetime, useServiceUrl);
+                services.TryAddAwsService<IAmazonS3>(lifetime);
                 break;
             case "try-add-options":
-                services.TryAddAwsService<IAmazonS3>(options, lifetime, useServiceUrl);
+                services.TryAddAwsService<IAmazonS3>(options, lifetime);
                 break;
             case "try-alias":
-                services.TryAddAWSServiceLocalStack<IAmazonS3>(lifetime, useServiceUrl);
+                services.TryAddAWSServiceLocalStack<IAmazonS3>(lifetime);
                 break;
             case "try-alias-options":
-                services.TryAddAWSServiceLocalStack<IAmazonS3>(options, lifetime, useServiceUrl);
+                services.TryAddAWSServiceLocalStack<IAmazonS3>(options, lifetime);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(overload));
         }
 
-        using ServiceProvider provider = services.BuildServiceProvider();
+        using var provider = services.BuildServiceProvider();
         var client = Assert.IsType<AmazonS3Client>(provider.GetRequiredService<IAmazonS3>());
         AssertClient(client, provider.GetRequiredService<IConfig>(), AwsService.S3, useServiceUrl);
     }
@@ -112,14 +140,14 @@ public sealed class NativeAotTests
     [InlineData(true, true, true)]
     public static void Session_Should_Configure_S3_Clients_On_Every_Creation_Path(bool useServiceUrl, bool useSsl, bool standalone)
     {
-        var configOptions = new ConfigOptions(localStackHost: "native-aot-host", useSsl: useSsl, edgePort: 4566);
+        var configOptions = new ConfigOptions("native-aot-host", useSsl, edgePort: 4566, useServiceUrl);
         var config = new Config(configOptions);
-        ISession session = CreateSession(configOptions, standalone);
+        var session = CreateSession(configOptions, standalone);
 
-        using AmazonServiceClient genericInterface = session.CreateClientByInterface<IAmazonS3>(useServiceUrl);
-        using AmazonServiceClient typeInterface = session.CreateClientByInterface(S3Interface, useServiceUrl);
-        using AmazonS3Client genericImplementation = session.CreateClientByImplementation<AmazonS3Client>(useServiceUrl);
-        using AmazonServiceClient typeImplementation = session.CreateClientByImplementation(S3Implementation, useServiceUrl);
+        using var genericInterface = session.CreateClientByInterface<IAmazonS3>();
+        using var typeInterface = session.CreateClientByInterface(S3Interface);
+        using var genericImplementation = session.CreateClientByImplementation<AmazonS3Client>();
+        using var typeImplementation = session.CreateClientByImplementation(S3Implementation);
         Assert.IsType<AmazonS3Client>(genericInterface);
         Assert.IsType<AmazonS3Client>(typeInterface);
         Assert.IsType<AmazonS3Client>(genericImplementation);
@@ -141,14 +169,14 @@ public sealed class NativeAotTests
     [InlineData(true, true, true)]
     public static void Session_Should_Configure_Sqs_Clients_On_Every_Creation_Path(bool useServiceUrl, bool useSsl, bool standalone)
     {
-        var configOptions = new ConfigOptions(localStackHost: "native-aot-host", useSsl: useSsl, edgePort: 4566);
+        var configOptions = new ConfigOptions("native-aot-host", useSsl, edgePort: 4566, useServiceUrl);
         var config = new Config(configOptions);
-        ISession session = CreateSession(configOptions, standalone);
+        var session = CreateSession(configOptions, standalone);
 
-        using AmazonServiceClient genericInterface = session.CreateClientByInterface<IAmazonSQS>(useServiceUrl);
-        using AmazonServiceClient typeInterface = session.CreateClientByInterface(SqsInterface, useServiceUrl);
-        using AmazonSQSClient genericImplementation = session.CreateClientByImplementation<AmazonSQSClient>(useServiceUrl);
-        using AmazonServiceClient typeImplementation = session.CreateClientByImplementation(SqsImplementation, useServiceUrl);
+        using var genericInterface = session.CreateClientByInterface<IAmazonSQS>();
+        using var typeInterface = session.CreateClientByInterface(SqsInterface);
+        using var genericImplementation = session.CreateClientByImplementation<AmazonSQSClient>();
+        using var typeImplementation = session.CreateClientByImplementation(SqsImplementation);
         Assert.IsType<AmazonSQSClient>(genericInterface);
         Assert.IsType<AmazonSQSClient>(typeInterface);
         Assert.IsType<AmazonSQSClient>(genericImplementation);
@@ -162,32 +190,52 @@ public sealed class NativeAotTests
     [Fact]
     public async Task S3_Should_Create_And_List_A_Bucket_Against_LocalStack()
     {
-        using ConfigurationRoot configuration = LoadLiveConfiguration();
+        using var configuration = LoadLiveConfiguration();
         var services = new ServiceCollection();
         services.AddLocalStack(configuration);
         services.AddAwsService<IAmazonS3>();
-        using ServiceProvider provider = services.BuildServiceProvider();
+        using var provider = services.BuildServiceProvider();
         var s3 = provider.GetRequiredService<IAmazonS3>();
-        string bucket = $"native-aot-{Guid.NewGuid():N}";
+        var bucket = $"native-aot-{Guid.NewGuid():N}";
 
         await s3.PutBucketAsync(new PutBucketRequest { BucketName = bucket }, TestContext.Current.CancellationToken);
-        ListBucketsResponse response = await s3.ListBucketsAsync(new ListBucketsRequest(), TestContext.Current.CancellationToken);
+        var response = await s3.ListBucketsAsync(new ListBucketsRequest(), TestContext.Current.CancellationToken);
         Assert.Contains(response.Buckets, item => string.Equals(bucket, item.BucketName, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task S3_Should_Create_And_Delete_A_Bucket_In_The_Session_Region_With_The_Service_Url_Setting()
+    {
+        // The bucket region comes from the library's region through its S3 handler, which must work under Native AOT.
+        using var configuration = LoadLiveConfiguration();
+        configuration["LocalStack:Config:UseServiceUrl"] = "true";
+        var services = new ServiceCollection();
+        services.AddLocalStack(configuration);
+        services.AddAwsService<IAmazonS3>();
+        await using var provider = services.BuildServiceProvider();
+        var s3 = provider.GetRequiredService<IAmazonS3>();
+        var bucket = $"native-aot-region-{Guid.NewGuid():N}";
+
+        await s3.PutBucketAsync(new PutBucketRequest { BucketName = bucket }, TestContext.Current.CancellationToken);
+        var location = await s3.GetBucketLocationAsync(new GetBucketLocationRequest { BucketName = bucket }, TestContext.Current.CancellationToken);
+        await s3.DeleteBucketAsync(new DeleteBucketRequest { BucketName = bucket }, TestContext.Current.CancellationToken);
+
+        Assert.Equal("eu-central-1", location.Location.Value);
     }
 
     [Fact]
     public async Task Sqs_Should_Create_And_List_A_Queue_Against_LocalStack()
     {
-        using ConfigurationRoot configuration = LoadLiveConfiguration();
+        using var configuration = LoadLiveConfiguration();
         var services = new ServiceCollection();
         services.AddLocalStack(configuration);
         services.AddAwsService<IAmazonSQS>();
-        using ServiceProvider provider = services.BuildServiceProvider();
+        using var provider = services.BuildServiceProvider();
         var sqs = provider.GetRequiredService<IAmazonSQS>();
-        string queue = $"native-aot-{Guid.NewGuid():N}";
+        var queue = $"native-aot-{Guid.NewGuid():N}";
 
-        CreateQueueResponse created = await sqs.CreateQueueAsync(new CreateQueueRequest { QueueName = queue }, TestContext.Current.CancellationToken);
-        ListQueuesResponse response = await sqs.ListQueuesAsync(new ListQueuesRequest { QueueNamePrefix = queue }, TestContext.Current.CancellationToken);
+        var created = await sqs.CreateQueueAsync(new CreateQueueRequest { QueueName = queue }, TestContext.Current.CancellationToken);
+        var response = await sqs.ListQueuesAsync(new ListQueuesRequest { QueueNamePrefix = queue }, TestContext.Current.CancellationToken);
         Assert.EndsWith($"/{queue}", created.QueueUrl, StringComparison.Ordinal);
         Assert.Contains(response.QueueUrls, url => string.Equals(created.QueueUrl, url, StringComparison.Ordinal));
     }
@@ -200,14 +248,16 @@ public sealed class NativeAotTests
 
     private static ConfigurationRoot LoadLiveConfiguration()
     {
-        string? host = Environment.GetEnvironmentVariable("LOCALSTACK_NATIVE_AOT_HOST");
+        var host = Environment.GetEnvironmentVariable("LOCALSTACK_NATIVE_AOT_HOST");
+
         if (string.IsNullOrEmpty(host))
         {
             Assert.Skip("LOCALSTACK_NATIVE_AOT_HOST is not set");
         }
 
-        ConfigurationRoot configuration = LoadConfiguration();
+        var configuration = LoadConfiguration();
         configuration["LocalStack:Config:LocalStackHost"] = host;
+        EmulatorEgressGuard.Allow(new UriBuilder(Uri.UriSchemeHttp, host, 4566).Uri);
         return configuration;
     }
 
@@ -223,7 +273,10 @@ public sealed class NativeAotTests
     {
         var endpoint = config.GetAwsServiceEndpoint(service);
         Assert.NotNull(endpoint);
-        if (useServiceUrl)
+        var useSsl = config.GetConfigOptions().UseSsl;
+        var explicitEndpoint = useServiceUrl || useSsl;
+
+        if (explicitEndpoint)
         {
             Assert.Equal(endpoint.ServiceUrl.AbsoluteUri, client.Config.ServiceURL);
             Assert.Null(client.Config.RegionEndpoint);
@@ -234,9 +287,20 @@ public sealed class NativeAotTests
             Assert.Equal("eu-central-1", client.Config.RegionEndpoint.SystemName);
         }
 
-        Assert.Equal(!config.GetConfigOptions().UseSsl, client.Config.UseHttp);
-        Assert.Equal(endpoint.Host, client.Config.ProxyHost);
-        Assert.Equal(endpoint.Port, client.Config.ProxyPort);
+        Assert.Equal(!useSsl, client.Config.UseHttp);
+
+        if (explicitEndpoint)
+        {
+            Assert.True(string.IsNullOrEmpty(client.Config.ProxyHost));
+            Assert.Equal("eu-central-1", client.Config.AuthenticationRegion);
+        }
+        else
+        {
+            Assert.Equal(endpoint.Host, client.Config.ProxyHost);
+            Assert.Equal(endpoint.Port, client.Config.ProxyPort);
+            Assert.Null(client.Config.AuthenticationRegion);
+        }
+
         if (service == AwsService.S3)
         {
             Assert.True(Assert.IsType<AmazonS3Config>(client.Config).ForcePathStyle);

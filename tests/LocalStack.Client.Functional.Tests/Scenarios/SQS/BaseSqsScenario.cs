@@ -1,4 +1,4 @@
-﻿using JsonSerializer = System.Text.Json.JsonSerializer;
+using JsonSerializer = System.Text.Json.JsonSerializer;
 
 namespace LocalStack.Client.Functional.Tests.Scenarios.SQS;
 
@@ -7,10 +7,10 @@ public abstract class BaseSqsScenario : BaseScenario
     protected const string TestDlQueueName = "ArmutLocalStack-Test-DLQ.fifo";
     protected const string TestQueueName = "ArmutLocalStack-Test.fifo";
 
-    protected BaseSqsScenario(TestFixture testFixture, ILocalStackFixture localStackFixture, string configFile = TestConstants.LocalStackConfig,
-                              bool useServiceUrl = false) : base(testFixture, localStackFixture, configFile, useServiceUrl)
+    protected BaseSqsScenario(IEmulatorFixture localStackFixture, string configFile = TestConstants.LocalStackConfig,
+                              bool useServiceUrl = false) : base(localStackFixture, configFile, useServiceUrl)
     {
-        AmazonSqs = ServiceProvider.GetRequiredService<IAmazonSQS>();
+        AmazonSqs = GetScenarioClient<IAmazonSQS>();
     }
 
     protected IAmazonSQS AmazonSqs { get; set; }
@@ -22,7 +22,7 @@ public abstract class BaseSqsScenario : BaseScenario
         var queueName = $"{guid}.fifo";
         var dlQueueName = $"{guid}-DLQ.fifo";
 
-        CreateQueueResponse createQueueResponse = await CreateFifoQueueWithRedriveAsync(queueName, dlQueueName);
+        var createQueueResponse = await CreateFifoQueueWithRedriveAsync(queueName, dlQueueName, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, createQueueResponse.HttpStatusCode);
     }
@@ -34,8 +34,8 @@ public abstract class BaseSqsScenario : BaseScenario
         var queueName = $"{guid}.fifo";
         var dlQueueName = $"{guid}-DLQ.fifo";
 
-        CreateQueueResponse createQueueResponse = await CreateFifoQueueWithRedriveAsync(queueName, dlQueueName);
-        DeleteQueueResponse deleteQueueResponse = await DeleteQueueAsync(createQueueResponse.QueueUrl);
+        var createQueueResponse = await CreateFifoQueueWithRedriveAsync(queueName, dlQueueName, TestContext.Current.CancellationToken);
+        var deleteQueueResponse = await DeleteQueueAsync(createQueueResponse.QueueUrl, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, deleteQueueResponse.HttpStatusCode);
     }
@@ -47,10 +47,10 @@ public abstract class BaseSqsScenario : BaseScenario
         var queueName = $"{guid}.fifo";
         var dlQueueName = $"{guid}-DLQ.fifo";
 
-        CreateQueueResponse createQueueResponse = await CreateFifoQueueWithRedriveAsync(queueName, dlQueueName);
+        var createQueueResponse = await CreateFifoQueueWithRedriveAsync(queueName, dlQueueName, TestContext.Current.CancellationToken);
 
         var commentModel = new Fixture().Create<CommentModel>();
-        string serializedModel = JsonSerializer.Serialize(commentModel);
+        var serializedModel = JsonSerializer.Serialize(commentModel);
 
         var sendMessageRequest = new SendMessageRequest
         {
@@ -60,7 +60,7 @@ public abstract class BaseSqsScenario : BaseScenario
             MessageBody = serializedModel,
         };
 
-        SendMessageResponse messageResponse = await AmazonSqs.SendMessageAsync(sendMessageRequest);
+        var messageResponse = await AmazonSqs.SendMessageAsync(sendMessageRequest, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, messageResponse.HttpStatusCode);
     }
@@ -72,10 +72,10 @@ public abstract class BaseSqsScenario : BaseScenario
         var queueName = $"{guid}.fifo";
         var dlQueueName = $"{guid}-DLQ.fifo";
 
-        CreateQueueResponse createQueueResponse = await CreateFifoQueueWithRedriveAsync(queueName, dlQueueName);
+        var createQueueResponse = await CreateFifoQueueWithRedriveAsync(queueName, dlQueueName, TestContext.Current.CancellationToken);
 
         var commentModel = new Fixture().Create<CommentModel>();
-        string serializedModel = JsonSerializer.Serialize(commentModel);
+        var serializedModel = JsonSerializer.Serialize(commentModel);
 
         var sendMessageRequest = new SendMessageRequest
         {
@@ -85,14 +85,14 @@ public abstract class BaseSqsScenario : BaseScenario
             MessageBody = serializedModel
         };
 
-        await AmazonSqs.SendMessageAsync(sendMessageRequest);
+        await AmazonSqs.SendMessageAsync(sendMessageRequest, TestContext.Current.CancellationToken);
 
         var req = new ReceiveMessageRequest { MaxNumberOfMessages = 1, QueueUrl = createQueueResponse.QueueUrl };
 
-        ReceiveMessageResponse receiveMessages = await AmazonSqs.ReceiveMessageAsync(req);
+        var receiveMessages = await AmazonSqs.ReceiveMessageAsync(req, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, receiveMessages.HttpStatusCode);
 
-        Message? currentMessage = receiveMessages.Messages.FirstOrDefault();
+        var currentMessage = receiveMessages.Messages.FirstOrDefault();
         Assert.NotNull(currentMessage);
 
         var deserializedComment = JsonSerializer.Deserialize<CommentModel>(currentMessage.Body);
@@ -100,23 +100,23 @@ public abstract class BaseSqsScenario : BaseScenario
         Assert.True(commentModel.DeepEquals(deserializedComment));
     }
 
-    protected async Task<CreateQueueResponse> CreateFifoQueueWithRedriveAsync(string? queueName = null, string? dlQueueName = null)
+    protected async Task<CreateQueueResponse> CreateFifoQueueWithRedriveAsync(string? queueName = null, string? dlQueueName = null, CancellationToken cancellationToken = default)
     {
         var createDlqRequest = new CreateQueueRequest
         {
-            QueueName = dlQueueName ?? TestDlQueueName, Attributes = new Dictionary<string, string>(StringComparer.Ordinal) { { "FifoQueue", "true" }, },
+            QueueName = dlQueueName ?? TestDlQueueName,
+            Attributes = new Dictionary<string, string>(StringComparer.Ordinal) { { "FifoQueue", "true" }, },
         };
 
-        CreateQueueResponse createDlqResult = await AmazonSqs.CreateQueueAsync(createDlqRequest);
+        var createDlqResult = await AmazonSqs.CreateQueueAsync(createDlqRequest, cancellationToken).ConfigureAwait(false);
 
-        TrackForCleanup(createDlqResult.QueueUrl, () => AmazonSqs.DeleteQueueAsync(new DeleteQueueRequest(createDlqResult.QueueUrl)));
+        TrackForCleanup(createDlqResult.QueueUrl, () => AmazonSqs.DeleteQueueAsync(new DeleteQueueRequest(createDlqResult.QueueUrl), CancellationToken.None));
 
-        GetQueueAttributesResponse attributes = await AmazonSqs.GetQueueAttributesAsync(new GetQueueAttributesRequest
-                                                               {
-                                                                   QueueUrl = createDlqResult.QueueUrl,
-                                                                   AttributeNames = new List<string> { "QueueArn" },
-                                                               })
-                                                               ;
+        var attributes = await AmazonSqs.GetQueueAttributesAsync(new GetQueueAttributesRequest
+        {
+            QueueUrl = createDlqResult.QueueUrl,
+            AttributeNames = ["QueueArn"],
+        }, cancellationToken).ConfigureAwait(false);
 
         var redrivePolicy = new { maxReceiveCount = "1", deadLetterTargetArn = attributes.Attributes["QueueArn"] };
 
@@ -129,30 +129,29 @@ public abstract class BaseSqsScenario : BaseScenario
             },
         };
 
-        CreateQueueResponse createFifoQueueResponse = await AmazonSqs.CreateQueueAsync(createQueueRequest);
+        var createFifoQueueResponse = await AmazonSqs.CreateQueueAsync(createQueueRequest, cancellationToken).ConfigureAwait(false);
 
-        TrackForCleanup(createFifoQueueResponse.QueueUrl, () => AmazonSqs.DeleteQueueAsync(new DeleteQueueRequest(createFifoQueueResponse.QueueUrl)));
+        TrackForCleanup(createFifoQueueResponse.QueueUrl, () => AmazonSqs.DeleteQueueAsync(new DeleteQueueRequest(createFifoQueueResponse.QueueUrl), CancellationToken.None));
 
         return createFifoQueueResponse;
     }
 
-    protected async Task<CreateQueueResponse> CreateQueueAsync(string? queueName = null)
+    protected async Task<CreateQueueResponse> CreateQueueAsync(string? queueName = null, CancellationToken cancellationToken = default)
     {
         var createQueueRequest = new CreateQueueRequest(queueName ?? TestQueueName);
 
-        CreateQueueResponse createQueueResponse = await AmazonSqs.CreateQueueAsync(createQueueRequest);
+        var createQueueResponse = await AmazonSqs.CreateQueueAsync(createQueueRequest, cancellationToken).ConfigureAwait(false);
 
-        TrackForCleanup(createQueueResponse.QueueUrl, () => AmazonSqs.DeleteQueueAsync(new DeleteQueueRequest(createQueueResponse.QueueUrl)));
+        TrackForCleanup(createQueueResponse.QueueUrl, () => AmazonSqs.DeleteQueueAsync(new DeleteQueueRequest(createQueueResponse.QueueUrl), CancellationToken.None));
 
         return createQueueResponse;
     }
 
-    [SuppressMessage("Design", "CA1054:URI-like parameters should not be strings")]
-    protected async Task<DeleteQueueResponse> DeleteQueueAsync(string queueUrl)
+    protected async Task<DeleteQueueResponse> DeleteQueueAsync(string queueUrl, CancellationToken cancellationToken = default)
     {
         var deleteQueueRequest = new DeleteQueueRequest(queueUrl);
 
-        DeleteQueueResponse deleteQueueResponse = await AmazonSqs.DeleteQueueAsync(deleteQueueRequest);
+        var deleteQueueResponse = await AmazonSqs.DeleteQueueAsync(deleteQueueRequest, cancellationToken).ConfigureAwait(false);
 
         UntrackCleanup(queueUrl);
 

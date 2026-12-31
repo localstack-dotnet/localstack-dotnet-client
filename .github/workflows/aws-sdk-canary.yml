@@ -6,17 +6,25 @@ name: "AWS SDK Canary"
 # AWSSDK.Extensions.NETCore.Setup 4.0.4 breaking change (issue #52) went unnoticed for 70 days:
 # CI only ever saw the pinned version, while consumers float to whatever is newest.
 #
-# This job floats both AWSSDK.Core and AWSSDK.Extensions.NETCore.Setup to the latest 4.x and runs
-# the suite against them. A failure here means "AWS moved", not "we broke something".
+# This job floats AWSSDK.Core, AWSSDK.Extensions.NETCore.Setup and AWSSDK.S3 to the latest 4.x and runs
+# the suite against them. When the normal CI is green on the same commit, a failure here means that AWS moved. It is a workflow of its own, so that it stops no pull request and no preview.
 
 on:
   schedule:
-    # 05:00 UTC daily
+    # 05:00 UTC daily. GitHub runs a schedule from the default branch only.
     - cron: "0 5 * * *"
+  push:
+    # The release branches, which the schedule does not reach.
+    branches:
+      - "release/**"
+    paths-ignore:
+      - "**.md"
+      - LICENSE
   workflow_dispatch:
 
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: 1
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
   DOTNET_NOLOGO: true
 
@@ -46,15 +54,20 @@ jobs:
         run: dotnet nuget locals http-cache --clear
 
       # Deliberately no NuGet package cache either: the point is to resolve the newest AWSSDK every run.
+      #
+      # `tests` depends on `build`, which restores (the floating versions resolve there) and builds the whole
+      # solution on the latest track before the tests run. Do not add --exclusive: it skips `build`, so nothing
+      # would be restored or built on the latest track. The main CI workflow uses --exclusive only after its own
+      # explicit `--target build` step. Cake fails the step when a test project writes no result file.
       - name: "Build & test against floating AWS SDK"
-        run: ./build.sh --target tests --skipFunctionalTest true --aws-setup-track latest --force-restore true --exclusive
+        run: ./build.sh --target tests --skipFunctionalTest true --aws-setup-track latest
 
       - name: "Report resolved AWS SDK versions"
         if: always()
         run: |
           echo "### Resolved AWS SDK versions" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
-          grep -rhoE '"AWSSDK\.(Extensions\.NETCore\.Setup|Core)/[^"]+"' \
+          grep -rhoE '"AWSSDK\.(Extensions\.NETCore\.Setup|Core|S3)/[^"]+"' \
             tests/*/obj/project.assets.json 2>/dev/null | sort -u >> $GITHUB_STEP_SUMMARY || true
           echo '```' >> $GITHUB_STEP_SUMMARY
 

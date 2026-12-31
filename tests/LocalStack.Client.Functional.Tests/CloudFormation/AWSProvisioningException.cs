@@ -1,4 +1,4 @@
-﻿namespace LocalStack.Client.Functional.Tests.CloudFormation;
+namespace LocalStack.Client.Functional.Tests.CloudFormation;
 
 public class AwsProvisioningException : Exception
 {
